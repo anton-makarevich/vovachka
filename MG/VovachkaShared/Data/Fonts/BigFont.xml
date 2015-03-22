@@ -1,0 +1,957 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<fontMetrics file="BigFont.png">
+  <character key="32">
+    <x>8</x>
+    <y>8</y>
+    <width>31</width>
+    <height>116</height>
+  </character>
+  <character key="33">
+    <x>47</x>
+    <y>8</y>
+    <width>25</width>
+    <height>116</height>
+  </character>
+  <character key="34">
+    <x>80</x>
+    <y>8</y>
+    <width>42</width>
+    <height>116</height>
+  </character>
+  <character key="35">
+    <x>130</x>
+    <y>8</y>
+    <width>81</width>
+    <height>116</height>
+  </character>
+  <character key="36">
+    <x>219</x>
+    <y>8</y>
+    <width>61</width>
+    <height>116</height>
+  </character>
+  <character key="37">
+    <x>288</x>
+    <y>8</y>
+    <width>74</width>
+    <height>116</height>
+  </character>
+  <character key="38">
+    <x>370</x>
+    <y>8</y>
+    <width>63</width>
+    <height>116</height>
+  </character>
+  <character key="39">
+    <x>441</x>
+    <y>8</y>
+    <width>25</width>
+    <height>116</height>
+  </character>
+  <character key="40">
+    <x>474</x>
+    <y>8</y>
+    <width>40</width>
+    <height>116</height>
+  </character>
+  <character key="41">
+    <x>522</x>
+    <y>8</y>
+    <width>40</width>
+    <height>116</height>
+  </character>
+  <character key="42">
+    <x>570</x>
+    <y>8</y>
+    <width>52</width>
+    <height>116</height>
+  </character>
+  <character key="43">
+    <x>630</x>
+    <y>8</y>
+    <width>51</width>
+    <height>116</height>
+  </character>
+  <character key="44">
+    <x>689</x>
+    <y>8</y>
+    <width>28</width>
+    <height>116</height>
+  </character>
+  <character key="45">
+    <x>725</x>
+    <y>8</y>
+    <width>45</width>
+    <height>116</height>
+  </character>
+  <character key="46">
+    <x>778</x>
+    <y>8</y>
+    <width>26</width>
+    <height>116</height>
+  </character>
+  <character key="47">
+    <x>812</x>
+    <y>8</y>
+    <width>52</width>
+    <height>116</height>
+  </character>
+  <character key="48">
+    <x>8</x>
+    <y>132</y>
+    <width>61</width>
+    <height>116</height>
+  </character>
+  <character key="49">
+    <x>77</x>
+    <y>132</y>
+    <width>42</width>
+    <height>116</height>
+  </character>
+  <character key="50">
+    <x>127</x>
+    <y>132</y>
+    <width>53</width>
+    <height>116</height>
+  </character>
+  <character key="51">
+    <x>188</x>
+    <y>132</y>
+    <width>53</width>
+    <height>116</height>
+  </character>
+  <character key="52">
+    <x>249</x>
+    <y>132</y>
+    <width>61</width>
+    <height>116</height>
+  </character>
+  <character key="53">
+    <x>318</x>
+    <y>132</y>
+    <width>57</width>
+    <height>116</height>
+  </character>
+  <character key="54">
+    <x>383</x>
+    <y>132</y>
+    <width>56</width>
+    <height>116</height>
+  </character>
+  <character key="55">
+    <x>447</x>
+    <y>132</y>
+    <width>61</width>
+    <height>116</height>
+  </character>
+  <character key="56">
+    <x>516</x>
+    <y>132</y>
+    <width>56</width>
+    <height>116</height>
+  </character>
+  <character key="57">
+    <x>580</x>
+    <y>132</y>
+    <width>58</width>
+    <height>116</height>
+  </character>
+  <character key="58">
+    <x>646</x>
+    <y>132</y>
+    <width>25</width>
+    <height>116</height>
+  </character>
+  <character key="59">
+    <x>679</x>
+    <y>132</y>
+    <width>30</width>
+    <height>116</height>
+  </character>
+  <character key="60">
+    <x>717</x>
+    <y>132</y>
+    <width>40</width>
+    <height>116</height>
+  </character>
+  <character key="61">
+    <x>765</x>
+    <y>132</y>
+    <width>46</width>
+    <height>116</height>
+  </character>
+  <character key="62">
+    <x>819</x>
+    <y>132</y>
+    <width>43</width>
+    <height>116</height>
+  </character>
+  <character key="63">
+    <x>870</x>
+    <y>132</y>
+    <width>52</width>
+    <height>116</height>
+  </character>
+  <character key="64">
+    <x>8</x>
+    <y>256</y>
+    <width>82</width>
+    <height>116</height>
+  </character>
+  <character key="65">
+    <x>98</x>
+    <y>256</y>
+    <width>65</width>
+    <height>116</height>
+  </character>
+  <character key="66">
+    <x>171</x>
+    <y>256</y>
+    <width>56</width>
+    <height>116</height>
+  </character>
+  <character key="67">
+    <x>235</x>
+    <y>256</y>
+    <width>60</width>
+    <height>116</height>
+  </character>
+  <character key="68">
+    <x>303</x>
+    <y>256</y>
+    <width>64</width>
+    <height>116</height>
+  </character>
+  <character key="69">
+    <x>375</x>
+    <y>256</y>
+    <width>59</width>
+    <height>116</height>
+  </character>
+  <character key="70">
+    <x>442</x>
+    <y>256</y>
+    <width>57</width>
+    <height>116</height>
+  </character>
+  <character key="71">
+    <x>507</x>
+    <y>256</y>
+    <width>67</width>
+    <height>116</height>
+  </character>
+  <character key="72">
+    <x>582</x>
+    <y>256</y>
+    <width>68</width>
+    <height>116</height>
+  </character>
+  <character key="73">
+    <x>658</x>
+    <y>256</y>
+    <width>54</width>
+    <height>116</height>
+  </character>
+  <character key="74">
+    <x>720</x>
+    <y>256</y>
+    <width>63</width>
+    <height>116</height>
+  </character>
+  <character key="75">
+    <x>791</x>
+    <y>256</y>
+    <width>57</width>
+    <height>116</height>
+  </character>
+  <character key="76">
+    <x>856</x>
+    <y>256</y>
+    <width>55</width>
+    <height>116</height>
+  </character>
+  <character key="77">
+    <x>919</x>
+    <y>256</y>
+    <width>79</width>
+    <height>116</height>
+  </character>
+  <character key="78">
+    <x>1006</x>
+    <y>256</y>
+    <width>73</width>
+    <height>116</height>
+  </character>
+  <character key="79">
+    <x>1087</x>
+    <y>256</y>
+    <width>73</width>
+    <height>116</height>
+  </character>
+  <character key="80">
+    <x>8</x>
+    <y>380</y>
+    <width>52</width>
+    <height>116</height>
+  </character>
+  <character key="81">
+    <x>68</x>
+    <y>380</y>
+    <width>82</width>
+    <height>116</height>
+  </character>
+  <character key="82">
+    <x>158</x>
+    <y>380</y>
+    <width>60</width>
+    <height>116</height>
+  </character>
+  <character key="83">
+    <x>226</x>
+    <y>380</y>
+    <width>65</width>
+    <height>116</height>
+  </character>
+  <character key="84">
+    <x>299</x>
+    <y>380</y>
+    <width>69</width>
+    <height>116</height>
+  </character>
+  <character key="85">
+    <x>376</x>
+    <y>380</y>
+    <width>66</width>
+    <height>116</height>
+  </character>
+  <character key="86">
+    <x>450</x>
+    <y>380</y>
+    <width>63</width>
+    <height>116</height>
+  </character>
+  <character key="87">
+    <x>521</x>
+    <y>380</y>
+    <width>93</width>
+    <height>116</height>
+  </character>
+  <character key="88">
+    <x>622</x>
+    <y>380</y>
+    <width>69</width>
+    <height>116</height>
+  </character>
+  <character key="89">
+    <x>699</x>
+    <y>380</y>
+    <width>64</width>
+    <height>116</height>
+  </character>
+  <character key="90">
+    <x>771</x>
+    <y>380</y>
+    <width>68</width>
+    <height>116</height>
+  </character>
+  <character key="91">
+    <x>847</x>
+    <y>380</y>
+    <width>37</width>
+    <height>116</height>
+  </character>
+  <character key="92">
+    <x>892</x>
+    <y>380</y>
+    <width>49</width>
+    <height>116</height>
+  </character>
+  <character key="93">
+    <x>949</x>
+    <y>380</y>
+    <width>38</width>
+    <height>116</height>
+  </character>
+  <character key="94">
+    <x>995</x>
+    <y>380</y>
+    <width>48</width>
+    <height>116</height>
+  </character>
+  <character key="95">
+    <x>1051</x>
+    <y>380</y>
+    <width>70</width>
+    <height>116</height>
+  </character>
+  <character key="96">
+    <x>8</x>
+    <y>504</y>
+    <width>33</width>
+    <height>116</height>
+  </character>
+  <character key="97">
+    <x>49</x>
+    <y>504</y>
+    <width>54</width>
+    <height>116</height>
+  </character>
+  <character key="98">
+    <x>111</x>
+    <y>504</y>
+    <width>55</width>
+    <height>116</height>
+  </character>
+  <character key="99">
+    <x>174</x>
+    <y>504</y>
+    <width>50</width>
+    <height>116</height>
+  </character>
+  <character key="100">
+    <x>232</x>
+    <y>504</y>
+    <width>56</width>
+    <height>116</height>
+  </character>
+  <character key="101">
+    <x>296</x>
+    <y>504</y>
+    <width>54</width>
+    <height>116</height>
+  </character>
+  <character key="102">
+    <x>358</x>
+    <y>504</y>
+    <width>50</width>
+    <height>116</height>
+  </character>
+  <character key="103">
+    <x>416</x>
+    <y>504</y>
+    <width>55</width>
+    <height>116</height>
+  </character>
+  <character key="104">
+    <x>479</x>
+    <y>504</y>
+    <width>53</width>
+    <height>116</height>
+  </character>
+  <character key="105">
+    <x>540</x>
+    <y>504</y>
+    <width>27</width>
+    <height>116</height>
+  </character>
+  <character key="106">
+    <x>575</x>
+    <y>504</y>
+    <width>43</width>
+    <height>116</height>
+  </character>
+  <character key="107">
+    <x>626</x>
+    <y>504</y>
+    <width>53</width>
+    <height>116</height>
+  </character>
+  <character key="108">
+    <x>687</x>
+    <y>504</y>
+    <width>25</width>
+    <height>116</height>
+  </character>
+  <character key="109">
+    <x>720</x>
+    <y>504</y>
+    <width>71</width>
+    <height>116</height>
+  </character>
+  <character key="110">
+    <x>799</x>
+    <y>504</y>
+    <width>52</width>
+    <height>116</height>
+  </character>
+  <character key="111">
+    <x>859</x>
+    <y>504</y>
+    <width>52</width>
+    <height>116</height>
+  </character>
+  <character key="112">
+    <x>8</x>
+    <y>628</y>
+    <width>52</width>
+    <height>116</height>
+  </character>
+  <character key="113">
+    <x>68</x>
+    <y>628</y>
+    <width>52</width>
+    <height>116</height>
+  </character>
+  <character key="114">
+    <x>128</x>
+    <y>628</y>
+    <width>47</width>
+    <height>116</height>
+  </character>
+  <character key="115">
+    <x>183</x>
+    <y>628</y>
+    <width>47</width>
+    <height>116</height>
+  </character>
+  <character key="116">
+    <x>238</x>
+    <y>628</y>
+    <width>49</width>
+    <height>116</height>
+  </character>
+  <character key="117">
+    <x>295</x>
+    <y>628</y>
+    <width>51</width>
+    <height>116</height>
+  </character>
+  <character key="118">
+    <x>354</x>
+    <y>628</y>
+    <width>52</width>
+    <height>116</height>
+  </character>
+  <character key="119">
+    <x>414</x>
+    <y>628</y>
+    <width>66</width>
+    <height>116</height>
+  </character>
+  <character key="120">
+    <x>488</x>
+    <y>628</y>
+    <width>59</width>
+    <height>116</height>
+  </character>
+  <character key="121">
+    <x>555</x>
+    <y>628</y>
+    <width>57</width>
+    <height>116</height>
+  </character>
+  <character key="122">
+    <x>620</x>
+    <y>628</y>
+    <width>52</width>
+    <height>116</height>
+  </character>
+  <character key="123">
+    <x>680</x>
+    <y>628</y>
+    <width>44</width>
+    <height>116</height>
+  </character>
+  <character key="124">
+    <x>732</x>
+    <y>628</y>
+    <width>24</width>
+    <height>116</height>
+  </character>
+  <character key="125">
+    <x>764</x>
+    <y>628</y>
+    <width>44</width>
+    <height>116</height>
+  </character>
+  <character key="126">
+    <x>816</x>
+    <y>628</y>
+    <width>57</width>
+    <height>116</height>
+  </character>
+  <character key="1040">
+    <x>881</x>
+    <y>628</y>
+    <width>65</width>
+    <height>116</height>
+  </character>
+  <character key="1041">
+    <x>8</x>
+    <y>752</y>
+    <width>55</width>
+    <height>116</height>
+  </character>
+  <character key="1042">
+    <x>71</x>
+    <y>752</y>
+    <width>56</width>
+    <height>116</height>
+  </character>
+  <character key="1043">
+    <x>135</x>
+    <y>752</y>
+    <width>55</width>
+    <height>116</height>
+  </character>
+  <character key="1044">
+    <x>198</x>
+    <y>752</y>
+    <width>71</width>
+    <height>116</height>
+  </character>
+  <character key="1045">
+    <x>277</x>
+    <y>752</y>
+    <width>59</width>
+    <height>116</height>
+  </character>
+  <character key="1046">
+    <x>344</x>
+    <y>752</y>
+    <width>83</width>
+    <height>116</height>
+  </character>
+  <character key="1047">
+    <x>435</x>
+    <y>752</y>
+    <width>58</width>
+    <height>116</height>
+  </character>
+  <character key="1048">
+    <x>501</x>
+    <y>752</y>
+    <width>67</width>
+    <height>116</height>
+  </character>
+  <character key="1049">
+    <x>576</x>
+    <y>752</y>
+    <width>67</width>
+    <height>116</height>
+  </character>
+  <character key="1050">
+    <x>651</x>
+    <y>752</y>
+    <width>58</width>
+    <height>116</height>
+  </character>
+  <character key="1051">
+    <x>717</x>
+    <y>752</y>
+    <width>68</width>
+    <height>116</height>
+  </character>
+  <character key="1052">
+    <x>793</x>
+    <y>752</y>
+    <width>79</width>
+    <height>116</height>
+  </character>
+  <character key="1053">
+    <x>880</x>
+    <y>752</y>
+    <width>68</width>
+    <height>116</height>
+  </character>
+  <character key="1054">
+    <x>956</x>
+    <y>752</y>
+    <width>73</width>
+    <height>116</height>
+  </character>
+  <character key="1055">
+    <x>1037</x>
+    <y>752</y>
+    <width>81</width>
+    <height>116</height>
+  </character>
+  <character key="1056">
+    <x>1126</x>
+    <y>752</y>
+    <width>52</width>
+    <height>116</height>
+  </character>
+  <character key="1057">
+    <x>8</x>
+    <y>876</y>
+    <width>60</width>
+    <height>116</height>
+  </character>
+  <character key="1058">
+    <x>76</x>
+    <y>876</y>
+    <width>69</width>
+    <height>116</height>
+  </character>
+  <character key="1059">
+    <x>153</x>
+    <y>876</y>
+    <width>64</width>
+    <height>116</height>
+  </character>
+  <character key="1060">
+    <x>225</x>
+    <y>876</y>
+    <width>58</width>
+    <height>116</height>
+  </character>
+  <character key="1061">
+    <x>291</x>
+    <y>876</y>
+    <width>69</width>
+    <height>116</height>
+  </character>
+  <character key="1062">
+    <x>368</x>
+    <y>876</y>
+    <width>72</width>
+    <height>116</height>
+  </character>
+  <character key="1063">
+    <x>448</x>
+    <y>876</y>
+    <width>57</width>
+    <height>116</height>
+  </character>
+  <character key="1064">
+    <x>513</x>
+    <y>876</y>
+    <width>81</width>
+    <height>116</height>
+  </character>
+  <character key="1065">
+    <x>602</x>
+    <y>876</y>
+    <width>88</width>
+    <height>116</height>
+  </character>
+  <character key="1066">
+    <x>698</x>
+    <y>876</y>
+    <width>72</width>
+    <height>116</height>
+  </character>
+  <character key="1067">
+    <x>778</x>
+    <y>876</y>
+    <width>92</width>
+    <height>116</height>
+  </character>
+  <character key="1068">
+    <x>878</x>
+    <y>876</y>
+    <width>55</width>
+    <height>116</height>
+  </character>
+  <character key="1069">
+    <x>941</x>
+    <y>876</y>
+    <width>61</width>
+    <height>116</height>
+  </character>
+  <character key="1070">
+    <x>1010</x>
+    <y>876</y>
+    <width>101</width>
+    <height>116</height>
+  </character>
+  <character key="1071">
+    <x>1119</x>
+    <y>876</y>
+    <width>62</width>
+    <height>116</height>
+  </character>
+  <character key="1072">
+    <x>1189</x>
+    <y>876</y>
+    <width>54</width>
+    <height>116</height>
+  </character>
+  <character key="1073">
+    <x>8</x>
+    <y>1000</y>
+    <width>54</width>
+    <height>116</height>
+  </character>
+  <character key="1074">
+    <x>70</x>
+    <y>1000</y>
+    <width>49</width>
+    <height>116</height>
+  </character>
+  <character key="1075">
+    <x>127</x>
+    <y>1000</y>
+    <width>48</width>
+    <height>116</height>
+  </character>
+  <character key="1076">
+    <x>183</x>
+    <y>1000</y>
+    <width>62</width>
+    <height>116</height>
+  </character>
+  <character key="1077">
+    <x>253</x>
+    <y>1000</y>
+    <width>54</width>
+    <height>116</height>
+  </character>
+  <character key="1078">
+    <x>315</x>
+    <y>1000</y>
+    <width>65</width>
+    <height>116</height>
+  </character>
+  <character key="1079">
+    <x>388</x>
+    <y>1000</y>
+    <width>44</width>
+    <height>116</height>
+  </character>
+  <character key="1080">
+    <x>440</x>
+    <y>1000</y>
+    <width>59</width>
+    <height>116</height>
+  </character>
+  <character key="1081">
+    <x>507</x>
+    <y>1000</y>
+    <width>59</width>
+    <height>116</height>
+  </character>
+  <character key="1082">
+    <x>574</x>
+    <y>1000</y>
+    <width>50</width>
+    <height>116</height>
+  </character>
+  <character key="1083">
+    <x>632</x>
+    <y>1000</y>
+    <width>62</width>
+    <height>116</height>
+  </character>
+  <character key="1084">
+    <x>702</x>
+    <y>1000</y>
+    <width>71</width>
+    <height>116</height>
+  </character>
+  <character key="1085">
+    <x>781</x>
+    <y>1000</y>
+    <width>54</width>
+    <height>116</height>
+  </character>
+  <character key="1086">
+    <x>843</x>
+    <y>1000</y>
+    <width>59</width>
+    <height>116</height>
+  </character>
+  <character key="1087">
+    <x>910</x>
+    <y>1000</y>
+    <width>56</width>
+    <height>116</height>
+  </character>
+  <character key="1088">
+    <x>974</x>
+    <y>1000</y>
+    <width>52</width>
+    <height>116</height>
+  </character>
+  <character key="1089">
+    <x>8</x>
+    <y>1124</y>
+    <width>50</width>
+    <height>116</height>
+  </character>
+  <character key="1090">
+    <x>66</x>
+    <y>1124</y>
+    <width>49</width>
+    <height>116</height>
+  </character>
+  <character key="1091">
+    <x>123</x>
+    <y>1124</y>
+    <width>57</width>
+    <height>116</height>
+  </character>
+  <character key="1092">
+    <x>188</x>
+    <y>1124</y>
+    <width>77</width>
+    <height>116</height>
+  </character>
+  <character key="1093">
+    <x>273</x>
+    <y>1124</y>
+    <width>59</width>
+    <height>116</height>
+  </character>
+  <character key="1094">
+    <x>340</x>
+    <y>1124</y>
+    <width>57</width>
+    <height>116</height>
+  </character>
+  <character key="1095">
+    <x>405</x>
+    <y>1124</y>
+    <width>53</width>
+    <height>116</height>
+  </character>
+  <character key="1096">
+    <x>466</x>
+    <y>1124</y>
+    <width>71</width>
+    <height>116</height>
+  </character>
+  <character key="1097">
+    <x>545</x>
+    <y>1124</y>
+    <width>76</width>
+    <height>116</height>
+  </character>
+  <character key="1098">
+    <x>629</x>
+    <y>1124</y>
+    <width>64</width>
+    <height>116</height>
+  </character>
+  <character key="1099">
+    <x>701</x>
+    <y>1124</y>
+    <width>73</width>
+    <height>116</height>
+  </character>
+  <character key="1100">
+    <x>782</x>
+    <y>1124</y>
+    <width>48</width>
+    <height>116</height>
+  </character>
+  <character key="1101">
+    <x>838</x>
+    <y>1124</y>
+    <width>51</width>
+    <height>116</height>
+  </character>
+  <character key="1102">
+    <x>897</x>
+    <y>1124</y>
+    <width>83</width>
+    <height>116</height>
+  </character>
+  <character key="1103">
+    <x>988</x>
+    <y>1124</y>
+    <width>51</width>
+    <height>116</height>
+  </character>
+</fontMetrics>

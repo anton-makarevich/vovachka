@@ -1,0 +1,46 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Scene
+  Song="snd-start-screen"
+  >
+  <Imports>
+    <Import
+      File="Data/Scenes/169/Common/NavPanel.xml"
+    />
+    
+  </Imports>
+  <Objects>
+
+    <SceneObject
+      Type="Sprite"
+      Name="BG"
+      Asset="FORM1"
+      X="0"
+      Y="0"
+      Z="1"
+      ScaleX="1.2"
+      ScaleY="1.2"
+      IsInFront="false"
+      ClickAble="false"
+      IsLocalContent="true"
+      >
+      
+    <SceneObject
+      Type="Sprite"
+      Asset="EmptyPixel"
+      Name="Floor"
+      X="75"
+      Y="255"
+      Z="1"
+      ScaleX="420"
+      ScaleY="130"
+      IsInFront="false"
+      ClickAble="true"
+      IsLocalContent="false"
+      />
+      
+    </SceneObject>
+    
+  </Objects>
+
+
+</Scene>

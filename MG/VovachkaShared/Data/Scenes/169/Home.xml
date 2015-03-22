@@ -1,0 +1,70 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Scene
+  Song="snd-start-screen"
+  >
+  <Imports>
+    <Import
+      File="Data/Scenes/169/Common/NavPanel.xml"
+    />
+    
+  </Imports>
+  <Objects>
+    <SceneObject
+      Type="Sprite"
+      Asset="WhitePixel"
+      Color="240;140;100;255"
+      X="0"
+      Y="0"
+      Z="1"
+      ScaleX="660"
+      ScaleY="480"
+      IsInFront="false"
+      ClickAble="false"
+      IsLocalContent="false"
+      />
+
+    <SceneObject
+         Type="Button"
+         X="180"
+         Y="120"
+         Z="14"
+         Asset="Buttons/blue"
+         IsSpriteSheet="true"
+         DisabledColor="255;255;255;155"
+         Action="New"
+         ScaleX="1"
+         ScaleY="1"
+        >
+      <SceneObject
+          Type="Text"
+          FontSprite ="Fonts/BigFont"
+          Color="145; 145; 145; 255"
+          Rect="0; 10;276; 100"
+          LineSpacing="79"
+          Scale="0.5"
+          Tag="LabelNew"
+          Name="DialogText"
+          Alignment="Middle"
+          TextWrap="false"
+          />
+    </SceneObject>
+
+    <SceneObject
+         Type="Button"
+         X="180"
+         Y="280"
+         Z="14"
+         Asset="Buttons/blue"
+         IsSpriteSheet="true"
+         DisabledColor="255;255;255;155"
+         Action="Load"
+         ScaleX="1"
+         ScaleY="1"
+        />
+    
+    
+    
+  </Objects>
+
+
+</Scene>

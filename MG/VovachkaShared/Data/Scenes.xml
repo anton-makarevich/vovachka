@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<GameData>
+  <Scenes>
+    <Scene
+      Type="Home"
+      Name="Home"
+    />
+    <Scene
+      Type="Level11"
+      Name="Level11"
+    />
+  </Scenes>
+  <Sounds>
+    <!--<Sound Name="hit"/>
+    <Sound Name="load"/>
+    <Sound Name="shot"/>
+    <Song Name="snd-start-screen"/>-->
+  </Sounds>
+  
+  <!--Engine required 2 files to present in the project for each font defined here
+  "Data/<Name>.xml" - for char position definition
+  "Content/<Name>.xnb" - for font texture
+  both files are output of FontSprite2 app-->
+  <Fonts>
+    <Font
+      Name="Fonts/BigFont"
+    />
+  </Fonts>
+</GameData>

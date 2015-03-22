@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Scene
+  >
+  
+  <Objects>
+    <!--this is base scene background-->
+    <SceneObject
+      Type="Sprite"
+      Tag="Background"
+      Asset="EmptyPixel"
+      X="660"
+      Y="0"
+      Z="1"
+      ScaleX="1"
+      ScaleY="1"
+      IsInFront="false"
+      ClickAble="false"
+      IsLocalContent="false"
+      >
+      <SceneObject
+      Type="Sprite"
+      Asset="WhitePixel"
+      Color="140;240;100;255"
+      X="0"
+      Y="0"
+      Z="1"
+      ScaleX="140"
+      ScaleY="480"
+      IsInFront="false"
+      ClickAble="false"
+      IsLocalContent="false"
+      />
+    
+    </SceneObject>
+          
+  </Objects>
+</Scene>

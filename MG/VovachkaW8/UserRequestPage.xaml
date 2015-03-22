@@ -1,0 +1,53 @@
+﻿<Page
+    x:Class="VovachkaW8.UserRequestPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:VovachkaW8"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Background="White"
+    Foreground="Black">
+
+    <Grid>
+        <StackPanel 
+            VerticalAlignment="Center"
+            >
+            <Grid
+                Width="460"
+                Margin="12"
+                Background="#cfcfcf">
+                <StackPanel >
+                    <TextBlock 
+                        x:Name="Title"
+                        HorizontalAlignment="Center"
+                        FontSize="25"
+                        Text="Enter your name:"
+                        />
+                    <TextBox
+                        InputScope="CurrencyAmountAndSymbol"
+                        PlaceholderText="username"
+                        TextAlignment="Center"
+                        Margin="20,10"
+                        Tag="1"
+                        KeyDown="txt_KeyDown"
+                        x:Name="Username"/>
+                    <TextBlock 
+                        x:Name="Hint"
+                        Foreground="#ff1c2a"
+                        HorizontalAlignment="Center"
+                        Text=""
+                        />
+                    <Button 
+                        HorizontalAlignment="Center"
+                            x:Name="OkButton"
+                            Background="#ff1c2a"
+                            Content="Ok"
+                            Margin="10,0"
+                            Click="OkButton_Click"/>
+                </StackPanel>
+            </Grid>
+            
+        </StackPanel>
+    </Grid>
+</Page>
