@@ -151,6 +151,15 @@
     <Compile Include="..\VovachkaShared\Game1.cs">
       <Link>Game1.cs</Link>
     </Compile>
+    <Compile Include="..\VovachkaShared\Models\Objects\Icon.cs">
+      <Link>Models\Objects\Icon.cs</Link>
+    </Compile>
+    <Compile Include="..\VovachkaShared\Models\Objects\Item.cs">
+      <Link>Models\Objects\Item.cs</Link>
+    </Compile>
+    <Compile Include="..\VovachkaShared\Models\Objects\ItemLogic.cs">
+      <Link>Models\Objects\ItemLogic.cs</Link>
+    </Compile>
     <Compile Include="..\VovachkaShared\Models\Objects\QuestHero.cs">
       <Link>Models\Objects\QuestHero.cs</Link>
     </Compile>
@@ -159,6 +168,12 @@
     </Compile>
     <Compile Include="..\VovachkaShared\Models\Objects\StaticResources.cs">
       <Link>Models\Objects\StaticResources.cs</Link>
+    </Compile>
+    <Compile Include="..\VovachkaShared\Models\Objects\SumkaItem.cs">
+      <Link>Models\Objects\SumkaItem.cs</Link>
+    </Compile>
+    <Compile Include="..\VovachkaShared\Models\QuestAction.cs">
+      <Link>Models\QuestAction.cs</Link>
     </Compile>
     <Compile Include="..\VovachkaShared\Models\Scenes\BaseScene.cs">
       <Link>Models\Scenes\BaseScene.cs</Link>
@@ -178,6 +193,7 @@
     <Compile Include="App.xaml.cs">
       <DependentUpon>App.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Models\Utils\UserCommunicator.cs" />
     <Compile Include="Settings\LocalSettings.cs" />
     <Compile Include="UserRequestPage.xaml.cs">
       <DependentUpon>UserRequestPage.xaml</DependentUpon>
@@ -266,6 +282,106 @@
       <Link>Content\Textures\hero.xnb</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Textures\Icons\ALOV.xnb">
+      <Link>Content\Textures\Icons\ALOV.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Textures\Icons\ASPER.xnb">
+      <Link>Content\Textures\Icons\ASPER.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Textures\Icons\BATON.xnb">
+      <Link>Content\Textures\Icons\BATON.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Textures\Icons\COCA.xnb">
+      <Link>Content\Textures\Icons\COCA.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Textures\Icons\EXIT.xnb">
+      <Link>Content\Textures\Icons\EXIT.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Textures\Icons\GAD.xnb">
+      <Link>Content\Textures\Icons\GAD.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Textures\Icons\HLEB.xnb">
+      <Link>Content\Textures\Icons\HLEB.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Textures\Icons\KALB.xnb">
+      <Link>Content\Textures\Icons\KALB.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Textures\Icons\KASAL.xnb">
+      <Link>Content\Textures\Icons\KASAL.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Textures\Icons\KLUC.xnb">
+      <Link>Content\Textures\Icons\KLUC.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Textures\Icons\KLUCH.xnb">
+      <Link>Content\Textures\Icons\KLUCH.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Textures\Icons\LIST.xnb">
+      <Link>Content\Textures\Icons\LIST.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Textures\Icons\MALAK.xnb">
+      <Link>Content\Textures\Icons\MALAK.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Textures\Icons\MOLAT.xnb">
+      <Link>Content\Textures\Icons\MOLAT.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Textures\Icons\NAGA.xnb">
+      <Link>Content\Textures\Icons\NAGA.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Textures\Icons\PALK1.xnb">
+      <Link>Content\Textures\Icons\PALK1.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Textures\Icons\PIPE.xnb">
+      <Link>Content\Textures\Icons\PIPE.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Textures\Icons\RUKA.xnb">
+      <Link>Content\Textures\Icons\RUKA.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Textures\Icons\SAMAG.xnb">
+      <Link>Content\Textures\Icons\SAMAG.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Textures\Icons\SON.xnb">
+      <Link>Content\Textures\Icons\SON.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Textures\Icons\SUMK.xnb">
+      <Link>Content\Textures\Icons\SUMK.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Textures\Icons\VITAM.xnb">
+      <Link>Content\Textures\Icons\VITAM.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Textures\Icons\VOKA.xnb">
+      <Link>Content\Textures\Icons\VOKA.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Buttons\toolbar.xnb">
+      <Link>Content\Buttons\toolbar.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Vovachka.Content\VovachkaContent\bin\Windows8\Content\Scenes\Level11\SHAFA.xnb">
+      <Link>Content\Scenes\Level11\SHAFA.xnb</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <None Include="packages.config" />
     <None Include="VovachkaW8_TemporaryKey.pfx" />
   </ItemGroup>
@@ -274,6 +390,11 @@
       <Link>Data\Fonts\BigFont.xml</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="..\VovachkaShared\Data\Items\Items.xml">
+      <Link>Data\Items\Items.xml</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <SubType>Designer</SubType>
+    </Content>
     <Content Include="..\VovachkaShared\Data\Scenes.xml">
       <Link>Data\Scenes.xml</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -281,6 +402,7 @@
     <Content Include="..\VovachkaShared\Data\Scenes\169\Common\NavPanel.xml">
       <Link>Data\Scenes\169\Common\NavPanel.xml</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <SubType>Designer</SubType>
     </Content>
     <Content Include="..\VovachkaShared\Data\Scenes\169\Home.xml">
       <Link>Data\Scenes\169\Home.xml</Link>

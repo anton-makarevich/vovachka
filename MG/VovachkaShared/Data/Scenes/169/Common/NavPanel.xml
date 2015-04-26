@@ -30,6 +30,104 @@
       ClickAble="false"
       IsLocalContent="false"
       />
+
+      <SceneObject
+        Type="Button"
+        Name="SumkaButton"
+        X="60"
+        Y="0"
+        Z="201"
+        Asset="Buttons/toolbar"
+        IsSpriteSheet="true"
+        Action="Sumka"
+        ScaleX="1"
+        ScaleY="1"
+        IsLocalContent="false"
+        />
+      
+      <SceneObject
+        Type="ToggleButton"
+        Name="ContactsButton"
+        X="60"
+        Y="120"
+        Z="201"
+        Tag="ToolButtons"
+        Asset="Buttons/toolbar"
+        IsSpriteSheet="true"
+        TwoSideSwitch="false"
+        Action="Voka"
+        ScaleX="1"
+        ScaleY="1"
+        IsLocalContent="false"
+        >
+        <SceneObject
+         Type="Sprite"
+         X="12"
+         Y="12"
+         Z="14"
+         Asset="Textures/Icons/VOKA"
+         IsInFront="false"
+         ScaleX="1"
+         ScaleY="1"
+        />
+      </SceneObject>
+
+
+      <SceneObject
+        Type="ToggleButton"
+        Name="ContactsButton"
+        X="60"
+        Y="180"
+        Z="201"
+        Tag="ToolButtons"
+        Asset="Buttons/toolbar"
+        IsSpriteSheet="true"
+        TwoSideSwitch="false"
+        Action="Ruka"
+        ScaleX="1"
+        ScaleY="1"
+        IsLocalContent="false"
+        >
+        <SceneObject
+         Type="Sprite"
+         X="12"
+         Y="12"
+         Z="14"
+         Asset="Textures/Icons/RUKA"
+         IsInFront="false"
+         ScaleX="1"
+         ScaleY="1"
+        />
+      </SceneObject>
+
+      <SceneObject
+        Type="ToggleButton"
+        Name="ContactsButton"
+        X="60"
+        Y="240"
+        Z="201"
+        Tag="ToolButtons"
+        Asset="Buttons/toolbar"
+        IsSpriteSheet="true"
+        TwoSideSwitch="false"
+        Action="Naga"
+        ScaleX="1"
+        ScaleY="1"
+        IsLocalContent="false"
+        >
+        <SceneObject
+         Type="Sprite"
+         X="12"
+         Y="12"
+         Z="14"
+         Asset="Textures/Icons/NAGA"
+         IsInFront="false"
+         ScaleX="1"
+         ScaleY="1"
+        />
+      </SceneObject>
+      
+      
     
     </SceneObject>
           

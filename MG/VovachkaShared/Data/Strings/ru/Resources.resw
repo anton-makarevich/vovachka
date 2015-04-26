@@ -117,19 +117,37 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="ItemFloorSee" xml:space="preserve">
+    <value>Падлога</value>
+  </data>
+  <data name="ItemFloorTake" xml:space="preserve">
+    <value>Ленолеум не аддзіраецца</value>
+  </data>
+  <data name="ItemShafaSee" xml:space="preserve">
+    <value>Здаецца, тут была сумка</value>
+  </data>
+  <data name="LabelCloseShafa" xml:space="preserve">
+    <value>Трэба спачатку зачыніць шафу</value>
+  </data>
   <data name="LabelEnterUsername" xml:space="preserve">
-    <value>Привет, Как тебя зовут?</value>
+    <value>Прывітанне, Вовачка! Ты хто такі?</value>
+  </data>
+  <data name="LabelGameName" xml:space="preserve">
+    <value>Вовачка</value>
+  </data>
+  <data name="LabelItemSumkaSee" xml:space="preserve">
+    <value>Сумка</value>
   </data>
   <data name="LabelNew" xml:space="preserve">
-    <value>Сначала</value>
+    <value>Спачатку</value>
   </data>
   <data name="LabelOk" xml:space="preserve">
     <value>Ok</value>
   </data>
   <data name="LabelUsername" xml:space="preserve">
-    <value>твое имя</value>
+    <value>твоё імя</value>
   </data>
   <data name="LabelUsernameValidation" xml:space="preserve">
-    <value>Введи имя!</value>
+    <value>Трэба ўвесьці хоць-што.</value>
   </data>
 </root>

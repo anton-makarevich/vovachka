@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Items>
+  <Item
+    Name="Sumka"
+    Icon="SUMK"
+    Class="Sumka"
+    Scene="Level11"
+    Location="ShafaOpen"
+    Position="152;120"/>
+  <Item
+    Name="List"
+    Icon="LIST"
+    Class="List"
+    Scene="Level11"
+    Location="BG"
+    Position="350;315"/>
+</Items>

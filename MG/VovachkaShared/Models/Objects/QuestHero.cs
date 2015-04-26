@@ -32,7 +32,7 @@ namespace Vovachka.Models.Objects
             _up.FrameAnimation = new FrameAnimation(XElement.Parse(_animation));
             AddChild(_up);
 
-            _down = new GameSprite("Animations/hero/left");
+            _down = new GameSprite("Animations/hero/down");
             _down.FrameAnimation = new FrameAnimation(XElement.Parse(_animation));
             AddChild(_down);
 
@@ -63,7 +63,7 @@ namespace Vovachka.Models.Objects
             set
             {
                 _direction = value;
-                Stop();
+                StopAnimation();
                 _static.CanDraw = false;
                 switch (_direction)
                 {
@@ -99,6 +99,10 @@ namespace Vovachka.Models.Objects
               />";
         #endregion
 
+        #region Events
+        public event Action MoveCompleted;
+        #endregion
+
         #region Properties
         public Vector2 FootPos
         {
@@ -116,6 +120,13 @@ namespace Vovachka.Models.Objects
         #region Methods
         public void Stop()
         {
+            StopAnimation();
+            if (MoveCompleted != null /*&& PathAnimation!=null && PathAnimation.IsPlaying*/)
+                MoveCompleted();
+        }
+
+        void StopAnimation()
+        {
             _left.CanDraw = false;
             _right.CanDraw = false;
             _up.CanDraw = false;
@@ -124,11 +135,18 @@ namespace Vovachka.Models.Objects
             _static.CanDraw = true;
         }
 
-        
-        public void MoveTo(Vector2 moveTo)
+        public void MoveTo(Vector2 moveTo, bool isWalk=true)
         {
-            moveTo = moveTo / (SceneManager.RenderContext.DeviceScale*1.2f);
+            if (isWalk)
+                moveTo = moveTo / (SceneManager.RenderContext.DeviceScale*1.2f);
             var d= (moveTo)-FootPos;
+
+            if (d==Vector2.Zero)
+            {
+                Stop();
+                return;
+            }
+
             if (d.X>0)
             {
                 if (Math.Abs(d.X) > Math.Abs(d.Y))

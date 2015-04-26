@@ -40,6 +40,11 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Game1.cs" />
+    <Compile Include="Models\Objects\Icon.cs" />
+    <Compile Include="Models\Objects\Item.cs" />
+    <Compile Include="Models\Objects\ItemLogic.cs" />
+    <Compile Include="Models\Objects\SumkaItem.cs" />
+    <Compile Include="Models\QuestAction.cs" />
     <Compile Include="Models\Objects\QuestHero.cs" />
     <Compile Include="Models\Objects\SharedObjects.cs" />
     <Compile Include="Models\Objects\StaticResources.cs" />
@@ -56,6 +61,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Data\Fonts\BigFont.xml" />
+    <Content Include="Data\Items\Items.xml" />
     <Content Include="Data\Scenes.xml" />
     <Content Include="Data\Scenes\169\Common\NavPanel.xml" />
     <Content Include="Data\Scenes\169\Home.xml" />

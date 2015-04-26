@@ -38,7 +38,7 @@ namespace Vovachka.Scenes
             _waitFadeOut.Scale(SceneManager.RenderContext.ViewSize);
             _waitContainer.AddChild(_waitFadeOut);
 
-            _waitPanel = new BGPanel("Textures/Panel/corner", "Textures/Panel/main", "Textures/Panel/side", "Textures/Panel/top", 280, 280);
+            _waitPanel = new BGPanel("EmptyPixel", "EmptyPixel", "EmptyPixel", "EmptyPixel", 280, 280);
             _waitPanel.Color = Color.WhiteSmoke;
             _waitContainer.AddChild(_waitPanel);
 
@@ -46,8 +46,8 @@ namespace Vovachka.Scenes
             _waitIndicator.FrameAnimation = new FrameAnimation(XElement.Parse(@"<Animation
               Type=""FrameAnimation""
               FrameInterval=""105""
-              Frames=""8""
-              FramesOrder=""0,1,2,3,4,5,6,7""
+              Frames=""12""
+              FramesOrder=""0,1,2,3,4,5,6,7,8,9,10,11""
               IsLooping=""true""
               FramesInRow=""2""
               AutoPlay=""true""

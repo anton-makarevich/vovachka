@@ -13,6 +13,7 @@ using Sanet.XNAEngine.Sounds;
 using Sanet.XNAEngine.Animations;
 using System.Xml.Linq;
 using Vovachka.Scenes;
+using Vovachka.Models.Objects;
 
 namespace Vovachka
 {
@@ -111,7 +112,7 @@ namespace Vovachka
 
             }
             SceneLoader.LoadScenes(_aspectRatioMod);
-
+            SharedObjects.LoadItems();
             SceneManager.SetActiveScene("Home", SceneTranslationModes.None);
 
             
@@ -150,7 +151,7 @@ namespace Vovachka
 
                         
             Sanet.XNAEngine.Extensions.LoadContent(Content);
-            
+            SharedObjects.Load(Content);
         }
 
         /// <summary>

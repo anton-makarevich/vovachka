@@ -37,6 +37,49 @@
       ClickAble="true"
       IsLocalContent="false"
       />
+
+    <SceneObject
+      Type="Sprite"
+      Asset="EmptyPixel"
+      Name="Shafa"
+      X="260"
+      Y="106"
+      Z="1"
+      ScaleX="140"
+      ScaleY="145"
+      IsInFront="false"
+      ClickAble="true"
+      IsLocalContent="false"
+      />
+
+      <SceneObject
+      Type="Sprite"
+      Asset="SHAFA"
+      Name="ShafaOpen"
+      X="184"
+      Y="105"
+      Z="1"
+      ScaleX="1"
+      ScaleY="1"
+      IsInFront="false"
+      IsVisible="false"
+      ClickAble="true"
+      IsLocalContent="true"
+      >
+        <SceneObject
+          Type="Sprite"
+          Asset="EmptyPixel"
+          Name="ShafaDoor1"
+          X="0"
+          Y="0"
+          Z="1"
+          ScaleX="70"
+          ScaleY="149"
+          IsInFront="false"
+          ClickAble="true"
+          IsLocalContent="false"
+          />
+      </SceneObject>
       
     </SceneObject>
     
