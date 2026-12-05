@@ -1,0 +1,59 @@
+# AGENTS.md
+
+Guidance for AI coding agents working in this repository.
+
+## What this repository is
+
+Vovachka is a ground-up .NET 11 rebuild of a 1998 VB6 point-and-click adventure. The target is a reusable point-and-click engine, a game-specific layer, a Sanet.MVVM presentation layer, a Gum UI layer, and thin MonoGame/Avalonia hosts.
+
+Read `README.md` first. Its architecture section is normative.
+
+## Current state
+
+- `src/` is intentionally empty. Projects will be scaffolded in later sessions.
+- `references/` contains the old VB6 game and the 2015 XNA/MonoGame prototype. Treat it as read-only.
+- The solution and mise tasks exist but currently build nothing. The `run` tasks will report a missing project until the hosts are scaffolded.
+
+## Hard rules
+
+1. Dependencies point inward only: `Hosts -> UI -> Presentation -> Game -> Engine`. Never add a reference in the other direction.
+2. `Sanet.PointAndClick` must not know about Vovachka, MonoGame, Gum, Avalonia, or MVVM.
+3. `Vovachka.Game` must not reference UI, Gum, MonoGame, or Avalonia.
+4. `Vovachka.Presentation` uses `Sanet.MVVM.Core`. Do not add Avalonia-specific packages there.
+5. `Vovachka.UI` (Gum) contains layout and bindings only. No game rules, no direct engine mutation.
+6. Hosts are composition roots and platform adapters only. No business logic.
+7. Never modify, build, or add projects from `references/` to the solution. Extract content into new locations instead.
+8. Do not add a project without updating `Vovachka.slnx`, the architecture description in `README.md` if the layout changes, and the architecture tests once they exist.
+9. Keep changes focused. Do not reformat or refactor unrelated files.
+10. Do not commit build outputs, local IDE state, or secrets. Do not commit unless the user asks.
+
+## Conventions
+
+- C# / .NET 11; nullable reference types and implicit usings are enabled centrally.
+- One public type per file, named after the type.
+- Keep comments rare; use XML documentation for public contracts.
+- Inject collaborators and wire the object graph in the host/composition root.
+- Tests use xUnit + Shouldly + NSubstitute.
+- Test engine, game, and presentation logic. Keep hosts thin; do not put testable logic there.
+- Consult the Sanet.MVVM source and docs at `../Sanet.Mvvm` before adding view models or navigation.
+
+## Commands
+
+| Task | Command |
+| --- | --- |
+| Install pinned tools | `mise install` |
+| List tasks | `mise tasks` |
+| Restore | `mise run restore` |
+| Build | `mise run build` |
+| Test | `mise run test` |
+| Format | `mise run format` |
+| Run MonoGame host | `mise run run` |
+| Run Avalonia host | `mise run run-avalonia` |
+
+Until projects are scaffolded, build/test/format exercise an empty solution and the run tasks report a missing project. The .NET SDK is pinned in `global.json`, not in `mise.toml`.
+
+## Working with the legacy references
+
+- `references/Old` is the 1998 VB6 project: forms, modules, images, audio, and data. Use it to understand behaviour and recover content.
+- `references/MG` is the 2015 XNA/MonoGame attempt: a small playable slice, scene XML, and content. It may be useful for assets and data, but not as an architectural template.
+- When extracting content, copy it into a new location and keep the legacy files untouched. Do not port old code mechanically.

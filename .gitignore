@@ -1,3 +1,61 @@
 # Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+publish/
+dist/
+*.nupkg
+
+# Compiled MonoGame content
+*.xnb
+
+# Visual Studio / MonoGame intermediate artifacts
+*.cachefile
+UpgradeLog*.htm*
+
+# Test and coverage output
+[Tt]est[Rr]esult*/
+coverage*.xml
+coveragereport/
+BenchmarkDotNet.Artifacts/
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+*.sln.iml
+
+# NuGet
+*.nuget.props
+*.nuget.targets
+packages/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*.old
+*.cache
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local tool and agent state
+.serena/memories/
+.scratch/
+.opencode/
+.qwen/
+.ai/
+.agents/skills/
+.claude/skills/
+skills-lock.json
+
+# Project-specific legacy output
 /gfx/
-**/packages/

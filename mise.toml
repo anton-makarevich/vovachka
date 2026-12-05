@@ -1,0 +1,26 @@
+# The .NET SDK is pinned in global.json. Add a [tools] section here when the
+# project needs repo-managed CLI tools, following the MakaMek setup.
+
+[tasks.restore]
+description = "Restore NuGet packages for the solution"
+run = "dotnet restore Vovachka.slnx"
+
+[tasks.build]
+description = "Build the solution"
+run = "dotnet build Vovachka.slnx"
+
+[tasks.test]
+description = "Run all tests"
+run = "dotnet test Vovachka.slnx"
+
+[tasks.format]
+description = "Format the solution"
+run = "dotnet format Vovachka.slnx"
+
+[tasks.run]
+description = "Run the primary MonoGame host (once scaffolded)"
+run = "dotnet run --project src/Vovachka.Hosts.MonoGame/Vovachka.Hosts.MonoGame.csproj"
+
+[tasks.run-avalonia]
+description = "Run the optional Avalonia host (once scaffolded)"
+run = "dotnet run --project src/Vovachka.Hosts.Avalonia/Vovachka.Hosts.Avalonia.csproj"

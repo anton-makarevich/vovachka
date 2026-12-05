@@ -1,0 +1,143 @@
+# Vovachka (Вовачка)
+
+A ground-up rebuild of my first game — a story-driven point-and-click adventure written in Visual Basic 6 in 1998 — on a modern, reusable architecture.
+
+The original game and the 2015 XNA/MonoGame rewrite attempt are preserved under [`references/`](references/). They are reference material only: the rebuild does not share code with them.
+
+## Goals
+
+- Rebuild Vovachka as a modern cross-platform game on **.NET 11**.
+- Use **MonoGame** as the primary game runtime.
+- Build the UI with **Gum** (`https://github.com/vchelaru/Gum`), MonoGame backend first.
+- Extract a reusable **point-and-click engine** so other games can use the same foundation.
+- Keep dependencies strictly one-directional and testable.
+
+## Why a rewrite
+
+The 1998 version is a VB6 project written before I knew anything about software architecture. It works, but its forms, globals, and hard-coded quest logic are not a sensible base for a modern game.
+
+The 2015 version was an early XNA/MonoGame experiment. It is useful mainly as a source of recovered content and as a record of how the game was meant to play; its architecture is not a model for the rebuild.
+
+This repository starts clean: no compatibility constraints and no legacy project files in the build. The old work stays available for behaviour, art, audio, text, and data recovery.
+
+## Target architecture
+
+Five layers. Source-code dependencies point downward and never back up.
+
+```text
+L5  Hosts / renderer adapters    MonoGame (primary), Avalonia (optional), Uno (research)
+          |
+          v
+L4  UI                           Gum screens, components, styles, bindings
+          |
+          v
+L3  Presentation                 ViewModels, commands, UI state (Sanet.MVVM)
+          |
+          v
+L2  Vovachka game                Story, scenes, puzzles, content, game-specific rules
+          |
+          v
+L1  Point-and-click engine       Reusable engine primitives (no Vovachka knowledge)
+```
+
+| Layer | Working project(s) | Responsibility | May reference |
+| --- | --- | --- | --- |
+| 5. Hosts | `Vovachka.Hosts.MonoGame`, `Vovachka.Hosts.Avalonia` | Bootstrap, platform services, input/audio, Gum renderer, DI composition root | L4 and below |
+| 4. UI | `Vovachka.UI` | Gum layouts/screens and bindings to view models | L3 |
+| 3. Presentation | `Vovachka.Presentation` | View models, commands, UI state; `Sanet.MVVM.Core` | L2, L1 |
+| 2. Game | `Vovachka.Game` | Concrete scenes, characters, items, dialogues, puzzles, rules | L1 |
+| 1. Engine | `Sanet.PointAndClick` | Reusable scene/hotspot/verb/inventory/dialogue/save systems | None |
+
+Rules that keep the boundaries honest:
+
+- A layer may reference only layers below it. Prefer referencing only the immediate lower layer; hosts are the exception because they compose the application.
+- The engine must not know about Vovachka, MonoGame, Gum, Avalonia, or MVVM.
+- The game layer must not contain rendering or UI dependencies.
+- View models must not reference Gum, MonoGame, or Avalonia. Use `Sanet.MVVM.Core`, not the Avalonia-specific Sanet.MVVM packages, in `Vovachka.Presentation`.
+- Gum UI contains no game rules and never mutates engine state directly; it calls commands exposed by view models.
+- Hosts contain no business logic.
+
+These boundaries are intended to be enforced by an architecture test project once the first projects exist.
+
+## Planned repository layout
+
+```text
+Vovachka/
+├── references/
+│   ├── Old/                       # 1998 VB6 original (read-only)
+│   └── MG/                        # 2015 XNA/MonoGame prototype (read-only)
+├── src/                           # intentionally empty until scaffolding starts
+│   ├── Sanet.PointAndClick/       # L1 reusable engine
+│   ├── Vovachka.Game/             # L2 game-specific layer
+│   ├── Vovachka.Localization/     # game strings + Sanet.Localization wrapper
+│   ├── Vovachka.Presentation/     # L3 Sanet.MVVM view models
+│   ├── Vovachka.UI/               # L4 Gum UI
+│   ├── Vovachka.MonoGame/         # L5 primary host
+│   └── Vovachka.Avalonia/         # L5 optional host
+├── tests/                         # unit and architecture tests
+├── docs/                          # design notes as the rebuild takes shape
+├── Vovachka.slnx
+├── mise.toml                      # Tool versions and root scripts/tasks
+└── global.json                    # .NET SDK pin
+```
+
+Project names are working names and may be refined before code lands. `src/` is deliberately empty for now.
+
+## Technology choices
+
+- **.NET 11** — pinned through `global.json`.
+- **MonoGame** — primary game runtime; desktop first, other targets later.
+- **Gum** — all game UI. The MonoGame backend is the reference implementation. Gum's Avalonia integration is less mature, so the Avalonia host is a secondary goal that will be attempted only after the UI boundary is proven to be renderer-agnostic.
+- **Sanet.MVVM** — presentation framework ([upstream](https://github.com/anton-makarevich/Sanet.MVVM); local sibling checkout used during development: `../Sanet.Mvvm`). Presentation logic stays platform-neutral.
+- **Sanet.Localization** — culture-invariant localization engine ([upstream](https://github.com/anton-makarevich/Sanet.Localization); local sibling checkout used during development: `../Sanet.Localization`), wrapped by a thin `Vovachka.Localization` project.
+- **xUnit + Shouldly + NSubstitute** — unit tests.
+- **mise** — root of project scripts and task definitions, and the place for pinned CLI tooling.
+
+Uno is a long-term research option, not a current target. Nothing in the architecture should prevent it, but it will not be planned until the MonoGame and Avalonia hosts are stable.
+
+## Localization
+
+Localization follows the same approach as MakaMek: the platform-neutral **Sanet.Localization** engine plus a thin game-specific wrapper.
+
+- `Vovachka.Localization` owns the game's `.resx` resources and a resource anchor (the embedded resource base name), mirroring MakaMek's `LocalizationResourcesAnchor` pattern.
+- The host/composition root registers it with `services.AddLocalization(new EmbeddedResourcesProvider(typeof(LocalizationResourcesAnchor).Assembly, LocalizationResourcesAnchor.ResourceBaseName))`.
+- Presentation and UI consume an injected `ILocalizationService.GetString(key)` and re-resolve text when `LanguageChanged` fires.
+- Resources stay culture-invariant and keyed by stable keys: no `CultureInfo` or `IStringLocalizer` dependency. Default-language resources are embedded as `{base}.resources`; additional languages as `{base}-{code}.resources`.
+
+`Vovachka.Localization` is a leaf support project: it references only `Sanet.Localization`, and the game, presentation, and UI layers may reference it. It must not reference them back.
+
+## Recovered legacy material
+
+`references/Old` contains VB6 forms, modules, image/audio assets, and data. `references/MG` contains the 2015 XNA/MonoGame solution, scene XML, and content. Both are kept for behaviour and asset recovery.
+
+Do not add them to the solution, build them, or refactor them. Extract what is useful into new locations.
+
+`MG` may be dropped later if its recovered content is no longer useful. For now it stays as a reference.
+
+## Development setup
+
+1. Install the .NET 11 SDK (the exact version is pinned in `global.json`).
+2. Install [mise](https://mise.jdx.dev/).
+3. Run `mise install` to install repo-managed tools (none yet) and `mise tasks` to see available commands.
+
+```bash
+mise run build
+mise run test
+mise run format
+mise run run
+```
+
+The tasks are defined now, but they will produce an empty build until `src/` is scaffolded in a later session.
+
+## Rebuild roadmap
+
+1. Scaffold the solution, project boundaries, and architecture tests.
+2. Recover the original art, audio, scene data, and text into a modern content format.
+3. Prototype the reusable engine: scenes, hotspots, verbs, inventory, conditions, save/load.
+4. Build one playable room in the Vovachka game layer.
+5. Connect view models, Gum UI, and the MonoGame host.
+6. Evaluate the Avalonia host; revisit Uno only if there is a concrete need.
+
+## Name
+
+"Vovachka" (Вовачка) is the original title. The 2015 prototype already included English, Russian, and Belarusian text; the rebuild will keep localization as a first-class concern.
