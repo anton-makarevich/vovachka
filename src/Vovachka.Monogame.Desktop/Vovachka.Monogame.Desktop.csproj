@@ -4,7 +4,7 @@
     <TargetFramework>net11.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
-    <Description>Primary MonoGame host and composition root.</Description>
+    <Description>MonoGame desktop executable head and composition root.</Description>
   </PropertyGroup>
 
   <ItemGroup>

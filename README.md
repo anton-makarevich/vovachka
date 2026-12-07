@@ -25,7 +25,7 @@ This repository starts clean: no compatibility constraints and no legacy project
 Five layers. Source-code dependencies point downward and never back up.
 
 ```text
-L5  Hosts / renderer adapters    MonoGame (primary), Avalonia (optional), Uno (research)
+L5  Platform heads (hosts)        MonoGame (primary), Avalonia (optional), Uno (research)
           |
           v
 L4  UI                           Gum screens, components, styles, bindings
@@ -42,7 +42,7 @@ L1  Point-and-click engine       Reusable engine primitives (no Vovachka knowled
 
 | Layer | Working project(s) | Responsibility | May reference |
 | --- | --- | --- | --- |
-| 5. Hosts | `Vovachka.Hosts.MonoGame`, `Vovachka.Hosts.Avalonia` | Bootstrap, platform services, input/audio, Gum renderer, DI composition root | L4 and below |
+| 5. Platform heads (hosts) | `Vovachka.Monogame.Desktop`, `Vovachka.Avalonia.Desktop` | Bootstrap, platform services, input/audio, Gum renderer, DI composition root | L4 and below |
 | 4. UI | `Vovachka.UI` | Gum layouts/screens and bindings to view models | L3 |
 | 3. Presentation | `Vovachka.Presentation` | View models, commands, UI state; `Sanet.MVVM.Core` | L2, L1 |
 | 2. Game | `Vovachka.Game` | Concrete scenes, characters, items, dialogues, puzzles, rules | L1 |
@@ -56,6 +56,7 @@ Rules that keep the boundaries honest:
 - View models must not reference Gum, MonoGame, or Avalonia. Use `Sanet.MVVM.Core`, not the Avalonia-specific Sanet.MVVM packages, in `Vovachka.Presentation`.
 - Gum UI contains no game rules and never mutates engine state directly; it calls commands exposed by view models.
 - Hosts contain no business logic.
+- MonoGame and Avalonia are cross-platform renderers, not platforms. Every executable head targets one platform and is named `Vovachka.<Renderer>.<Platform>` (for example `Vovachka.Monogame.Desktop`, `Vovachka.Monogame.Android`, `Vovachka.Avalonia.Browser`). Desktop heads exist today; other platforms get their own executable when targeted.
 
 These boundaries are intended to be enforced by an architecture test project; that project does not exist yet.
 
@@ -82,8 +83,8 @@ Vovachka/
 │   ├── Vovachka.Localization/     # game strings + Sanet.Localization wrapper
 │   ├── Vovachka.Presentation/     # L3 Sanet.MVVM view models
 │   ├── Vovachka.UI/               # L4 Gum UI
-│   ├── Vovachka.Hosts.MonoGame/   # L5 primary host
-│   └── Vovachka.Hosts.Avalonia/   # L5 optional host
+│   ├── Vovachka.Monogame.Desktop/ # L5 MonoGame desktop executable
+│   └── Vovachka.Avalonia.Desktop/ # L5 Avalonia desktop executable
 ├── tests/                         # one test project per testable src project
 ├── docs/                          # design notes as the rebuild takes shape
 ├── Vovachka.slnx
@@ -138,7 +139,7 @@ mise run format
 mise run run
 ```
 
-The solution builds all scaffolded projects. The two host executables start and exit immediately until their bootstrap and content are wired in a later session. See [project layout](docs/development/project-layout.md) for per-project commands.
+The solution builds all scaffolded projects. See [project layout](docs/development/project-layout.md) for per-project commands.
 
 ## Rebuild roadmap
 

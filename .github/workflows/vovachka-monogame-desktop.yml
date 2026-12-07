@@ -1,4 +1,4 @@
-name: Vovachka Hosts
+name: Vovachka MonoGame Desktop
 
 permissions:
   contents: read
@@ -6,8 +6,7 @@ permissions:
 on:
   pull_request:
     paths:
-      - 'src/Vovachka.Hosts.MonoGame/**'
-      - 'src/Vovachka.Hosts.Avalonia/**'
+      - 'src/Vovachka.Monogame.Desktop/**'
       - 'src/Vovachka.UI/**'
       - 'src/Vovachka.Presentation/**'
       - 'src/Vovachka.Game/**'
@@ -15,7 +14,7 @@ on:
       - 'src/Sanet.Quest/**'
       - 'Directory.Build.props'
       - 'global.json'
-      - '.github/workflows/hosts.yml'
+      - '.github/workflows/vovachka-monogame-desktop.yml'
   push:
     branches:
       - main
@@ -37,8 +36,5 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: Build MonoGame host
-        run: dotnet build src/Vovachka.Hosts.MonoGame/Vovachka.Hosts.MonoGame.csproj --configuration Release
-
-      - name: Build Avalonia host
-        run: dotnet build src/Vovachka.Hosts.Avalonia/Vovachka.Hosts.Avalonia.csproj --configuration Release
+      - name: Build MonoGame desktop executable
+        run: dotnet build src/Vovachka.Monogame.Desktop/Vovachka.Monogame.Desktop.csproj --configuration Release

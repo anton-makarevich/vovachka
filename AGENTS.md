@@ -12,7 +12,7 @@ Read `README.md` first. Its architecture section is normative.
 
 - `src/` contains the scaffolded, empty layer projects; `tests/` contains one test project per testable project. See [project layout](docs/development/project-layout.md).
 - `references/` contains the old VB6 game and the 2015 XNA/MonoGame prototype. Treat it as read-only.
-- `mise run build` and `mise run test` cover the whole solution. The host executables start and exit immediately until they are wired in a later session.
+- `mise run build` and `mise run test` cover the whole solution.
 
 ## Hard rules
 
@@ -33,6 +33,7 @@ Read `README.md` first. Its architecture section is normative.
 - One public type per file, named after the type.
 - Keep comments rare; use XML documentation for public contracts.
 - Inject collaborators and wire the object graph in the host/composition root.
+- Executable heads target one platform and are named `Vovachka.<Renderer>.<Platform>` (`Vovachka.Monogame.Desktop`, `Vovachka.Avalonia.Desktop`).
 - Tests use xUnit.net v3 + Shouldly + NSubstitute. The stack and conventions are enforced in [`tests/AGENTS.md`](tests/AGENTS.md) and `tests/Directory.Build.props`; do not add other frameworks.
 - Test engine, game, and presentation logic. Keep hosts thin; do not put testable logic there.
 - Consult the Sanet.MVVM source and docs at `../Sanet.Mvvm` before adding view models or navigation.

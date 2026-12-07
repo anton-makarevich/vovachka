@@ -18,9 +18,9 @@ description = "Format the solution"
 run = "dotnet format Vovachka.slnx"
 
 [tasks.run]
-description = "Run the primary MonoGame host (once scaffolded)"
-run = "dotnet run --project src/Vovachka.Hosts.MonoGame/Vovachka.Hosts.MonoGame.csproj"
+description = "Run the MonoGame desktop executable (once scaffolded)"
+run = "dotnet run --project src/Vovachka.Monogame.Desktop/Vovachka.Monogame.Desktop.csproj"
 
 [tasks.run-avalonia]
-description = "Run the optional Avalonia host (once scaffolded)"
-run = "dotnet run --project src/Vovachka.Hosts.Avalonia/Vovachka.Hosts.Avalonia.csproj"
+description = "Run the Avalonia desktop executable (once scaffolded)"
+run = "dotnet run --project src/Vovachka.Avalonia.Desktop/Vovachka.Avalonia.Desktop.csproj"

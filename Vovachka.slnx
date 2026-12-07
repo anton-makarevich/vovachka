@@ -5,8 +5,8 @@
     <Project Path="src/Vovachka.Localization/Vovachka.Localization.csproj" />
     <Project Path="src/Vovachka.Presentation/Vovachka.Presentation.csproj" />
     <Project Path="src/Vovachka.UI/Vovachka.UI.csproj" />
-    <Project Path="src/Vovachka.Hosts.MonoGame/Vovachka.Hosts.MonoGame.csproj" />
-    <Project Path="src/Vovachka.Hosts.Avalonia/Vovachka.Hosts.Avalonia.csproj" />
+    <Project Path="src/Vovachka.Monogame.Desktop/Vovachka.Monogame.Desktop.csproj" />
+    <Project Path="src/Vovachka.Avalonia.Desktop/Vovachka.Avalonia.Desktop.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Sanet.Quest.Tests/Sanet.Quest.Tests.csproj" />
