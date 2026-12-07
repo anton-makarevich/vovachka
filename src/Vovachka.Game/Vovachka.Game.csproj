@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Sanet.Vovachka.Game</RootNamespace>
     <Description>Vovachka story, scenes, puzzles, content, and game-specific rules.</Description>
   </PropertyGroup>
 

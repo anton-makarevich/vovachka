@@ -1,4 +1,4 @@
-namespace Vovachka.Avalonia.Desktop;
+namespace Sanet.Vovachka.Avalonia.Desktop;
 
 /// <summary>
 /// Composition root for the Avalonia desktop executable. Wired in a later session.

@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net11.0-ios</TargetFramework>
+    <RootNamespace>Sanet.Vovachka.Monogame.iOS</RootNamespace>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <Description>MonoGame iOS executable head.</Description>

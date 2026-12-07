@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Sanet.Vovachka.Localization</RootNamespace>
     <Description>Vovachka game strings and the Sanet.Localization wrapper.</Description>
   </PropertyGroup>
 

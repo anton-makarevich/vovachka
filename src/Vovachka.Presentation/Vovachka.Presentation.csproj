@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Sanet.Vovachka.Presentation</RootNamespace>
     <Description>Platform-neutral view models, commands, and UI state.</Description>
   </PropertyGroup>
 

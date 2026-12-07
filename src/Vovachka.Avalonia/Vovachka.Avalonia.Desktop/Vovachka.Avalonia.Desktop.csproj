@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Sanet.Vovachka.Avalonia.Desktop</RootNamespace>
     <OutputType>WinExe</OutputType>
     <IsPackable>false</IsPackable>
     <Description>Avalonia desktop executable head.</Description>

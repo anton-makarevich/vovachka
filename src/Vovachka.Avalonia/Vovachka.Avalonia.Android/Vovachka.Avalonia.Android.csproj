@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net11.0-android</TargetFramework>
+    <RootNamespace>Sanet.Vovachka.Avalonia.Android</RootNamespace>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <Description>Avalonia Android executable head.</Description>

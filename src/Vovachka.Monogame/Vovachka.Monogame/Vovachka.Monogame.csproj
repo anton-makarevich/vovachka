@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Sanet.Vovachka.Monogame</RootNamespace>
     <IsPackable>false</IsPackable>
     <Description>Shared MonoGame renderer, game bootstrap, and host adapters.</Description>
   </PropertyGroup>
