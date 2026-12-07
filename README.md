@@ -46,7 +46,7 @@ L1  Point-and-click engine       Reusable engine primitives (no Vovachka knowled
 | 4. UI | `Vovachka.UI` | Gum layouts/screens and bindings to view models | L3 |
 | 3. Presentation | `Vovachka.Presentation` | View models, commands, UI state; `Sanet.MVVM.Core` | L2, L1 |
 | 2. Game | `Vovachka.Game` | Concrete scenes, characters, items, dialogues, puzzles, rules | L1 |
-| 1. Engine | `Sanet.PointAndClick` | Reusable scene/hotspot/verb/inventory/dialogue/save systems | None |
+| 1. Engine | `Sanet.Quest` | Reusable scene/hotspot/verb/inventory/dialogue/save systems | None |
 
 Rules that keep the boundaries honest:
 
@@ -59,6 +59,14 @@ Rules that keep the boundaries honest:
 
 These boundaries are intended to be enforced by an architecture test project once the first projects exist.
 
+## Documentation
+
+- [Documentation index](docs/INDEX.md)
+- [Legacy VB6 game analysis](docs/architecture/legacy-vb6-analysis.md)
+- [Sanet.Quest engine design](docs/architecture/sanet-quest-engine-design.md)
+- [Vovachka game content model](docs/architecture/vovachka-game-content-model.md)
+- [Engine / game responsibility split](docs/architecture/engine-game-responsibility-split.md)
+
 ## Planned repository layout
 
 ```text
@@ -67,7 +75,7 @@ Vovachka/
 │   ├── Old/                       # 1998 VB6 original (read-only)
 │   └── MG/                        # 2015 XNA/MonoGame prototype (read-only)
 ├── src/                           # intentionally empty until scaffolding starts
-│   ├── Sanet.PointAndClick/       # L1 reusable engine
+│   ├── Sanet.Quest/               # L1 reusable engine
 │   ├── Vovachka.Game/             # L2 game-specific layer
 │   ├── Vovachka.Localization/     # game strings + Sanet.Localization wrapper
 │   ├── Vovachka.Presentation/     # L3 Sanet.MVVM view models

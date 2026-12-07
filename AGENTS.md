@@ -17,7 +17,7 @@ Read `README.md` first. Its architecture section is normative.
 ## Hard rules
 
 1. Dependencies point inward only: `Hosts -> UI -> Presentation -> Game -> Engine`. Never add a reference in the other direction.
-2. `Sanet.PointAndClick` must not know about Vovachka, MonoGame, Gum, Avalonia, or MVVM.
+2. `Sanet.Quest` must not know about Vovachka, MonoGame, Gum, Avalonia, or MVVM.
 3. `Vovachka.Game` must not reference UI, Gum, MonoGame, or Avalonia.
 4. `Vovachka.Presentation` uses `Sanet.MVVM.Core`. Do not add Avalonia-specific packages there.
 5. `Vovachka.UI` (Gum) contains layout and bindings only. No game rules, no direct engine mutation.
