@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Sanet.Quest\Sanet.Quest.csproj" />
+  </ItemGroup>
+
+</Project>

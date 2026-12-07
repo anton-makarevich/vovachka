@@ -1,0 +1,43 @@
+name: Vovachka Presentation Library
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    paths:
+      - 'src/Vovachka.Presentation/**'
+      - 'src/Vovachka.Game/**'
+      - 'src/Vovachka.Localization/**'
+      - 'src/Sanet.Quest/**'
+      - 'tests/Vovachka.Presentation.Tests/**'
+      - 'Directory.Build.props'
+      - 'tests/Directory.Build.props'
+      - 'global.json'
+      - '.github/workflows/vovachka-presentation.yml'
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Build presentation library
+        run: dotnet build src/Vovachka.Presentation/Vovachka.Presentation.csproj --configuration Release
+
+      - name: Run presentation tests
+        run: dotnet test tests/Vovachka.Presentation.Tests/Vovachka.Presentation.Tests.csproj --configuration Release

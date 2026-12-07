@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Description>Vovachka game strings and the Sanet.Localization wrapper.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Sanet.Localization" Version="0.3.0" />
+  </ItemGroup>
+
+</Project>

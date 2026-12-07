@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <Description>Optional Avalonia host and composition root.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sanet.Quest\Sanet.Quest.csproj" />
+    <ProjectReference Include="..\Vovachka.Game\Vovachka.Game.csproj" />
+    <ProjectReference Include="..\Vovachka.Localization\Vovachka.Localization.csproj" />
+    <ProjectReference Include="..\Vovachka.Presentation\Vovachka.Presentation.csproj" />
+    <ProjectReference Include="..\Vovachka.UI\Vovachka.UI.csproj" />
+  </ItemGroup>
+
+</Project>

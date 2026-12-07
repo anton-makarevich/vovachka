@@ -57,7 +57,7 @@ Rules that keep the boundaries honest:
 - Gum UI contains no game rules and never mutates engine state directly; it calls commands exposed by view models.
 - Hosts contain no business logic.
 
-These boundaries are intended to be enforced by an architecture test project once the first projects exist.
+These boundaries are intended to be enforced by an architecture test project; that project does not exist yet.
 
 ## Documentation
 
@@ -66,30 +66,32 @@ These boundaries are intended to be enforced by an architecture test project onc
 - [Sanet.Quest engine design](docs/architecture/sanet-quest-engine-design.md)
 - [Vovachka game content model](docs/architecture/vovachka-game-content-model.md)
 - [Engine / game responsibility split](docs/architecture/engine-game-responsibility-split.md)
+- [Project layout and CI](docs/development/project-layout.md)
 
-## Planned repository layout
+## Repository layout
 
 ```text
 Vovachka/
+├── .github/workflows/             # per-library build + test workflows
 ├── references/
 │   ├── Old/                       # 1998 VB6 original (read-only)
 │   └── MG/                        # 2015 XNA/MonoGame prototype (read-only)
-├── src/                           # intentionally empty until scaffolding starts
+├── src/
 │   ├── Sanet.Quest/               # L1 reusable engine
 │   ├── Vovachka.Game/             # L2 game-specific layer
 │   ├── Vovachka.Localization/     # game strings + Sanet.Localization wrapper
 │   ├── Vovachka.Presentation/     # L3 Sanet.MVVM view models
 │   ├── Vovachka.UI/               # L4 Gum UI
-│   ├── Vovachka.MonoGame/         # L5 primary host
-│   └── Vovachka.Avalonia/         # L5 optional host
-├── tests/                         # unit and architecture tests
+│   ├── Vovachka.Hosts.MonoGame/   # L5 primary host
+│   └── Vovachka.Hosts.Avalonia/   # L5 optional host
+├── tests/                         # one test project per testable src project
 ├── docs/                          # design notes as the rebuild takes shape
 ├── Vovachka.slnx
 ├── mise.toml                      # Tool versions and root scripts/tasks
 └── global.json                    # .NET SDK pin
 ```
 
-Project names are working names and may be refined before code lands. `src/` is deliberately empty for now.
+The projects are scaffolded but empty: they establish the dependency graph, the test harness, and CI. Architecture tests are the remaining part of the scaffolding step. See [project layout](docs/development/project-layout.md) for references, packages, and conventions.
 
 ## Technology choices
 
@@ -98,7 +100,8 @@ Project names are working names and may be refined before code lands. `src/` is 
 - **Gum** — all game UI. The MonoGame backend is the reference implementation. Gum's Avalonia integration is less mature, so the Avalonia host is a secondary goal that will be attempted only after the UI boundary is proven to be renderer-agnostic.
 - **Sanet.MVVM** — presentation framework ([upstream](https://github.com/anton-makarevich/Sanet.MVVM); local sibling checkout used during development: `../Sanet.Mvvm`). Presentation logic stays platform-neutral.
 - **Sanet.Localization** — culture-invariant localization engine ([upstream](https://github.com/anton-makarevich/Sanet.Localization); local sibling checkout used during development: `../Sanet.Localization`), wrapped by a thin `Vovachka.Localization` project.
-- **xUnit + Shouldly + NSubstitute** — unit tests.
+- **xUnit.net v3 + Shouldly + NSubstitute** — unit tests; conventions are enforced in [`tests/AGENTS.md`](tests/AGENTS.md).
+- **GitHub Actions** — one build + test workflow per library, following the MakaMek CI conventions.
 - **mise** — root of project scripts and task definitions, and the place for pinned CLI tooling.
 
 Uno is a long-term research option, not a current target. Nothing in the architecture should prevent it, but it will not be planned until the MonoGame and Avalonia hosts are stable.
@@ -135,11 +138,11 @@ mise run format
 mise run run
 ```
 
-The tasks are defined now, but they will produce an empty build until `src/` is scaffolded in a later session.
+The solution builds all scaffolded projects. The two host executables start and exit immediately until their bootstrap and content are wired in a later session. See [project layout](docs/development/project-layout.md) for per-project commands.
 
 ## Rebuild roadmap
 
-1. Scaffold the solution, project boundaries, and architecture tests.
+1. Scaffold the solution, project boundaries, and architecture tests. Projects, test harness, and CI are in place; architecture tests remain.
 2. Recover the original art, audio, scene data, and text into a modern content format.
 3. Prototype the reusable engine: scenes, hotspots, verbs, inventory, conditions, save/load.
 4. Build one playable room in the Vovachka game layer.

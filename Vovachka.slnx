@@ -1,3 +1,18 @@
 <Solution>
-  <!-- Projects will be added as the rebuild is scaffolded. -->
+  <Folder Name="/src/">
+    <Project Path="src/Sanet.Quest/Sanet.Quest.csproj" />
+    <Project Path="src/Vovachka.Game/Vovachka.Game.csproj" />
+    <Project Path="src/Vovachka.Localization/Vovachka.Localization.csproj" />
+    <Project Path="src/Vovachka.Presentation/Vovachka.Presentation.csproj" />
+    <Project Path="src/Vovachka.UI/Vovachka.UI.csproj" />
+    <Project Path="src/Vovachka.Hosts.MonoGame/Vovachka.Hosts.MonoGame.csproj" />
+    <Project Path="src/Vovachka.Hosts.Avalonia/Vovachka.Hosts.Avalonia.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Sanet.Quest.Tests/Sanet.Quest.Tests.csproj" />
+    <Project Path="tests/Vovachka.Game.Tests/Vovachka.Game.Tests.csproj" />
+    <Project Path="tests/Vovachka.Localization.Tests/Vovachka.Localization.Tests.csproj" />
+    <Project Path="tests/Vovachka.Presentation.Tests/Vovachka.Presentation.Tests.csproj" />
+    <Project Path="tests/Vovachka.UI.Tests/Vovachka.UI.Tests.csproj" />
+  </Folder>
 </Solution>

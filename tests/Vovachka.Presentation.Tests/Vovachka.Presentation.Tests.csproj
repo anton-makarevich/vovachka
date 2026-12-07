@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Sanet.Quest\Sanet.Quest.csproj" />
+    <ProjectReference Include="..\..\src\Vovachka.Game\Vovachka.Game.csproj" />
+    <ProjectReference Include="..\..\src\Vovachka.Presentation\Vovachka.Presentation.csproj" />
+  </ItemGroup>
+
+</Project>
