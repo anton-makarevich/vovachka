@@ -1,0 +1,44 @@
+name: Vovachka Avalonia Browser
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    paths:
+      - 'src/Vovachka.Avalonia/Vovachka.Avalonia.Browser/**'
+      - 'src/Vovachka.Avalonia/Vovachka.Avalonia/**'
+      - 'src/Vovachka.UI/**'
+      - 'src/Vovachka.Presentation/**'
+      - 'src/Vovachka.Game/**'
+      - 'src/Vovachka.Localization/**'
+      - 'src/Sanet.Quest/**'
+      - 'Directory.Build.props'
+      - 'global.json'
+      - '.github/workflows/vovachka-avalonia-browser.yml'
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Install WebAssembly workload
+        run: dotnet workload install wasm-tools
+
+      - name: Build Avalonia browser executable
+        run: dotnet build src/Vovachka.Avalonia/Vovachka.Avalonia.Browser/Vovachka.Avalonia.Browser.csproj --configuration Release

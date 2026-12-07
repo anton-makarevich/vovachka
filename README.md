@@ -42,7 +42,7 @@ L1  Point-and-click engine       Reusable engine primitives (no Vovachka knowled
 
 | Layer | Working project(s) | Responsibility | May reference |
 | --- | --- | --- | --- |
-| 5. Platform heads (hosts) | `Vovachka.Monogame.Desktop`, `Vovachka.Avalonia.Desktop` | Bootstrap, platform services, input/audio, Gum renderer, DI composition root | L4 and below |
+| 5. Platform heads (hosts) | `Vovachka.Monogame` (`.Desktop`, `.Android`, `.iOS`) and `Vovachka.Avalonia` (`.Desktop`, `.Android`, `.iOS`, `.Browser`) | Bootstrap, platform services, input/audio, Gum renderer, DI composition root | L4 and below |
 | 4. UI | `Vovachka.UI` | Gum layouts/screens and bindings to view models | L3 |
 | 3. Presentation | `Vovachka.Presentation` | View models, commands, UI state; `Sanet.MVVM.Core` | L2, L1 |
 | 2. Game | `Vovachka.Game` | Concrete scenes, characters, items, dialogues, puzzles, rules | L1 |
@@ -56,7 +56,7 @@ Rules that keep the boundaries honest:
 - View models must not reference Gum, MonoGame, or Avalonia. Use `Sanet.MVVM.Core`, not the Avalonia-specific Sanet.MVVM packages, in `Vovachka.Presentation`.
 - Gum UI contains no game rules and never mutates engine state directly; it calls commands exposed by view models.
 - Hosts contain no business logic.
-- MonoGame and Avalonia are cross-platform renderers, not platforms. Every executable head targets one platform and is named `Vovachka.<Renderer>.<Platform>` (for example `Vovachka.Monogame.Desktop`, `Vovachka.Monogame.Android`, `Vovachka.Avalonia.Browser`). Desktop heads exist today; other platforms get their own executable when targeted.
+- MonoGame and Avalonia are cross-platform renderers, not platforms. Each renderer has a shared `Vovachka.<Renderer>` project plus one executable per platform, named `Vovachka.<Renderer>.<Platform>`: `Vovachka.Monogame` (`.Desktop`, `.Android`, `.iOS`) and `Vovachka.Avalonia` (`.Desktop`, `.Android`, `.iOS`, `.Browser`). MonoGame has no supported web target yet, so there is no MonoGame `.Web` head.
 
 These boundaries are intended to be enforced by an architecture test project; that project does not exist yet.
 
@@ -73,7 +73,7 @@ These boundaries are intended to be enforced by an architecture test project; th
 
 ```text
 Vovachka/
-├── .github/workflows/             # per-library build + test workflows
+├── .github/workflows/             # per-library and per-platform build workflows
 ├── references/
 │   ├── Old/                       # 1998 VB6 original (read-only)
 │   └── MG/                        # 2015 XNA/MonoGame prototype (read-only)
@@ -83,8 +83,17 @@ Vovachka/
 │   ├── Vovachka.Localization/     # game strings + Sanet.Localization wrapper
 │   ├── Vovachka.Presentation/     # L3 Sanet.MVVM view models
 │   ├── Vovachka.UI/               # L4 Gum UI
-│   ├── Vovachka.Monogame.Desktop/ # L5 MonoGame desktop executable
-│   └── Vovachka.Avalonia.Desktop/ # L5 Avalonia desktop executable
+│   ├── Vovachka.Monogame/         # L5 MonoGame renderer
+│   │   ├── Vovachka.Monogame/     # shared MonoGame bootstrap
+│   │   ├── Vovachka.Monogame.Desktop/
+│   │   ├── Vovachka.Monogame.Android/
+│   │   └── Vovachka.Monogame.iOS/
+│   └── Vovachka.Avalonia/         # L5 Avalonia renderer
+│       ├── Vovachka.Avalonia/     # shared Avalonia bootstrap
+│       ├── Vovachka.Avalonia.Desktop/
+│       ├── Vovachka.Avalonia.Android/
+│       ├── Vovachka.Avalonia.iOS/
+│       └── Vovachka.Avalonia.Browser/
 ├── tests/                         # one test project per testable src project
 ├── docs/                          # design notes as the rebuild takes shape
 ├── Vovachka.slnx
@@ -141,13 +150,15 @@ mise run run
 
 The solution builds all scaffolded projects. See [project layout](docs/development/project-layout.md) for per-project commands.
 
+A solution-wide build also compiles the Android, iOS, and browser heads, so it requires the `android`, `ios`, and `wasm-tools` workloads (`dotnet workload install android ios wasm-tools`). Build a single head directly if those are not installed. The desktop executables start and exit immediately until their bootstrap and content are wired in a later session.
+
 ## Rebuild roadmap
 
 1. Scaffold the solution, project boundaries, and architecture tests. Projects, test harness, and CI are in place; architecture tests remain.
 2. Recover the original art, audio, scene data, and text into a modern content format.
 3. Prototype the reusable engine: scenes, hotspots, verbs, inventory, conditions, save/load.
 4. Build one playable room in the Vovachka game layer.
-5. Connect view models, Gum UI, and the MonoGame host.
+5. Connect view models, Gum UI, and the MonoGame desktop head.
 6. Evaluate the Avalonia host; revisit Uno only if there is a concrete need.
 
 ## Name

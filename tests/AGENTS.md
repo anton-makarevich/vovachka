@@ -17,7 +17,7 @@ Do not introduce Moq, FluentAssertions, NUnit, MSTest, or xUnit v2. The shared p
 ## Rules
 
 1. One test project per testable `src/` project, named `<ProjectName>.Tests` (`src/Sanet.Quest` → `tests/Sanet.Quest.Tests`).
-2. Platform heads (`Vovachka.<Renderer>.<Platform>`, for example `Vovachka.Monogame.Desktop`) are composition roots and platform adapters; keep them thin and do not add unit test projects for them.
+2. Platform heads (`Vovachka.<Renderer>.<Platform>`, for example `Vovachka.Monogame.Desktop`) are composition roots and platform adapters; keep them thin and do not add unit test projects for them. The shared `Vovachka.<Renderer>` project is also a composition/bootstrap project and is not unit-tested.
 3. Use NSubstitute (`Substitute.For<T>()`) for collaborators and Shouldly (`ShouldBe`, `ShouldThrow`, ...) for assertions. Do not hand-roll mocks or use `Assert.Equal` for value comparisons when Shouldly has a direct equivalent.
 4. Test engine, game, presentation, and UI logic only. Do not test framework or third-party behaviour.
 5. Keep tests deterministic: no sleeps, no real files, no network, no clock or registry access. Inject abstractions instead.

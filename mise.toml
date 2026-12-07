@@ -19,8 +19,8 @@ run = "dotnet format Vovachka.slnx"
 
 [tasks.run]
 description = "Run the MonoGame desktop executable (once scaffolded)"
-run = "dotnet run --project src/Vovachka.Monogame.Desktop/Vovachka.Monogame.Desktop.csproj"
+run = "dotnet run --project src/Vovachka.Monogame/Vovachka.Monogame.Desktop/Vovachka.Monogame.Desktop.csproj"
 
 [tasks.run-avalonia]
 description = "Run the Avalonia desktop executable (once scaffolded)"
-run = "dotnet run --project src/Vovachka.Avalonia.Desktop/Vovachka.Avalonia.Desktop.csproj"
+run = "dotnet run --project src/Vovachka.Avalonia/Vovachka.Avalonia.Desktop/Vovachka.Avalonia.Desktop.csproj"

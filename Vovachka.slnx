@@ -5,8 +5,19 @@
     <Project Path="src/Vovachka.Localization/Vovachka.Localization.csproj" />
     <Project Path="src/Vovachka.Presentation/Vovachka.Presentation.csproj" />
     <Project Path="src/Vovachka.UI/Vovachka.UI.csproj" />
-    <Project Path="src/Vovachka.Monogame.Desktop/Vovachka.Monogame.Desktop.csproj" />
-    <Project Path="src/Vovachka.Avalonia.Desktop/Vovachka.Avalonia.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/src/Vovachka.Avalonia/">
+    <Project Path="src/Vovachka.Avalonia/Vovachka.Avalonia/Vovachka.Avalonia.csproj" />
+    <Project Path="src/Vovachka.Avalonia/Vovachka.Avalonia.Desktop/Vovachka.Avalonia.Desktop.csproj" />
+    <Project Path="src/Vovachka.Avalonia/Vovachka.Avalonia.Android/Vovachka.Avalonia.Android.csproj" />
+    <Project Path="src/Vovachka.Avalonia/Vovachka.Avalonia.iOS/Vovachka.Avalonia.iOS.csproj" />
+    <Project Path="src/Vovachka.Avalonia/Vovachka.Avalonia.Browser/Vovachka.Avalonia.Browser.csproj" />
+  </Folder>
+  <Folder Name="/src/Vovachka.Monogame/">
+    <Project Path="src/Vovachka.Monogame/Vovachka.Monogame/Vovachka.Monogame.csproj" />
+    <Project Path="src/Vovachka.Monogame/Vovachka.Monogame.Desktop/Vovachka.Monogame.Desktop.csproj" />
+    <Project Path="src/Vovachka.Monogame/Vovachka.Monogame.Android/Vovachka.Monogame.Android.csproj" />
+    <Project Path="src/Vovachka.Monogame/Vovachka.Monogame.iOS/Vovachka.Monogame.iOS.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Sanet.Quest.Tests/Sanet.Quest.Tests.csproj" />

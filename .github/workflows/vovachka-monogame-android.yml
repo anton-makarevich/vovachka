@@ -1,0 +1,44 @@
+name: Vovachka MonoGame Android
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    paths:
+      - 'src/Vovachka.Monogame/Vovachka.Monogame.Android/**'
+      - 'src/Vovachka.Monogame/Vovachka.Monogame/**'
+      - 'src/Vovachka.UI/**'
+      - 'src/Vovachka.Presentation/**'
+      - 'src/Vovachka.Game/**'
+      - 'src/Vovachka.Localization/**'
+      - 'src/Sanet.Quest/**'
+      - 'Directory.Build.props'
+      - 'global.json'
+      - '.github/workflows/vovachka-monogame-android.yml'
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Install Android workload
+        run: dotnet workload install android
+
+      - name: Build MonoGame Android executable
+        run: dotnet build src/Vovachka.Monogame/Vovachka.Monogame.Android/Vovachka.Monogame.Android.csproj --configuration Release

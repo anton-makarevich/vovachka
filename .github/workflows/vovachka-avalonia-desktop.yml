@@ -6,7 +6,8 @@ permissions:
 on:
   pull_request:
     paths:
-      - 'src/Vovachka.Avalonia.Desktop/**'
+      - 'src/Vovachka.Avalonia/Vovachka.Avalonia.Desktop/**'
+      - 'src/Vovachka.Avalonia/Vovachka.Avalonia/**'
       - 'src/Vovachka.UI/**'
       - 'src/Vovachka.Presentation/**'
       - 'src/Vovachka.Game/**'
@@ -37,4 +38,4 @@ jobs:
           global-json-file: global.json
 
       - name: Build Avalonia desktop executable
-        run: dotnet build src/Vovachka.Avalonia.Desktop/Vovachka.Avalonia.Desktop.csproj --configuration Release
+        run: dotnet build src/Vovachka.Avalonia/Vovachka.Avalonia.Desktop/Vovachka.Avalonia.Desktop.csproj --configuration Release
