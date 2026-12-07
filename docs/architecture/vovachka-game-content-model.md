@@ -32,7 +32,7 @@ It should not provide:
 | World id | `vovachka` |
 | World version | `1` initially |
 | Chapters | `act1`, `act2`, `act3` |
-| Endings | `ending.win`, `ending.suicide`, `ending.arrested`, `ending.wrong-village`, `ending.toilet-accident`, `ending.dog-restart` |
+| Endings | `ending.win`, `ending.suicide`, `ending.arrested`, `ending.wrong-village`, `ending.toilet-accident` |
 
 The old `intro.score` is always zero and unused; the rebuild may keep a score field for future use, but it is not a gameplay requirement. The old `zdar` hammer counter, `scau` toilet flag and `osumk` bag flag become named flags/variables:
 
@@ -47,23 +47,24 @@ The old `intro.score` is always zero and unused; the rebuild may keep a score fi
 | `Form10.Kuded` | `flag.bus.correct-destination` or two flags `bus.destination.varoni` / `bus.destination.wrong` |
 | `Form12.zdoh` | `flag.dog.dead` |
 | `Sumk.grosh` | `variable.money` |
-| `Sumk.son` | item `item.sausage.sleeping` |
-| `Sumk.doc` | items `item.sausage.doctors` / `item.sausage.doctors-spiked` |
+| `Sumk.son` | `item.sausage.sleeping` (or `item.sausage.sleeping-doctors` when `doc` is also set) |
+| `Sumk.doc` | `item.sausage.doctors` (or `item.sausage.sleeping-doctors` when `son` is also set) |
 
 Prefer item identity over hidden booleans for item variants. The inventory UI then shows the correct name and the rules can test `HasItem(item.sausage.sleeping)` directly.
 
 ## 3. Verbs
 
-Declare the same four input modes as the original, plus item-as-tool:
+Declare the three original verbs; item use is a tool, not a verb.
 
 | Verb id | Display key | Legacy |
 | --- | --- | --- |
 | `verb.walk` | `verb.walk` | `klm = 1`, leg cursor |
 | `verb.use` | `verb.use` | `klm = 2`, hand cursor |
 | `verb.look` | `verb.look` | `klm = 3`, eye cursor |
-| `verb.item` | n/a | `klm = item id`, inventory item cursor |
 
-The toolbar presents walk/use/look/inventory/options. Item selection is the inventory's "use item" mode. The engine receives `Tool = item id` rather than a magic `klm`.
+The toolbar presents walk/use/look/inventory/options. Item selection sets `Tool = item id`; item use is not a verb.
+
+The legacy `son` and `doc` booleans are independent: a sausage can be sleeping and doctor's at the same time. The content model uses explicit combined variants rather than hidden flags, and the "Molotov cocktail" line is a message-only rule when a second additive is used on a doctor's sausage.
 
 ## 4. Scenes (legacy rooms)
 
@@ -104,7 +105,7 @@ scene.village <-> scene.bekish.yard
 scene.village <-> scene.grandfather.yard
 ```
 
-The old game uses walk-to-door hotspots and form transitions. The new scenes declare connections or rules with `ChangeScene`; the engine handles the transition. The exact pixel targets are content details, not engine concerns.
+The old game uses walk-to-door hotspots and form transitions. The new scenes declare connections and rules that call `NavigateScene(connectionId)`; scripted travel uses `ChangeScene`/`NavigateTo`. The engine handles the transition; exact pixel targets are content details.
 
 ### Scene connections and navigation
 
@@ -118,30 +119,31 @@ Vovachka uses the engine's generic scene connections. Each connection declares s
 | `scene.home.living` | `scene.home.hall` | Hotspot | `spawn.home.hall.from-living` | `WalkThrough` | — |
 | `scene.home.hall` | `scene.home.corridor` | Hotspot | `spawn.home.corridor.from-hall` | `WalkThrough` | wardrobe closed |
 | `scene.home.corridor` | `scene.home.hall` | Hotspot | `spawn.home.hall.from-corridor` | `WalkThrough` | — |
-| `scene.home.hall` | `scene.street` | Hotspot | `spawn.street.from-hall` | `Fade` | key + wardrobe closed |
-| `scene.street` | `scene.shop.exterior` | MapEdge | `spawn.shop.exterior.from-street` | `WalkThrough` | — |
-| `scene.street` | `scene.bus-stop` | MapEdge | `spawn.bus-stop.from-street` | `WalkThrough` | — |
-| `scene.shop.exterior` | `scene.street` | MapEdge | `spawn.street.from-shop` | `WalkThrough` | — |
-| `scene.shop.exterior` | `scene.pharmacy.exterior` | MapEdge | `spawn.pharmacy.exterior.from-shop` | `WalkThrough` | — |
+| `scene.home.hall` | `scene.street` | Hotspot | `spawn.street.from-hall` | `Fade` | wardrobe closed; key via rule |
+| `scene.street` | `scene.shop.exterior` | Hotspot | `spawn.shop.exterior.from-street` | `WalkThrough` | — |
+| `scene.street` | `scene.bus-stop` | Hotspot | `spawn.bus-stop.from-street` | `WalkThrough` | — |
+| `scene.shop.exterior` | `scene.street` | Hotspot | `spawn.street.from-shop` | `WalkThrough` | — |
+| `scene.shop.exterior` | `scene.pharmacy.exterior` | Hotspot | `spawn.pharmacy.exterior.from-shop` | `WalkThrough` | — |
 | `scene.shop.exterior` | `scene.shop.interior` | Hotspot | `spawn.shop.interior.from-street` | `Fade` | — |
 | `scene.shop.interior` | `scene.shop.exterior` | Hotspot | `spawn.shop.exterior.from-interior` | `Fade` | — |
-| `scene.pharmacy.exterior` | `scene.shop.exterior` | MapEdge | `spawn.shop.exterior.from-pharmacy` | `WalkThrough` | — |
+| `scene.pharmacy.exterior` | `scene.shop.exterior` | Hotspot | `spawn.shop.exterior.from-pharmacy` | `WalkThrough` | — |
 | `scene.pharmacy.exterior` | `scene.pharmacy.interior` | Hotspot | `spawn.pharmacy.interior.from-street` | `Fade` | — |
 | `scene.pharmacy.interior` | `scene.pharmacy.exterior` | Hotspot | `spawn.pharmacy.exterior.from-interior` | `Fade` | — |
-| `scene.bus-stop` | `scene.street` | MapEdge | `spawn.street.from-bus-stop` | `WalkThrough` | — |
+| `scene.bus-stop` | `scene.street` | Hotspot | `spawn.street.from-bus-stop` | `WalkThrough` | — |
 | `scene.bus-stop` | `scene.village` | TravelNode | `spawn.village.from-bus` | `Travel` | ticket paid + correct destination |
-| `scene.village` | `scene.bekish.yard` | MapEdge | `spawn.bekish.yard.from-village` | `WalkThrough` | — |
-| `scene.village` | `scene.grandfather.yard` | MapEdge | `spawn.grandfather.yard.from-village` | `WalkThrough` | — |
-| `scene.bekish.yard` | `scene.village` | MapEdge | `spawn.village.from-bekish` | `WalkThrough` | — |
-| `scene.grandfather.yard` | `scene.village` | MapEdge | `spawn.village.from-grandfather` | `WalkThrough` | — |
+| `scene.village` | `scene.bekish.yard` | Hotspot | `spawn.bekish.yard.from-village` | `WalkThrough` | — |
+| `scene.village` | `scene.grandfather.yard` | Hotspot | `spawn.grandfather.yard.from-village` | `WalkThrough` | — |
+| `scene.bekish.yard` | `scene.village` | Hotspot | `spawn.village.from-bekish` | `WalkThrough` | — |
+| `scene.grandfather.yard` | `scene.village` | Hotspot | `spawn.village.from-grandfather` | `WalkThrough` | — |
 
 Navigation notes:
 
-- `scene.home.hall -> scene.street` is the Act I/II chapter gate. The legacy toilet check is an explicit street-entry rule; the key is consumed into the door.
-- `scene.bus-stop -> scene.village` is a scripted/travel transition, not a walk-through. The wrong destination uses `NavigateTo`/`EndGame` with `ending.wrong-village` instead.
-- `scene.village -> scene.grandfather.yard` is walkable once the route is open; the win condition is `flag.dog.dead` plus the scene-entry rule.
+- Connection ids follow `connection.<from>.<to>`; the table above is the canonical topology. Rules gate connections and call `NavigateScene(connectionId)`; they do not repeat target/spawn.
+- `scene.home.hall -> scene.street` is the Act I/II chapter gate. The connection is the graph edge; the Act II start is an arrival effect (`StartChapter(act2)`), not a second edge. The legacy toilet check is an explicit street-entry event; the key is consumed into the door.
+- `scene.bus-stop -> scene.village` is a scripted/travel transition, not a walk-through. The connection is the graph edge; the Act III start is an arrival effect. The wrong destination uses `NavigateTo`/`EndGame` with `ending.wrong-village` instead.
+- `scene.village -> scene.grandfather.yard` is walkable once the route is open; the win condition is `flag.dog.dead` plus the scene-entry event.
 - The dog chase does not add a scene connection; it is an actor hazard inside `scene.village` and `scene.bekish.yard`.
-- The legacy act transitions (`Zagr1/2/3`) are chapter transitions, not ordinary scene connections.
+- The legacy act transitions (`Zagr1/2/3`) are chapter transitions, not ordinary scene connections; the graph validator counts the connection edge and treats chapter effects as attached to arrival.
 
 ### Scene entry/exit notes
 
@@ -184,11 +186,23 @@ Variant items:
 | --- | --- | --- |
 | `item.sausage.sleeping` | `item.sausage` + `item.sleeping-pills` | Dog falls asleep temporarily |
 | `item.sausage.doctors` | `item.sausage` + `item.vitamins` or `item.aspirin` | Joke item; legacy calls it "doctor's sausage" |
-| `item.sausage.doctors-spiked` | `item.sausage.doctors` + `item.vitamins`/`item.aspirin` | Legacy "Molotov cocktail" joke |
+| `item.sausage.sleeping-doctors` | `item.sausage.sleeping` + vitamins/aspirin, or `item.sausage.doctors` + sleeping pills | Both legacy booleans set; display prefers the sleeping name |
+
+The legacy "Molotov cocktail" is a message-only rule when vitamins/aspirin are used on an already-doctor's sausage; it does not create a new item. Combinations are `Tool` + `InventoryItem` rules, not `ItemDefinition` data.
 
 The old game also lets the key be used on the letter for a joke. That becomes a rule with a message and no state change.
 
-Money is `variable.money`; the wallet adds 150 once. Shops check affordability and subtract price. The legacy aspirin button displays 48 but subtracts 38; the rebuild should choose one price and keep the UI/data consistent. Recommended: 48, matching the label, unless preserving the bug is intentional.
+Money is `variable.money`; the wallet adds 150 once. Shops check affordability and subtract price. The legacy aspirin button displays 48 but subtracts 38 (`Aptek.Command2_Click`); the rebuild should choose one price and keep the UI/data consistent. Recommended: 48, matching the label, unless preserving the bug is intentional.
+
+### Actors
+
+| Actor id | Scope | Notes |
+| --- | --- | --- |
+| `actor.hero` | Global | The player-controlled hero; always present in the current scene. |
+| `actor.dog` | Chapter (`act3`) | Appears in `scene.village` and `scene.bekish.yard`; the same rules must work in both scenes. |
+| `actor.mentor` | Chapter (`act2`) | Appears in street/shop/pharmacy scenes after an alarm; catch ends the game. |
+
+Actors have an `ActorScope` and a scene placement. A chapter-scoped actor can be moved between scenes by a chapter/global sequence (`PlaceActor`/`MoveActor`), and rules can target `actor.dog` without naming a scene. Scene-bound actors are active only in their scene. This is how the legacy `Form11`/`Form12` dog and the `Form5`–`Form10` mentor are modelled without duplicating rules per scene.
 
 ## 6. Shops and dialogues
 
@@ -206,7 +220,7 @@ Convert the fixed button form into a `DialogueDefinition` with one `Choice` node
 | `shop.sausage` | 45 | `item.sausage` |
 | `shop.leave` | 0 | ends dialogue |
 
-Each purchase option has conditions `variable.money >= price` and `not HasItem(item)`, effects `AddVariable(money, -price)`, `GiveItem(item)`, `HideShopStock(item)`. The legacy "not enough money" message becomes a condition fallback or a separate declined option.
+Each purchase option has conditions `VariableAtLeast(variable.money, price)` and `not HasItem(item)`; effects are `AddVariable(money, -price)` and `GiveItem(item)`. Shop stock visibility derives from `not HasItem`. The legacy "not enough money" message becomes a condition fallback or a separate declined option.
 
 ### Pharmacy (`Aptek`)
 
@@ -241,7 +255,7 @@ A readable document dialogue with one text page and a close option. The text its
 - Start scene: `scene.home.hall`.
 - Start state: no bag, no key, no money, `flag.toilet.done = false`.
 - Core objectives:
-  - Acquire the bag (`flag.bag.acquired`), which is required before taking the key and hammer.
+  - Acquire the bag (`flag.bag.acquired`), which is required before taking the key, wallet, hammer and letter. The bag itself is taken immediately; the other pickups check it.
   - Acquire the key (required to leave) and the wallet/money (required for Act II purchases).
   - Use the toilet (`flag.toilet.done = true`); the street entry rule depends on it.
   - Optionally take the hammer, take the letter and read it.
@@ -267,7 +281,7 @@ A readable document dialogue with one text page and a close option. The text its
   - Pick up `item.stick-nails`.
   - Manage the dog: sleep it with `item.sausage.sleeping` or scare it with the hammer, then kill it with `item.stick-nails` when close.
   - Enter `scene.grandfather.yard` with `flag.dog.dead = true`.
-- Exit condition: win ending. If the dog catches the hero, `ending.dog-restart` restarts Act III.
+- Exit condition: win ending. If the dog catches the hero, `RestartChapter(act3)` reloads Act III; it is not an ending.
 
 ## 8. Rule catalogue
 
@@ -310,55 +324,76 @@ If the bag is missing or the wardrobe is open, the game layer defines fallback r
 
 ### Hallway exits
 
-```text
-Rule hall.exit.bedroom
-  match: scene.home.hall, hotspot.hall.exit.bedroom, verb.walk
-  when: FlagClear(Flags.HallWardrobeOpen)
-  effects: ChangeScene("scene.home.bedroom", "spawn.home.bedroom.from-hall")
+The scene connection table is the canonical topology. A connection owns source, target and spawn; a rule can gate it (for example with a tool) and call `NavigateScene(connectionId)`. Rules must not repeat the target/spawn. Scripted travel that has no connection uses `ChangeScene`/`NavigateTo`.
 
+```text
 Rule hall.exit.street
   match: scene.home.hall, hotspot.hall.exit.street, tool.item.key
   when: FlagClear(Flags.HallWardrobeOpen)
-  effects: ChangeScene("scene.street", "spawn.street.from-hall")
+  effects: NavigateScene("connection.hall.street")
 ```
 
-The "close the wardrobe first" refusal is a fallback rule for the same hotspot. The old game repeats this message in many handlers; the new game can define it once per scene or per connection.
+Simple doors use the connection's default interaction rule. Only exits that need a tool or extra condition get an explicit rule like `hall.exit.street`. Connection ids are namespaced as `connection.<from>.<to>` (for example `connection.hall.bedroom`). The "close the wardrobe first" refusal is a fallback rule for the same hotspot. The old game repeats this message in many handlers; the new game can define it once per scene or per connection.
 
 ### Hammer on self
 
 ```text
-Rule self.hammer
-  match: any scene, hotspot.self, tool.item.hammer
+Rule self.hammer.hit1
+  match: any scene, actor.hero, tool.item.hammer
+  when: variable.hammer.hits == 0
+  approach: Immediate
   effects:
     AddVariable("variable.hammer.hits", 1)
     PlaySound("sfx.hit")
-    ShowMessage("self.hammer.hit")
-    If variable.hammer.hits >= 3 then EndGame("ending.suicide")
+    ShowMessage("self.hammer.hit1")
+
+Rule self.hammer.hit2
+  match: any scene, actor.hero, tool.item.hammer
+  when: variable.hammer.hits == 1
+  approach: Immediate
+  effects:
+    AddVariable("variable.hammer.hits", 1)
+    PlaySound("sfx.hit")
+    ShowMessage("self.hammer.hit2")
+
+Rule self.hammer.hit3
+  match: any scene, actor.hero, tool.item.hammer
+  when: variable.hammer.hits == 2
+  approach: Immediate
+  effects:
+    SetVariable("variable.hammer.hits", 3)
+    PlaySound("sfx.hit")
+    ShowMessage("self.hammer.death")
+    EndGame("ending.suicide")
 ```
 
-A conditional effect/sequence expresses the three-hit ending. The exact message sequence can be a `SequenceDefinition`.
+The three ordered rules replace the legacy `zdar` switch and keep its three distinct lines. A conditional effect can express the same thing, but ordered rules are simpler to read and test.
 
 ### Street toilet gate
 
-```text
-Rule street.enter
-  match: scene.street, scene.enter
-  when: FlagClear(Flags.ToiletDone)
-  effects: StartSequence("sequence.toilet-accident")
+Scene entry is a scene event, not a normal hotspot rule.
 
-Rule street.forgot-key
-  match: scene.street, scene.enter
-  when: FlagSet(Flags.ToiletDone) and not HasItem(Items.Key)
-  effects: ShowMessage("street.forgot-key")
+```text
+SceneEvent street.enter
+  scene: scene.street
+  kind: Enter
+  effects:
+    Conditional(
+      condition: FlagClear(Flags.ToiletDone),
+      then: StartSequence("sequence.toilet-accident"),
+      else: Conditional(
+        condition: not HasItem(Items.Key),
+        then: ShowMessage("street.forgot-key")))
 ```
 
-The legacy game uses a 500 ms timer on street entry. The rebuild should make the rule explicit and testable; if a short delay is desired for comic effect, put it in the sequence, not in the domain rule.
+The legacy game uses a 500 ms timer on street entry. The rebuild makes the entry event explicit and testable; if a short delay is desired for comic effect, put it in the sequence, not in the domain rule.
 
 ### Pharmacy glass and sleeping pills
 
 ```text
 Rule pharmacy.glass.break
   match: scene.pharmacy.interior, hotspot.pharmacy.glass, tool.item.hammer
+  approach: Immediate
   effects:
     SetFlag("flag.pharmacy.glass.broken")
     SetFlag("flag.pharmacy.alarm")
@@ -369,26 +404,29 @@ Rule pharmacy.glass.break
 Rule pharmacy.pills.take
   match: scene.pharmacy.interior, hotspot.pharmacy.pills, verb.use
   when: FlagSet(Flags.PharmacyGlassBroken)
+  approach: WalkThenApply
   effects:
     GiveItem("item.sleeping-pills")
     HideHotspot("hotspot.pharmacy.pills")
     ShowMessage("pharmacy.pills.taken")
 ```
 
-The legacy code starts the alarm and lets the player grab the pills while the mentor approaches. Keep that timing in a game sequence, not in the engine.
+This is deliberate: the legacy handler walks to the cabinet and only adds the pills on arrival (`Form9.Timer7`). The engine models that as `WalkThenApply`, not as a hand use that gives the item instantly. The alarm/mentor sequence is game content.
 
 ### Dog encounter
 
 ```text
 Rule dog.sausage
-  match: scene.bekish.yard, actor.dog, tool.item.sausage.sleeping
+  match: any scene, actor.dog, tool.item.sausage.sleeping
+  approach: Immediate
   effects:
     RemoveItem("item.sausage.sleeping")
     StartSequence("sequence.dog-sleeps")
 
 Rule dog.stick
-  match: scene.bekish.yard, actor.dog, tool.item.stick-nails
+  match: any scene, actor.dog, tool.item.stick-nails
   when: dog is close             # a game-specific condition/sequence flag
+  approach: WalkThenApply
   effects:
     SetFlag("flag.dog.dead")
     PlaySound("sfx.dog-hit")
@@ -396,25 +434,27 @@ Rule dog.stick
     StartSequence("sequence.dog-death")
 
 Rule dog.hammer
-  match: scene.bekish.yard, actor.dog, tool.item.hammer
+  match: any scene, actor.dog, tool.item.hammer
+  approach: Immediate
   effects:
     RemoveItem("item.hammer")
     ShowMessage("dog.hammer")
     StartSequence("sequence.dog-retreat")
 ```
 
-"Dog is close" is a game-specific condition driven by the dog approach sequence, or the sequence itself can enable a temporary rule/hotspot. Do not put dog timers in the engine.
+The dog is a chapter-scoped actor, so the same rules cover `scene.village` (`Form11.Timer14`) and `scene.bekish.yard` (`Form12.Timer8`). "Dog is close" is a game-specific condition driven by the dog approach sequence, or the sequence can enable a temporary rule/hotspot. Do not put dog timers in the engine. If the dog catches the hero, the game calls `RestartChapter(act3)`, not `EndGame`.
 
 ### Grandfather ending
 
 ```text
-Rule grandfather.enter
-  match: scene.grandfather.yard, scene.enter
-  when: flag.dog.dead
+SceneEvent grandfather.enter
+  scene: scene.grandfather.yard
+  kind: Enter
+  when: FlagSet(Flags.DogDead)
   effects: StartSequence("sequence.ending-win")
 ```
 
-The legacy `Form13.Form_Paint` starts `Timer4` if `Form12.zdoh = 1`; the rebuild uses an explicit scene-entry rule and sequence.
+The legacy `Form13.Form_Paint` starts `Timer4` if `Form12.zdoh = 1`; the rebuild uses an explicit scene-entry event and sequence.
 
 ## 9. Content layout
 
@@ -485,14 +525,17 @@ Do not copy old form code or FRX layout data mechanically. Use the art and the b
 These are gameplay/quality decisions, not accidental deviations:
 
 - Replace modal `MsgBox` with a message log/overlay that can be advanced and skipped.
-- Replace the 500 ms street toilet timer with an explicit rule/sequence.
+- Replace the 500 ms street toilet timer with an explicit scene-entry event/sequence.
 - Replace "icon visibility" with inventory and flags.
-- Replace the global `zdar` counter with `variable.hammer.hits` saved in state.
+- Replace the global `zdar` counter with `variable.hammer.hits` and three ordered self-hammer rules with distinct lines.
 - Replace `Kuded` with a named destination flag and a chapter transition.
 - Replace `Sumk.time1..9` timer freezing with a paused game clock while inventory/dialogue is open.
+- Restart Act III on a dog catch with `RestartChapter(act3)`, not a fake ending.
+- Save active sequence id/step so mid-sequence saves work; do not disable saving during the mentor/dog hazards.
+- Treat the old speed slider as a host-side `delta` multiplier; the engine remains deterministic.
 - Fix the swapped save-slot labels and the wrong wardrobe control reference.
 - Decide the aspirin price once (recommended 48, matching the visible price).
-- Decide the moonshine price once (the legacy button says 38 but charges 30; recommended 30 to match the shopkeeper's personal-bottle offer).
+- Decide the moonshine price once (the legacy button says 38 but charges 30 in `Krama.Command5_Click`; recommended 30 to match the shopkeeper's personal-bottle offer).
 - Keep the dead `Form2.Label7` book-drawing branch out unless a pencil item is added.
 - Keep the 2015 prototype's localization intent, not its architecture.
 
@@ -506,6 +549,7 @@ These are gameplay/quality decisions, not accidental deviations:
 - **Item coverage**: every item has at least one source and a use or a documented red-herring status; every combination rule produces an existing item.
 - **Rule coverage**: every hotspot has look/use fallbacks; every exit has a target and spawn; no rule references an unknown id.
 - **Walkthroughs**: a headless Act I/II/III scripted walkthrough reaches the win ending; each failure ending is reachable intentionally.
-- **Save round-trip**: save at representative points in each act, load, and complete.
+- **Save round-trip**: save at representative points in each act, including during a chapter/global sequence; load and complete.
+- **Sequence scope**: scene-bound sequences cancel on scene change; chapter/global hazards (mentor, dog) survive; the dog rules work in both village scenes.
 - **Localization**: every text key emitted by rules/dialogues exists in `Vovachka.Localization`.
 - **Architecture**: `Vovachka.Game` references only `Sanet.Quest` (and the approved localization leaf if needed), never UI, MonoGame, Gum, Avalonia or MVVM.

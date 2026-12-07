@@ -121,6 +121,7 @@ Combination rules are hardcoded in `Sumk.ImageX_Click`:
 
 - Sleeping pills (`13`) + sausage (`9`) -> sleeping sausage (`son = 1`).
 - Vitamins (`11`) or aspirin (`12`) + sausage (`9`) -> "doctor's sausage" (`doc = 1`).
+- `son` and `doc` are independent booleans, so a sausage can be both sleeping and doctor's. The look text prefers the sleeping name. Adding vitamins/aspirin after `doc = 1` prints the "Molotov cocktail" joke but does not create a new item.
 - Key (`4`) used on the letter (`1`) prints a joke but does not change state.
 - Bread/baton used on itself or another item prints a refusal.
 
@@ -181,6 +182,36 @@ Flow details:
 4. **Endings**: `Opt.Unall`, `Opt.Unall2` and `Opt.Unall3` unload the forms of the current act and show `Opt` with `Ispl = 0`.
 5. **Dog death/restart**: if the dog catches the player in Act III, `Form11`/`Form12` shows "gatou" and reloads `Zagr3`, restarting the act rather than ending the game.
 
+### Legacy room connectivity
+
+The forms connect as follows. Every transition is triggered by a click/walk hotspot, and several require a bag or key.
+
+| From | To | Legacy trigger |
+| --- | --- | --- |
+| `Form1` hallway | `Form2` bedroom | `Label7` walk to door, `Timer8` -> `Form2.Show` |
+| `Form1` hallway | `Form3` living room | `Label6` walk to door, `Timer5` -> `Form3.Show` |
+| `Form1` hallway | `Form4` corridor | `Label5` walk to door, `Timer4` -> `Form4.Show` |
+| `Form1` hallway | `Form5` street (Act II) | `Label4` with key (`klm = 5`), `Timer9` -> `Zagr2` -> `Form5` |
+| `Form2` bedroom | `Form1` hallway | `Label5` walk to door, `Timer4` -> `Form1.Show` |
+| `Form3` living room | `Form1` hallway | `Label1` walk to door, `Timer1` -> `Form1.Show` |
+| `Form4` corridor | `Form1` hallway | `Label1` walk to door, `Timer1` -> `Form1.Show` |
+| `Form5` street | `Form6` shop exterior | `Label11` walk right, `Timer6` -> `Form6.Show` |
+| `Form5` street | `Form10` bus stop | `Label12` walk left, `Timer7` -> `Form10.Show` |
+| `Form6` shop exterior | `Form5` street | `Label3` walk left, `Timer1` -> `Form5.Show` |
+| `Form6` shop exterior | `Form7` pharmacy exterior | `Label11` walk right, `Timer6` -> `Form7.Show` |
+| `Form6` shop exterior | `Form8` shop interior | `Label9` walk to entrance, `Timer7` -> `Form8.Show` |
+| `Form7` pharmacy exterior | `Form6` shop exterior | `Label6` walk left, `Timer1` -> `Form6.Show` |
+| `Form7` pharmacy exterior | `Form9` pharmacy interior | `Label3` walk to entrance, `Timer6` -> `Form9.Show` |
+| `Form8` shop interior | `Form6` shop exterior | `Label6` walk to exit, `Timer1` -> `Form6.Show` |
+| `Form9` pharmacy interior | `Form7` pharmacy exterior | `Label2` walk to exit, `Timer1` -> `Form7.Show` |
+| `Form10` bus stop | `Form5` street | `Label6` walk right, `Timer1` -> `Form5.Show` |
+| `Form11` village | `Form12` Bekish yard | `Label2` walk right, `Timer9` -> `Form12.Show` |
+| `Form11` village | `Form13` grandfather yard | `Label3` walk left, `Timer11` -> `Form13.Show` |
+| `Form12` Bekish yard | `Form11` village | `Label9` walk left, `Timer1` -> `Form11.Show` |
+| `Form13` grandfather yard | `Form11` village | `Label16` walk right, `Timer1` -> `Form11.Show` |
+
+`Form3.Label8`/`Label9` open and close a cabinet overlay inside the living room; they are not a scene transition. `Form4`'s bath, toilet and kitchen are local hotspots, not separate scenes.
+
 ## 9. Puzzle and hazard catalogue
 
 ### Act I
@@ -190,9 +221,9 @@ Flow details:
 | Take the bag | Hallway bag is inside the wardrobe; using it immediately sets `osumk = 1`, enables the inventory button and hides it |
 | Take the letter | Hallway letter; requires bag and closed wardrobe; walking then `Timer6` gives the letter; reading it opens `Dedlist` |
 | Open/close wardrobe | Hallway label toggles `dver` and the wardrobe overlay; while open, most movement exits refuse with "close the wardrobe first" |
-| Get the hammer | Bedroom hammer; requires bag; walking then `Timer1` adds it |
-| Get the key | Living-room cabinet; walking then `Timer5` adds it |
-| Get the wallet/money | Living-room wallet; walking then `Timer6` adds it and sets `grosh = 150` |
+| Get the hammer | Bedroom hammer; requires bag (`intro.osumk`); walking then `Timer1` adds it |
+| Get the key | Living-room cabinet; requires bag (`Form3.Image1_Click` checks `intro.osumk`); walking then `Timer5` adds it |
+| Get the wallet/money | Living-room wallet; requires bag (`Form3.Image2_Click` checks `intro.osumk`); walking then `Timer6` adds it and sets `grosh = 150` |
 | Light the lamp | Bedroom switch; a timed walk turns on a lamp image and prints a joke |
 | Use the toilet | Corridor toilet; a door-walk sequence sets `scau = 1` and prints "now I can go" |
 | Leave for the street | Hallway street door needs the key (`klm = 5`); entering the street starts Act II |
@@ -200,11 +231,14 @@ Flow details:
 | Hit yourself with the hammer | Self hotspot with hammer: first two hits increment `zdar`, third triggers the suicide ending |
 | Draw in the book | `Form2.Label7` checks `klm = 14`, an item that does not exist; effectively dead/incomplete content |
 
+The bag check (`intro.osumk`) is present in the key, wallet, hammer and letter handlers; the bag itself is taken immediately. This is easy to miss because the key and wallet handlers look like ordinary pickups.
+
 ### Act II
 
 | Puzzle/state | Implementation |
 | --- | --- |
 | Shop purchases | `Krama` buttons check `Sumk.grosh`, subtract price, hide the shop image, show the inventory icon, disable the button |
+| Shop price mismatches | `Krama.Command5` (moonshine) displays "38р." but charges 30; `Aptek.Command2` (aspirin) displays "48р." but charges 38 |
 | Pharmacy purchases | `Aptek` buttons do the same for vitamins and aspirin; sleeping pills are "prescription only" |
 | Sleeping pills | Break the pharmacy glass with the hammer; alarm starts, pharmacist shouts, mentor arrives; after walking away, `Timer7` adds the pills |
 | Break a window | Hammer on street/shop/pharmacy windows; alarm, mentor spawn, chase; some windows set room-specific images |

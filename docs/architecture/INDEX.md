@@ -18,5 +18,5 @@ Architectural decisions for the Vovachka rebuild: what the legacy game does, how
 
 | Document | Summary |
 |----------|---------|
-| [sanet-quest-engine-design.md](sanet-quest-engine-design.md) | Design of the reusable `Sanet.Quest` engine (formerly `Sanet.PointAndClick`): generic scene definitions, scene graph and navigation, state, interaction rules, conditions/effects, inventory, movement, sequences, dialogue, chapters, persistence, presentation contract, extension points, and testing |
+| [sanet-quest-engine-design.md](sanet-quest-engine-design.md) | Design of the reusable `Sanet.Quest` engine (formerly `Sanet.PointAndClick`): generic scene definitions, scene graph/navigation, scene events, state, interaction rules, conditions/effects, walk-then-act and input lock, pause, inventory, movement, scoped sequences, dialogue, chapters/checkpoints, persistence, presentation contract, extension points, and testing |
 | [engine-game-responsibility-split.md](engine-game-responsibility-split.md) | Decision matrix and worked examples for splitting legacy behaviour between `Sanet.Quest` and `Vovachka.Game`, including scene navigation, state ownership, localization, audio, save/load, chapter transitions, architecture tests, and migration order |

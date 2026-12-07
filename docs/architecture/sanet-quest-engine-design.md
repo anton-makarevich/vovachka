@@ -51,6 +51,7 @@ QuestDefinition
 │   ├── Spawn points
 │   ├── Hotspots
 │   ├── Initial actor placements
+│   ├── Scene events (enter/exit)
 │   └── Connections to other scenes
 ├── Scene graph (navigation model)
 ├── Rules (target + verb/tool -> conditions -> effects)
@@ -76,6 +77,7 @@ Use strongly typed, string-backed ids so unrelated ids cannot be mixed:
 public readonly record struct SceneId(string Value);
 public readonly record struct SceneConnectionId(string Value);
 public readonly record struct SceneRegionId(string Value);
+public readonly record struct SceneEventId(string Value);
 public readonly record struct HotspotId(string Value);
 public readonly record struct ItemId(string Value);
 public readonly record struct ActorId(string Value);
@@ -84,6 +86,9 @@ public readonly record struct ChapterId(string Value);
 public readonly record struct FlagId(string Value);
 public readonly record struct VariableId(string Value);
 public readonly record struct DialogueId(string Value);
+public readonly record struct RuleId(string Value);
+public readonly record struct SequenceId(string Value);
+public readonly record struct AnimationCueId(string Value);
 public readonly record struct TextKey(string Value);
 public readonly record struct AudioCueId(string Value);
 public readonly record struct EndingId(string Value);
@@ -109,17 +114,30 @@ Ids are stable, human-readable and namespaced by content (`scene.home.hall`, `ho
 - `IReadOnlyList<WalkAreaDefinition>` or a single walkable polygon set.
 - `IReadOnlyList<SceneConnectionDefinition>` / spawn points.
 - Initial actor placements.
-- Optional scene entry/exit effects.
-- Optional scene-level update/`OnEnter` sequence.
+- Scene events (enter/exit) with conditions, effects and optional sequences.
 
 `HotspotDefinition` contains:
 
 - `HotspotId`, `SceneId`.
 - Hit shape in scene-space coordinates (a polygon or rectangle; the engine's own geometry primitives, not MonoGame types).
+- Optional approach point and interaction range for walk-then-act.
 - Look/use cursor or interaction hints (optional).
 - Visibility condition and enabled condition.
 - Optional priority/order for overlapping hotspots.
 - Optional default rule set.
+
+`SceneEventDefinition` describes enter/exit behaviour:
+
+```csharp
+public sealed record SceneEventDefinition(
+    SceneEventId Id,
+    SceneEventKind Kind,                  // Enter | Exit
+    IReadOnlyList<IQuestCondition> Conditions,
+    IReadOnlyList<IQuestEffect> Effects,
+    SequenceId? Sequence = null);
+```
+
+Scene events run through the same condition/effect pipeline as rules. They run in declaration order; all matching events run unless one ends the game or starts another transition. This is how the game expresses `scene.street.enter` (toilet gate) and `scene.grandfather.yard.enter` (win trigger) without inventing a hotspot. Scene enter/exit is intentionally not overloaded onto `RuleMatch`; it is a first-class scene event.
 
 `SceneConnectionDefinition` describes a directed link to another scene: target scene, target spawn, trigger (door, map edge, travel node, hotspot or scripted), conditions and optional transition effects. A player-triggered connection is what the legacy game calls an exit.
 
@@ -138,6 +156,7 @@ public sealed record SceneDefinition(
     IReadOnlyList<HotspotDefinition> Hotspots,
     IReadOnlyList<WalkAreaDefinition> WalkAreas,
     IReadOnlyList<SceneConnectionDefinition> Connections,
+    IReadOnlyList<SceneEventDefinition> Events,
     SceneLoadHint LoadHint = SceneLoadHint.WholeScene);
 
 public sealed record SpawnPointDefinition(
@@ -170,6 +189,8 @@ public sealed record SceneConnectionDefinition(
 - `Scripted` — no player trigger; navigation is caused by a dialogue, sequence, chapter transition or game service.
 
 `SceneTransitionStyle` is presentation metadata, not engine behaviour: `WalkThrough`, `Fade`, `LoadingScreen`, `Travel`, `Cutscene`, `Instant`. The host decides whether to fade, show a loading screen, play a vehicle animation, or stream the next region.
+
+A connection with a `Hotspot` or `Portal` trigger gets an implicit default interaction rule. A tool-gated exit adds a more specific rule that calls `NavigateScene(connectionId)`; first-match ordering makes the tool rule win. The connection remains the only owner of target scene and spawn.
 
 `SceneLoadHint` is also a hint: `WholeScene`, `StreamRegions`, `PreloadAdjacent`. The engine does not own assets. The host/game content adapter implements activation/streaming and reports when a scene is ready.
 
@@ -205,7 +226,7 @@ public interface ISceneNavigationService
 Runtime rules:
 
 - `AvailableConnections` returns connections whose conditions pass; the UI can show locked doors and map exits without duplicating rule logic.
-- `Navigate` evaluates the connection conditions, runs departure effects, updates current scene/spawn, emits `SceneChanged`, then runs arrival effects. If validation fails, nothing changes.
+- `Navigate` evaluates the connection conditions, runs exit events/departure effects, updates current scene/spawn, emits `SceneChanged`, then runs enter events/arrival effects (including chapter transitions). If validation fails, nothing changes.
 - `NavigateTo` is for scripted travel (bus, boat, elevator, dream sequence, chapter transition) and does not require a scene connection.
 - `SceneNavigationCause` is `PlayerExit`, `Scripted`, `Dialogue`, `ChapterTransition`, `Respawn`, `Restart`, `Debug`. It lets the host choose loading behaviour and lets tests assert why a transition happened.
 - A transition is atomic from the state perspective: either the new scene state and spawn are committed, or the old state remains.
@@ -245,10 +266,24 @@ Global flags, variables, inventory and chapter progress remain global. When a sc
 - `ItemId`, name key, description key, icon/asset key.
 - Stackable/count behaviour (Vovachka needs one of each, but the engine supports counts).
 - Default look/use text keys.
-- Optional combination rules (`ItemCombinationRule`).
 - Optional tags for game queries.
 
+Item combinations are `Tool` + `InventoryItem` rules, not `ItemDefinition` data. There is one combination mechanism, not two.
+
 Item state must not be represented by "which icon is visible". An item is owned if it is in `InventoryState`; a world item is a hotspot/prop whose visibility condition is based on inventory or a flag.
+
+### Actors
+
+`ActorDefinition` contains:
+
+- `ActorId`, name key, interaction point and optional interaction range.
+- `ActorScope`: `Scene`, `Chapter` or `Global`.
+- Default scene/spawn/position and visibility condition.
+- Optional movement capabilities and animation cue ids.
+
+`ActorState` records the actor's current scene, position, facing, visibility and optional movement target. A chapter/global actor (the dog, the mentor) can be placed in different scenes by a chapter/global sequence; rules can target it without a scene filter. A scene-scoped actor exists only in its scene.
+
+This is how one `actor.dog` rule set covers both `scene.village` and `scene.bekish.yard`, and how the mentor follows the player across Act II scenes without duplicating rules per scene.
 
 ### Verbs
 
@@ -271,7 +306,16 @@ public sealed record InteractionRequest(
     VerbId? Verb,
     ItemId? Tool,
     InteractionTarget Target,
-    ScenePoint? Position = null);
+    ScenePoint? Position = null,
+    InteractionApproach Approach = InteractionApproach.Auto);
+
+public enum InteractionApproach
+{
+    Auto,
+    Immediate,
+    WalkThenApply,
+    WalkOnly
+}
 
 public abstract record InteractionTarget
 {
@@ -287,15 +331,18 @@ public abstract record InteractionTarget
 - `Tool = item` with a hotspot/actor means item use in the world.
 - `Tool = item` with `InventoryItem` means item combination.
 
+`InteractionApproach.Auto` chooses walk-then-apply for use/tool interactions on scene or actor targets and immediate for look and inventory/dialogue targets; content can override per request or rule. `WalkOnly` is for pure movement, `Immediate` for actions such as a bag pickup or a look response. An explicit request approach overrides the rule; `Auto` defers to the rule.
+
 ### Rule
 
 ```csharp
 public sealed record QuestRule(
-    string Id,
+    RuleId Id,
     RuleMatch Match,
     IReadOnlyList<IQuestCondition> Conditions,
     IReadOnlyList<IQuestEffect> Effects,
-    int Priority = 0);
+    int Priority = 0,
+    InteractionApproach Approach = InteractionApproach.Auto);
 
 public sealed record RuleMatch(
     SceneId? Scene = null,
@@ -317,21 +364,25 @@ Rules can target a specific hotspot, an actor, an inventory item, or an entire s
 6. Scene default.
 7. World default (fallback "nothing happens" response).
 
-Specificity, then priority, then declaration order breaks ties. Content validation rejects ambiguous rules at the same specificity and priority unless the author explicitly declares an order.
+Rules are **first-match-wins**. Ordering key: specificity, then `Priority`, then declaration order. Conditions are not analysed for mutual exclusivity; paired rules such as "wardrobe open" and "wardrobe closed" are allowed and the first true rule wins. Provide fallback rules for each target/verb. Validation checks duplicate ids, missing targets/fallbacks and broken references, not logical exclusivity.
 
 ### Resolution pipeline
 
 ```text
 Resolve(request):
-  1. Validate ids and target visibility/enabled state.
-  2. If this is a walk request, hand off to MovementService.
-  3. Find the best applicable rule whose conditions are true.
-  4. Turn the rule effects into an InteractionOutcome.
-  5. Apply effects atomically to QuestState.
-  6. Emit the outcome/events to the caller.
+  1. Validate ids, target visibility/enabled state and input lock.
+  2. Find the first applicable rule by the ordering key above.
+  3. If the rule/request approach is WalkThenApply and the hero is out of range:
+       enqueue a pending interaction (MoveActor -> apply effects)
+       set InputLocked / IsBusy
+       return Started/Busy outcome
+  4. Otherwise apply effects now.
+  5. Effects may start sequences/dialogues; emit the outcome/events.
 ```
 
-Resolution is deterministic and side-effect-free until step 5. Effects return semantic events, so tests can assert both state and emitted messages without a UI.
+For `WalkThenApply`, state changes happen on arrival, not when the click is accepted. This is the engine equivalent of the legacy "walk, then TimerN does the action" pattern. `Interact` rejects new input while `InputLocked`; the presentation can still show the current walk/animation.
+
+A pure `walk` request with a scene position is handled by `MovementService` directly: the hero walks to the point, input is locked, and arrival clears the lock. It does not need a rule unless the content wants a custom response.
 
 ### Conditions
 
@@ -352,12 +403,13 @@ Composable effects:
 
 - State: `SetFlag`, `ClearFlag`, `SetVariable`, `AddVariable`, `AddScore`.
 - Inventory: `GiveItem`, `RemoveItem`, `SetItemCount`, `TransformItem`.
-- World: `ShowHotspot`, `HideHotspot`, `EnableHotspot`, `DisableHotspot`, `SetActorVisible`, `MoveActor`.
+- World: `ShowHotspot`, `HideHotspot`, `EnableHotspot`, `DisableHotspot`, `SetActorVisible`, `MoveActor`, `PlaceActor(ActorId, SceneId, ScenePoint)`.
 - Presentation: `ShowMessage(TextKey, speakerKey?)`, `PlaySound(AudioCueId, loop)`, `PlayMusic(AudioCueId)`, `StopMusic`, `PlayAnimation(AnimationCueId)`, `ShakeScreen`.
-- Flow: `ChangeScene(SceneId, SpawnId)`, `StartDialogue(DialogueId)`, `StartSequence(SequenceId)`, `EndChapter`, `EndGame(EndingId)`, `RestartChapter`.
+- Control: `Conditional(condition, thenEffects, elseEffects)`.
+- Flow: `NavigateScene(SceneConnectionId)`, `ChangeScene(SceneId, SpawnId)`, `StartDialogue(DialogueId)`, `StartSequence(SequenceId)`, `StartChapter(ChapterId)`, `EndChapter`, `EndGame(EndingId)`, `RestartChapter`.
 - Rules: `RunRule` / `RunRules` for composition.
 
-Effects are applied in order. `GiveItem` is idempotent for non-stackable items; `TransformItem` handles the sleeping-sausage and doctor's-sausage cases without encoding item names in the engine.
+Effects are applied in order. `Conditional` covers the "if X then EndGame" cases without a new rule; `NavigateScene` uses the canonical connection topology, while `ChangeScene` is for scripted travel without a connection. `GiveItem` is idempotent for non-stackable items; `TransformItem` handles item variants without encoding item names in the engine.
 
 ## 6. State model
 
@@ -369,11 +421,15 @@ public sealed class QuestState
     public ChapterId Chapter { get; set; }
     public SceneId CurrentScene { get; set; }
     public SpawnId CurrentSpawn { get; set; }
+    public ActorId Hero { get; init; }
+    public ActorState HeroState => Actors[Hero];
     public HashSet<FlagId> Flags { get; }
     public Dictionary<VariableId, int> Variables { get; }
     public InventoryState Inventory { get; }
     public Dictionary<ActorId, ActorState> Actors { get; }
     public Dictionary<SceneId, SceneRuntimeState> Scenes { get; }
+    public Dictionary<SequenceId, ActiveSequenceState> ActiveSequences { get; }
+    public ChapterCheckpoint? ChapterStart { get; set; }
     public HashSet<SceneId> VisitedScenes { get; }
     public HashSet<HotspotId> VisitedHotspots { get; }
     public int Score { get; set; }
@@ -381,9 +437,11 @@ public sealed class QuestState
 }
 ```
 
-`ActorState` holds position, facing, visibility and optional movement target. The current scene is part of state; there is no form-based "current form" global.
+`ActorState` holds the current scene, position, facing, visibility and optional movement target. The current scene is part of state; there is no form-based "current form" global. The hero is `Actors[Hero]`, not a special-case field.
 
 `SceneRuntimeState` holds per-scene actor placements, local prop/hotspot state and optional visit metadata. It is serialisable; global story state stays in flags and variables.
+
+`ActiveSequenceState` records sequence id, step index, scope and origin scene. `ChapterCheckpoint` is a compact snapshot of mutable state captured after chapter entry effects; `RestartChapter` restores it. Both are serialised so mid-sequence saves and chapter restarts work.
 
 `QuestState` must not contain control references, timers, delegates or platform objects. It is the object that save/load serialises.
 
@@ -412,6 +470,7 @@ The engine owns scene-space movement, not sprite animation:
 - `QuestSession.Update(TimeSpan delta)` advances movement by `SpeedUnitsPerSecond`.
 - Arrival raises `ActorArrived` and completes the current interaction sequence step.
 - `Facing` is a discrete direction; the presentation chooses walk frames from it.
+- Gameplay speed is a host-side multiplier on `delta`; the engine remains deterministic and does not store the old speed slider.
 
 The old per-scene `VovX`, `VovY`, `Timer2`, `Timer3`, `cnum` loops become one movement service plus presentation animation. The old "walk then TimerN does the action" pattern becomes a sequence:
 
@@ -428,13 +487,17 @@ new Sequence()
 
 `SequenceDefinition` is an ordered list of steps:
 
-- `MoveActor`, `Wait(TimeSpan)`, `WaitUntilArrived`.
+- `MoveActor`, `PlaceActor`, `Wait(TimeSpan)`, `WaitUntilArrived`.
 - `ShowMessage`, `PlaySound`, `PlayMusic`.
 - `ApplyEffects`, `RunDialogue`.
-- `ChangeScene`, `EndGame`, `RestartChapter`.
+- `NavigateScene`, `ChangeScene`, `StartChapter`, `EndChapter`, `EndGame`, `RestartChapter`.
 - `SetActorVisible`, `PlayAnimation`.
 
+Every sequence has a `SequenceScope`: `Scene`, `Chapter` or `Global`. A scene change cancels scene-bound sequences only; chapter/global sequences (mentor alarm, dog chase) survive and may place their actor in the new scene. Active sequences are recorded in `QuestState` with id/step so a mid-sequence save can resume.
+
 Sequences are advanced by `Update(delta)`. They are deterministic and testable with a fake clock. This replaces the alarm/mentor, dog, bus and smoke timer chains with named content.
+
+`QuestSession.Pause(PauseReason)` stops movement and sequence advancement (but keeps the current state) until `Resume`. Inventory, dialogue and menus use this instead of the legacy `time1..9` timer freeze. `PauseReason` values (`Inventory`, `Dialogue`, `Menu`, `Cutscene`) can stack; `Resume` removes one reason.
 
 ## 8. Dialogue
 
@@ -450,14 +513,14 @@ DialogueDefinition
     └── End
 ```
 
-`DialogueRunner` advances one node at a time and emits `ShowMessage`/`ShowChoices` outcomes. Presentation calls `Choose(optionId)` and `Continue()`. Shops are dialogues whose options have `HasMoney`/price conditions and `GiveItem`/`AddVariable(-price)` effects. This turns `Krama`, `Aptek`, `Pryp` and `Dedlist` into content rather than forms.
+`DialogueRunner` advances one node at a time and emits `ShowMessage`/`ShowChoices` outcomes. Presentation calls `Choose(optionId)` and `Continue()`. Shops are dialogues whose options use `VariableAtLeast(variable.money, price)` and `HasItem` conditions with `GiveItem`/`AddVariable(-price)` effects. This turns `Krama`, `Aptek`, `Pryp` and `Dedlist` into content rather than forms.
 
 ## 9. Chapters and endings
 
 - A chapter has a start scene, entry effects and a completion condition.
-- `EndChapter` moves to the next chapter's start scene and applies entry effects.
-- Endings are effects: `EndGame(EndingId)`. The outcome includes the ending id and an optional message/sequence.
-- Restarting an act is `RestartChapter`; it resets only the chapter-scoped state declared by content, not the global inventory unless the game says so.
+- `EndChapter`/`StartChapter` are effects, not graph edges. A chapter gate is a scene connection (or scripted `NavigateTo`) whose arrival effects start the next chapter. The scene graph validator counts the connection, not the chapter effect.
+- `StartChapter` captures a `ChapterCheckpoint` after entry effects; `RestartChapter` restores it and cancels active sequences. This is the legacy Act III reload model and avoids trying to infer chapter-scoped fields.
+- Endings are effects: `EndGame(EndingId)`. The outcome includes the ending id and an optional message/sequence. A dog catch is `RestartChapter`, not an ending.
 - The engine exposes `QuestStatus` (`Running`, `Ended`, `Restarting`) to the host.
 
 Vovachka's three acts map to three chapters. The bus destination, dog kill and toilet gate are game rules/conditions, not engine concepts.
@@ -485,11 +548,15 @@ public interface ISaveStore
   "chapter": "act1",
   "scene": "scene.home.hall",
   "spawn": "spawn.default",
-  "hero": { "x": 480, "y": 430, "facing": "right" },
+  "hero": { "actor": "actor.hero", "scene": "scene.home.hall", "x": 480, "y": 430, "facing": "right" },
   "flags": ["flag.hall.wardrobe.open", "flag.toilet.done"],
   "variables": { "variable.money": 150, "variable.hammer.hits": 0 },
   "inventory": [{ "id": "item.letter", "count": 1 }],
-  "actors": { "actor.mentor": { "visible": false, "x": 0, "y": 0 } },
+  "actors": { "actor.mentor": { "scene": "scene.street", "visible": false, "x": 0, "y": 0 } },
+  "sceneRuntime": { "scene.home.hall": { "hotspots": { "hotspot.hall.wardrobe": { "enabled": true } } } },
+  "activeSequences": [{ "id": "sequence.mentor-arrives", "step": 3, "scope": "Chapter" }],
+  "chapterCheckpoint": { "chapter": "act1", "scene": "scene.home.hall", "spawn": "spawn.default" },
+  "journal": [],
   "visitedScenes": ["scene.home.hall"],
   "score": 0
 }
@@ -500,6 +567,8 @@ Rules:
 - The store is a port implemented by the host (file system, cloud, in-memory tests).
 - The engine never uses the Windows registry.
 - Slot metadata (display name, timestamp, chapter title) is derived from the save plus game content.
+- The snapshot includes hero and actor state, scene runtime/hotspot state, journal, active sequence id/step and the chapter checkpoint. Saving during a sequence is supported because sequences are deterministic and resumable.
+- `chapterCheckpoint` is abbreviated in the example; it contains the mutable state needed to restore the chapter start (flags, variables, inventory, actor placements, scene state, score and journal).
 - Loading validates `worldId`, `worldVersion` and `formatVersion`; unsupported versions fail with a typed error, not a crash.
 - The old registry keys are not a compatibility target; a one-time importer can be written later if desired.
 
@@ -514,12 +583,17 @@ public sealed class QuestSession
 {
     public QuestState State { get; }
     public QuestStatus Status { get; }
+    public bool IsBusy { get; }
+    public bool InputLocked { get; }
+    public bool IsPaused { get; }
 
     public InteractionOutcome Interact(InteractionRequest request);
     public InteractionOutcome WalkTo(ScenePoint point);
     public InteractionOutcome ChooseDialogueOption(string optionId);
     public InteractionOutcome ContinueDialogue();
     public InteractionOutcome EnterScene(SceneId scene, SpawnId spawn);
+    public InteractionOutcome Pause(PauseReason reason);
+    public InteractionOutcome Resume(PauseReason reason);
     public IReadOnlyList<QuestEvent> Update(TimeSpan delta);
 
     public SaveGame CreateSave();
@@ -527,7 +601,7 @@ public sealed class QuestSession
 }
 ```
 
-`Update` advances movement and sequences and returns any events produced by timed steps. The host calls it once per frame; tests call it with a fixed delta.
+`Update` advances movement and sequences and returns any events produced by timed steps. While paused, it does not advance movement or sequences. The host calls it once per frame; tests call it with a fixed delta.
 
 ### Presentation port
 
@@ -540,7 +614,9 @@ public interface IQuestPresenter
 
 public sealed record InteractionOutcome(
     IReadOnlyList<QuestEvent> Events,
-    QuestStatus Status);
+    QuestStatus Status,
+    bool InputLocked,
+    SequenceId? PendingSequence);
 ```
 
 Typical events:
@@ -548,10 +624,11 @@ Typical events:
 - `ShowMessage(TextKey text, TextKey? speaker)`
 - `PlaySound(AudioCueId cue, bool loop)`
 - `PlayMusic(AudioCueId cue)`
-- `ChangeScene(SceneId scene, SpawnId spawn)`
+- `SceneChanged(from, to, spawn, style, cause)`
 - `StartDialogue(DialogueId dialogue)`
 - `ShowChoices(IReadOnlyList<ChoiceOption> options)`
 - `MoveActor(ActorId actor, ScenePoint target)`
+- `PlaceActor(ActorId actor, SceneId scene, ScenePoint point)`
 - `SetActorVisible(ActorId actor, bool visible)`
 - `EndGame(EndingId ending)`
 - `SnapshotChanged()`
@@ -586,6 +663,7 @@ src/Sanet.Quest/
 │   ├── SceneDefinition.cs
 │   ├── SceneRegionDefinition.cs
 │   ├── SceneConnectionDefinition.cs
+│   ├── SceneEventDefinition.cs
 │   ├── SpawnPointDefinition.cs
 │   ├── SceneGraph.cs
 │   ├── HotspotDefinition.cs
@@ -604,6 +682,8 @@ src/Sanet.Quest/
 │   ├── InventoryState.cs
 │   ├── ActorState.cs
 │   ├── SceneRuntimeState.cs
+│   ├── ActiveSequenceState.cs
+│   ├── ChapterCheckpoint.cs
 │   └── JournalState.cs
 ├── Runtime/
 │   ├── QuestSession.cs
@@ -624,12 +704,16 @@ No folder in this project may reference `Vovachka.*`, `MonoGame.*`, `Gum.*`, `Av
 
 ## 14. Testing strategy
 
-- **Resolver tests**: specificity, conditions, first-match, defaults, ambiguity rejection.
-- **State tests**: flags, variables, inventory counts, item transformation, chapter transitions.
+- **Resolver tests**: specificity, conditions, first-match order, fallback rules, walk-then-act, input lock.
+- **State tests**: flags, variables, inventory counts, item transformation, chapter transitions, chapter checkpoint/restart.
 - **Movement tests**: path, arrival, interruption, blocked polygons.
+- **Pause tests**: inventory/dialogue pause stops `Update`; resume restores exact movement/sequence position.
 - **Scene navigation tests**: available/locked connections, atomic transitions, spawn placement, cause/style metadata, chapter reachability, one-way links, cycles with exits.
+- **Scene event tests**: enter/exit conditions, effects and sequence order.
 - **Scene graph validation tests**: missing target scene/spawn, duplicate connection id, inconsistent reverse link, unreachable scene, permanent condition deadlock.
-- **Sequence tests**: deterministic advancement with a fake clock, event order, cancellation on scene change.
+- **Sequence tests**: deterministic advancement with a fake clock, event order, scene-bound cancellation, chapter/global survival across scene changes.
+- **Busy tests**: `Interact` rejects input while `InputLocked`; the pending interaction applies effects only on arrival.
+- **Save tests**: round-trip equality, version rejection, mid-sequence id/step restore, active hazard restore.
 - **Dialogue tests**: choice conditions, effects, end nodes, shop affordability.
 - **Save tests**: round-trip equality, version rejection, migration hooks.
 - **Content tests** (in `Vovachka.Game`): every scene reachable, every item obtainable, every rule references known ids, every text key exists, every ending reachable.

@@ -109,12 +109,6 @@ rules.Add(new QuestRule(
     ]));
 
 rules.Add(new QuestRule(
-    id: "hall.exit.bedroom",
-    match: RuleMatch.ForHotspot(Hotspots.HallExitBedroom, Verbs.Walk),
-    conditions: [new FlagClear(Flags.HallWardrobeOpen)],
-    effects: [new ChangeScene(Scenes.HomeBedroom, Spawns.FromHall)]));
-
-rules.Add(new QuestRule(
     id: "hall.exit.bedroom.blocked",
     match: RuleMatch.ForHotspot(Hotspots.HallExitBedroom, Verbs.Walk),
     conditions: [new FlagSet(Flags.HallWardrobeOpen)],
@@ -165,19 +159,22 @@ Rules for this flow:
 | Current chapter | Engine (`QuestState`) | Yes |
 | Current scene/spawn | Engine | Yes |
 | Hero position/facing | Engine | Yes |
-| Actor positions/visibility | Engine | If content marks them persistent |
+| Actor positions/visibility | Engine | Yes for chapter/global; scene runtime for scene-bound |
+| Scene runtime/hotspot state | Engine | Yes |
 | Flags/variables | Engine | Yes |
 | Inventory and item variants | Engine | Yes |
 | Visited scenes/hotspots | Engine | Optional/yes |
 | Score/journal | Engine | Yes |
-| Active sequence/dialogue state | Engine (if resumable) | Design decision |
+| Active sequence/dialogue state | Engine | Yes (id/step/scope) |
+| Chapter-start checkpoint | Engine | Yes |
 | Active verb/cursor | Presentation | No |
 | Message history/scroll position | Presentation | No |
 | Music/sound volume | Host/settings | Separate settings |
+| Gameplay speed multiplier | Host (multiplies `delta`) | No |
 | Window size/theme/input bindings | Host | Separate settings |
 | Save slot display metadata | Game derives from snapshot | In snapshot |
 
-Open design point: whether mid-sequence saves are allowed. Recommendation: disable saving during sequences/dialogues, or store the sequence id/step in the snapshot. The old game's save is effectively scene-based; the rebuild can start with "save only when idle" and add resumable sequences later.
+Mid-sequence saves are supported from the start: sequences are deterministic, so the snapshot stores sequence id, step and scope. The old game's save is effectively scene-based, but the mentor and dog hazards make "save only when idle" unacceptable. Pause is runtime state, not save state.
 
 ## 7. Content and localization split
 
@@ -201,6 +198,7 @@ No layer below presentation should contain a user-facing literal. The engine mus
 
 - `Sanet.Quest` defines the snapshot, version fields and `ISaveStore`.
 - `Vovachka.Game` decides which flags/variables are game-relevant and how to title a slot.
+- The snapshot includes active sequence id/step and a chapter-start checkpoint, so saves during the mentor/dog hazards work.
 - The host provides a file-system (or platform) `ISaveStore`.
 - Presentation provides save/load screens and confirmation dialogs.
 - Do not port `SaveSetting`/`GetSetting`, the registry, `slot1`/`slot2`/`slot3` string bags, or the label-swap bug.
@@ -208,8 +206,8 @@ No layer below presentation should contain a user-facing literal. The engine mus
 
 ## 10. Chapter/act split
 
-- `Sanet.Quest` knows chapters as a generic concept: start scene, entry effects, completion/transition, ending.
-- `Vovachka.Game` defines Act I/II/III, their start scenes, allowed scene sets and transition conditions.
+- `Sanet.Quest` knows chapters as a generic concept: start scene, entry effects, completion/transition, ending, and a chapter-start checkpoint restored by `RestartChapter`.
+- `Vovachka.Game` defines Act I/II/III, their start scenes, allowed scene sets and transition conditions. Chapter gates are arrival effects on scene connections, not extra graph edges.
 - Presentation shows the act splash screens and chapter title.
 - Hosts do not decide when Act II starts; they only render the transition.
 
@@ -225,8 +223,8 @@ Legacy act gates to map:
 
 ## 11. Scene navigation split
 
-- **Engine**: `SceneDefinition`, `SceneConnectionDefinition`, `SpawnPointDefinition`, `SceneGraph`, `SceneNavigationService`, atomic transitions, connection conditions, departure/arrival effects, `SceneChanged` events and navigation causes/styles.
-- **Vovachka.Game**: the real graph (doors, map edges, shop/pharmacy entrances, bus travel), target spawns, conditions (key, wardrobe, ticket, dog death), transition styles and chapter gates.
+- **Engine**: `SceneDefinition`, `SceneConnectionDefinition`, `SpawnPointDefinition`, `SceneGraph`, `SceneNavigationService`, `NavigateScene`/`NavigateTo`, atomic transitions, connection conditions, departure/arrival effects, `SceneChanged` events and navigation causes/styles.
+- **Vovachka.Game**: the real graph (doors, map edges, shop/pharmacy entrances, bus travel), target spawns, conditions (key, wardrobe, ticket, dog death), transition styles and chapter gates. Tool-gated exits are rules that call `NavigateScene(connectionId)`; they do not repeat target/spawn.
 - **Presentation**: reacts to `SceneChanged` with fades, loading screens, vehicle animations or map transitions; it never decides whether a connection is available.
 - **Host**: activates/deactivates scene visuals and assets, streams regions of a large scene, reports readiness. Streaming a region inside one open-world map is not a scene change.
 - **Do not**: encode adjacency in the UI, unload arbitrary forms, use a scene change to hide a state mutation, or make presentation own the "door is locked" rule.
@@ -272,9 +270,8 @@ These are intentionally left for implementation sessions:
 
 - JSON-only rules vs C# builders vs both. Recommendation: both, with JSON for data-shaped rules.
 - Scene granularity: a scene is a navigable content unit; use one scene per legacy room and per large map/region, with `SceneRegionDefinition` partitions inside huge scenes.
-- Scene transitions: start with explicit connections plus `NavigateTo` for scripted travel; add async activation acknowledgement if streaming needs it.
+- Scene transitions: explicit connections plus `NavigateTo` for scripted travel; add async activation acknowledgement if streaming needs it.
 - Pathfinding complexity: straight-line clipping first, polygon pathfinding later if needed.
-- Mid-sequence saving: defer, or store sequence id/step.
 - Whether to keep score/journal at all for Vovachka. Recommendation: keep the engine capability, do not require it in content.
 - Whether the wallet is an inventory item or an immediate money pickup. Recommendation: item plus money for fidelity, or a direct 150-money effect for simplicity.
 - Whether to preserve the aspirin price bug. Recommendation: fix to 48.
