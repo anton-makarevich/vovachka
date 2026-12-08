@@ -27,6 +27,10 @@ run = "dotnet test Vovachka.slnx"
 description = "Format the solution"
 run = "dotnet format Vovachka.slnx"
 
+[tasks.analyzer-gate]
+description = "Runs the zero-tolerance, diff-scoped .NET analyzer and style gate on changed C# files (vs origin/main, or explicit files; analyzer pass for libraries, .editorconfig style pass for libraries and shared renderers; allowlist in tools/analyzer-gate/exclusions.txt)"
+run = "dotnet run tools/analyzer-gate/AnalyzerGate.cs --"
+
 [tasks.run]
 description = "Run the MonoGame desktop executable (once scaffolded)"
 run = "dotnet run --project src/Vovachka.Monogame/Vovachka.Monogame.Desktop/Vovachka.Monogame.Desktop.csproj"

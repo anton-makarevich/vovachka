@@ -70,7 +70,9 @@ The projects are intentionally empty: they establish the boundaries, build graph
 ## Shared build settings
 
 - `global.json` pins the .NET 11 SDK (`11.0.100`, `rollForward: latestFeature`).
-- `Directory.Build.props` sets the version, nullable reference types, implicit usings, `LangVersion`, and deterministic builds for every project.
+- `Directory.Build.props` sets the version, nullable reference types, implicit usings, `LangVersion`, and deterministic builds for every project. It also enables the deterministic analyzer suite (`AnalysisMode=Recommended`, `EnforceCodeStyleInBuild`, `SonarAnalyzer.CSharp`) for the reusable libraries only: `Sanet.Quest`, `Vovachka.Game`, `Vovachka.Localization`, `Vovachka.Presentation`, and `Vovachka.UI`.
+- `.editorconfig` is the single source of rule severities. Analyzer rules are off by default and opt in the deterministic style, code-metric, and Sonar rules; the strict CA opt-ins apply to `src/**/*.cs`. `CodeMetricsConfig.txt` holds the CA1502/CA1506 thresholds, and `.globalconfig` enables CA1509 because it cannot be configured from `.editorconfig`.
+- `tools/analyzer-gate/AnalyzerGate.cs` is a .NET file-based app that runs the diff-scoped gate. It runs `dotnet format analyzers` for the reusable libraries and `dotnet format style` for them and the shared renderer projects, and fails on any finding outside the allowlist in `tools/analyzer-gate/exclusions.txt`. It also rejects suppressions introduced by the diff.
 - Each `src/` project sets its own `TargetFramework` and, where needed, `OutputType` and `IsPackable`.
 - `tests/Directory.Build.props` imports the root settings and adds the test stack so individual test projects only declare their project references.
 
@@ -89,6 +91,7 @@ mise run restore          # dotnet restore Vovachka.slnx
 mise run build            # dotnet build Vovachka.slnx
 mise run test             # dotnet test Vovachka.slnx
 mise run format           # dotnet format Vovachka.slnx
+mise run analyzer-gate    # diff-scoped analyzer + style gate (vs origin/main)
 mise run run              # empty MonoGame desktop executable (exits immediately)
 mise run run-avalonia     # empty Avalonia desktop executable (exits immediately)
 ```
@@ -119,10 +122,12 @@ Every library and every platform head has its own workflow under `.github/workfl
 | `vovachka-avalonia-android.yml` | `Vovachka.Avalonia.Android` (installs the Android workload) |
 | `vovachka-avalonia-ios.yml` | `Vovachka.Avalonia.iOS` (macOS runner, installs the iOS workload) |
 | `vovachka-avalonia-browser.yml` | `Vovachka.Avalonia.Browser` (installs the WebAssembly workload) |
+| `analyzers.yml` | Diff-scoped analyzer and style gate (pull requests only) |
 
 Platform heads are never built together: each one has its own workflow, runner, and workload. The workflows follow the MakaMek CI conventions (`actions/checkout@v7`, `actions/setup-dotnet@v6` with `global-json-file: global.json`, pull-request path filters). Coverage upload and NuGet packing are deliberately absent until a coverage service is configured and a library is ready to ship.
 
 `pr-review.yml` and `pr-review-fork-notice.yml` add the AI review: every non-draft PR from this repository is reviewed and gets a sticky comment, while fork PRs get a notice and a maintainer runs the review with a `/code-review` comment. The reviewer definition, its read-only permission ruleset, and the vendored .NET checklist live under `.opencode/`; the workflow requires the `OPENCODE_API_KEY` repository secret and fails on purpose when it is missing rather than passing silently.
+`analyzers.yml` is different: it is diff-scoped, so it only runs on pull requests and checks the C# files the pull request changes against the base branch. Run the same gate locally with `mise run analyzer-gate` (use `ANALYZER_BASE` to diff against another branch, or pass explicit files after `--`).
 
 ## Adding a project
 
@@ -131,7 +136,8 @@ Platform heads are never built together: each one has its own workflow, runner, 
 3. Add a test project under `tests/<Name>.Tests/` when the project has testable logic; hosts and platform heads do not get test projects.
 4. Add every project to `Vovachka.slnx` under the matching solution folder (the `dotnet sln` command currently mishandles solution folders in `.slnx`, so edit the file directly).
 5. Add the project to the matching workflow path filters, or create a workflow following `sanet-quest.yml` (libraries) or `vovachka-monogame-desktop.yml` (platform heads).
-6. Update this document and the architecture table in `README.md` if the layer layout changes.
+6. If the project is a reusable library, add it to the analyzer gate: the `EnableDeterministicAnalyzers` regex in `Directory.Build.props` and `AnalyzedProjectPrefixes` in `tools/analyzer-gate/AnalyzerGate.cs`.
+7. Update this document and the architecture table in `README.md` if the layer layout changes.
 
 ## Not yet in the build
 
