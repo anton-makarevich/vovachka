@@ -50,7 +50,11 @@ Thumbs.db
 # Local tool and agent state
 .serena/memories/
 .scratch/
-.opencode/
+.opencode/node_modules/
+.opencode/package.json
+.opencode/package-lock.json
+.opencode/bun.lock
+.pr-review/
 .qwen/
 .ai/
 .agents/skills/
