@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Sanet.Vovachka.UI</RootNamespace>
+    <Description>Gum screens, components, and bindings to the view models.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Vovachka.Presentation\Vovachka.Presentation.csproj" />
+  </ItemGroup>
+
+</Project>

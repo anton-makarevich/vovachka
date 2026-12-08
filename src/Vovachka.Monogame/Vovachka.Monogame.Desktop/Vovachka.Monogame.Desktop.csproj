@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Sanet.Vovachka.Monogame.Desktop</RootNamespace>
+    <OutputType>WinExe</OutputType>
+    <IsPackable>false</IsPackable>
+    <Description>MonoGame desktop executable head.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Vovachka.Monogame\Vovachka.Monogame.csproj" />
+  </ItemGroup>
+
+</Project>

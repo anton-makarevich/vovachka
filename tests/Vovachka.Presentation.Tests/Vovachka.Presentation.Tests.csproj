@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Sanet.Vovachka.Presentation.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Sanet.Quest\Sanet.Quest.csproj" />
+    <ProjectReference Include="..\..\src\Vovachka.Game\Vovachka.Game.csproj" />
+    <ProjectReference Include="..\..\src\Vovachka.Presentation\Vovachka.Presentation.csproj" />
+  </ItemGroup>
+
+</Project>

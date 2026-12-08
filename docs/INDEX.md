@@ -9,3 +9,4 @@ Navigate to a category index to see available documents with summaries. Load onl
 | Category | Index | Description |
 |----------|-------|-------------|
 | Architecture | [architecture/INDEX.md](architecture/INDEX.md) | Legacy behaviour analysis, scene-aware engine design, game content model, and layer responsibility decisions |
+| Development | [development/INDEX.md](development/INDEX.md) | Scaffolded projects, dependency rules, test stack, CI workflows, and how to add a project |

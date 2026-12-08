@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Sanet.Vovachka.Localization.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Vovachka.Localization\Vovachka.Localization.csproj" />
+  </ItemGroup>
+
+</Project>

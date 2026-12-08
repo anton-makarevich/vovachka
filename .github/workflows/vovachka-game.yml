@@ -1,0 +1,41 @@
+name: Vovachka Game Library
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    paths:
+      - 'src/Vovachka.Game/**'
+      - 'src/Sanet.Quest/**'
+      - 'tests/Vovachka.Game.Tests/**'
+      - 'Directory.Build.props'
+      - 'tests/Directory.Build.props'
+      - 'global.json'
+      - '.github/workflows/vovachka-game.yml'
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Build game library
+        run: dotnet build src/Vovachka.Game/Vovachka.Game.csproj --configuration Release
+
+      - name: Run game tests
+        run: dotnet test tests/Vovachka.Game.Tests/Vovachka.Game.Tests.csproj --configuration Release

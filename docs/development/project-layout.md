@@ -1,0 +1,140 @@
+# Project Layout
+
+This document describes the scaffolded solution: which projects exist, how they reference each other, and how they are built and tested.
+
+## Structure
+
+Shared layers live directly in `src/`. Each renderer owns a folder with a shared renderer project and one executable project per platform:
+
+```text
+src/
+├── Sanet.Quest/                     # L1 engine
+├── Vovachka.Game/                   # L2 game
+├── Vovachka.Localization/           # leaf support
+├── Vovachka.Presentation/           # L3 presentation
+├── Vovachka.UI/                     # L4 Gum UI
+├── Vovachka.Monogame/               # L5 MonoGame renderer
+│   ├── Vovachka.Monogame/           # shared bootstrap and adapters
+│   ├── Vovachka.Monogame.Desktop/
+│   ├── Vovachka.Monogame.Android/
+│   └── Vovachka.Monogame.iOS/
+└── Vovachka.Avalonia/               # L5 Avalonia renderer
+    ├── Vovachka.Avalonia/           # shared bootstrap and adapters
+    ├── Vovachka.Avalonia.Desktop/
+    ├── Vovachka.Avalonia.Android/
+    ├── Vovachka.Avalonia.iOS/
+    └── Vovachka.Avalonia.Browser/   # web head
+```
+
+A renderer is not a platform, so there is no single cross-platform executable. Platform heads are named `Vovachka.<Renderer>.<Platform>` and reference only the shared renderer project. MonoGame 3.8.6 has no supported web target, so it has no `.Web`/`.Browser` head.
+
+## Projects
+
+### Shared layers
+
+| Project | Layer | Kind | References | Test project |
+| --- | --- | --- | --- | --- |
+| `src/Sanet.Quest` | L1 engine | library | none | `tests/Sanet.Quest.Tests` |
+| `src/Vovachka.Game` | L2 game | library | `Sanet.Quest` | `tests/Vovachka.Game.Tests` |
+| `src/Vovachka.Localization` | leaf support | library | `Sanet.Localization` (NuGet) | `tests/Vovachka.Localization.Tests` |
+| `src/Vovachka.Presentation` | L3 presentation | library | `Sanet.MVVM.Core` (NuGet), `Sanet.Quest`, `Vovachka.Game`, `Vovachka.Localization` | `tests/Vovachka.Presentation.Tests` |
+| `src/Vovachka.UI` | L4 UI | library | `Vovachka.Presentation` | `tests/Vovachka.UI.Tests` |
+
+### MonoGame
+
+| Project | Kind | Target | References |
+| --- | --- | --- | --- |
+| `src/Vovachka.Monogame/Vovachka.Monogame` | library | `net11.0` | `Sanet.Quest`, `Vovachka.Game`, `Vovachka.Localization`, `Vovachka.Presentation`, `Vovachka.UI` |
+| `.../Vovachka.Monogame.Desktop` | desktop executable | `net11.0` | `Vovachka.Monogame` |
+| `.../Vovachka.Monogame.Android` | mobile executable | `net11.0-android` | `Vovachka.Monogame` |
+| `.../Vovachka.Monogame.iOS` | mobile executable | `net11.0-ios` | `Vovachka.Monogame` |
+
+### Avalonia
+
+| Project | Kind | Target | References |
+| --- | --- | --- | --- |
+| `src/Vovachka.Avalonia/Vovachka.Avalonia` | library | `net11.0` | `Sanet.Quest`, `Vovachka.Game`, `Vovachka.Localization`, `Vovachka.Presentation`, `Vovachka.UI` |
+| `.../Vovachka.Avalonia.Desktop` | desktop executable | `net11.0` | `Vovachka.Avalonia` |
+| `.../Vovachka.Avalonia.Android` | mobile executable | `net11.0-android` | `Vovachka.Avalonia` |
+| `.../Vovachka.Avalonia.iOS` | mobile executable | `net11.0-ios` | `Vovachka.Avalonia` |
+| `.../Vovachka.Avalonia.Browser` | web executable | `net11.0-browser` | `Vovachka.Avalonia` |
+
+```text
+Vovachka.<Renderer>.<Platform> ──> Vovachka.<Renderer> ──┬─> Vovachka.UI ─> Vovachka.Presentation ─> Vovachka.Game ─> Sanet.Quest
+                                                         ├─> Vovachka.Localization ─> Sanet.Localization
+                                                         └─> Sanet.Quest, Vovachka.Game, Vovachka.Presentation
+```
+
+The projects are intentionally empty: they establish the boundaries, build graph, and test harness. No game code, Gum layout, renderer packages, or bootstrap code has landed yet.
+
+## Shared build settings
+
+- `global.json` pins the .NET 11 SDK (`11.0.100`, `rollForward: latestFeature`).
+- `Directory.Build.props` sets the version, nullable reference types, implicit usings, `LangVersion`, and deterministic builds for every project.
+- Each `src/` project sets its own `TargetFramework` and, where needed, `OutputType` and `IsPackable`.
+- `tests/Directory.Build.props` imports the root settings and adds the test stack so individual test projects only declare their project references.
+
+The solution therefore contains `net11.0-android`, `net11.0-ios`, and `net11.0-browser` projects. A solution-wide build or restore needs the `android`, `ios`, and `wasm-tools` workloads (`dotnet workload install android ios wasm-tools`). Individual heads can be built without the other workloads.
+
+## Test stack
+
+Tests use **xUnit.net v3** (`xunit.v3.mtp-off`, run through VSTest), **Shouldly** for assertions, and **NSubstitute** for test doubles. The packages, `OutputType=Exe`, `net11.0`, and the global `Xunit`/`NSubstitute`/`Shouldly` usings are declared once in `tests/Directory.Build.props`. The conventions are enforced in [`tests/AGENTS.md`](../../tests/AGENTS.md).
+
+xUnit v3 test projects are stand-alone executables, so a test project can also be run directly with `dotnet run --project tests/<Project>.Tests`.
+
+## Build and test
+
+```bash
+mise run restore          # dotnet restore Vovachka.slnx
+mise run build            # dotnet build Vovachka.slnx
+mise run test             # dotnet test Vovachka.slnx
+mise run format           # dotnet format Vovachka.slnx
+mise run run              # empty MonoGame desktop executable (exits immediately)
+mise run run-avalonia     # empty Avalonia desktop executable (exits immediately)
+```
+
+A single project can be built or tested directly:
+
+```bash
+dotnet build src/Vovachka.Presentation/Vovachka.Presentation.csproj
+dotnet build src/Vovachka.Avalonia/Vovachka.Avalonia.Browser/Vovachka.Avalonia.Browser.csproj
+dotnet test tests/Vovachka.Presentation.Tests/Vovachka.Presentation.Tests.csproj
+```
+
+## Continuous integration
+
+Every library and every platform head has its own workflow under `.github/workflows/`. They run on pull requests that touch the project, its tests, its dependencies, or the shared build files, on pushes to `main`, and on manual dispatch. No package is published yet.
+
+| Workflow | Builds and tests |
+| --- | --- |
+| `sanet-quest.yml` | `Sanet.Quest` + `Sanet.Quest.Tests` |
+| `vovachka-game.yml` | `Vovachka.Game` + `Vovachka.Game.Tests` |
+| `vovachka-localization.yml` | `Vovachka.Localization` + `Vovachka.Localization.Tests` |
+| `vovachka-presentation.yml` | `Vovachka.Presentation` + `Vovachka.Presentation.Tests` |
+| `vovachka-ui.yml` | `Vovachka.UI` + `Vovachka.UI.Tests` |
+| `vovachka-monogame-desktop.yml` | `Vovachka.Monogame.Desktop` |
+| `vovachka-monogame-android.yml` | `Vovachka.Monogame.Android` (installs the Android workload) |
+| `vovachka-monogame-ios.yml` | `Vovachka.Monogame.iOS` (macOS runner, installs the iOS workload) |
+| `vovachka-avalonia-desktop.yml` | `Vovachka.Avalonia.Desktop` |
+| `vovachka-avalonia-android.yml` | `Vovachka.Avalonia.Android` (installs the Android workload) |
+| `vovachka-avalonia-ios.yml` | `Vovachka.Avalonia.iOS` (macOS runner, installs the iOS workload) |
+| `vovachka-avalonia-browser.yml` | `Vovachka.Avalonia.Browser` (installs the WebAssembly workload) |
+
+Platform heads are never built together: each one has its own workflow, runner, and workload. The workflows follow the MakaMek CI conventions (`actions/checkout@v7`, `actions/setup-dotnet@v6` with `global-json-file: global.json`, pull-request path filters). Coverage upload and NuGet packing are deliberately absent until a coverage service is configured and a library is ready to ship.
+
+## Adding a project
+
+1. Add a shared layer library under `src/<Name>/` with a `net11.0` target, a `Description`, and only the references allowed by the root `AGENTS.md`.
+2. For a renderer, add `src/<Renderer>/<Renderer>/` (shared library) and one `src/<Renderer>/<Renderer>.<Platform>/` executable per platform. Platform heads reference only the shared renderer project.
+3. Add a test project under `tests/<Name>.Tests/` when the project has testable logic; hosts and platform heads do not get test projects.
+4. Add every project to `Vovachka.slnx` under the matching solution folder (the `dotnet sln` command currently mishandles solution folders in `.slnx`, so edit the file directly).
+5. Add the project to the matching workflow path filters, or create a workflow following `sanet-quest.yml` (libraries) or `vovachka-monogame-desktop.yml` (platform heads).
+6. Update this document and the architecture table in `README.md` if the layer layout changes.
+
+## Not yet in the build
+
+- Gum, MonoGame, and Avalonia package references and renderer/bootstrap code.
+- Game content, `.resx` resources, and recovered legacy assets.
+- A MonoGame web head; MonoGame 3.8.6 has no supported web target.
+- Architecture tests; they will be added once the boundary rules have types to enforce.
+- NuGet packing and publishing.

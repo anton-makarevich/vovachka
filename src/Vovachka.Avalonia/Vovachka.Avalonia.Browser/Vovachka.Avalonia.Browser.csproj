@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-browser</TargetFramework>
+    <RootNamespace>Sanet.Vovachka.Avalonia.Browser</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <Description>Avalonia web (browser) executable head.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Vovachka.Avalonia\Vovachka.Avalonia.csproj" />
+  </ItemGroup>
+
+</Project>

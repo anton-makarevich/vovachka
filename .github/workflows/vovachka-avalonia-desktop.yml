@@ -1,0 +1,41 @@
+name: Vovachka Avalonia Desktop
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    paths:
+      - 'src/Vovachka.Avalonia/Vovachka.Avalonia.Desktop/**'
+      - 'src/Vovachka.Avalonia/Vovachka.Avalonia/**'
+      - 'src/Vovachka.UI/**'
+      - 'src/Vovachka.Presentation/**'
+      - 'src/Vovachka.Game/**'
+      - 'src/Vovachka.Localization/**'
+      - 'src/Sanet.Quest/**'
+      - 'Directory.Build.props'
+      - 'global.json'
+      - '.github/workflows/vovachka-avalonia-desktop.yml'
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Build Avalonia desktop executable
+        run: dotnet build src/Vovachka.Avalonia/Vovachka.Avalonia.Desktop/Vovachka.Avalonia.Desktop.csproj --configuration Release

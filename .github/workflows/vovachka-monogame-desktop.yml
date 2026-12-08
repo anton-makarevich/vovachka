@@ -1,0 +1,41 @@
+name: Vovachka MonoGame Desktop
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    paths:
+      - 'src/Vovachka.Monogame/Vovachka.Monogame.Desktop/**'
+      - 'src/Vovachka.Monogame/Vovachka.Monogame/**'
+      - 'src/Vovachka.UI/**'
+      - 'src/Vovachka.Presentation/**'
+      - 'src/Vovachka.Game/**'
+      - 'src/Vovachka.Localization/**'
+      - 'src/Sanet.Quest/**'
+      - 'Directory.Build.props'
+      - 'global.json'
+      - '.github/workflows/vovachka-monogame-desktop.yml'
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Build MonoGame desktop executable
+        run: dotnet build src/Vovachka.Monogame/Vovachka.Monogame.Desktop/Vovachka.Monogame.Desktop.csproj --configuration Release

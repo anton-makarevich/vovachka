@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Sanet.Vovachka.UI.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Vovachka.Presentation\Vovachka.Presentation.csproj" />
+    <ProjectReference Include="..\..\src\Vovachka.UI\Vovachka.UI.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-ios</TargetFramework>
+    <RootNamespace>Sanet.Vovachka.Monogame.iOS</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <Description>MonoGame iOS executable head.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Vovachka.Monogame\Vovachka.Monogame.csproj" />
+  </ItemGroup>
+
+</Project>

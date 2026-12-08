@@ -25,7 +25,7 @@ This repository starts clean: no compatibility constraints and no legacy project
 Five layers. Source-code dependencies point downward and never back up.
 
 ```text
-L5  Hosts / renderer adapters    MonoGame (primary), Avalonia (optional), Uno (research)
+L5  Platform heads (hosts)        MonoGame (primary), Avalonia (optional), Uno (research)
           |
           v
 L4  UI                           Gum screens, components, styles, bindings
@@ -42,7 +42,7 @@ L1  Point-and-click engine       Reusable engine primitives (no Vovachka knowled
 
 | Layer | Working project(s) | Responsibility | May reference |
 | --- | --- | --- | --- |
-| 5. Hosts | `Vovachka.Hosts.MonoGame`, `Vovachka.Hosts.Avalonia` | Bootstrap, platform services, input/audio, Gum renderer, DI composition root | L4 and below |
+| 5. Platform heads (hosts) | `Vovachka.Monogame` (`.Desktop`, `.Android`, `.iOS`) and `Vovachka.Avalonia` (`.Desktop`, `.Android`, `.iOS`, `.Browser`) | Bootstrap, platform services, input/audio, Gum renderer, DI composition root | L4 and below |
 | 4. UI | `Vovachka.UI` | Gum layouts/screens and bindings to view models | L3 |
 | 3. Presentation | `Vovachka.Presentation` | View models, commands, UI state; `Sanet.MVVM.Core` | L2, L1 |
 | 2. Game | `Vovachka.Game` | Concrete scenes, characters, items, dialogues, puzzles, rules | L1 |
@@ -56,8 +56,9 @@ Rules that keep the boundaries honest:
 - View models must not reference Gum, MonoGame, or Avalonia. Use `Sanet.MVVM.Core`, not the Avalonia-specific Sanet.MVVM packages, in `Vovachka.Presentation`.
 - Gum UI contains no game rules and never mutates engine state directly; it calls commands exposed by view models.
 - Hosts contain no business logic.
+- MonoGame and Avalonia are cross-platform renderers, not platforms. Each renderer has a shared `Vovachka.<Renderer>` project plus one executable per platform, named `Vovachka.<Renderer>.<Platform>`: `Vovachka.Monogame` (`.Desktop`, `.Android`, `.iOS`) and `Vovachka.Avalonia` (`.Desktop`, `.Android`, `.iOS`, `.Browser`). MonoGame has no supported web target yet, so there is no MonoGame `.Web` head.
 
-These boundaries are intended to be enforced by an architecture test project once the first projects exist.
+These boundaries are intended to be enforced by an architecture test project; that project does not exist yet.
 
 ## Documentation
 
@@ -66,30 +67,41 @@ These boundaries are intended to be enforced by an architecture test project onc
 - [Sanet.Quest engine design](docs/architecture/sanet-quest-engine-design.md)
 - [Vovachka game content model](docs/architecture/vovachka-game-content-model.md)
 - [Engine / game responsibility split](docs/architecture/engine-game-responsibility-split.md)
+- [Project layout and CI](docs/development/project-layout.md)
 
-## Planned repository layout
+## Repository layout
 
 ```text
 Vovachka/
+├── .github/workflows/             # per-library and per-platform build workflows
 ├── references/
 │   ├── Old/                       # 1998 VB6 original (read-only)
 │   └── MG/                        # 2015 XNA/MonoGame prototype (read-only)
-├── src/                           # intentionally empty until scaffolding starts
+├── src/
 │   ├── Sanet.Quest/               # L1 reusable engine
 │   ├── Vovachka.Game/             # L2 game-specific layer
 │   ├── Vovachka.Localization/     # game strings + Sanet.Localization wrapper
 │   ├── Vovachka.Presentation/     # L3 Sanet.MVVM view models
 │   ├── Vovachka.UI/               # L4 Gum UI
-│   ├── Vovachka.MonoGame/         # L5 primary host
-│   └── Vovachka.Avalonia/         # L5 optional host
-├── tests/                         # unit and architecture tests
+│   ├── Vovachka.Monogame/         # L5 MonoGame renderer
+│   │   ├── Vovachka.Monogame/     # shared MonoGame bootstrap
+│   │   ├── Vovachka.Monogame.Desktop/
+│   │   ├── Vovachka.Monogame.Android/
+│   │   └── Vovachka.Monogame.iOS/
+│   └── Vovachka.Avalonia/         # L5 Avalonia renderer
+│       ├── Vovachka.Avalonia/     # shared Avalonia bootstrap
+│       ├── Vovachka.Avalonia.Desktop/
+│       ├── Vovachka.Avalonia.Android/
+│       ├── Vovachka.Avalonia.iOS/
+│       └── Vovachka.Avalonia.Browser/
+├── tests/                         # one test project per testable src project
 ├── docs/                          # design notes as the rebuild takes shape
 ├── Vovachka.slnx
 ├── mise.toml                      # Tool versions and root scripts/tasks
 └── global.json                    # .NET SDK pin
 ```
 
-Project names are working names and may be refined before code lands. `src/` is deliberately empty for now.
+The projects are scaffolded but empty: they establish the dependency graph, the test harness, and CI. Architecture tests are the remaining part of the scaffolding step. See [project layout](docs/development/project-layout.md) for references, packages, and conventions.
 
 ## Technology choices
 
@@ -98,7 +110,8 @@ Project names are working names and may be refined before code lands. `src/` is 
 - **Gum** — all game UI. The MonoGame backend is the reference implementation. Gum's Avalonia integration is less mature, so the Avalonia host is a secondary goal that will be attempted only after the UI boundary is proven to be renderer-agnostic.
 - **Sanet.MVVM** — presentation framework ([upstream](https://github.com/anton-makarevich/Sanet.MVVM); local sibling checkout used during development: `../Sanet.Mvvm`). Presentation logic stays platform-neutral.
 - **Sanet.Localization** — culture-invariant localization engine ([upstream](https://github.com/anton-makarevich/Sanet.Localization); local sibling checkout used during development: `../Sanet.Localization`), wrapped by a thin `Vovachka.Localization` project.
-- **xUnit + Shouldly + NSubstitute** — unit tests.
+- **xUnit.net v3 + Shouldly + NSubstitute** — unit tests; conventions are enforced in [`tests/AGENTS.md`](tests/AGENTS.md).
+- **GitHub Actions** — one build + test workflow per library, following the MakaMek CI conventions.
 - **mise** — root of project scripts and task definitions, and the place for pinned CLI tooling.
 
 Uno is a long-term research option, not a current target. Nothing in the architecture should prevent it, but it will not be planned until the MonoGame and Avalonia hosts are stable.
@@ -135,15 +148,17 @@ mise run format
 mise run run
 ```
 
-The tasks are defined now, but they will produce an empty build until `src/` is scaffolded in a later session.
+The solution builds all scaffolded projects. See [project layout](docs/development/project-layout.md) for per-project commands.
+
+A solution-wide build also compiles the Android, iOS, and browser heads, so it requires the `android`, `ios`, and `wasm-tools` workloads (`dotnet workload install android ios wasm-tools`). Build a single head directly if those are not installed. The desktop executables start and exit immediately until their bootstrap and content are wired in a later session.
 
 ## Rebuild roadmap
 
-1. Scaffold the solution, project boundaries, and architecture tests.
+1. Scaffold the solution, project boundaries, and architecture tests. Projects, test harness, and CI are in place; architecture tests remain.
 2. Recover the original art, audio, scene data, and text into a modern content format.
 3. Prototype the reusable engine: scenes, hotspots, verbs, inventory, conditions, save/load.
 4. Build one playable room in the Vovachka game layer.
-5. Connect view models, Gum UI, and the MonoGame host.
+5. Connect view models, Gum UI, and the MonoGame desktop head.
 6. Evaluate the Avalonia host; revisit Uno only if there is a concrete need.
 
 ## Name

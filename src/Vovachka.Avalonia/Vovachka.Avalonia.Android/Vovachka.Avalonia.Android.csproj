@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-android</TargetFramework>
+    <RootNamespace>Sanet.Vovachka.Avalonia.Android</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <Description>Avalonia Android executable head.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Vovachka.Avalonia\Vovachka.Avalonia.csproj" />
+  </ItemGroup>
+
+</Project>
