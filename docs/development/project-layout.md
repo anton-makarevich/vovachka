@@ -122,6 +122,8 @@ Every library and every platform head has its own workflow under `.github/workfl
 
 Platform heads are never built together: each one has its own workflow, runner, and workload. The workflows follow the MakaMek CI conventions (`actions/checkout@v7`, `actions/setup-dotnet@v6` with `global-json-file: global.json`, pull-request path filters). Coverage upload and NuGet packing are deliberately absent until a coverage service is configured and a library is ready to ship.
 
+`pr-review.yml` and `pr-review-fork-notice.yml` add the AI review: every non-draft PR from this repository is reviewed and gets a sticky comment, while fork PRs get a notice and a maintainer runs the review with a `/code-review` comment. The reviewer definition, its read-only permission ruleset, and the vendored .NET checklist live under `.opencode/`; the workflow requires the `OPENCODE_API_KEY` repository secret and fails on purpose when it is missing rather than passing silently.
+
 ## Adding a project
 
 1. Add a shared layer library under `src/<Name>/` with a `net11.0` target, a `Description`, and only the references allowed by the root `AGENTS.md`.
