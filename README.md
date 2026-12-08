@@ -95,6 +95,7 @@ Vovachka/
 │       ├── Vovachka.Avalonia.iOS/
 │       └── Vovachka.Avalonia.Browser/
 ├── tests/                         # one test project per testable src project
+├── tools/                         # repo tooling (diff-scoped analyzer gate)
 ├── docs/                          # design notes as the rebuild takes shape
 ├── Vovachka.slnx
 ├── mise.toml                      # Tool versions and root scripts/tasks
@@ -145,6 +146,7 @@ Do not add them to the solution, build them, or refactor them. Extract what is u
 mise run build
 mise run test
 mise run format
+mise run analyzer-gate
 mise run run
 ```
 

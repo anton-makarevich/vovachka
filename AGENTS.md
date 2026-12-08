@@ -48,10 +48,15 @@ Read `README.md` first. Its architecture section is normative.
 | Build | `mise run build` |
 | Test | `mise run test` |
 | Format | `mise run format` |
+| Analyzer gate | `mise run analyzer-gate` |
 | Run MonoGame host | `mise run run` |
 | Run Avalonia host | `mise run run-avalonia` |
 
 The .NET SDK is pinned in `global.json`, not in `mise.toml`.
+
+## Analyzer gate
+
+`mise run analyzer-gate` runs the diff-scoped gate over the C# files changed against `origin/main` (override with `ANALYZER_BASE`, or pass files after `--`). The reusable libraries run both `dotnet format analyzers` and `dotnet format style`; the shared renderer projects run only the style pass. Rule severities live in `.editorconfig`, the code-metric thresholds in `CodeMetricsConfig.txt`, and the narrow allowlist in `tools/analyzer-gate/exclusions.txt`. The gate is zero-tolerance: fix findings, do not add `#pragma warning disable`, `[SuppressMessage]`, or allowlist entries for new code.
 
 ## Working with the legacy references
 
