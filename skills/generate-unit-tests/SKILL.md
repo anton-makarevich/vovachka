@@ -51,20 +51,23 @@ Apply these uniformly across every test project:
 - Does the target class have public behaviour that needs testing, and are dependencies
   identifiable for substitution with NSubstitute?
 - Are there existing tests for this class to update rather than duplicate?
-- Have you reviewed existing tests across `tests/` and `tests/AGENTS.md` to confirm the
-  solution-wide shape your tests must follow?
+- Have you reviewed `tests/AGENTS.md`, `tests/Directory.Build.props`, and any existing tests
+  across `tests/` to confirm the solution-wide shape your tests must follow? When no test
+  classes exist yet, use the conventions and template in this skill to create the first ones.
 - Is the target project testable, and is the test project location known?
-- If any checkpoint cannot be resolved with confidence, stop and ask the user for clarification
-  before generating or modifying tests.
+- If any remaining checkpoint cannot be resolved with confidence, stop and ask the user for
+  clarification before generating or modifying tests.
 
 ## Workflow
 
 ### Step 1: Review Project-Wide Test Conventions
 
 Read `tests/AGENTS.md` and `tests/Directory.Build.props`, and inspect existing tests across the
-test projects under `tests/`. Align with their shared structure, naming, fixtures, and assertion
-style. If existing tests diverge from the documented conventions, follow the project-wide
-conventions and align the tests you touch; do not copy a per-file inconsistency.
+test projects under `tests/` when present. If no test classes exist yet, follow the conventions
+and template in this skill to create the first ones. When tests do exist, align with their shared
+structure, naming, fixtures, and assertion style. If existing tests diverge from the documented
+conventions, follow the project-wide conventions and align the tests you touch; do not copy a
+per-file inconsistency.
 
 ### Step 2: Analyze the Source and Existing Coverage
 

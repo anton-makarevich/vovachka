@@ -139,8 +139,9 @@ Do not add them to the solution, build them, or refactor them. Extract what is u
 ## Development setup
 
 1. Install the .NET 11 SDK (the exact version is pinned in `global.json`).
-2. Install [mise](https://mise.jdx.dev/).
-3. Run `mise install` to install repo-managed tools (currently `uv`), then `mise run install-serena` to install the Serena MCP server and `mise run install-skills` to install the repo-local agent skills, then `mise tasks` to see available commands.
+2. Install Node.js 22.20.0 or later (required by `npx` for `mise run install-skills`; it is not installed by `mise install`).
+3. Install [mise](https://mise.jdx.dev/).
+4. Run `mise install` to install repo-managed tools (currently `uv`), then `mise run install-serena` to install the Serena MCP server and `mise run install-skills` to install the repo-local agent skills, then `mise tasks` to see available commands.
 
 ```bash
 mise run install-skills

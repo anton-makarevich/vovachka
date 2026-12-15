@@ -12,8 +12,9 @@ npm install -g @opencode/cli@2.4.6
 opencode --version
 """
 
+# Requires Node.js 22.20.0+ on PATH (npx); Node is not managed by mise.
 [tasks.install-skills]
-description = "Install repo-local skills from ./skills to .agents/skills and .claude/skills via the skills.sh CLI"
+description = "Install repo-local skills from ./skills to .agents/skills and .claude/skills via the skills.sh CLI (requires Node.js 22.20.0+)"
 run = "npx -y skills@1.11.0 add ./skills --agent claude-code opencode -y"
 [tasks.install-serena]
 description = "Installs the Serena MCP server via uv tool install"

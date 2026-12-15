@@ -75,11 +75,17 @@ Before writing any code, pick the right path:
   composition/bootstrap layer. Build the service provider there, register view models and
   services, provide an `INavigationService` implementation suitable for Gum screens, and
   pass view models to `Vovachka.UI`. Keep Gum/MonoGame types out of Presentation.
+  `Sanet.MVVM` currently ships navigation implementations only for Avalonia, so the Gum host
+  needs its own `INavigationService` adapter (and may require framework-level additions
+  upstream for Gum overlays/screens).
 - **Avalonia host (optional, when adopted):** the shared `Vovachka.Avalonia` project may use
   the Avalonia integration packages. Keep this code in the Avalonia renderer/head projects.
+  Mirror MakaMek's setup: build the provider in `App.axaml.cs`, construct the navigation
+  service from `ApplicationLifetime`, register views, then install the initial view as
+  `MainWindow.Content` (or the single-view `ContentControl.Content`) before any navigation.
 
 ```csharp
-// Avalonia host only — Program.cs (once the optional Avalonia integration is adopted)
+// Desktop head — Program.cs
 AppBuilder.Configure<App>()
     .UsePlatformDetect()
     .UseDependencyInjection(services =>
@@ -89,51 +95,69 @@ AppBuilder.Configure<App>()
     })
     .StartWithClassicDesktopLifetime(args);
 
-// App.axaml.cs — OnFrameworkInitializationCompleted
+// Shared Avalonia renderer — App.axaml.cs, OnFrameworkInitializationCompleted
 if (Resources[AppBuilderExtensions.ServiceCollectionResourceKey]
         is not IServiceCollection services)
-    throw new Exception("Services not initialized");
+    throw new InvalidOperationException("Services are not initialized");
 
 var sp = services.BuildServiceProvider();
 
-if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+switch (ApplicationLifetime)
 {
-    var navService = sp.GetRequiredService<INavigationService>();
-    RegisterViews(navService);              // see §5
-    var mainVm = sp.GetRequiredService<MainViewModel>();
-    await navService.NavigateToViewModelAsync(mainVm);
+    case IClassicDesktopStyleApplicationLifetime desktop:
+        var desktopNavigation = new NavigationService(desktop, sp);
+        RegisterViews(desktopNavigation);                 // see §5
+
+        var mainVm = desktopNavigation.GetViewModel<MainViewModel>()
+            ?? throw new InvalidOperationException("MainViewModel is not registered");
+        var mainView = new MainView { ViewModel = mainVm };
+
+        // NavigationService reads MainWindow.Content as the current view and ignores
+        // navigation while it is null — install the initial view before navigating.
+        desktop.MainWindow = new MainWindow { Content = mainView };
+        break;
+
+    case ISingleViewApplicationLifetime singleView:
+        var wrapper = new ContentControl();
+        var singleViewNavigation = new SingleViewNavigationService(singleView, wrapper, sp);
+        RegisterViews(singleViewNavigation);
+
+        var singleViewVm = singleViewNavigation.GetViewModel<MainViewModel>()
+            ?? throw new InvalidOperationException("MainViewModel is not registered");
+        wrapper.Content = new MainView { ViewModel = singleViewVm };
+        break;
 }
-// Mobile / single-view: ISingleViewApplicationLifetime + SingleViewNavigationService
+
+base.OnFrameworkInitializationCompleted();
 ```
+
+> On Android, `IActivityApplicationLifetime` derives from `ISingleViewApplicationLifetime`;
+> also set `activityLifetime.MainViewFactory = () => wrapper` (see MakaMek's `App.axaml.cs`).
 
 ---
 
 ## §2 — Dependency Injection
 
 **Rules:**
-- `INavigationService` → **singleton**, constructed with the lifetime object and the service provider.
+- `INavigationService` → **created by the host** (Avalonia), not resolved from DI: construct
+  `NavigationService(desktopLifetime, sp)` or `SingleViewNavigationService(singleViewLifetime,
+  contentControl, sp)` in `App` after building the service provider. Avalonia's
+  `ApplicationLifetime` is not registered in the DI container, so a factory calling
+  `sp.GetRequiredService<IClassicDesktopStyleApplicationLifetime>()` will throw. If you do
+  register the navigation service in DI, register the lifetime instance too or pass the
+  lifetime directly. The MonoGame/Gum host supplies its own adapter in its composition root.
 - ViewModels → **transient** (fresh state on every `GetNewViewModel<T>()` call).
 - Shared services (repositories, settings, etc.) → **singleton**.
 - `IExternalNavigationService` → **singleton**, registered in a platform head with the
   matching platform-specific extension method when that package is referenced.
 
 ```csharp
-// Desktop head (Avalonia example; MonoGame/Gum host supplies its own adapter)
-services.AddSingleton<INavigationService>(sp =>
-{
-    var lifetime = sp.GetRequiredService<IClassicDesktopStyleApplicationLifetime>();
-    return new NavigationService(lifetime, sp);
-});
+// App.axaml.cs — construct navigation from the lifetime after building serviceProvider (see §1)
+var navigationService = new NavigationService(desktopLifetime, serviceProvider);
+// Single-view heads:
+// var navigationService = new SingleViewNavigationService(singleViewLifetime, contentControl, serviceProvider);
 
-// Single-view head (mobile / browser)
-services.AddSingleton<INavigationService>(sp =>
-{
-    var lifetime = sp.GetRequiredService<ISingleViewApplicationLifetime>();
-    var wrapper = new ContentControl();
-    return new SingleViewNavigationService(lifetime, wrapper, sp);
-});
-
-// ViewModels — always transient
+// Service registrations
 services.AddTransient<MainViewModel>();
 services.AddTransient<DetailViewModel>();
 services.AddTransient<FilterViewModel>();
@@ -185,16 +209,36 @@ public sealed class RoomViewModel : BaseViewModel
     public override void AttachHandlers()   // view attached to visual tree
     {
         base.AttachHandlers();
+        _cts?.Dispose();
         _cts = new CancellationTokenSource();
-        LoadDataAsync(_cts.Token).SafeFireAndForget();
+        LoadDataAsync(_cts.Token).SafeFireAndForget(OnLoadFailed);
         _gameService.SomethingChanged += OnSomethingChanged;
     }
 
     public override void DetachHandlers()   // view detached
     {
         _cts?.Cancel();
+        _cts?.Dispose();
+        _cts = null;
         _gameService.SomethingChanged -= OnSomethingChanged;
         base.DetachHandlers();
+    }
+
+    private async Task LoadDataAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            // await work passing cancellationToken ...
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // Expected when the view detaches.
+        }
+    }
+
+    private static void OnLoadFailed(Exception exception)
+    {
+        // Log/report unexpected failures; cancellation is handled by LoadDataAsync.
     }
 
     // ── Navigation helper ──────────────────────────────────────────────
@@ -217,7 +261,7 @@ public sealed class RoomViewModel : BaseViewModel
 | `IsBusy` | Bindable busy flag |
 | `ExpectsResult` | Set by framework for modal VMs |
 | `BackCommand` | Calls `NavigateBackAsync` |
-| `CloseAsync(result)` | Closes the view, fires `OnResult` |
+| `CloseAsync(result)` | Protected; calls `NavigationService.CloseAsync()`, then raises `OnResult` when `ExpectsResult` is set. Avalonia's navigation service does not implement `CloseAsync()` and throws; complete modal results through `IResultProvider` instead (see §7). |
 | `SetProperty(ref field, value)` | Property + change notification |
 | `NotifyPropertyChanged(nameof(X))` | Manual single-prop notification |
 | `NotifyAllPropertiesChanged()` | Refresh all bindings |
@@ -271,11 +315,10 @@ root. (For a Gum/MonoGame host, register with the host's `INavigationService` im
 void RegisterViews(INavigationService nav)
 {
     nav.RegisterViews(typeof(MainView),     typeof(MainViewModel));
-    nav.RegisterViews(typeof(DetailView),   typeof(DetailViewModel));
     nav.RegisterViews(typeof(FilterView),   typeof(FilterViewModel));
     nav.RegisterViews(typeof(SettingsView), typeof(SettingsViewModel));
 
-    // Responsive / platform variants
+    // Responsive / platform variants — register each VM type exactly once
     if (IsMobile())
         nav.RegisterViews(typeof(DetailViewNarrow), typeof(DetailViewModel));
     else
@@ -284,6 +327,8 @@ void RegisterViews(INavigationService nav)
 ```
 
 > ⚠️ Missing registration → runtime exception on first navigation to that VM.
+> Registering the same ViewModel type twice → `ArgumentException` because the Avalonia
+> implementation stores mappings with `Dictionary.Add`.
 
 ---
 
@@ -328,11 +373,12 @@ await NavigationService.NavigateToViewModelAsync(vm);
 
 Use `ShowViewModelForResultAsync` whenever you need a **modal overlay** — whether or not the
 dialog returns a value. The overlay is rendered via OverlayLayer with a semi-transparent
-backdrop and is **not** pushed onto the back stack.
+backdrop and is **not** pushed onto the back stack. It is removed when the dialog's
+`GetResultAsync()` completes.
 
 ### 7a — Modal without a return value
 
-When you just need to show a popup and don't need data back, implement `IResultProvider<bool>` (or any throwaway type) and resolve it on close:
+When you just need to show a popup and don't need data back, implement `IResultProvider<bool>` (or any throwaway type) and complete it when the user closes the dialog:
 
 ```csharp
 public class InfoDialogViewModel : BaseViewModel, IResultProvider<bool>
@@ -341,16 +387,17 @@ public class InfoDialogViewModel : BaseViewModel, IResultProvider<bool>
 
     public Task<bool> GetResultAsync() => _tcs.Task;
 
-    public async Task Close()
+    public Task Close()
     {
-        _tcs.SetResult(true);   // value is ignored by caller
-        await CloseAsync();
+        _tcs.TrySetResult(true);   // value is ignored by caller
+        return Task.CompletedTask;
     }
 }
 
-// ── Caller ────────────────────────────────────────────────────────────
-var vm = NavigationService.GetViewModel<InfoDialogViewModel>();
-await NavigationService.ShowViewModelForResultAsync<InfoDialogViewModel, bool>(vm);
+// ── Caller — create a fresh VM for each opening ───────────────────────
+var dialogVm = new InfoDialogViewModel();
+dialogVm.SetNavigationService(NavigationService);
+await NavigationService.ShowViewModelForResultAsync<InfoDialogViewModel, bool>(dialogVm);
 // execution continues here after the user closes the dialog
 ```
 
@@ -365,21 +412,22 @@ public class FilterViewModel : BaseViewModel, IResultProvider<FilterCriteria?>
 
     public Task<FilterCriteria?> GetResultAsync() => _tcs.Task;
 
-    public async Task Apply()
+    public Task Apply()
     {
-        _tcs.SetResult(BuildCriteria());
-        await CloseAsync();
+        _tcs.TrySetResult(BuildCriteria());
+        return Task.CompletedTask;
     }
 
-    public async Task Cancel()
+    public Task Cancel()
     {
-        _tcs.SetResult(null);
-        await CloseAsync();
+        _tcs.TrySetResult(null);
+        return Task.CompletedTask;
     }
 }
 
-// ── Caller ────────────────────────────────────────────────────────────
-var filterVm = NavigationService.GetViewModel<FilterViewModel>();
+// ── Caller — create a fresh VM for each opening ───────────────────────
+var filterVm = new FilterViewModel(...);
+filterVm.SetNavigationService(NavigationService);
 var criteria = await NavigationService
     .ShowViewModelForResultAsync<FilterViewModel, FilterCriteria?>(filterVm);
 
@@ -388,8 +436,17 @@ if (criteria != null)
 ```
 
 **Rules for all modal dialogs:**
-- Always resolve `_tcs` before calling `CloseAsync()` — never leave it hanging.
-- Do **not** use `BackCommand` or `NavigateBackAsync` inside modal VMs; close via `CloseAsync()`.
+- Always complete `_tcs` with `TrySetResult(...)` when the user confirms or cancels — never leave it hanging.
+- Do **not** call `CloseAsync()` (or `NavigationService.CloseAsync()`) for Avalonia modals: the
+  Avalonia navigation service is not implemented for closing and throws `NotImplementedException`.
+  Completing the result task is what removes the overlay. A custom Gum/mobile navigation
+  implementation may implement `CloseAsync()`, but modal results still flow through
+  `IResultProvider<TResult>`.
+- Do **not** use `BackCommand` or `NavigateBackAsync` inside modal VMs; complete the result instead.
+- Create a **fresh ViewModel instance for every opening**. `GetViewModel<T>()` returns the cached
+  instance, so reusing it reuses an already-completed `_tcs` (and `SetResult` would throw). Use
+  `new`/a factory plus `SetNavigationService`, or `GetNewViewModel<T>()` when the VM is
+  parameterless and DI-registered.
 - The caller's `await` unblocks as soon as `GetResultAsync()` completes.
 
 ### 7c — Sub-navigation from a modal VM
@@ -495,6 +552,7 @@ When adding a screen, do **all** of these steps:
 - [ ] Put startup logic in `AttachHandlers`, not the constructor
 - [ ] Clean up subscriptions/resources in `DetachHandlers`
 - [ ] Use `AsyncCommand` for any async `ICommand`
+- [ ] Create modal dialog VMs fresh per opening, complete results via `IResultProvider` (do not call `CloseAsync` on Avalonia)
 - [ ] Add deterministic unit tests in `tests/Vovachka.Presentation.Tests` (see `generate-unit-tests`)
 
 ---
@@ -510,7 +568,9 @@ When adding a screen, do **all** of these steps:
 | Start async work in constructor | Use `AttachHandlers` |
 | Subscribe in constructor | Subscribe in `AttachHandlers`, unsubscribe in `DetachHandlers` |
 | Forget to register view/VM pair | Always add to `RegisterViews` |
+| Register the same VM type twice (including responsive variants) | Register each VM type exactly once |
 | Use `NavigateToViewModelAsync` for modal/popup dialogs | Use `ShowViewModelForResultAsync` |
+| Reuse a cached dialog VM via `GetViewModel<T>()` or call `CloseAsync()` on Avalonia | Create a fresh VM per opening and complete its `IResultProvider` result |
 | Resolve `NavigationService` in constructor | Access it lazily via the `NavigationService` property |
 | Use `NavigationService` in a modal VM without calling `SetNavigationService` first | Parent calls `modalVm.SetNavigationService(NavigationService)` before `ShowViewModelForResultAsync` |
 
@@ -584,6 +644,7 @@ Mock `IExternalNavigationService` with NSubstitute in `tests/Vovachka.Presentati
 following the project-wide conventions in `tests/AGENTS.md`:
 
 ```csharp
+using AsyncAwaitBestPractices.MVVM;
 using Sanet.MVVM.Core.Services;
 using Sanet.Vovachka.Presentation.ViewModels;
 
@@ -606,13 +667,16 @@ public class AboutViewModelTests
         // Arrange
 
         // Act
-        _sut.OpenGitHubCommand.Execute(null);
+        await ((IAsyncCommand)_sut.OpenGitHubCommand).ExecuteAsync();
 
         // Assert
         await _navService.Received(1).OpenUrlAsync("https://github.com/example");
     }
 }
 ```
+
+Await `IAsyncCommand.ExecuteAsync()` in tests instead of `ICommand.Execute(null)`, which is
+fire-and-forget; otherwise assertions can race the command's asynchronous work.
 
 Follow `tests/AGENTS.md`: use xUnit.net v3, Shouldly assertions, and NSubstitute test doubles.
 The `Xunit`, `NSubstitute`, and `Shouldly` global usings already come from

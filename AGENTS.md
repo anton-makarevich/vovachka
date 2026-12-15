@@ -55,7 +55,7 @@ Read `README.md` first. Its architecture section is normative.
 | Run MonoGame host | `mise run run` |
 | Run Avalonia host | `mise run run-avalonia` |
 
-Repo-managed CLI tools (currently `uv`, used by the Serena tasks) are pinned in `mise.toml`. The .NET SDK is pinned in `global.json`, not in `mise.toml`.
+Repo-managed CLI tools (currently `uv`, used by the Serena tasks) are pinned in `mise.toml`. The .NET SDK is pinned in `global.json`, not in `mise.toml`. Node.js 22.20.0 or later is a local prerequisite for `mise run install-skills` (`npx`) and `install-opencode` (`npm`); it is not managed by `mise`.
 
 ## Skills
 
