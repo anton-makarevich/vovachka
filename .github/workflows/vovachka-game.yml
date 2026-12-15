@@ -27,6 +27,8 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Setup .NET
@@ -38,4 +40,14 @@ jobs:
         run: dotnet build src/Vovachka.Game/Vovachka.Game.csproj --configuration Release
 
       - name: Run game tests
-        run: dotnet test tests/Vovachka.Game.Tests/Vovachka.Game.Tests.csproj --configuration Release
+        run: dotnet test tests/Vovachka.Game.Tests/Vovachka.Game.Tests.csproj --configuration Release /p:CollectCoverage=true /p:CoverletOutputFormat=opencover /p:ExcludeByAttribute=GeneratedCodeAttribute "/p:Include=[Vovachka.Game]*"
+
+      # Consumed by coverage-comment.yml, which merges every module's raw
+      # coverage into a single diff-coverage report.
+      - name: Upload coverage data
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-vovachka-game
+          path: tests/Vovachka.Game.Tests/coverage.opencover.xml
+          if-no-files-found: ignore

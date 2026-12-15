@@ -11,6 +11,17 @@ npm install -g @opencode/cli@2.4.6
 opencode --version
 """
 
+[tasks.install-cocodif]
+description = "Installs or updates Cocodif to the pinned version used for local diff coverage"
+env = { COCODIF_VERSION = "0.3.0" }
+run = """
+if dotnet tool list --global | grep -qi '^sanet[.]cocodif[[:space:]]'; then
+  dotnet tool update --global Sanet.Cocodif --version "$COCODIF_VERSION"
+else
+  dotnet tool install --global Sanet.Cocodif --version "$COCODIF_VERSION"
+fi
+"""
+
 [tasks.restore]
 description = "Restore NuGet packages for the solution"
 run = "dotnet restore Vovachka.slnx"
