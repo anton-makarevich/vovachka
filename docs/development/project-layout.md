@@ -106,7 +106,7 @@ dotnet test tests/Vovachka.Presentation.Tests/Vovachka.Presentation.Tests.csproj
 
 ## Continuous integration
 
-Every library and every platform head has its own workflow under `.github/workflows/`. They run on pull requests that touch the project, its tests, its dependencies, or the shared build files, on pushes to `main`, and on manual dispatch. No package is published yet.
+Every library and every platform head has its own workflow under `.github/workflows/`. Library workflows run on pull requests that touch the project, its tests, its dependencies, or the shared build files, on pushes to `main`, and on manual dispatch. Platform head workflows run on pushes to `main` and on manual dispatch only; they do not run on pull requests for now because there are no actual projects to build yet, and they will return to pull requests once those projects exist. No package is published yet.
 
 | Workflow | Builds and tests |
 | --- | --- |

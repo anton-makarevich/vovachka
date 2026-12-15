@@ -1,5 +1,6 @@
-# The .NET SDK is pinned in global.json. Add a [tools] section here when the
-# project needs repo-managed CLI tools, following the MakaMek setup.
+# The .NET SDK is pinned in global.json, not in mise.toml.
+[tools]
+"uv" = "0.12.0"
 
 # The OpenCode CLI is intentionally NOT a mise tool: only the PR review
 # workflow needs it, so it is installed on demand. This task is the single
@@ -21,6 +22,21 @@ else
   dotnet tool install --global Sanet.Cocodif --version "$COCODIF_VERSION"
 fi
 """
+
+# Requires Node.js 22.20.0+ on PATH (npx); Node is not managed by mise.
+[tasks.install-skills]
+description = "Install repo-local skills from ./skills to .agents/skills and .claude/skills via the skills.sh CLI (requires Node.js 22.20.0+)"
+run = "npx -y skills@1.11.0 add ./skills --agent claude-code opencode -y"
+[tasks.install-serena]
+description = "Installs the Serena MCP server via uv tool install"
+run = """
+uv tool install -p 3.13 serena-agent
+serena --version
+"""
+
+[tasks.update-serena]
+description = "Updates the Serena MCP server to the latest version"
+run = "uv tool upgrade -p 3.13 serena-agent"
 
 [tasks.restore]
 description = "Restore NuGet packages for the solution"
