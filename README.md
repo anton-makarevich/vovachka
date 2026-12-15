@@ -112,7 +112,7 @@ The projects are scaffolded but empty: they establish the dependency graph, the 
 - **Sanet.MVVM** — presentation framework ([upstream](https://github.com/anton-makarevich/Sanet.MVVM); local sibling checkout used during development: `../Sanet.Mvvm`). Presentation logic stays platform-neutral.
 - **Sanet.Localization** — culture-invariant localization engine ([upstream](https://github.com/anton-makarevich/Sanet.Localization); local sibling checkout used during development: `../Sanet.Localization`), wrapped by a thin `Vovachka.Localization` project.
 - **xUnit.net v3 + Shouldly + NSubstitute** — unit tests; conventions are enforced in [`tests/AGENTS.md`](tests/AGENTS.md).
-- **GitHub Actions** — one build + test workflow per library, following the MakaMek CI conventions.
+- **GitHub Actions** — one build + test workflow per library, following the MakaMek CI conventions; platform head build workflows run on push to `main` and manual dispatch only for now, and will return to pull requests once actual projects exist.
 - **mise** — root of project scripts and task definitions, and the place for pinned CLI tooling.
 
 Uno is a long-term research option, not a current target. Nothing in the architecture should prevent it, but it will not be planned until the MonoGame and Avalonia hosts are stable.
