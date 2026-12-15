@@ -11,6 +11,10 @@ npm install -g @opencode/cli@2.4.6
 opencode --version
 """
 
+[tasks.install-skills]
+description = "Install repo-local skills from ./skills to .agents/skills and .claude/skills via the skills.sh CLI"
+run = "npx -y skills add ./skills --agent claude-code opencode -y"
+
 [tasks.restore]
 description = "Restore NuGet packages for the solution"
 run = "dotnet restore Vovachka.slnx"

@@ -43,6 +43,7 @@ Read `README.md` first. Its architecture section is normative.
 | Task | Command |
 | --- | --- |
 | Install pinned tools | `mise install` |
+| Install repo-local skills | `mise run install-skills` |
 | List tasks | `mise tasks` |
 | Restore | `mise run restore` |
 | Build | `mise run build` |
@@ -53,6 +54,10 @@ Read `README.md` first. Its architecture section is normative.
 | Run Avalonia host | `mise run run-avalonia` |
 
 The .NET SDK is pinned in `global.json`, not in `mise.toml`.
+
+## Skills
+
+Repo-local skills live in `skills/` and are installed to `.agents/skills` and `.claude/skills` with `mise run install-skills`; the generated install outputs and `skills-lock.json` are ignored. Consult `sanet-mvvm` before changing view models, commands, or navigation in `Vovachka.Presentation`, and `generate-unit-tests` before adding tests. OpenCode-native skills live under `.opencode/skills/`.
 
 ## Analyzer gate
 

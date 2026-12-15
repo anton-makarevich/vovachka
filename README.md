@@ -140,9 +140,10 @@ Do not add them to the solution, build them, or refactor them. Extract what is u
 
 1. Install the .NET 11 SDK (the exact version is pinned in `global.json`).
 2. Install [mise](https://mise.jdx.dev/).
-3. Run `mise install` to install repo-managed tools (none yet) and `mise tasks` to see available commands.
+3. Run `mise install` to install repo-managed tools (none yet), `mise run install-skills` to install the repo-local agent skills, and `mise tasks` to see available commands.
 
 ```bash
+mise run install-skills
 mise run build
 mise run test
 mise run format
