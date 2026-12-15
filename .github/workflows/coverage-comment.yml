@@ -12,11 +12,13 @@ on:
     types:
       - completed
 
-# Serialise per PR head so a slower run cannot overwrite a complete table with a
-# partial one. Do not cancel in progress: the run that observes the last module
-# finishing is the one that posts the merged report.
+# Serialise comment writers per pull request so a slower run cannot overwrite a
+# complete table with a partial one, even when the head SHA changes mid-run.
+# Each job re-checks the PR head inside this serialised group before publishing.
+# Do not cancel in progress: the run that observes the last module finishing is
+# the one that posts the merged report.
 concurrency:
-  group: coverage-comment-${{ github.event.workflow_run.head_sha }}
+  group: coverage-comment-${{ github.event.workflow_run.pull_requests[0].number || format('{0}/{1}', github.event.workflow_run.head_repository.full_name, github.event.workflow_run.head_branch) }}
   cancel-in-progress: false
 
 jobs:
@@ -132,6 +134,8 @@ jobs:
               && find "coverage/$slug" -name '*.opencover.xml' -print -quit | grep -q .; then
               continue
             fi
+            # Discard any partial download so unvalidated files are never staged.
+            rm -rf "coverage/$slug"
             echo "::warning::No coverage artifact for $path (run $id, $status)"
             missing="${missing:+$missing, }$slug"
           done < "$RUNNER_TEMP/module-runs.txt"
@@ -216,7 +220,7 @@ jobs:
       # falls back to whole-file rows via changed-files instead of failing.
       - name: Fetch PR diff
         id: pr-diff
-        if: steps.coverage.outputs.ready == 'true' && steps.diff.outputs.has_changes == 'true'
+        if: steps.diff.outputs.has_changes == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ steps.pr.outputs.pr_number }}
@@ -274,23 +278,23 @@ jobs:
           fi
 
       - name: Setup .NET
-        if: steps.pr-diff.outputs.proceed == 'true'
+        if: steps.pr-diff.outputs.proceed == 'true' && steps.coverage.outputs.ready == 'true'
         uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
       - name: Setup Mise
-        if: steps.pr-diff.outputs.proceed == 'true'
+        if: steps.pr-diff.outputs.proceed == 'true' && steps.coverage.outputs.ready == 'true'
         uses: jdx/mise-action@v5
         with:
           install: false
 
       - name: Install Cocodif
-        if: steps.pr-diff.outputs.proceed == 'true'
+        if: steps.pr-diff.outputs.proceed == 'true' && steps.coverage.outputs.ready == 'true'
         run: mise run install-cocodif
 
       - name: Verify Cocodif CLI
-        if: steps.pr-diff.outputs.proceed == 'true'
+        if: steps.pr-diff.outputs.proceed == 'true' && steps.coverage.outputs.ready == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -301,7 +305,7 @@ jobs:
 
       - name: Generate merged diff coverage report
         id: report
-        if: steps.pr-diff.outputs.proceed == 'true'
+        if: steps.pr-diff.outputs.proceed == 'true' && steps.coverage.outputs.ready == 'true'
         shell: bash
         env:
           COVERAGE_FILES: ${{ steps.coverage.outputs.files }}
@@ -334,6 +338,26 @@ jobs:
           cat "$report_path"
           echo "report-path=$report_path" >> "$GITHUB_OUTPUT"
 
+      # When no module produced coverage (for example the only triggered module
+      # failed its tests), still update the sticky comment with a warning.
+      - name: Generate missing coverage report
+        id: missing-report
+        if: steps.pr-diff.outputs.proceed == 'true' && steps.coverage.outputs.ready != 'true'
+        shell: bash
+        env:
+          MISSING: ${{ steps.coverage.outputs.missing }}
+        run: |
+          set -euo pipefail
+          report_path="$RUNNER_TEMP/cocodif-report.md"
+          {
+            echo "## Diff Coverage"
+            echo ""
+            echo "> [!WARNING]"
+            echo "> No coverage data for: ${MISSING:-unknown} — module runs finished without a coverage artifact, so no diff coverage table could be generated."
+          } > "$report_path"
+          cat "$report_path"
+          echo "report-path=$report_path" >> "$GITHUB_OUTPUT"
+
       # A module whose job failed (or was cancelled) leaves no artifact: say so
       # in the posted table instead of silently dropping its files.
       - name: Annotate missing module coverage
@@ -349,18 +373,43 @@ jobs:
           } >> "${{ steps.report.outputs.report-path }}"
 
       - name: Fail when no report was produced
-        if: steps.diff.outputs.has_changes == 'true' && steps.pr-diff.outputs.stale != 'true' && steps.report.outputs.report-path == ''
+        if: steps.diff.outputs.has_changes == 'true' && steps.pr-diff.outputs.stale != 'true' && steps.report.outputs.report-path == '' && steps.missing-report.outputs.report-path == ''
         shell: bash
         run: |
           echo "::error::Cocodif produced no report although the PR changes instrumented source files (check that module coverage artifacts were uploaded)"
           exit 1
 
+      # Re-validate the PR head inside the serialised PR concurrency group right
+      # before publishing, so a run for an older head cannot overwrite a newer
+      # report.
+      - name: Verify PR head before publishing
+        id: publish-check
+        if: steps.report.outputs.report-path != '' || steps.missing-report.outputs.report-path != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ steps.pr.outputs.pr_number }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "${PR_NUMBER:-}" =~ ^[0-9]+$ ]]; then
+            echo "::error::Unexpected pull request number: ${PR_NUMBER:-<empty>}"
+            exit 1
+          fi
+          CURRENT_HEAD_SHA=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq .head.sha)
+          if [ "$CURRENT_HEAD_SHA" != "$HEAD_SHA" ]; then
+            echo "::notice::PR head moved to $CURRENT_HEAD_SHA; skipping coverage comment for $HEAD_SHA"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+
       - name: Post coverage comment
-        if: steps.report.outputs.report-path != ''
+        if: steps.publish-check.outputs.publish == 'true'
         uses: marocchino/sticky-pull-request-comment@v4
         with:
           number: ${{ steps.pr.outputs.pr_number }}
           header: cocodif-coverage
-          path: ${{ steps.report.outputs.report-path }}
+          path: ${{ steps.report.outputs.report-path || steps.missing-report.outputs.report-path }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

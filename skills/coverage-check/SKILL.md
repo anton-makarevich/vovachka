@@ -26,7 +26,7 @@ Remove the `.Tests` suffix from the test project's assembly name to obtain the s
 Execute the test command matching the CI pipeline:
 
 ```powershell
-dotnet test {testProjectPath} /p:CollectCoverage=true /p:CoverletOutputFormat=opencover /p:ExcludeByAttribute=GeneratedCodeAttribute /p:Include=[{SourceAssemblyName}]*
+dotnet test {testProjectPath} --configuration Release /p:CollectCoverage=true /p:CoverletOutputFormat=opencover /p:ExcludeByAttribute=GeneratedCodeAttribute "/p:Include=[{SourceAssemblyName}]*"
 ```
 
 Stop and report if tests fail. Do not proceed to parsing.
