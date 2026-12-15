@@ -580,17 +580,38 @@ public class AboutViewModel : BaseViewModel
 
 ### Testing
 
-Mock `IExternalNavigationService` with NSubstitute in `tests/Vovachka.Presentation.Tests`:
+Mock `IExternalNavigationService` with NSubstitute in `tests/Vovachka.Presentation.Tests`,
+following the project-wide conventions in `tests/AGENTS.md`:
 
 ```csharp
-using NSubstitute;
 using Sanet.MVVM.Core.Services;
+using Sanet.Vovachka.Presentation.ViewModels;
 
-var navService = Substitute.For<IExternalNavigationService>();
-var vm = new AboutViewModel(navService);
+namespace Sanet.Vovachka.Presentation.Tests.ViewModels;
 
-// Verify call
-await navService.Received(1).OpenUrlAsync("https://example.com");
+public class AboutViewModelTests
+{
+    private readonly AboutViewModel _sut;
+    private readonly IExternalNavigationService _navService =
+        Substitute.For<IExternalNavigationService>();
+
+    public AboutViewModelTests()
+    {
+        _sut = new AboutViewModel(_navService);
+    }
+
+    [Fact]
+    public async Task OpenGitHubCommand_WhenExecuted_OpensRepositoryUrl()
+    {
+        // Arrange
+
+        // Act
+        _sut.OpenGitHubCommand.Execute(null);
+
+        // Assert
+        await _navService.Received(1).OpenUrlAsync("https://github.com/example");
+    }
+}
 ```
 
 Follow `tests/AGENTS.md`: use xUnit.net v3, Shouldly assertions, and NSubstitute test doubles.
