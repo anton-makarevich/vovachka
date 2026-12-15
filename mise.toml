@@ -13,7 +13,7 @@ opencode --version
 
 [tasks.install-skills]
 description = "Install repo-local skills from ./skills to .agents/skills and .claude/skills via the skills.sh CLI"
-run = "npx -y skills add ./skills --agent claude-code opencode -y"
+run = "npx -y skills@1.11.0 add ./skills --agent claude-code opencode -y"
 
 [tasks.restore]
 description = "Restore NuGet packages for the solution"
