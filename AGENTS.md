@@ -44,6 +44,8 @@ Read `README.md` first. Its architecture section is normative.
 | --- | --- |
 | Install pinned tools | `mise install` |
 | Install repo-local skills | `mise run install-skills` |
+| Install Serena MCP server | `mise run install-serena` |
+| Update Serena MCP server | `mise run update-serena` |
 | List tasks | `mise tasks` |
 | Restore | `mise run restore` |
 | Build | `mise run build` |
@@ -53,7 +55,7 @@ Read `README.md` first. Its architecture section is normative.
 | Run MonoGame host | `mise run run` |
 | Run Avalonia host | `mise run run-avalonia` |
 
-The .NET SDK is pinned in `global.json`, not in `mise.toml`.
+Repo-managed CLI tools (currently `uv`, used by the Serena tasks) are pinned in `mise.toml`. The .NET SDK is pinned in `global.json`, not in `mise.toml`.
 
 ## Skills
 

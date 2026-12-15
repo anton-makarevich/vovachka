@@ -112,7 +112,7 @@ The projects are scaffolded but empty: they establish the dependency graph, the 
 - **Sanet.MVVM** — presentation framework ([upstream](https://github.com/anton-makarevich/Sanet.MVVM); local sibling checkout used during development: `../Sanet.Mvvm`). Presentation logic stays platform-neutral.
 - **Sanet.Localization** — culture-invariant localization engine ([upstream](https://github.com/anton-makarevich/Sanet.Localization); local sibling checkout used during development: `../Sanet.Localization`), wrapped by a thin `Vovachka.Localization` project.
 - **xUnit.net v3 + Shouldly + NSubstitute** — unit tests; conventions are enforced in [`tests/AGENTS.md`](tests/AGENTS.md).
-- **GitHub Actions** — one build + test workflow per library, following the MakaMek CI conventions.
+- **GitHub Actions** — one build + test workflow per library, following the MakaMek CI conventions; platform head build workflows run on push to `main` and manual dispatch only for now, and will return to pull requests once actual projects exist.
 - **mise** — root of project scripts and task definitions, and the place for pinned CLI tooling.
 
 Uno is a long-term research option, not a current target. Nothing in the architecture should prevent it, but it will not be planned until the MonoGame and Avalonia hosts are stable.
@@ -140,7 +140,7 @@ Do not add them to the solution, build them, or refactor them. Extract what is u
 
 1. Install the .NET 11 SDK (the exact version is pinned in `global.json`).
 2. Install [mise](https://mise.jdx.dev/).
-3. Run `mise install` to install repo-managed tools (none yet), `mise run install-skills` to install the repo-local agent skills, and `mise tasks` to see available commands.
+3. Run `mise install` to install repo-managed tools (currently `uv`), then `mise run install-serena` to install the Serena MCP server, and `mise tasks` to see available commands.
 
 ```bash
 mise run install-skills
