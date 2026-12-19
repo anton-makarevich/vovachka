@@ -5,8 +5,9 @@ name: PR Review
 #   pull_request   - PRs targeting main, same-repository and non-draft only. The
 #                    workflow file comes from the PR head, so this entry point is
 #                    limited to people who can already push branches to this
-#                    repository; the job token stays read-only, and the reviewer
-#                    credentials are exposed to that job only.
+#                    repository; the job token is scoped to reading contents and
+#                    actions and writing pull requests for review publication,
+#                    and the reviewer credentials are exposed to that job only.
 #   issue_comment  - maintainer `/code-review` command. The command must be the
 #                    first word of the comment and the PR must be open. It works
 #                    for any base branch, including non-main and fork PRs. The
@@ -32,10 +33,26 @@ concurrency:
   # runs are skipped by the review job's `if:`, but only after they have entered
   # this group, so cancelling in progress would let a bot comment kill a review
   # that is already running. Skipped pull_request events (unrelated `edited`
-  # events, drafts, forks and agent/ branches) also must not cancel an
-  # in-progress manual `/code-review` run without starting a replacement. Only a
-  # pull_request event that will actually run a review may supersede a review.
-  group: pr-review-${{ github.event.pull_request.number || github.event.issue.number }}
+  # events, drafts, forks and agent/ branches) also must not enter the shared PR
+  # group and cancel a pending or in-progress valid run; they get a unique group
+  # derived from the run id instead. Only a pull_request event that will actually
+  # run a review may supersede a review.
+  group: >-
+    pr-review-${{
+      (github.event_name == 'pull_request' &&
+       (github.event.action != 'edited' || github.event.changes.base != null) &&
+       github.event.pull_request.draft == false &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       !startsWith(github.event.pull_request.head.ref, 'agent/') &&
+       github.event.pull_request.number) ||
+      (github.event_name == 'issue_comment' &&
+       github.event.issue.pull_request != null &&
+       contains(github.event.comment.body, '/code-review') &&
+       github.event.comment.user.type != 'Bot' &&
+       contains(fromJson('["OWNER","MEMBER"]'), github.event.comment.author_association) &&
+       github.event.issue.number) ||
+      format('ignored-{0}', github.run_id)
+    }}
   cancel-in-progress: >-
     ${{ github.event_name == 'pull_request' &&
         (github.event.action != 'edited' || github.event.changes.base != null) &&
