@@ -23,6 +23,6 @@ jobs:
       (github.event.action != 'edited' || github.event.changes.base != null) &&
       github.event.pull_request.draft == false &&
       github.event.pull_request.head.repo.full_name != github.repository
-    uses: anton-makarevich/Sanet.Forge/.github/workflows/pr-review-fork-notice.yml@v1
+    uses: anton-makarevich/Sanet.Forge/.github/workflows/pr-review-fork-notice.yml@158ae0c865619cf00859366ec0a5f6462625d135
     permissions:
       pull-requests: write
