@@ -1,5 +1,6 @@
 # The .NET SDK is pinned in global.json, not in mise.toml.
 [tools]
+"gh" = "2.108.0"
 "uv" = "0.12.0"
 
 # The OpenCode CLI is intentionally NOT a mise tool: only the PR review
