@@ -14,6 +14,16 @@ permissions: {}
 
 jobs:
   remediate:
+    # Cheap caller-side gate: unrelated issue comments must not invoke the
+    # reusable Sanet.Forge workflow or expose secrets. The shared workflow still
+    # enforces the authoritative first-word `/remediate-review` check and all
+    # other command/PR validations.
+    if: |
+      github.event_name == 'issue_comment' &&
+      github.event.issue.pull_request != null &&
+      contains(github.event.comment.body, '/remediate-review') &&
+      github.event.comment.user.type != 'Bot' &&
+      contains(fromJson('["OWNER","MEMBER"]'), github.event.comment.author_association)
     uses: anton-makarevich/Sanet.Forge/.github/workflows/pr-review-remediation-trigger.yml@v1
     permissions:
       actions: read

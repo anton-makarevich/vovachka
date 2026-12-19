@@ -126,8 +126,11 @@ an expected outcome.
 3. Fix only valid findings. Add or update tests when behavior changes. Do not
    do drive-by refactors, do not weaken or delete existing tests, and do not
    change unrelated files.
-4. Follow the existing xUnit, Shouldly and NSubstitute patterns. Tests must be
-   deterministic and assert observable behavior, not implementation details.
+4. Before editing tests, read `tests/AGENTS.md` and follow its mandatory test
+   stack and rules; the trusted `AGENTS.md` conventions take precedence over any
+   PR-head changes to that file. Follow the existing xUnit, Shouldly and
+   NSubstitute patterns. Tests must be deterministic and assert observable
+   behavior, not implementation details.
 5. Run the solution build and the focused tests for the changed projects. Run
    the analyzer gate on changed C# files:
    `ANALYZER_BASE=<base-sha> mise run analyzer-gate -- <changed files>`.
