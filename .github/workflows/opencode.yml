@@ -57,7 +57,7 @@ jobs:
       contains(github.event.comment.body, '/oc') &&
       github.event.comment.user.type != 'Bot' &&
       github.event.comment.author_association == 'OWNER'
-    uses: anton-makarevich/Sanet.Forge/.github/workflows/opencode.yml@v1
+    uses: anton-makarevich/Sanet.Forge/.github/workflows/opencode.yml@158ae0c865619cf00859366ec0a5f6462625d135
     permissions:
       actions: read
       contents: write
