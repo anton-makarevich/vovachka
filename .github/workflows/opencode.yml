@@ -15,8 +15,20 @@ name: opencode
 # PAT: `repo` + `workflow`; fine-grained PAT: Contents, Pull requests,
 # Workflows).
 #
-# The shared Sanet.Forge workflow owns the job details and input/secret
-# contract.
+# Trust dependency: this wrapper delegates all behavior and secret usage to
+# `anton-makarevich/Sanet.Forge/.github/workflows/opencode.yml`. The `uses:`
+# ref is repinned to a reviewed, immutable Sanet.Forge commit SHA; changing it
+# changes the code that runs with the secrets and write permissions passed
+# below, so a mutable tag is not a safe pin. Confirm the pinned Sanet.Forge
+# revision preserves this issue #14 contract:
+#   - owner-only, non-bot, first-word `/oc` gate (the shared workflow is
+#     authoritative; the caller `if` below is only a cheap pre-filter)
+#   - fork PR refusal before any checkout or tooling install
+#   - immutable-SHA PR/issue branch targets and stale-command refusal
+#   - fresh-runner patch publication holding the PAT with hooks disabled, plus
+#     lease-protected cleanup of unused branches
+# The shared workflow owns the job details, input/secret contract, and
+# authoritative first-word/fork/stale-command checks.
 
 on:
   issue_comment:
@@ -33,6 +45,18 @@ permissions: {}
 
 jobs:
   opencode:
+    # Cheap caller-side pre-filter so ordinary comments do not invoke the
+    # shared workflow with secrets/permissions. The shared workflow remains the
+    # authority for the first-word `/oc`, non-bot, OWNER, fork and stale-command
+    # checks before any privileged step.
+    if: |
+      (
+        (github.event_name == 'issue_comment' && github.event.issue.number != null) ||
+        (github.event_name == 'pull_request_review_comment' && github.event.pull_request.number != null)
+      ) &&
+      contains(github.event.comment.body, '/oc') &&
+      github.event.comment.user.type != 'Bot' &&
+      github.event.comment.author_association == 'OWNER'
     uses: anton-makarevich/Sanet.Forge/.github/workflows/opencode.yml@v1
     permissions:
       actions: read
