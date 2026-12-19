@@ -19,25 +19,6 @@ permissions: {}
 
 jobs:
   notice:
-    runs-on: ubuntu-latest
-    if: |
-      (github.event.action != 'edited' || github.event.changes.base != null) &&
-      github.event.pull_request.draft == false &&
-      github.event.pull_request.head.repo.full_name != github.repository
+    uses: anton-makarevich/Sanet.Forge/.github/workflows/pr-review-fork-notice.yml@v1
     permissions:
       pull-requests: write
-    steps:
-      - name: Notice that the review is available on request
-        uses: marocchino/sticky-pull-request-comment@v4
-        with:
-          header: pr-review
-          message: |
-            ### Code Review
-
-            This PR comes from a fork, so the code review does not run
-            automatically — the reviewer needs repository secrets that are not
-            exposed to fork-triggered workflows. Automatic reviews only run for
-            PRs targeting `main`.
-
-            A maintainer can run it by commenting `/code-review` on this PR,
-            including when it targets another branch.
