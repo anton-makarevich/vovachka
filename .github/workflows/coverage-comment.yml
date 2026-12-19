@@ -22,6 +22,11 @@ concurrency:
 
 jobs:
   coverage-comment:
+    # Keep PR-event and agent-branch gating explicit in the caller as well as in
+    # the shared workflow so non-PR events and agent/ branches never invoke it.
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      !startsWith(github.event.workflow_run.head_branch, 'agent/')
     uses: anton-makarevich/Sanet.Forge/.github/workflows/coverage-comment.yml@v1
     permissions:
       actions: read
