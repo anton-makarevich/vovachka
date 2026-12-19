@@ -2,11 +2,11 @@
 [tools]
 "uv" = "0.12.0"
 
-# The OpenCode CLI is intentionally NOT a mise tool: only the PR review
-# workflow needs it, so it is installed on demand. This task is the single
-# source of truth for its version.
+# The OpenCode CLI is intentionally NOT a mise tool: it is installed on demand
+# by the agent workflows (`/oc`, PR review, remediation, and test coverage).
+# This task is the single source of truth for its version.
 [tasks.install-opencode]
-description = "Install the pinned OpenCode CLI used by the PR review workflow"
+description = "Install the pinned OpenCode CLI used by all agent workflows"
 run = """
 npm install -g @opencode/cli@2.4.6
 opencode --version
