@@ -6,16 +6,19 @@
     <TargetFramework>net11.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
-    <IsTestProject>true</IsTestProject>
+    <IsBenchmarkProject Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('$(MSBuildProjectName)', '\.Benchmarks$'))">true</IsBenchmarkProject>
+    <IsBenchmarkProject Condition="'$(IsBenchmarkProject)' == ''">false</IsBenchmarkProject>
+    <IsTestProject Condition="'$(IsBenchmarkProject)' == 'true'">false</IsTestProject>
+    <IsTestProject Condition="'$(IsBenchmarkProject)' != 'true'">true</IsTestProject>
   </PropertyGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(IsBenchmarkProject)' != 'true'">
     <Using Include="Xunit" />
     <Using Include="NSubstitute" />
     <Using Include="Shouldly" />
   </ItemGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(IsBenchmarkProject)' != 'true'">
     <PackageReference Include="coverlet.msbuild" Version="10.1.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
