@@ -11,6 +11,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
 {
     private readonly ILocalizationService _localization;
     private bool _isAttached;
+    private QuestSession? _startupEventsSession;
     private QuestStatus _status = QuestStatus.Running;
     private bool _inputLocked;
     private bool _isPaused;
@@ -34,7 +35,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         SaveLoad = new SaveLoadViewModel(this, localization);
         Menu = new MenuViewModel(this, () => NotifyPropertyChanged(nameof(IsMenuOpen)));
         NewGameCommand = GameCommandFactory.CreateNewGameCommand(this);
-        ContinueCommand = GameCommandFactory.CreateContinueCommand(this);
+        ContinueCommand = SaveLoad.ContinueCommand;
         RefreshFromSession();
     }
 
@@ -148,6 +149,33 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         }
     }
 
+    /// <inheritdoc />
+    public bool CanOpenInventory
+    {
+        get
+        {
+            var session = Quest.Session;
+            return session.Status == QuestStatus.Running &&
+                   !IsMenuOpen &&
+                   !Dialogue.IsActive &&
+                   !session.IsPaused &&
+                   !session.IsBusy;
+        }
+    }
+
+    /// <inheritdoc />
+    public bool CanOpenMenu
+    {
+        get
+        {
+            var session = Quest.Session;
+            return session.Status == QuestStatus.Running &&
+                   !Inventory.IsOpen &&
+                   !Dialogue.IsActive &&
+                   !session.IsPaused;
+        }
+    }
+
     /// <summary>Starts a new game at the Act I start.</summary>
     public ICommand NewGameCommand { get; }
 
@@ -198,6 +226,9 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         MessageLog.AttachHandlers();
         Dialogue.AttachHandlers();
         SaveLoad.AttachHandlers();
+        OnLanguageChanged(this, EventArgs.Empty);
+        RouteStartupEvents();
+        Dialogue.SyncFromSession();
         RefreshFromSession();
     }
 
@@ -236,21 +267,30 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     }
 
     /// <inheritdoc />
+    public void ReportStatus(TextKey? key) => SetStatus(key);
+
+    /// <inheritdoc />
+    public void OnOperationStateChanged() => RefreshBusyState();
+
+    /// <inheritdoc />
     public void OnSessionReplaced()
     {
         Menu.Reset();
         Toolbar.ResetToDefault();
         Inventory.ResetForSession();
-        Dialogue.SyncFromSession();
+        Dialogue.ResetForSession();
         MessageLog.Clear();
         SaveLoad.ClearMessages();
         SetStatus(null);
+        RouteStartupEvents();
+        Dialogue.SyncFromSession();
         RefreshFromSession();
     }
 
     /// <summary>Starts a new game and reprojects all presentation state.</summary>
     public void NewGame()
     {
+        SaveLoad.InvalidatePendingOperation();
         Quest.NewGame();
         OnSessionReplaced();
     }
@@ -272,6 +312,18 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
 
     internal void RaiseHostCue(HostCue cue) => HostCueRequested?.Invoke(this, cue);
 
+    private void RouteStartupEvents()
+    {
+        var session = Quest.Session;
+        if (ReferenceEquals(_startupEventsSession, session))
+        {
+            return;
+        }
+
+        _startupEventsSession = session;
+        GameEventRouter.ProcessStartupEvents(this);
+    }
+
     internal void SetStatus(TextKey? key)
     {
         _statusMessageKey = key;
@@ -287,7 +339,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         IsPaused = session.IsPaused;
         IsEnded = session.Status == QuestStatus.Ended;
         EndingId = session.State.Ending;
-        IsBusy = session.IsBusy;
+        RefreshBusyState();
         if (Toolbar.ActiveToolId is { } activeTool &&
             !session.State.Inventory.Contains(activeTool))
         {
@@ -300,7 +352,35 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         Scene.RaiseCommandStates();
         Inventory.RaiseCommandStates();
         Dialogue.RaiseCommandStates();
+        Menu.RaiseCommandStates();
     }
+
+    internal void RefreshFrameState()
+    {
+        var session = Quest.Session;
+        var previousStatus = Status;
+        var previousInputLocked = InputLocked;
+        var previousIsPaused = IsPaused;
+        Status = session.Status;
+        InputLocked = session.InputLocked;
+        IsPaused = session.IsPaused;
+        IsEnded = session.Status == QuestStatus.Ended;
+        EndingId = session.State.Ending;
+        RefreshBusyState();
+        Scene.RefreshHeroFromSession();
+        if (previousStatus != Status ||
+            previousInputLocked != InputLocked ||
+            previousIsPaused != IsPaused)
+        {
+            Toolbar.RaiseCommandStates();
+            Scene.RaiseCommandStates();
+            Inventory.RaiseCommandStates();
+            Dialogue.RaiseCommandStates();
+            Menu.RaiseCommandStates();
+        }
+    }
+
+    internal void RefreshBusyState() => IsBusy = Quest.Session.IsBusy || SaveLoad.IsBusy;
 
     private void OnLanguageChanged(object? sender, EventArgs e)
     {

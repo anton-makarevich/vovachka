@@ -26,6 +26,18 @@ public interface IGameSessionHost
     /// <summary>Whether inventory item interactions may execute right now.</summary>
     bool CanInteractWithInventory { get; }
 
+    /// <summary>Whether the inventory overlay may open right now.</summary>
+    bool CanOpenInventory { get; }
+
+    /// <summary>Whether the menu overlay may open right now.</summary>
+    bool CanOpenMenu { get; }
+
+    /// <summary>Reports session-level status feedback owned by the root view model.</summary>
+    void ReportStatus(TextKey? key);
+
+    /// <summary>Notifies the host that an asynchronous save/load operation busy state changed.</summary>
+    void OnOperationStateChanged();
+
     /// <summary>Executes a session command and routes its outcome through presentation.</summary>
     InteractionOutcome Execute(Func<QuestSession, InteractionOutcome> command);
 

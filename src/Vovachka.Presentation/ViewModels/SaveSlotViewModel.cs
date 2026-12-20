@@ -63,8 +63,20 @@ public sealed class SaveSlotViewModel : BindableBase
     /// <summary>UTC timestamp stored in the snapshot.</summary>
     public DateTimeOffset SavedAtUtc => Info.SavedAtUtc;
 
-    /// <summary>Culture-invariant display timestamp for the slot.</summary>
+    /// <summary>Culture-invariant display timestamp for the snapshot timestamp.</summary>
     public string SavedAtDisplay => SavedAtUtc.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+
+    /// <summary>Wall-clock time stamped when this slot revision was written.</summary>
+    public DateTimeOffset WrittenAtUtc => Info.WrittenAtUtc;
+
+    /// <summary>Culture-invariant display timestamp for the write timestamp.</summary>
+    public string WrittenAtDisplay => WrittenAtUtc.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+
+    /// <summary>Unique identity token for this slot revision.</summary>
+    public string SaveId => Info.SaveId;
+
+    /// <summary>Whether this slot matches the current world content version.</summary>
+    public bool IsCompatible => Info.IsCompatible;
 
     /// <summary>Chapter the save belongs to.</summary>
     public ChapterId Chapter => Info.Chapter;

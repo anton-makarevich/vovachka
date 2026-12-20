@@ -20,13 +20,33 @@ internal static class GameEventRouter
     internal static void Update(GameViewModel game, TimeSpan delta)
     {
         ArgumentNullException.ThrowIfNull(game);
-        var events = game.Quest.Session.Update(delta);
+        var session = game.Quest.Session;
+        var sequenceProgress = ComputeSequenceProgress(session.State);
+        var events = session.Update(delta);
+        var requiresFullRefresh = events.Count > 0 ||
+                                  sequenceProgress != ComputeSequenceProgress(session.State);
         foreach (var questEvent in events)
         {
             ProcessEvent(game, questEvent);
         }
 
-        game.RefreshFromSession();
+        if (requiresFullRefresh)
+        {
+            game.RefreshFromSession();
+        }
+        else
+        {
+            game.RefreshFrameState();
+        }
+    }
+
+    internal static void ProcessStartupEvents(GameViewModel game)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        foreach (var questEvent in game.Quest.Session.StartupEvents)
+        {
+            ProcessEvent(game, questEvent);
+        }
     }
 
     private static void ProcessEvent(GameViewModel game, QuestEvent questEvent)
@@ -37,11 +57,28 @@ internal static class GameEventRouter
         }
 
         SceneEventProjector.Process(game, game.Scene, questEvent);
-        game.MessageLog.ProcessEvent(questEvent);
         game.Dialogue.ProcessEvent(questEvent);
+        if (questEvent is not ShowMessageEvent || !game.Dialogue.IsActive)
+        {
+            game.MessageLog.ProcessEvent(questEvent);
+        }
+
         if (HostCueTranslator.Translate(questEvent) is { } cue)
         {
             game.RaiseHostCue(cue);
         }
+    }
+
+    private static int ComputeSequenceProgress(QuestState state)
+    {
+        var hash = state.ActiveSequences.Count;
+        foreach (var entry in state.ActiveSequences)
+        {
+            hash = unchecked((hash * 397) ^ StringComparer.Ordinal.GetHashCode(entry.Key.Value));
+            hash = unchecked((hash * 397) ^ entry.Value.StepIndex);
+            hash = unchecked((hash * 397) ^ (entry.Value.WaitingForDialogue ? 1 : 0));
+        }
+
+        return hash;
     }
 }

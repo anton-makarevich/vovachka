@@ -102,6 +102,7 @@ public sealed class DialogueViewModel : BaseViewModel
 
         _localization.LanguageChanged += OnLanguageChanged;
         _isAttached = true;
+        RefreshLocalization();
     }
 
     /// <inheritdoc />
@@ -224,6 +225,8 @@ public sealed class DialogueViewModel : BaseViewModel
         ResetState();
     }
 
+    internal void ResetForSession() => ResetState();
+
     private void ResetState()
     {
         IsActive = false;
@@ -270,7 +273,7 @@ public sealed class DialogueViewModel : BaseViewModel
         return null;
     }
 
-    private void OnLanguageChanged(object? sender, EventArgs e)
+    private void RefreshLocalization()
     {
         if (TextKey is not null)
         {
@@ -287,4 +290,6 @@ public sealed class DialogueViewModel : BaseViewModel
             option.RefreshLocalization(_localization);
         }
     }
+
+    private void OnLanguageChanged(object? sender, EventArgs e) => RefreshLocalization();
 }

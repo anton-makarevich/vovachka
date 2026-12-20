@@ -20,6 +20,9 @@ public static class PresentationTexts
     /// <summary>Error shown when a save slot cannot be deleted.</summary>
     public static readonly TextKey DeleteFailed = new("ui.delete.failed");
 
+    /// <summary>Error shown when a confirmed delete target no longer matches the stored save.</summary>
+    public static readonly TextKey DeleteStale = new("ui.delete.stale");
+
     /// <summary>Status shown after a save is loaded.</summary>
     public static readonly TextKey LoadCompleted = new("ui.load.completed");
 

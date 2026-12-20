@@ -12,6 +12,9 @@ public sealed class InventoryViewModel : BaseViewModel
     private readonly IGameSessionHost _host;
     private readonly ILocalizationService _localization;
     private readonly List<InventoryItemViewModel> _itemViews = [];
+    private readonly RelayCommand _openCommand;
+    private readonly RelayCommand _closeCommand;
+    private readonly RelayCommand _toggleCommand;
     private readonly RelayCommand<ItemId> _interactItemCommand;
     private readonly RelayCommand<ItemCombination> _combineItemsCommand;
     private bool _isAttached;
@@ -24,9 +27,12 @@ public sealed class InventoryViewModel : BaseViewModel
         ArgumentNullException.ThrowIfNull(localization);
         _host = host;
         _localization = localization;
-        OpenCommand = new RelayCommand(() => Open());
-        CloseCommand = new RelayCommand(() => Close());
-        ToggleCommand = new RelayCommand(() => Toggle());
+        _openCommand = new RelayCommand(() => Open(), () => !IsOpen && _host.CanOpenInventory);
+        _closeCommand = new RelayCommand(() => Close(), () => IsOpen);
+        _toggleCommand = new RelayCommand(() => Toggle(), () => IsOpen || _host.CanOpenInventory);
+        OpenCommand = _openCommand;
+        CloseCommand = _closeCommand;
+        ToggleCommand = _toggleCommand;
         SelectItemCommand = new RelayCommand<ItemId>(SelectItem);
         ClearToolCommand = new RelayCommand(ClearTool);
         _interactItemCommand = new RelayCommand<ItemId>(id => InteractWithItem(id), _ => _host.CanInteractWithInventory);
@@ -45,7 +51,16 @@ public sealed class InventoryViewModel : BaseViewModel
     public bool IsOpen
     {
         get => _isOpen;
-        private set => SetProperty(ref _isOpen, value);
+        private set
+        {
+            if (_isOpen == value)
+            {
+                return;
+            }
+
+            SetProperty(ref _isOpen, value, nameof(IsOpen));
+            RaiseCommandStates();
+        }
     }
 
     /// <summary>Whether the inventory contains any items.</summary>
@@ -86,6 +101,7 @@ public sealed class InventoryViewModel : BaseViewModel
 
         _localization.LanguageChanged += OnLanguageChanged;
         _isAttached = true;
+        RefreshFromSession();
     }
 
     /// <inheritdoc />
@@ -109,7 +125,18 @@ public sealed class InventoryViewModel : BaseViewModel
             return InteractionOutcome.Rejected(current.Status, current.InputLocked, "inventory is already open");
         }
 
-        var outcome = _host.Execute(session => session.Pause(PauseReason.Inventory));
+        var session = _host.Quest.Session;
+        if (session.Status != QuestStatus.Running)
+        {
+            return InteractionOutcome.Rejected(session.Status, session.InputLocked, "game ended");
+        }
+
+        if (!_host.CanOpenInventory)
+        {
+            return InteractionOutcome.Rejected(session.Status, session.InputLocked, "input locked");
+        }
+
+        var outcome = _host.Execute(current => current.Pause(PauseReason.Inventory));
         if (outcome.Accepted)
         {
             IsOpen = true;
@@ -250,6 +277,9 @@ public sealed class InventoryViewModel : BaseViewModel
 
     internal void RaiseCommandStates()
     {
+        _openCommand.RaiseCanExecuteChanged();
+        _closeCommand.RaiseCanExecuteChanged();
+        _toggleCommand.RaiseCanExecuteChanged();
         _interactItemCommand.RaiseCanExecuteChanged();
         _combineItemsCommand.RaiseCanExecuteChanged();
     }

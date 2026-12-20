@@ -122,6 +122,7 @@ public sealed class SceneViewModel : BaseViewModel
 
         _localization.LanguageChanged += OnLanguageChanged;
         _isAttached = true;
+        RefreshLocalization();
     }
 
     /// <inheritdoc />

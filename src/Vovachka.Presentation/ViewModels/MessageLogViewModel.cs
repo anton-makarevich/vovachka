@@ -76,6 +76,7 @@ public sealed class MessageLogViewModel : BaseViewModel
 
         _localization.LanguageChanged += OnLanguageChanged;
         _isAttached = true;
+        RefreshLocalization();
     }
 
     /// <inheritdoc />
@@ -144,7 +145,7 @@ public sealed class MessageLogViewModel : BaseViewModel
         _skipCommand.RaiseCanExecuteChanged();
     }
 
-    private void OnLanguageChanged(object? sender, EventArgs e)
+    private void RefreshLocalization()
     {
         foreach (var entry in History)
         {
@@ -154,4 +155,6 @@ public sealed class MessageLogViewModel : BaseViewModel
         NotifyPropertyChanged(nameof(CurrentText));
         NotifyPropertyChanged(nameof(CurrentSpeaker));
     }
+
+    private void OnLanguageChanged(object? sender, EventArgs e) => RefreshLocalization();
 }

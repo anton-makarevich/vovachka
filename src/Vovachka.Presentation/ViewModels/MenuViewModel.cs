@@ -21,9 +21,9 @@ public sealed class MenuViewModel : BaseViewModel
         ArgumentNullException.ThrowIfNull(onStateChanged);
         _host = host;
         _onStateChanged = onStateChanged;
-        _openCommand = new RelayCommand(() => Open(), () => !IsOpen);
+        _openCommand = new RelayCommand(() => Open(), () => !IsOpen && _host.CanOpenMenu);
         _closeCommand = new RelayCommand(() => Close(), () => IsOpen);
-        _toggleCommand = new RelayCommand(() => Toggle());
+        _toggleCommand = new RelayCommand(() => Toggle(), () => IsOpen || _host.CanOpenMenu);
         OpenMenuCommand = _openCommand;
         CloseMenuCommand = _closeCommand;
         ToggleMenuCommand = _toggleCommand;
@@ -71,6 +71,11 @@ public sealed class MenuViewModel : BaseViewModel
             return Reject("menu is already open");
         }
 
+        if (!_host.CanOpenMenu)
+        {
+            return Reject("input locked");
+        }
+
         var outcome = _host.Execute(session => session.Pause(PauseReason.Menu));
         if (outcome.Accepted)
         {
@@ -114,9 +119,10 @@ public sealed class MenuViewModel : BaseViewModel
         return InteractionOutcome.Rejected(session.Status, session.InputLocked, reason);
     }
 
-    private void RaiseCommandStates()
+    internal void RaiseCommandStates()
     {
         _openCommand.RaiseCanExecuteChanged();
         _closeCommand.RaiseCanExecuteChanged();
+        _toggleCommand.RaiseCanExecuteChanged();
     }
 }

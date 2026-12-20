@@ -99,6 +99,7 @@
   <data name="ui.delete.confirm" xml:space="preserve"><value>Delete this saved game?</value></data>
   <data name="ui.delete.completed" xml:space="preserve"><value>The saved game was deleted.</value></data>
   <data name="ui.delete.failed" xml:space="preserve"><value>The saved game could not be deleted.</value></data>
+  <data name="ui.delete.stale" xml:space="preserve"><value>This saved game changed and was not deleted.</value></data>
   <data name="ui.load.completed" xml:space="preserve"><value>The saved game was loaded.</value></data>
   <data name="ui.load.failed" xml:space="preserve"><value>The saved game could not be loaded.</value></data>
   <data name="ui.load.missing" xml:space="preserve"><value>No saved game was found in this slot.</value></data>

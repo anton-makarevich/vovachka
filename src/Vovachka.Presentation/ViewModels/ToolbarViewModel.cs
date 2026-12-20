@@ -123,6 +123,7 @@ public sealed class ToolbarViewModel : BaseViewModel
 
         _localization.LanguageChanged += OnLanguageChanged;
         _isAttached = true;
+        RefreshLocalization();
     }
 
     /// <inheritdoc />
@@ -253,7 +254,7 @@ public sealed class ToolbarViewModel : BaseViewModel
         }
     }
 
-    private void OnLanguageChanged(object? sender, EventArgs e)
+    private void RefreshLocalization()
     {
         foreach (var verb in _verbs)
         {
@@ -265,4 +266,6 @@ public sealed class ToolbarViewModel : BaseViewModel
         NotifyPropertyChanged(nameof(ActiveToolName));
         NotifyPropertyChanged(nameof(CursorKey));
     }
+
+    private void OnLanguageChanged(object? sender, EventArgs e) => RefreshLocalization();
 }
