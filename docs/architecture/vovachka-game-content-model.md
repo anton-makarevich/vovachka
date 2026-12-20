@@ -15,7 +15,7 @@ This document maps the legacy game to the new content model. For the legacy impl
 - **Game rules**: puzzle logic expressed as `QuestRule` instances or content JSON; no imperative form-style handlers.
 - **Custom conditions/effects**: only when a generic engine primitive is insufficient, and always named as Vovachka concepts.
 - **Game facade**: a `VovachkaQuest` type that starts a new game, loads content, exposes the session and maps high-level actions (new game, continue, save, load) to engine calls.
-- **Save/load contracts**: `ISaveStore`, `SaveSlotInfo`, slot metadata/titles derived from the snapshot plus chapter/scene, and save/load orchestration. The engine provides only the `SaveGame` snapshot and `CreateSave()`/`Restore(SaveGame)`.
+- **Save/load contracts**: `ISaveStore`, `SaveSlotInfo`, `SaveSlotMetadata`, write-recency and save-identity metadata, conditional deletion, `QuestLoadResult` load outcomes, slot metadata/titles derived from the snapshot plus chapter/scene, and save/load orchestration. The engine provides only the `SaveGame` snapshot and `CreateSave()`/`Restore(SaveGame)`.
 - **Content validation/tests**: reachability, item obtainability, rule coverage, walkthrough tests.
 - **Content recovery mapping**: which legacy asset becomes which scene/item/audio/text key.
 
@@ -499,6 +499,7 @@ src/Vovachka.Game/
 │       └── act3.json
 ├── Persistence/
 │   ├── ISaveStore.cs
+│   ├── QuestLoadResult.cs
 │   ├── SaveSlotInfo.cs
 │   └── SaveSlotMetadata.cs
 └── Rules/

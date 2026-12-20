@@ -5,9 +5,16 @@ namespace Sanet.Vovachka.Game.Tests.Fixtures;
 
 internal sealed class InMemorySaveStore : ISaveStore
 {
-    private readonly Dictionary<string, SaveGame> _saves = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, StoredSave> _saves = new(StringComparer.Ordinal);
 
-    internal IReadOnlyDictionary<string, SaveGame> Saves => _saves;
+    internal IReadOnlyDictionary<string, SaveGame> Saves =>
+        _saves.ToDictionary(
+            pair => pair.Key,
+            pair => pair.Value.Snapshot,
+            StringComparer.Ordinal);
+
+    internal SaveSlotMetadata? GetMetadata(string slotId) =>
+        _saves.TryGetValue(slotId, out var entry) ? entry.Metadata : null;
 
     public Task<IReadOnlyList<SaveSlotMetadata>> ListAsync(CancellationToken cancellationToken = default)
     {
@@ -15,7 +22,7 @@ internal sealed class InMemorySaveStore : ISaveStore
         var metadata = new List<SaveSlotMetadata>(_saves.Count);
         foreach (var entry in _saves.OrderBy(pair => pair.Key, StringComparer.Ordinal))
         {
-            metadata.Add(SaveSlotMetadata.FromSaveGame(entry.Key, entry.Value));
+            metadata.Add(entry.Value.Metadata);
         }
 
         return Task.FromResult<IReadOnlyList<SaveSlotMetadata>>(metadata);
@@ -25,23 +32,40 @@ internal sealed class InMemorySaveStore : ISaveStore
     {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentException.ThrowIfNullOrWhiteSpace(slotId);
-        _saves.TryGetValue(slotId, out var save);
-        return Task.FromResult(save);
+        var snapshot = _saves.TryGetValue(slotId, out var entry) ? entry.Snapshot : null;
+        return Task.FromResult(snapshot);
     }
 
-    public Task SaveAsync(string slotId, SaveGame save, CancellationToken cancellationToken = default)
+    public Task SaveAsync(
+        SaveSlotMetadata metadata,
+        SaveGame snapshot,
+        CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        ArgumentException.ThrowIfNullOrWhiteSpace(slotId);
-        ArgumentNullException.ThrowIfNull(save);
-        _saves[slotId] = save;
+        ArgumentNullException.ThrowIfNull(metadata);
+        ArgumentNullException.ThrowIfNull(snapshot);
+        ArgumentException.ThrowIfNullOrWhiteSpace(metadata.SlotId);
+        _saves[metadata.SlotId] = new StoredSave(metadata, snapshot);
         return Task.CompletedTask;
     }
 
-    public Task<bool> DeleteAsync(string slotId, CancellationToken cancellationToken = default)
+    public Task<bool> DeleteAsync(
+        string slotId,
+        string expectedSaveId,
+        CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentException.ThrowIfNullOrWhiteSpace(slotId);
-        return Task.FromResult(_saves.Remove(slotId));
+        ArgumentException.ThrowIfNullOrWhiteSpace(expectedSaveId);
+        if (!_saves.TryGetValue(slotId, out var entry) ||
+            !string.Equals(entry.Metadata.SaveId, expectedSaveId, StringComparison.Ordinal))
+        {
+            return Task.FromResult(false);
+        }
+
+        _saves.Remove(slotId);
+        return Task.FromResult(true);
     }
+
+    private sealed record StoredSave(SaveSlotMetadata Metadata, SaveGame Snapshot);
 }

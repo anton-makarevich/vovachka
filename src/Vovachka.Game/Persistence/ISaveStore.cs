@@ -8,12 +8,32 @@ public interface ISaveStore
     /// <summary>Lists metadata for all stored save slots.</summary>
     Task<IReadOnlyList<SaveSlotMetadata>> ListAsync(CancellationToken cancellationToken = default);
 
-    /// <summary>Loads a save snapshot for a slot, or null when the slot does not exist.</summary>
+    /// <summary>
+    /// Loads a save snapshot for a slot, or null when the slot does not exist. Cancellation is
+    /// side-effect free and may throw <see cref="OperationCanceledException"/>.
+    /// </summary>
     Task<SaveGame?> LoadAsync(string slotId, CancellationToken cancellationToken = default);
 
-    /// <summary>Stores or replaces a save snapshot for a slot.</summary>
-    Task SaveAsync(string slotId, SaveGame save, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Stores or replaces a save snapshot together with its slot metadata. If cancellation is
+    /// requested before the write commits, the store must throw
+    /// <see cref="OperationCanceledException"/> without changing the slot; once a write has
+    /// committed, the store must complete normally rather than reporting cancellation.
+    /// </summary>
+    Task SaveAsync(
+        SaveSlotMetadata metadata,
+        SaveGame snapshot,
+        CancellationToken cancellationToken = default);
 
-    /// <summary>Deletes a save slot and returns whether it existed.</summary>
-    Task<bool> DeleteAsync(string slotId, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Deletes a save slot only when its stored identity still matches
+    /// <paramref name="expectedSaveId"/>; returns whether a matching slot was deleted. If
+    /// cancellation is requested before deletion commits, the store must throw
+    /// <see cref="OperationCanceledException"/> without deleting anything; once deletion has
+    /// committed, the store must report true rather than reporting cancellation.
+    /// </summary>
+    Task<bool> DeleteAsync(
+        string slotId,
+        string expectedSaveId,
+        CancellationToken cancellationToken = default);
 }

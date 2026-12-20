@@ -12,7 +12,10 @@ public sealed record SaveSlotInfo(
     DateTimeOffset SavedAtUtc,
     ChapterId Chapter,
     SceneId Scene,
-    EndingId? Ending = null)
+    EndingId? Ending = null,
+    DateTimeOffset WrittenAtUtc = default,
+    string SaveId = "",
+    bool IsCompatible = true)
 {
     /// <summary>Alias for the title localization key.</summary>
     public TextKey DisplayTitleKey => TitleKey;
@@ -23,9 +26,16 @@ public sealed record SaveSlotInfo(
         ArgumentNullException.ThrowIfNull(metadata);
         ArgumentNullException.ThrowIfNull(definition);
 
-        var chapterNameKey = ResolveChapterNameKey(metadata.Chapter);
+        var chapterNameKey = ChapterCatalog.TryGetNameKey(metadata.Chapter, out var registeredChapterKey)
+            ? registeredChapterKey
+            : Texts.SaveSlotUnknown;
         var scene = definition.FindScene(metadata.Scene);
         var sceneNameKey = scene?.Name ?? Texts.SaveSlotUnknown;
+        var isCompatible =
+            string.Equals(metadata.WorldId, definition.WorldId, StringComparison.Ordinal) &&
+            metadata.WorldVersion == definition.FormatVersion &&
+            scene is not null &&
+            ChapterCatalog.TryGetNameKey(metadata.Chapter, out _);
         return new SaveSlotInfo(
             metadata.SlotId,
             sceneNameKey,
@@ -34,28 +44,23 @@ public sealed record SaveSlotInfo(
             metadata.SavedAtUtc,
             metadata.Chapter,
             metadata.Scene,
-            metadata.Ending);
+            metadata.Ending,
+            metadata.WrittenAtUtc,
+            metadata.SaveId,
+            isCompatible);
     }
 
-    /// <summary>Creates slot info directly from an engine snapshot.</summary>
-    public static SaveSlotInfo FromSaveGame(string slotId, SaveGame save, QuestDefinition definition)
+    /// <summary>Creates slot info directly from an engine snapshot and its write-side stamp.</summary>
+    public static SaveSlotInfo FromSaveGame(
+        string slotId,
+        SaveGame save,
+        QuestDefinition definition,
+        DateTimeOffset writtenAtUtc,
+        string saveId)
     {
         ArgumentNullException.ThrowIfNull(definition);
-        return FromMetadata(SaveSlotMetadata.FromSaveGame(slotId, save), definition);
-    }
-
-    private static TextKey ResolveChapterNameKey(ChapterId chapter)
-    {
-        if (chapter == Chapters.Act1)
-        {
-            return Texts.ChapterAct1Name;
-        }
-
-        if (chapter == Chapters.Act2)
-        {
-            return Texts.ChapterAct2Name;
-        }
-
-        return Texts.SaveSlotUnknown;
+        return FromMetadata(
+            SaveSlotMetadata.FromSaveGame(slotId, save, writtenAtUtc, saveId),
+            definition);
     }
 }

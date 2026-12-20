@@ -197,7 +197,7 @@ No layer below presentation should contain a user-facing literal. The engine mus
 ## 9. Save/load split
 
 - `Sanet.Quest` defines the serialisable `SaveGame` snapshot, version fields, validation and `CreateSave()`/`Restore(SaveGame)`. It defines no storage or slot contracts and performs no I/O.
-- `Vovachka.Game` owns `ISaveStore`, `SaveSlotInfo`, slot metadata/titles, save/load facade orchestration and game-level validation, and decides which flags/variables are game-relevant.
+- `Vovachka.Game` owns `ISaveStore`, `SaveSlotInfo`, slot metadata/titles, write recency and save identity, conditional deletion, load outcomes, save/load facade orchestration and game-level validation, and decides which flags/variables are game-relevant.
 - The snapshot includes active sequence id/step and a chapter-start checkpoint, so saves during the mentor/dog hazards work.
 - The host implements `ISaveStore` for the file system or platform storage and chooses the serializer.
 - Presentation provides save/load screens and confirmation dialogs.
