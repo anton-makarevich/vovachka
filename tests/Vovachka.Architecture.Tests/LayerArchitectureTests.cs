@@ -98,8 +98,7 @@ public class LayerArchitectureTests
             .AndShould().NotDependOnAny(ArchitectureSetup.RendererLayer)
             .AndShould().NotDependOnAny(ArchitectureSetup.AvaloniaLayer)
             .AndShould().NotDependOnAny(ArchitectureSetup.MonoGameLayer)
-            .Because("Vovachka.UI is Gum layout and view-model bindings only and must not depend on the renderers")
-            .WithoutRequiringPositiveResults();
+            .Because("Vovachka.UI is Gum layout and view-model bindings only and must not depend on the renderers");
 
         rule.Check(Architecture);
     }
@@ -146,8 +145,7 @@ public class LayerArchitectureTests
         var ui = Types().That()
             .Are(ArchitectureSetup.UiLayer)
             .Should().NotDependOnAny(ArchitectureSetup.RendererLayer)
-            .Because("Vovachka.UI is below the shared renderers")
-            .WithoutRequiringPositiveResults();
+            .Because("Vovachka.UI is below the shared renderers");
 
         IArchRule combined = engine.And(game).And(presentation).And(ui);
         combined.Check(Architecture);
