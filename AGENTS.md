@@ -10,7 +10,7 @@ Read `README.md` first. Its architecture section is normative.
 
 ## Current state
 
-- `src/` contains the scaffolded, empty layers plus the `Vovachka.Monogame` and `Vovachka.Avalonia` renderer folders with one executable per platform; `tests/` contains one test project per testable project plus `Vovachka.Architecture.Tests` and the two desktop-head benchmark projects under `tests/Vovachka.Avalonia.Benchmarks` and `tests/Vovachka.Monogame.Benchmarks`. See [project layout](docs/development/project-layout.md).
+- `src/` contains the scaffolded, empty layers plus the `Vovachka.Monogame` and `Vovachka.Avalonia` renderer folders with one executable per platform; `tests/` contains one test project per testable project plus `Vovachka.Architecture.Tests`. See [project layout](docs/development/project-layout.md).
 - `references/` contains the old VB6 game and the 2015 XNA/MonoGame prototype. Treat it as read-only.
 - `mise run build` and `mise run test` cover the whole solution.
 
@@ -54,10 +54,6 @@ Read `README.md` first. Its architecture section is normative.
 | Analyzer gate | `mise run analyzer-gate` |
 | Run MonoGame host | `mise run run` |
 | Run Avalonia host | `mise run run-avalonia` |
-| Avalonia desktop-head benchmarks | `mise run benchmarks-avalonia` |
-| MonoGame desktop-head benchmarks | `mise run benchmarks-monogame` |
-
-Run the desktop-head benchmarks (local Release runs only; pass BenchmarkDotNet arguments or suite flags after `--`, default/`--render` run the smoke suite) when working on UI or rendering performance in the Avalonia or MonoGame heads.
 
 Repo-managed CLI tools (`uv`, used by the Serena tasks, and `gh`, used for GitHub operations) are pinned in `mise.toml`. The .NET SDK is pinned in `global.json`, not in `mise.toml`. Node.js 22.20.0 or later is a local prerequisite for `mise run install-skills` (`npx`) and `install-opencode` (`npm`); it is not managed by `mise`.
 

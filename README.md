@@ -94,7 +94,7 @@ Vovachka/
 │       ├── Vovachka.Avalonia.Android/
 │       ├── Vovachka.Avalonia.iOS/
 │       └── Vovachka.Avalonia.Browser/
-├── tests/                         # one test project per testable src project, architecture tests, and desktop-head benchmarks
+├── tests/                         # one test project per testable src project, plus architecture tests
 ├── tools/                         # repo tooling (diff-scoped analyzer gate)
 ├── docs/                          # design notes as the rebuild takes shape
 ├── Vovachka.slnx
@@ -150,13 +150,9 @@ mise run test
 mise run format
 mise run analyzer-gate
 mise run run
-mise run benchmarks-avalonia
-mise run benchmarks-monogame
 ```
 
 The solution builds all scaffolded projects. See [project layout](docs/development/project-layout.md) for per-project commands.
-
-Desktop UI-head performance benchmarks are local, Release-only BenchmarkDotNet projects for `Vovachka.Avalonia.Desktop` (`tests/Vovachka.Avalonia.Benchmarks`) and `Vovachka.Monogame.Desktop` (`tests/Vovachka.Monogame.Benchmarks`). Run them with `mise run benchmarks-avalonia` and `mise run benchmarks-monogame`; pass BenchmarkDotNet arguments or suite flags after `--`. The default and `--render` suite run each head's smoke benchmark, and `BenchmarkDotNet.Artifacts/` is ignored.
 
 A solution-wide build also compiles the Android, iOS, and browser heads, so it requires the `android`, `ios`, and `wasm-tools` workloads (`dotnet workload install android ios wasm-tools`). Build a single head directly if those are not installed. The desktop executables start and exit immediately until their bootstrap and content are wired in a later session.
 

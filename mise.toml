@@ -59,14 +59,6 @@ run = "dotnet format Vovachka.slnx"
 description = "Runs the zero-tolerance, diff-scoped .NET analyzer and style gate on changed C# files (vs origin/main, or explicit files; analyzer pass for libraries, .editorconfig style pass for libraries and shared renderers; allowlist in tools/analyzer-gate/exclusions.txt)"
 run = "dotnet run tools/analyzer-gate/AnalyzerGate.cs --"
 
-[tasks.benchmarks-avalonia]
-description = "Runs the BenchmarkDotNet Avalonia desktop-head benchmarks (Release; pass BenchmarkDotNet args or suite flags after --, default/--render run the headless render smoke suite)"
-run = "dotnet run -c Release --project tests/Vovachka.Avalonia.Benchmarks --"
-
-[tasks.benchmarks-monogame]
-description = "Runs the BenchmarkDotNet MonoGame desktop-head benchmarks (Release; pass BenchmarkDotNet args or suite flags after --, default/--render run the offscreen render smoke suite)"
-run = "dotnet run -c Release --project tests/Vovachka.Monogame.Benchmarks --"
-
 [tasks.run]
 description = "Run the MonoGame desktop executable (once scaffolded)"
 run = "dotnet run --project src/Vovachka.Monogame/Vovachka.Monogame.Desktop/Vovachka.Monogame.Desktop.csproj"

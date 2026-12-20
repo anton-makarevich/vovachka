@@ -5,10 +5,6 @@
         <Version Condition="'$(VersionSuffix)' == ''">$(VersionPrefix)</Version>
         <Authors>Anton Makarevich</Authors>
         <Company>Anton Makarevich</Company>
-        <!-- Single source of truth for the Avalonia version (renderer packages, Skia, themes, headless benchmarks). -->
-        <AvaloniaVersion>12.2.2</AvaloniaVersion>
-        <!-- Single source of truth for the MonoGame desktop package version. -->
-        <MonoGameVersion>3.8.6</MonoGameVersion>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <LangVersion>latest</LangVersion>
