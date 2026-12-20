@@ -53,7 +53,11 @@ public sealed class InteractionResolver
         }
 
         var events = new List<QuestEvent>();
-        _session.Actors.MoveHeroTo(point, events);
+        if (!_session.Actors.MoveHeroTo(point, events))
+        {
+            return _session.CompleteOutcome([], false, "cannot move to target");
+        }
+
         return _session.CompleteOutcome(events, true);
     }
 
@@ -210,23 +214,31 @@ public sealed class InteractionResolver
         var approachPoint = GetApproachPoint(request.Target, hotspot, actorDefinition, actorState);
         if (approachPoint is null)
         {
-            return null;
+            return _session.CompleteOutcome([], false, "target has no approach point");
         }
 
         var range = GetInteractionRange(request.Target, hotspot, actorDefinition);
-        if (_session.State.HeroState.Position.DistanceTo(approachPoint.Value) <= range + RangeEpsilon)
+        var heroPosition = _session.State.HeroState.Position;
+        if (heroPosition.DistanceTo(approachPoint.Value) <= range + RangeEpsilon)
         {
             return null;
         }
 
-        MarkHotspotVisited(request);
-        var events = new List<QuestEvent>();
-        if (_session.Actors.StartPendingInteraction(rule.Effects, approachPoint.Value, events))
+        var scene = _session.Definition.FindScene(_session.State.CurrentScene);
+        if (scene is null ||
+            MovementService.ClipToWalkable(scene, heroPosition, approachPoint.Value)
+                .DistanceTo(approachPoint.Value) > range + RangeEpsilon)
         {
-            return _session.CompleteOutcome(events, true);
+            return _session.CompleteOutcome([], false, "cannot move to target");
         }
 
-        _session.Flow.ApplyEffects(rule.Effects, events);
+        var events = new List<QuestEvent>();
+        if (!_session.Actors.StartPendingInteraction(rule.Effects, approachPoint.Value, events))
+        {
+            return _session.CompleteOutcome([], false, "cannot move to target");
+        }
+
+        MarkHotspotVisited(request);
         return _session.CompleteOutcome(events, true);
     }
 
@@ -247,8 +259,13 @@ public sealed class InteractionResolver
             return _session.CompleteOutcome([], false, "target has no approach point");
         }
 
-        MarkHotspotVisited(request);
-        return MoveToPoint(point.Value);
+        var outcome = MoveToPoint(point.Value);
+        if (outcome.Accepted)
+        {
+            MarkHotspotVisited(request);
+        }
+
+        return outcome;
     }
 
     private void MarkHotspotVisited(InteractionRequest request)
@@ -262,7 +279,11 @@ public sealed class InteractionResolver
     private InteractionOutcome MoveToPoint(ScenePoint point)
     {
         var events = new List<QuestEvent>();
-        _session.Actors.MoveHeroTo(point, events);
+        if (!_session.Actors.MoveHeroTo(point, events))
+        {
+            return _session.CompleteOutcome([], false, "cannot move to target");
+        }
+
         return _session.CompleteOutcome(events, true);
     }
 

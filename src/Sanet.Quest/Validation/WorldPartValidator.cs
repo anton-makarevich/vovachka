@@ -189,9 +189,14 @@ internal static class WorldPartValidator
                 ValidationHelpers.Add(errors, QuestValidationErrorCode.UnknownReference, $"Actor '{owner}' references unknown default spawn '{actor.DefaultSpawn.Value}'.", owner);
             }
 
-            if (actor.DefaultPosition is not null && !scene.Extent.Contains(actor.DefaultPosition.Value))
+            if (actor.DefaultPosition is not null)
             {
-                ValidationHelpers.Add(errors, QuestValidationErrorCode.InvalidDefinition, $"Actor '{owner}' default position is outside the scene extent.", owner);
+                WalkabilityValidationHelpers.RequireWalkable(scene, actor.DefaultPosition.Value, $"actor '{owner}' default position", errors, owner);
+            }
+
+            if (actor.InteractionPoint is not null)
+            {
+                WalkabilityValidationHelpers.RequireWalkable(scene, actor.InteractionPoint.Value, $"actor '{owner}' interaction point", errors, owner);
             }
         }
         else if (actor.DefaultSpawn is not null || actor.DefaultPosition is not null)

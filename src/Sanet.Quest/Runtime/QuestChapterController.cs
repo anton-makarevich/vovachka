@@ -27,6 +27,15 @@ internal sealed class QuestChapterController
             return;
         }
 
+        var spawn = QuestStateInitializer.ResolveStartSpawn(_session.Definition, chapter, startScene);
+        if (spawn is null || !_session.Flow.EvaluateConditions(spawn.Conditions))
+        {
+            return;
+        }
+
+        var needsNavigation = _session.State.CurrentScene != startScene.Id ||
+                              _session.State.CurrentSpawn != spawn.Id;
+        var snapshot = needsNavigation ? QuestStateSnapshot.Capture(_session.State) : null;
         var previousChapter = _session.State.Chapter;
         _session.State.Chapter = chapterId;
         if (previousChapter != chapterId)
@@ -34,15 +43,16 @@ internal sealed class QuestChapterController
             _session.Sequences.CancelChapterScoped();
         }
 
-        var spawn = QuestStateInitializer.ResolveStartSpawn(_session.Definition, chapter, startScene);
-        if (_session.State.CurrentScene != startScene.Id || _session.State.CurrentSpawn != spawn.Id)
-        {
-            _session.Navigation.NavigateToInternal(
+        if (needsNavigation &&
+            !_session.Navigation.NavigateToInternal(
                 startScene.Id,
                 spawn.Id,
                 SceneTransitionStyle.Fade,
                 SceneNavigationCause.ChapterTransition,
-                events);
+                events))
+        {
+            snapshot!.Restore(_session.State);
+            return;
         }
 
         _session.Flow.ApplyEffects(chapter.StartEffects, events);

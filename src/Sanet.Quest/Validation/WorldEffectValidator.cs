@@ -27,7 +27,7 @@ internal static class WorldEffectValidator
                 EffectValidationHelpers.RequireActor(actor.Actor, definition, errors, owner);
                 return true;
             case MoveActor actor:
-                EffectValidationHelpers.RequireActor(actor.Actor, definition, errors, owner);
+                ValidateMoveActor(actor, definition, errors, owner);
                 return true;
             case PlaceActor place:
                 ValidatePlaceActor(place, definition, errors, owner);
@@ -51,9 +51,27 @@ internal static class WorldEffectValidator
             return;
         }
 
-        if (!scene.Extent.Contains(place.Point))
+        WalkabilityValidationHelpers.RequireWalkable(scene, place.Point, "PlaceActor point", errors, owner);
+    }
+
+    private static void ValidateMoveActor(
+        MoveActor move,
+        QuestDefinition definition,
+        List<QuestValidationError> errors,
+        string owner)
+    {
+        EffectValidationHelpers.RequireActor(move.Actor, definition, errors, owner);
+        var actorDefinition = definition.FindActor(move.Actor);
+        if (actorDefinition is null)
         {
-            EffectValidationHelpers.Add(errors, QuestValidationErrorCode.InvalidDefinition, $"{owner}: PlaceActor point is outside scene extent.", owner);
+            return;
         }
+
+        WalkabilityValidationHelpers.RequireActorTargetWalkable(
+            definition,
+            actorDefinition,
+            move.Target,
+            errors,
+            owner);
     }
 }

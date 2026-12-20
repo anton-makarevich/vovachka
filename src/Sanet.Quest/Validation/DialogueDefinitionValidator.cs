@@ -39,6 +39,15 @@ internal static class DialogueDefinitionValidator
                 ValidateNode(node, nodeIds, definition, errors, owner);
             }
         }
+
+        if (dialogue.Nodes is not null && HasAutomaticFlowCycle(dialogue.Nodes))
+        {
+            ValidationHelpers.Add(
+                errors,
+                QuestValidationErrorCode.InvalidDefinition,
+                $"Dialogue '{owner}' contains a cycle of auto-advancing nodes.",
+                owner);
+        }
     }
 
     private static HashSet<string> CollectNodeIds(
@@ -210,6 +219,85 @@ internal static class DialogueDefinitionValidator
         }
 
         RequireNextNode(node.Next, nodeIds, errors, owner, node.Id);
+    }
+
+    private static bool HasAutomaticFlowCycle(IReadOnlyList<DialogueNode> nodes)
+    {
+        var visiting = new HashSet<string>(StringComparer.Ordinal);
+        var visited = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var node in nodes)
+        {
+            if (node is not (ConditionNode or EffectsNode))
+            {
+                continue;
+            }
+
+            if (!visited.Contains(node.Id) && HasAutomaticFlowCycle(node, nodes, visiting, visited))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool HasAutomaticFlowCycle(
+        DialogueNode node,
+        IReadOnlyList<DialogueNode> nodes,
+        HashSet<string> visiting,
+        HashSet<string> visited)
+    {
+        if (visiting.Contains(node.Id))
+        {
+            return true;
+        }
+
+        if (visited.Contains(node.Id))
+        {
+            return false;
+        }
+
+        visiting.Add(node.Id);
+        var hasCycle = node switch
+        {
+            ConditionNode condition => VisitAutomaticLink(condition.ThenNodeId, nodes, visiting, visited) ||
+                                       VisitAutomaticLink(condition.ElseNodeId, nodes, visiting, visited),
+            EffectsNode effects => effects.Next is not null &&
+                                   VisitAutomaticLink(effects.Next, nodes, visiting, visited),
+            _ => false
+        };
+        visiting.Remove(node.Id);
+        visited.Add(node.Id);
+        return hasCycle;
+    }
+
+    private static bool VisitAutomaticLink(
+        string? nodeId,
+        IReadOnlyList<DialogueNode> nodes,
+        HashSet<string> visiting,
+        HashSet<string> visited)
+    {
+        if (string.IsNullOrWhiteSpace(nodeId))
+        {
+            return false;
+        }
+
+        foreach (var node in nodes)
+        {
+            if (node is null || node.Id != nodeId)
+            {
+                continue;
+            }
+
+            if (node is not (ConditionNode or EffectsNode))
+            {
+                return false;
+            }
+
+            return HasAutomaticFlowCycle(node, nodes, visiting, visited);
+        }
+
+        return false;
     }
 
     private static void RequireNextNode(

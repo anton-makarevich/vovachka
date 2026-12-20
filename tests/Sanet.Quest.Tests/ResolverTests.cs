@@ -448,4 +448,59 @@ public class ResolverTests
         outcome.RejectionReason.ShouldBe("no matching rule");
         session.State.VisitedHotspots.ShouldBeEmpty();
     }
+
+    [Fact]
+    public void Interact_WalkThenApplyWhenHeroCannotMove_IsRejectedWithoutEffectsOrVisit()
+    {
+        var session = new QuestSession(
+            WithBlockedStart(),
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Use,
+            null,
+            new InteractionTarget.Hotspot(ToyWorld.Chest)));
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("cannot move to target");
+        outcome.Events.ShouldBeEmpty();
+        session.State.Inventory.Contains(ToyWorld.Key).ShouldBeFalse();
+        session.State.Variables.GetValueOrDefault(ToyWorld.Money).ShouldBe(0);
+        session.State.VisitedHotspots.ShouldBeEmpty();
+        session.InputLocked.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void WalkTo_WhenHeroCannotMove_IsRejectedWithoutStateChange()
+    {
+        var session = new QuestSession(
+            WithBlockedStart(),
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+        var position = session.State.HeroState.Position;
+
+        var outcome = session.WalkTo(new ScenePoint(300, 100));
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("cannot move to target");
+        outcome.Events.ShouldBeEmpty();
+        session.State.HeroState.Position.ShouldBe(position);
+        session.InputLocked.ShouldBeFalse();
+    }
+
+    private static QuestDefinition WithBlockedStart()
+    {
+        var world = ToyWorld.Create();
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var startBlocker = new ScenePolygon(
+        [
+            new ScenePoint(0, 0),
+            new ScenePoint(200, 0),
+            new ScenePoint(200, 200),
+            new ScenePoint(0, 200)
+        ]);
+        var walkAreas = hall.WalkAreas
+            .Select(area => area with { BlockedAreas = [.. area.BlockedAreas ?? [], startBlocker] })
+            .ToList();
+        return ToyWorld.ReplaceScene(world, hall with { WalkAreas = walkAreas });
+    }
 }

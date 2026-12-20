@@ -179,7 +179,12 @@ public sealed class DialogueRunner
             }
         }
 
-        EndInternal(events);
+        if (_session.State.ActiveDialogue is not null)
+        {
+            var active = _session.State.ActiveDialogue;
+            throw new InvalidOperationException(
+                $"Dialogue '{active.Dialogue}' exceeded {MaxAutomaticNodes} automatic node advances.");
+        }
     }
 
     private bool AdvanceCurrentNode(List<QuestEvent> events)

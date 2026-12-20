@@ -59,10 +59,7 @@ internal static class SceneDefinitionValidator
             var spawnOwner = spawn.Id.Value;
             ValidationHelpers.RequireIdentifier(spawnOwner, "spawn", errors, owner);
             ValidationHelpers.RequireDuplicateCheck(spawnIds, spawn.Id, "spawn", errors, owner);
-            if (!scene.Extent.Contains(spawn.Position))
-            {
-                ValidationHelpers.Add(errors, QuestValidationErrorCode.InvalidDefinition, $"Spawn '{spawnOwner}' is outside scene '{owner}' extent.", owner);
-            }
+            WalkabilityValidationHelpers.RequireWalkable(scene, spawn.Position, $"spawn '{spawnOwner}'", errors, owner);
 
             if (!Enum.IsDefined(spawn.Facing))
             {
@@ -103,9 +100,9 @@ internal static class SceneDefinitionValidator
         }
 
         ValidatePolygon(hotspot.Shape, "hotspot shape", errors, hotspotOwner);
-        if (hotspot.ApproachPoint is not null && !scene.Extent.Contains(hotspot.ApproachPoint.Value))
+        if (hotspot.ApproachPoint is not null)
         {
-            ValidationHelpers.Add(errors, QuestValidationErrorCode.InvalidDefinition, $"Hotspot '{hotspotOwner}' approach point is outside scene extent.", hotspotOwner);
+            WalkabilityValidationHelpers.RequireWalkable(scene, hotspot.ApproachPoint.Value, $"hotspot '{hotspotOwner}' approach point", errors, hotspotOwner);
         }
 
         if (hotspot.InteractionRange is < 0)
@@ -213,9 +210,9 @@ internal static class SceneDefinitionValidator
                 ValidationHelpers.Add(errors, QuestValidationErrorCode.UnknownReference, $"Scene '{owner}' placement references unknown spawn '{placement.Spawn.Value}'.", owner);
             }
 
-            if (placement.Position is not null && !scene.Extent.Contains(placement.Position.Value))
+            if (placement.Position is not null)
             {
-                ValidationHelpers.Add(errors, QuestValidationErrorCode.InvalidDefinition, $"Scene '{owner}' placement for '{placementOwner}' is outside extent.", owner);
+                WalkabilityValidationHelpers.RequireWalkable(scene, placement.Position.Value, $"placement for '{placementOwner}'", errors, owner);
             }
         }
     }

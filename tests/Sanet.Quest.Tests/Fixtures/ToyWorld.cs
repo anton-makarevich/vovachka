@@ -188,7 +188,7 @@ public static class ToyWorld
             [
                 new WalkAreaDefinition(
                     Rect(0, 0, 800, 600),
-                    [Rect(400, 300, 120, 120)])
+                    [Rect(300, 400, 120, 120)])
             ],
             [
                 new SceneConnectionDefinition(

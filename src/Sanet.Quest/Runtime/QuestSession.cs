@@ -1,6 +1,13 @@
 namespace Sanet.Quest;
 
 /// <summary>Mutable runtime facade for a quest definition.</summary>
+/// <remarks>
+/// <see cref="QuestSession"/> is the engine's internal composition root: it wires and owns the
+/// session-scoped runtime collaborators (movement, navigation, dialogue, sequences, resolver and
+/// flow controllers) for one quest world. Callers use the session surface and content extension
+/// points (<see cref="IQuestCondition"/> and <see cref="IQuestEffect"/>) rather than substituting
+/// those internal collaborators.
+/// </remarks>
 public sealed class QuestSession
 {
     private readonly QuestDefinition _definition;
@@ -17,6 +24,7 @@ public sealed class QuestSession
     }
 
     /// <summary>Starts a new session with an explicit clock and optional presenter.</summary>
+    /// <remarks>Constructs the engine-owned runtime collaborators for the supplied definition.</remarks>
     public QuestSession(QuestDefinition definition, QuestClock clock, IQuestPresenter? presenter = null)
     {
         _definition = definition ?? throw new ArgumentNullException(nameof(definition));
@@ -104,6 +112,11 @@ public sealed class QuestSession
     public InteractionOutcome Pause(PauseReason reason)
     {
         Flow.BeginCommand();
+        if (_status == QuestStatus.Ended)
+        {
+            return CompleteOutcome([], false, "game ended");
+        }
+
         if (reason is not (PauseReason.Inventory or PauseReason.Dialogue or PauseReason.Menu or PauseReason.Cutscene))
         {
             return CompleteOutcome([], false, "unknown pause reason");

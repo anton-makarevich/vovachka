@@ -63,9 +63,9 @@ public sealed class MovementService
     public static ScenePoint ClipToWalkable(SceneDefinition scene, ScenePoint from, ScenePoint to)
     {
         ArgumentNullException.ThrowIfNull(scene);
-        var allowed = BuildAllowedPolygons(scene);
-        var blocked = CollectBlockedPolygons(scene);
-        if (!IsAllowed(allowed, blocked, from))
+        var allowed = SceneWalkability.BuildAllowedPolygons(scene);
+        var blocked = SceneWalkability.CollectBlockedPolygons(scene);
+        if (!SceneWalkability.IsAllowed(allowed, blocked, from))
         {
             return from;
         }
@@ -87,7 +87,7 @@ public sealed class MovementService
             }
 
             var midpoint = Lerp(from, to, (start + end) / 2);
-            if (!IsAllowed(allowed, blocked, midpoint))
+            if (!SceneWalkability.IsAllowed(allowed, blocked, midpoint))
             {
                 return Lerp(from, to, start);
             }
@@ -135,73 +135,6 @@ public sealed class MovementService
         var next = new ScenePoint(actorState.Position.X + (dx * ratio), actorState.Position.Y + (dy * ratio));
         actorState.Facing = ComputeFacing(actorState.Position, next, actorState.Facing);
         actorState.Position = next;
-    }
-
-    private static List<ScenePolygon> BuildAllowedPolygons(SceneDefinition scene)
-    {
-        if (scene.WalkAreas.Count == 0)
-        {
-            var extent = scene.Extent;
-            return
-            [
-                new ScenePolygon(
-                [
-                    new ScenePoint(0, 0),
-                    new ScenePoint(extent.Width, 0),
-                    new ScenePoint(extent.Width, extent.Height),
-                    new ScenePoint(0, extent.Height)
-                ])
-            ];
-        }
-
-        return [.. scene.WalkAreas.Select(area => area.Area)];
-    }
-
-    private static List<ScenePolygon> CollectBlockedPolygons(SceneDefinition scene)
-    {
-        var blocked = new List<ScenePolygon>();
-        foreach (var area in scene.WalkAreas)
-        {
-            if (area.BlockedAreas is null)
-            {
-                continue;
-            }
-
-            blocked.AddRange(area.BlockedAreas);
-        }
-
-        return blocked;
-    }
-
-    private static bool IsAllowed(
-        IReadOnlyList<ScenePolygon> allowed,
-        IReadOnlyList<ScenePolygon> blocked,
-        ScenePoint point)
-    {
-        var isWalkable = false;
-        foreach (var polygon in allowed)
-        {
-            if (polygon.Contains(point))
-            {
-                isWalkable = true;
-                break;
-            }
-        }
-
-        if (!isWalkable)
-        {
-            return false;
-        }
-
-        foreach (var polygon in blocked)
-        {
-            if (polygon.Contains(point))
-            {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     private static List<double> CollectSplitParameters(

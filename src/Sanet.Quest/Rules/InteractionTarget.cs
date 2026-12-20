@@ -1,6 +1,12 @@
 namespace Sanet.Quest;
 
 /// <summary>Target of an interaction request.</summary>
+/// <remarks>
+/// Intentionally uses public nested records as a closed discriminated union for interaction
+/// target variants. This is an explicit exception to the one-public-type-per-file convention:
+/// the nested variants are part of this single union and are referenced through
+/// <see cref="InteractionTarget"/>.
+/// </remarks>
 public abstract record InteractionTarget
 {
     /// <summary>Targets a hotspot in the current scene.</summary>

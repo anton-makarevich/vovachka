@@ -263,4 +263,165 @@ public class ValidationTests
 
         result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.MissingTextKey);
     }
+
+    [Fact]
+    public void SceneGraph_WhenAccessedRepeatedly_ReturnsCachedInstance()
+    {
+        var world = ToyWorld.Create();
+
+        var first = world.SceneGraph;
+        var second = world.SceneGraph;
+
+        first.ShouldBeSameAs(second);
+    }
+
+    [Fact]
+    public void SceneGraph_AfterWithCopy_RebuildsForModifiedDefinition()
+    {
+        var world = ToyWorld.Create();
+        var originalGraph = world.SceneGraph;
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var modifiedHall = hall with
+        {
+            Connections = hall.Connections.Where(connection => connection.Id == ToyWorld.HallToCellar).ToList()
+        };
+        var modified = ToyWorld.ReplaceScene(world, modifiedHall);
+
+        var modifiedGraph = modified.SceneGraph;
+
+        modifiedGraph.ShouldNotBeSameAs(originalGraph);
+        modified.SceneGraph.ShouldBeSameAs(modifiedGraph);
+        modifiedGraph.Neighbours(ToyWorld.Hall).ShouldBe([ToyWorld.Cellar]);
+    }
+
+    [Fact]
+    public void Validate_SpawnInBlockedArea_ReturnsInvalidDefinition()
+    {
+        var world = ToyWorld.Create();
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var spawns = hall.SpawnPoints
+            .Select(spawn => spawn.Id == ToyWorld.HallStart
+                ? spawn with { Position = BlockedPoint }
+                : spawn)
+            .ToList();
+        var invalid = ToyWorld.ReplaceScene(world, hall with { SpawnPoints = spawns });
+
+        AssertInvalidWalkability(invalid);
+    }
+
+    [Fact]
+    public void Validate_ActorPlacementInBlockedArea_ReturnsInvalidDefinition()
+    {
+        var world = ToyWorld.Create();
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var placements = hall.InitialActors!
+            .Select(placement => placement.Actor == ToyWorld.Cat
+                ? placement with { Position = BlockedPoint }
+                : placement)
+            .ToList();
+        var invalid = ToyWorld.ReplaceScene(world, hall with { InitialActors = placements });
+
+        AssertInvalidWalkability(invalid);
+    }
+
+    [Fact]
+    public void Validate_HotspotApproachPointInBlockedArea_ReturnsInvalidDefinition()
+    {
+        var world = ToyWorld.Create();
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var hotspots = hall.Hotspots
+            .Select(hotspot => hotspot.Id == ToyWorld.Chest
+                ? hotspot with { ApproachPoint = BlockedPoint }
+                : hotspot)
+            .ToList();
+        var invalid = ToyWorld.ReplaceScene(world, hall with { Hotspots = hotspots });
+
+        AssertInvalidWalkability(invalid);
+    }
+
+    [Fact]
+    public void Validate_PlaceActorEffectInBlockedArea_ReturnsInvalidDefinition()
+    {
+        var world = ToyWorld.Create();
+        var rule = world.FindRule(ToyWorld.RuleChestDefault)!;
+        var effects = (rule.Effects ?? [])
+            .Concat([new PlaceActor(ToyWorld.Cat, ToyWorld.Hall, BlockedPoint)])
+            .ToList();
+        var invalid = ToyWorld.ReplaceRule(world, ToyWorld.RuleChestDefault, rule with { Effects = effects });
+
+        AssertInvalidWalkability(invalid);
+    }
+
+    [Fact]
+    public void Validate_MoveActorEffectInBlockedArea_ReturnsInvalidDefinition()
+    {
+        var world = ToyWorld.Create();
+        var rule = world.FindRule(ToyWorld.RuleChestDefault)!;
+        var effects = (rule.Effects ?? [])
+            .Concat([new MoveActor(ToyWorld.Hero, BlockedPoint)])
+            .ToList();
+        var invalid = ToyWorld.ReplaceRule(world, ToyWorld.RuleChestDefault, rule with { Effects = effects });
+
+        AssertInvalidWalkability(invalid);
+    }
+
+    [Fact]
+    public void Validate_SequenceMoveActorInBlockedArea_ReturnsInvalidDefinition()
+    {
+        var world = ToyWorld.Create();
+        var sequence = world.FindSequence(ToyWorld.IntroSequence)!;
+        var steps = sequence.Steps
+            .Concat([new MoveActorStep(ToyWorld.Hero, BlockedPoint)])
+            .ToList();
+        var sequences = world.Sequences
+            .Select(candidate => candidate.Id == ToyWorld.IntroSequence
+                ? candidate with { Steps = steps }
+                : candidate)
+            .ToList();
+        var invalid = world with { Sequences = sequences };
+
+        AssertInvalidWalkability(invalid);
+    }
+
+    [Fact]
+    public void Validate_DialogueAutoAdvanceCycles_ReturnInvalidDefinition()
+    {
+        var conditionCycleWorld = ReplaceShopDialogue(
+            ToyWorld.Create(),
+            new ConditionNode("loop", new FlagSet(ToyWorld.ChapterOneStarted), "loop", "loop"));
+        var effectsCycleWorld = ReplaceShopDialogue(
+            ToyWorld.Create(),
+            new EffectsNode("loop", [new SetFlag(ToyWorld.Secret)], "loop"));
+
+        AssertDialogueCycle(conditionCycleWorld);
+        AssertDialogueCycle(effectsCycleWorld);
+    }
+
+    private static readonly ScenePoint BlockedPoint = new(350, 450);
+
+    private static QuestDefinition ReplaceShopDialogue(QuestDefinition world, params DialogueNode[] nodes)
+    {
+        var dialogue = world.FindDialogue(ToyWorld.ShopDialogue)!;
+        var replacement = dialogue with { EntryNodeId = "loop", Nodes = nodes };
+        var dialogues = world.Dialogues
+            .Select(candidate => candidate.Id == ToyWorld.ShopDialogue ? replacement : candidate)
+            .ToList();
+        return world with { Dialogues = dialogues };
+    }
+
+    private static void AssertInvalidWalkability(QuestDefinition world)
+    {
+        var result = world.Validate();
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidDefinition &&
+            error.Message.Contains("walkable", StringComparison.Ordinal));
+    }
+
+    private static void AssertDialogueCycle(QuestDefinition world)
+    {
+        var result = world.Validate();
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidDefinition &&
+            error.Message.Contains("cycle", StringComparison.OrdinalIgnoreCase));
+    }
 }

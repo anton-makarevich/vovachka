@@ -139,4 +139,24 @@ public class MovementAndPauseTests
         session.State.ActiveSequences[ToyWorld.IntroSequence].StepIndex.ShouldBe(2);
         session.State.ActiveSequences[ToyWorld.IntroSequence].StepElapsed.ShouldBe(TimeSpan.FromSeconds(0.25));
     }
+
+    [Fact]
+    public void Pause_AfterGameEnded_IsRejectedWithoutChangingPauseState()
+    {
+        var session = ToyWorld.CreateSession();
+        session.EnterScene(ToyWorld.Yard, ToyWorld.YardGate);
+        var ending = session.Interact(new InteractionRequest(
+            ToyWorld.Use,
+            null,
+            new InteractionTarget.Hotspot(ToyWorld.Tree)));
+        ending.Accepted.ShouldBeTrue();
+        session.Status.ShouldBe(QuestStatus.Ended);
+
+        var outcome = session.Pause(PauseReason.Inventory);
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("game ended");
+        session.IsPaused.ShouldBeFalse();
+        session.InputLocked.ShouldBeFalse();
+    }
 }

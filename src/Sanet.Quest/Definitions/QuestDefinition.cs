@@ -36,8 +36,27 @@ public sealed record QuestDefinition
     /// <summary>Ending definitions.</summary>
     public IReadOnlyList<EndingDefinition> Endings { get; init; } = [];
 
-    /// <summary>Navigation graph built from scene connections.</summary>
-    public SceneGraph SceneGraph => SceneGraph.Build(Scenes, this);
+    private SceneGraph? _sceneGraph;
+    private QuestDefinition? _sceneGraphOwner;
+    private IReadOnlyList<SceneDefinition>? _sceneGraphScenes;
+
+    /// <summary>Navigation graph built from scene connections and cached for this immutable definition instance.</summary>
+    public SceneGraph SceneGraph
+    {
+        get
+        {
+            if (_sceneGraph is null ||
+                !ReferenceEquals(_sceneGraphOwner, this) ||
+                !ReferenceEquals(_sceneGraphScenes, Scenes))
+            {
+                _sceneGraph = SceneGraph.Build(Scenes, this);
+                _sceneGraphOwner = this;
+                _sceneGraphScenes = Scenes;
+            }
+
+            return _sceneGraph;
+        }
+    }
 
     /// <summary>Validates this definition and returns all content errors.</summary>
     public QuestValidationResult Validate() => new QuestDefinitionValidator(this).Validate();

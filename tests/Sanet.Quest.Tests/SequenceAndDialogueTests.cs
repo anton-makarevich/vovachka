@@ -297,6 +297,31 @@ public class SequenceAndDialogueTests
         session.State.ActiveDialogue.ShouldNotBeNull();
     }
 
+    [Fact]
+    public void Dialogue_CyclicAutomaticNodes_ThrowObservableError()
+    {
+        var baseWorld = ToyWorld.Create();
+        var shop = baseWorld.FindDialogue(ToyWorld.ShopDialogue)!;
+        var cyclic = shop with
+        {
+            EntryNodeId = "loop",
+            Nodes = [new ConditionNode("loop", new FlagSet(ToyWorld.ChapterOneStarted), "loop", "loop")]
+        };
+        var dialogues = baseWorld.Dialogues
+            .Select(dialogue => dialogue.Id == ToyWorld.ShopDialogue ? cyclic : dialogue)
+            .ToList();
+        var session = new QuestSession(
+            baseWorld with { Dialogues = dialogues },
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+
+        var exception = Should.Throw<InvalidOperationException>(() => session.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.Actor(ToyWorld.Merchant))));
+
+        exception.Message.ShouldContain("automatic node");
+    }
+
     private static void StartEffects(QuestSession session)
     {
         session.State.Inventory.Add(ToyWorld.Letter);

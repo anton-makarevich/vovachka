@@ -12,7 +12,7 @@ internal static class MovementStepValidator
         switch (step)
         {
             case MoveActorStep move:
-                EffectValidationHelpers.RequireActor(move.Actor, definition, errors, owner);
+                ValidateMoveActor(move, definition, errors, owner);
                 return true;
             case PlaceActorStep place:
                 ValidatePlaceActor(place, definition, errors, owner);
@@ -36,6 +36,27 @@ internal static class MovementStepValidator
         }
     }
 
+    private static void ValidateMoveActor(
+        MoveActorStep move,
+        QuestDefinition definition,
+        List<QuestValidationError> errors,
+        string owner)
+    {
+        EffectValidationHelpers.RequireActor(move.Actor, definition, errors, owner);
+        var actorDefinition = definition.FindActor(move.Actor);
+        if (actorDefinition is null)
+        {
+            return;
+        }
+
+        WalkabilityValidationHelpers.RequireActorTargetWalkable(
+            definition,
+            actorDefinition,
+            move.Target,
+            errors,
+            owner);
+    }
+
     private static void ValidatePlaceActor(
         PlaceActorStep place,
         QuestDefinition definition,
@@ -50,10 +71,7 @@ internal static class MovementStepValidator
             return;
         }
 
-        if (!scene.Extent.Contains(place.Point))
-        {
-            ValidationHelpers.Add(errors, QuestValidationErrorCode.InvalidDefinition, $"Sequence '{owner}' places actor outside scene extent.", owner);
-        }
+        WalkabilityValidationHelpers.RequireWalkable(scene, place.Point, "sequence actor placement", errors, owner);
 
         if (place.Facing is not null && !Enum.IsDefined(place.Facing.Value))
         {

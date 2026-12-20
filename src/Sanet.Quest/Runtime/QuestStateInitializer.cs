@@ -18,7 +18,8 @@ internal static class QuestStateInitializer
         var chapter = definition.Chapters[0];
         var startScene = definition.FindScene(chapter.StartScene)
             ?? throw new InvalidOperationException($"Chapter '{chapter.Id}' start scene '{chapter.StartScene}' does not exist.");
-        var spawn = ResolveStartSpawn(definition, chapter, startScene);
+        var spawn = ResolveStartSpawn(definition, chapter, startScene)
+            ?? new SpawnPointDefinition(new SpawnId("spawn.default"), ScenePoint.Zero);
         var hero = FindHero(definition);
         var state = new QuestState
         {
@@ -43,18 +44,14 @@ internal static class QuestStateInitializer
         return state;
     }
 
-    internal static SpawnPointDefinition ResolveStartSpawn(
+    internal static SpawnPointDefinition? ResolveStartSpawn(
         QuestDefinition definition,
         ChapterDefinition chapter,
         SceneDefinition scene)
     {
         if (chapter.StartSpawn is not null)
         {
-            var explicitSpawn = definition.FindSpawn(scene.Id, chapter.StartSpawn.Value);
-            if (explicitSpawn is not null)
-            {
-                return explicitSpawn;
-            }
+            return definition.FindSpawn(scene.Id, chapter.StartSpawn.Value);
         }
 
         foreach (var spawn in scene.SpawnPoints)
@@ -62,7 +59,7 @@ internal static class QuestStateInitializer
             return spawn;
         }
 
-        return new SpawnPointDefinition(new SpawnId("spawn.default"), ScenePoint.Zero);
+        return null;
     }
 
     private static ActorDefinition FindHero(QuestDefinition definition)
