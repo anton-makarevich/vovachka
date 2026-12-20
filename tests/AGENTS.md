@@ -23,7 +23,7 @@ Do not introduce Moq, FluentAssertions, NUnit, MSTest, or xUnit v2. The shared p
 5. Keep tests deterministic: no sleeps, no real files, no network, no clock or registry access. Inject abstractions instead.
 6. Follow arrange/act/assert in that order, one logical behaviour per test, descriptive names in the form `Method_Scenario_ExpectedResult`.
 7. When adding a test project, also add it to `Vovachka.slnx` and to the path filters of the matching `.github/workflows/*.yml`.
-8. Do not add a test project without a corresponding `src/` project. Architecture tests will live in their own project once the boundary rules have code to enforce.
+8. Do not add a test project without a corresponding `src/` project. Architecture tests and Benchmarks are the exception: they live in the dedicated projects. Architecture tests enforce the layer and anti-corruption boundaries across the production assemblies.
 
 ## Commands
 

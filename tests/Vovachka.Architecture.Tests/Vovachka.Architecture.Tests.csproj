@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Sanet.Vovachka.Architecture.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Mono.Cecil" Version="0.11.6" />
+    <PackageReference Include="TngTech.ArchUnitNET.xUnit" Version="0.13.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Sanet.Quest\Sanet.Quest.csproj" />
+    <ProjectReference Include="..\..\src\Vovachka.Game\Vovachka.Game.csproj" />
+    <ProjectReference Include="..\..\src\Vovachka.Localization\Vovachka.Localization.csproj" />
+    <ProjectReference Include="..\..\src\Vovachka.Presentation\Vovachka.Presentation.csproj" />
+    <ProjectReference Include="..\..\src\Vovachka.UI\Vovachka.UI.csproj" />
+    <ProjectReference Include="..\..\src\Vovachka.Monogame\Vovachka.Monogame\Vovachka.Monogame.csproj" />
+    <ProjectReference Include="..\..\src\Vovachka.Avalonia\Vovachka.Avalonia\Vovachka.Avalonia.csproj" />
+  </ItemGroup>
+
+</Project>

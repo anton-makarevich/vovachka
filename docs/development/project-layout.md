@@ -67,6 +67,14 @@ Vovachka.<Renderer>.<Platform> ──> Vovachka.<Renderer> ──┬─> Vovachk
 
 The projects are intentionally empty: they establish the boundaries, build graph, and test harness. No game code, Gum layout, renderer packages, or bootstrap code has landed yet.
 
+### Architecture tests
+
+| Project | Kind | References |
+| --- | --- | --- |
+| `tests/Vovachka.Architecture.Tests` | test project | `Sanet.Quest`, `Vovachka.Game`, `Vovachka.Localization`, `Vovachka.Presentation`, `Vovachka.UI`, shared `Vovachka.Monogame`, shared `Vovachka.Avalonia` |
+
+The architecture test project references only the shared libraries, never the platform heads, so running it does not require the Android, iOS, or WebAssembly workloads. It uses `TngTech.ArchUnitNET.xUnit` and `Mono.Cecil` to enforce the layer graph and anti-corruption rules, plus assembly-reference and source checks.
+
 ## Shared build settings
 
 - `global.json` pins the .NET 11 SDK (`11.0.100`, `rollForward: latestFeature`).
@@ -80,7 +88,7 @@ The solution therefore contains `net11.0-android`, `net11.0-ios`, and `net11.0-b
 
 ## Test stack
 
-Tests use **xUnit.net v3** (`xunit.v3.mtp-off`, run through VSTest), **Shouldly** for assertions, and **NSubstitute** for test doubles. The packages, `OutputType=Exe`, `net11.0`, and the global `Xunit`/`NSubstitute`/`Shouldly` usings are declared once in `tests/Directory.Build.props`. The conventions are enforced in [`tests/AGENTS.md`](../../tests/AGENTS.md).
+Tests use **xUnit.net v3** (`xunit.v3.mtp-off`, run through VSTest), **Shouldly** for assertions, and **NSubstitute** for test doubles. The packages, `OutputType=Exe`, `net11.0`, and the global `Xunit`/`NSubstitute`/`Shouldly` usings are declared once in `tests/Directory.Build.props`. The conventions are enforced in [`tests/AGENTS.md`](../../tests/AGENTS.md). Architecture tests additionally use **ArchUnitNET** and **Mono.Cecil**.
 
 xUnit v3 test projects are stand-alone executables, so a test project can also be run directly with `dotnet run --project tests/<Project>.Tests`.
 
@@ -106,7 +114,7 @@ dotnet test tests/Vovachka.Presentation.Tests/Vovachka.Presentation.Tests.csproj
 
 ## Continuous integration
 
-Every library and every platform head has its own workflow under `.github/workflows/`. Library workflows run on pull requests that touch the project, its tests, its dependencies, or the shared build files, on pushes to `main`, and on manual dispatch. Platform head workflows run on pushes to `main` and on manual dispatch only; they do not run on pull requests for now because there are no actual projects to build yet, and they will return to pull requests once those projects exist. No package is published yet.
+Every library and every platform head has its own workflow under `.github/workflows/`. Library workflows and the architecture test workflow run on pull requests that touch the project, its tests, its dependencies, or the shared build files, on pushes to `main`, and on manual dispatch. Platform head workflows run on pushes to `main` and on manual dispatch only; they do not run on pull requests for now because there are no actual projects to build yet, and they will return to pull requests once those projects exist. No package is published yet.
 
 | Workflow | Builds and tests |
 | --- | --- |
@@ -115,6 +123,7 @@ Every library and every platform head has its own workflow under `.github/workfl
 | `vovachka-localization.yml` | `Vovachka.Localization` + `Vovachka.Localization.Tests` |
 | `vovachka-presentation.yml` | `Vovachka.Presentation` + `Vovachka.Presentation.Tests` |
 | `vovachka-ui.yml` | `Vovachka.UI` + `Vovachka.UI.Tests` |
+| `vovachka-architecture.yml` | `Vovachka.Architecture.Tests` (analyses the production libraries; no coverage artifact) |
 | `vovachka-monogame-desktop.yml` | `Vovachka.Monogame.Desktop` |
 | `vovachka-monogame-android.yml` | `Vovachka.Monogame.Android` (installs the Android workload) |
 | `vovachka-monogame-ios.yml` | `Vovachka.Monogame.iOS` (macOS runner, installs the iOS workload) |
@@ -138,12 +147,11 @@ Platform heads are never built together: each one has its own workflow, runner, 
 4. Add every project to `Vovachka.slnx` under the matching solution folder (the `dotnet sln` command currently mishandles solution folders in `.slnx`, so edit the file directly).
 5. Add the project to the matching workflow path filters, or create a workflow following `sanet-quest.yml` (libraries) or `vovachka-monogame-desktop.yml` (platform heads).
 6. If the project is a reusable library, add it to the analyzer gate: the `EnableDeterministicAnalyzers` regex in `Directory.Build.props` and `AnalyzedProjectPrefixes` in `tools/analyzer-gate/AnalyzerGate.cs`.
-7. Update this document and the architecture table in `README.md` if the layer layout changes.
+7. Update this document, the architecture table in `README.md`, and the architecture tests if the layer layout changes.
 
 ## Not yet in the build
 
 - Gum, MonoGame, and Avalonia package references and renderer/bootstrap code.
 - Game content, `.resx` resources, and recovered legacy assets.
 - A MonoGame web head; MonoGame 3.8.6 has no supported web target.
-- Architecture tests; they will be added once the boundary rules have types to enforce.
 - NuGet packing and publishing.

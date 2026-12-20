@@ -58,7 +58,7 @@ Rules that keep the boundaries honest:
 - Hosts contain no business logic.
 - MonoGame and Avalonia are cross-platform renderers, not platforms. Each renderer has a shared `Vovachka.<Renderer>` project plus one executable per platform, named `Vovachka.<Renderer>.<Platform>`: `Vovachka.Monogame` (`.Desktop`, `.Android`, `.iOS`) and `Vovachka.Avalonia` (`.Desktop`, `.Android`, `.iOS`, `.Browser`). MonoGame has no supported web target yet, so there is no MonoGame `.Web` head.
 
-These boundaries are intended to be enforced by an architecture test project; that project does not exist yet.
+These boundaries are enforced by the architecture test project in `tests/Vovachka.Architecture.Tests`.
 
 ## Documentation
 
@@ -94,7 +94,7 @@ Vovachka/
 │       ├── Vovachka.Avalonia.Android/
 │       ├── Vovachka.Avalonia.iOS/
 │       └── Vovachka.Avalonia.Browser/
-├── tests/                         # one test project per testable src project
+├── tests/                         # one test project per testable src project, plus architecture tests
 ├── tools/                         # repo tooling (diff-scoped analyzer gate)
 ├── docs/                          # design notes as the rebuild takes shape
 ├── Vovachka.slnx
@@ -102,7 +102,7 @@ Vovachka/
 └── global.json                    # .NET SDK pin
 ```
 
-The projects are scaffolded but empty: they establish the dependency graph, the test harness, and CI. Architecture tests are the remaining part of the scaffolding step. See [project layout](docs/development/project-layout.md) for references, packages, and conventions.
+The projects are scaffolded but empty: they establish the dependency graph, the test harness, CI, and the architecture tests. See [project layout](docs/development/project-layout.md) for references, packages, and conventions.
 
 ## Technology choices
 
@@ -111,7 +111,7 @@ The projects are scaffolded but empty: they establish the dependency graph, the 
 - **Gum** — all game UI. The MonoGame backend is the reference implementation. Gum's Avalonia integration is less mature, so the Avalonia host is a secondary goal that will be attempted only after the UI boundary is proven to be renderer-agnostic.
 - **Sanet.MVVM** — presentation framework ([upstream](https://github.com/anton-makarevich/Sanet.MVVM); local sibling checkout used during development: `../Sanet.Mvvm`). Presentation logic stays platform-neutral.
 - **Sanet.Localization** — culture-invariant localization engine ([upstream](https://github.com/anton-makarevich/Sanet.Localization); local sibling checkout used during development: `../Sanet.Localization`), wrapped by a thin `Vovachka.Localization` project.
-- **xUnit.net v3 + Shouldly + NSubstitute** — unit tests; conventions are enforced in [`tests/AGENTS.md`](tests/AGENTS.md).
+- **xUnit.net v3 + Shouldly + NSubstitute** — unit tests; architecture tests use `TngTech.ArchUnitNET.xUnit` and Mono.Cecil. Conventions are enforced in [`tests/AGENTS.md`](tests/AGENTS.md).
 - **GitHub Actions** — one build + test workflow per library, following the MakaMek CI conventions; platform head build workflows run on push to `main` and manual dispatch only for now, and will return to pull requests once actual projects exist.
 - **mise** — root of project scripts and task definitions, and the place for pinned CLI tooling.
 
@@ -158,7 +158,7 @@ A solution-wide build also compiles the Android, iOS, and browser heads, so it r
 
 ## Rebuild roadmap
 
-1. Scaffold the solution, project boundaries, and architecture tests. Projects, test harness, and CI are in place; architecture tests remain.
+1. Scaffold the solution, project boundaries, and architecture tests. Projects, test harness, CI, and architecture tests are in place.
 2. Recover the original art, audio, scene data, and text into a modern content format.
 3. Prototype the reusable engine: scenes, hotspots, verbs, inventory, conditions, save/load.
 4. Build one playable room in the Vovachka game layer.
