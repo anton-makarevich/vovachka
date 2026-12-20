@@ -291,7 +291,7 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
     /// <summary>Closes the save/load overlay and dismisses any pending delete confirmation.</summary>
     public void Close()
     {
-        PendingDeleteSlotId = null;
+        SetPendingDelete(null, null);
         IsOpen = false;
     }
 

@@ -61,12 +61,13 @@ public class SaveLoadBinderTests
     }
 
     [Fact]
-    public void VisualEvents_OpenCloseDeleteAndCancel()
+    public async Task VisualEvents_OpenCloseDeleteAndCancel()
     {
         var game = TestUiFactory.CreateGame();
         var visual = Substitute.For<ISaveLoadVisual>();
         using var sut = new SaveLoadBinder(game.SaveLoad, visual);
         sut.Attach();
+        await game.SaveLoad.SaveAsync("slot-1");
 
         game.SaveLoad.OpenCommand.Execute(null);
         visual.Received().SetVisible(true);

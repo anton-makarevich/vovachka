@@ -64,8 +64,8 @@ public class ToolbarBinderTests
 
         game.Inventory.IsOpen.ShouldBeTrue();
         game.SaveLoad.IsOpen.ShouldBeTrue();
-        game.IsMenuOpen.ShouldBeTrue();
-        visual.Received().SetOverlayState(true, true, true);
+        game.IsMenuOpen.ShouldBeFalse();
+        visual.Received().SetOverlayState(true, true, false);
     }
 
     [Fact]
