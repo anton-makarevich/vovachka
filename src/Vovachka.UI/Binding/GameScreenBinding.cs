@@ -1,0 +1,120 @@
+using Sanet.Vovachka.Presentation.ViewModels;
+
+namespace Sanet.Vovachka.UI.Binding;
+
+/// <summary>Owns all game-screen binders and their view-model lifecycle.</summary>
+public sealed class GameScreenBinding : IDisposable
+{
+    private readonly GameViewModel _viewModel;
+    private bool _isAttached;
+
+    /// <summary>Creates the binders for all game-screen components.</summary>
+    public GameScreenBinding(
+        GameViewModel viewModel,
+        ISceneVisual sceneVisual,
+        IToolbarVisual toolbarVisual,
+        IInventoryVisual inventoryVisual,
+        IMessageLogVisual messageLogVisual,
+        IDialogueVisual dialogueVisual,
+        ISaveLoadVisual saveLoadVisual,
+        IMenuVisual menuVisual)
+    {
+        ArgumentNullException.ThrowIfNull(viewModel);
+        _viewModel = viewModel;
+        Scene = new SceneBinder(viewModel, sceneVisual);
+        Toolbar = new ToolbarBinder(viewModel, toolbarVisual);
+        Inventory = new InventoryBinder(viewModel, inventoryVisual);
+        MessageLog = new MessageLogBinder(viewModel.MessageLog, messageLogVisual);
+        Dialogue = new DialogueBinder(viewModel.Dialogue, dialogueVisual);
+        SaveLoad = new SaveLoadBinder(viewModel.SaveLoad, saveLoadVisual);
+        Menu = new MenuBinder(viewModel, menuVisual);
+    }
+
+    /// <summary>Scene binder and input adapter.</summary>
+    public SceneBinder Scene { get; }
+
+    /// <summary>Toolbar binder and input adapter.</summary>
+    public ToolbarBinder Toolbar { get; }
+
+    /// <summary>Inventory overlay binder and input adapter.</summary>
+    public InventoryBinder Inventory { get; }
+
+    /// <summary>Message log overlay binder and input adapter.</summary>
+    public MessageLogBinder MessageLog { get; }
+
+    /// <summary>Dialogue overlay binder and input adapter.</summary>
+    public DialogueBinder Dialogue { get; }
+
+    /// <summary>Save/load overlay binder and input adapter.</summary>
+    public SaveLoadBinder SaveLoad { get; }
+
+    /// <summary>Pause menu overlay binder and input adapter.</summary>
+    public MenuBinder Menu { get; }
+
+    /// <summary>Whether the screen binding is attached.</summary>
+    public bool IsAttached => _isAttached;
+
+    /// <summary>Snapshot of overlay visibility and gameplay input state.</summary>
+    public GameOverlayState OverlayState => new(
+        _viewModel.Inventory.IsOpen,
+        _viewModel.MessageLog.HasMessage,
+        _viewModel.Dialogue.IsActive,
+        _viewModel.SaveLoad.IsOpen,
+        _viewModel.IsMenuOpen,
+        _viewModel.CanAcceptGameplayInput);
+
+    /// <summary>Whether the game session currently accepts gameplay input.</summary>
+    public bool CanAcceptGameplayInput => _viewModel.CanAcceptGameplayInput;
+
+    /// <summary>Attaches view-model handlers and all child binders.</summary>
+    public void Attach()
+    {
+        if (_isAttached)
+        {
+            return;
+        }
+
+        _isAttached = true;
+        _viewModel.AttachHandlers();
+        Scene.Attach();
+        Toolbar.Attach();
+        Inventory.Attach();
+        MessageLog.Attach();
+        Dialogue.Attach();
+        SaveLoad.Attach();
+        Menu.Attach();
+    }
+
+    /// <summary>Detaches all child binders and view-model handlers.</summary>
+    public void Detach()
+    {
+        if (!_isAttached)
+        {
+            return;
+        }
+
+        _isAttached = false;
+        Menu.Detach();
+        SaveLoad.Detach();
+        Dialogue.Detach();
+        MessageLog.Detach();
+        Inventory.Detach();
+        Toolbar.Detach();
+        Scene.Detach();
+        _viewModel.DetachHandlers();
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        Detach();
+        Scene.Dispose();
+        Toolbar.Dispose();
+        Inventory.Dispose();
+        MessageLog.Dispose();
+        Dialogue.Dispose();
+        SaveLoad.Dispose();
+        Menu.Dispose();
+        GC.SuppressFinalize(this);
+    }
+}
