@@ -40,13 +40,13 @@ Hosts -> UI -> Presentation -> Vovachka.Game -> Sanet.Quest
 | Dialogue/shop | Dialogue graph and runner | Shop stock, prices, conditions, bus choices, letter | Dialogue UI |
 | Text/localization | Text key type only | Keys and default meanings | `Vovachka.Localization` resolution |
 | Audio | Audio cue outcome | Cue ids and when to play | Load/play WAV/MIDI/OGG |
-| Save data | Versioned snapshot and `ISaveStore` contract | Game-specific flags/items/chapter in the snapshot | File picker/slot UI, storage adapter |
-| Save slots | Slot metadata contract | Slot title from chapter/scene | Save/load screen |
+| Save data | Versioned `SaveGame` snapshot, validation, `CreateSave`/`Restore` | `ISaveStore`/`SaveSlotInfo` contracts, save/load facade, game-specific flags/items/chapter | File picker/slot UI, storage adapter, serializer |
+| Save slots | Never | `SaveSlotInfo` contract and slot title from chapter/scene | Save/load screen |
 | Chapters/acts | Chapter transition mechanics | Act I/II/III content and conditions | Splash screens |
 | Endings | `EndGame(EndingId)` outcome and status | Ending ids, conditions, sequences | Ending screen / return to menu |
 | Score/journal | Generic score/journal state | Whether to award score or journal entries | Display |
 | Options (music/speed) | Not engine state | Not game rules unless they affect gameplay | Settings service owned by host/presentation |
-| Windows registry | Never | Never | Replaced by `ISaveStore` implementation |
+| Windows registry | Never | Never | Replaced by game-level `ISaveStore` implemented by the host |
 | DirectX 7 audio | Never | Never | Host audio adapter |
 | Form load/unload | Never | Never | Scene loading/activation via presentation/host |
 | Input devices | Never | Never | Host input adapter |
@@ -65,7 +65,7 @@ Hosts -> UI -> Presentation -> Vovachka.Game -> Sanet.Quest
 - **Image visibility state** becomes flags, inventory and hotspot visibility conditions.
 - **`Sumk` item combination** becomes engine inventory/combination with game recipes.
 - **`Krama`/`Aptek`/`Pryp`** become game dialogue graphs; engine provides the runner.
-- **`Zaho`/`Zagr` registry code** becomes engine save snapshots plus a host `ISaveStore`.
+- **`Zaho`/`Zagr` registry code** becomes engine save snapshots plus a game-level `ISaveStore` implemented by the host.
 - **`Zagr1/2/3` act splash/loading** becomes engine chapter transitions plus presentation splash screens.
 - **`Opt.Unall*`** becomes explicit chapter/session lifecycle; no form unloading.
 - **MIDI/WAV/DirectSound** becomes audio cue ids in game outcomes; host plays them.
@@ -196,10 +196,10 @@ No layer below presentation should contain a user-facing literal. The engine mus
 
 ## 9. Save/load split
 
-- `Sanet.Quest` defines the snapshot, version fields and `ISaveStore`.
-- `Vovachka.Game` decides which flags/variables are game-relevant and how to title a slot.
+- `Sanet.Quest` defines the serialisable `SaveGame` snapshot, version fields, validation and `CreateSave()`/`Restore(SaveGame)`. It defines no storage or slot contracts and performs no I/O.
+- `Vovachka.Game` owns `ISaveStore`, `SaveSlotInfo`, slot metadata/titles, save/load facade orchestration and game-level validation, and decides which flags/variables are game-relevant.
 - The snapshot includes active sequence id/step and a chapter-start checkpoint, so saves during the mentor/dog hazards work.
-- The host provides a file-system (or platform) `ISaveStore`.
+- The host implements `ISaveStore` for the file system or platform storage and chooses the serializer.
 - Presentation provides save/load screens and confirmation dialogs.
 - Do not port `SaveSetting`/`GetSetting`, the registry, `slot1`/`slot2`/`slot3` string bags, or the label-swap bug.
 - A one-time legacy importer is optional and belongs to the host/game tooling, not the engine.
@@ -244,7 +244,7 @@ Add these to code review and architecture tests:
 
 1. **Scaffold** `Sanet.Quest`, `Vovachka.Game` and their test projects. Add architecture tests for the allowed references.
 2. **Engine core**: ids, definitions, state, conditions/effects, rules, resolver, inventory, movement, sequences, save DTO. Test with toy content.
-3. **Content loader**: `Vovachka.Game` builds `vovachka` world from code/JSON. Add validators.
+3. **Content loader**: `Vovachka.Game` builds `vovachka` world from code/JSON. Add validators, `ISaveStore`/`SaveSlotInfo`, slot metadata and the save/load facade.
 4. **Act I vertical slice**: `scene.home.hall`, `scene.home.bedroom`, `scene.home.living`, `scene.home.corridor`; bag, letter, hammer, key, wallet, toilet, wardrobe, suicide, street transition. Headless walkthrough + save/load.
 5. **Act II**: street, shops, pharmacy, mentor/alarm, bus, wrong-destination ending. Test shop affordability and alarm sequence.
 6. **Act III**: village, Bekish, grandfather; stick, dog variants, restart, win ending. Test each dog strategy.

@@ -15,7 +15,7 @@ Source location: `references/Old/Vovachka` (read-only).
 | `Form1.frm` … `Form13.frm` | 13 room screens; each is view, controller, animation player and state store | 13 target scenes (legacy rooms) |
 | `Sumk.frm` | Inventory grid, item descriptions, item combinations | Inventory model and combination rules |
 | `Opt.frm` | New game, save, load, exit, music/volume/speed options | Main menu, options, save/load entry points |
-| `Zaho.frm`, `Zagr.frm` | Save and load slots using the Windows registry | Persistence UI behind a save-store port |
+| `Zaho.frm`, `Zagr.frm` | Save and load slots using the Windows registry | Save/load UI behind a game-level save-store port |
 | `Zagr1.frm`, `Zagr2.frm`, `Zagr3.frm` | Act I/II/III splash and form-loading gates | Chapter transitions |
 | `Krama.frm` | Shopkeeper modal "dialogue" with fixed purchase buttons | Data-driven shop dialogue |
 | `Aptek.frm` | Pharmacist modal "dialogue" with fixed purchase buttons | Data-driven shop dialogue |
@@ -332,7 +332,7 @@ The legacy game has implicit concepts that the new architecture must name:
 | "Wait for the walk timer" | Movement completion event/sequence step |
 | "The alarm is on" | A hazard/pursuit sequence in game state |
 | "The dog is dead" | A named flag and an ending condition |
-| "slot2 contains the game" | Versioned save snapshot behind `ISaveStore` |
+| "slot2 contains the game" | Versioned engine save snapshot behind game-level `ISaveStore` |
 | "Act II forms were loaded" | Chapter definition and chapter transition |
 
 These mappings are the basis of the split described in the next documents.

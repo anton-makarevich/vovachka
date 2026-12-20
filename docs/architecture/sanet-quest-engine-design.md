@@ -1,6 +1,6 @@
 # Sanet.Quest Engine Design
 
-`Sanet.Quest` is the L1 reusable quest/adventure engine. It replaces the working name `Sanet.PointAndClick`. The rename reflects the scope: the reusable part is a quest world, interaction rules, state, inventory, dialogue and persistence, not a specific point-and-click presentation or a renderer.
+`Sanet.Quest` is the L1 reusable quest/adventure engine. It replaces the working name `Sanet.PointAndClick`. The rename reflects the scope: the reusable part is a quest world, interaction rules, state, inventory, dialogue and state snapshot/restore, not a specific point-and-click presentation or a renderer.
 
 The engine has no knowledge of Vovachka, content such as a wardrobe, MonoGame, Gum, Avalonia, MVVM, Windows, DirectX or files on disk. Concrete content and platform behaviour are supplied by outer layers.
 
@@ -11,7 +11,7 @@ The engine has no knowledge of Vovachka, content such as a wardrobe, MonoGame, G
 - Model a small story-driven adventure as data plus a deterministic runtime.
 - Make interactions (verb/tool + target) explicit, inspectable and testable.
 - Keep all mutable game state in one serialisable snapshot.
-- Support scenes, hotspots, walkable areas, items, inventory, item combinations, dialogues, cutscenes, chapters, endings and save/load.
+- Support scenes, hotspots, walkable areas, items, inventory, item combinations, dialogues, cutscenes, chapters, endings and state snapshot/restore.
 - Emit presentation-neutral outcomes instead of showing UI directly.
 - Allow the same engine to drive MonoGame, Avalonia, tests or a future host.
 - Make content validation possible before a game is run.
@@ -525,19 +525,9 @@ DialogueDefinition
 
 Vovachka's three acts map to three chapters. The bus destination, dog kill and toilet gate are game rules/conditions, not engine concepts.
 
-## 10. Persistence
+## 10. State Snapshot and Restore
 
-```csharp
-public interface ISaveStore
-{
-    Task<IReadOnlyList<SaveSlotInfo>> ListAsync(CancellationToken ct);
-    Task<SaveGame?> LoadAsync(string slotId, CancellationToken ct);
-    Task SaveAsync(string slotId, SaveGame save, CancellationToken ct);
-    Task DeleteAsync(string slotId, CancellationToken ct);
-}
-```
-
-`SaveGame` is a versioned snapshot:
+`SaveGame` is a versioned snapshot of engine state:
 
 ```json
 {
@@ -564,9 +554,10 @@ public interface ISaveStore
 
 Rules:
 
-- The store is a port implemented by the host (file system, cloud, in-memory tests).
+- The engine owns the serialisable `SaveGame` snapshot, its version fields and validation, and `QuestSession.CreateSave()`/`Restore(SaveGame)`. It defines no storage or slot contracts and performs no I/O.
+- `ISaveStore`, `SaveSlotInfo`, slot metadata and save/load orchestration live in the game layer (`Vovachka.Game`); the host implements the store (file system, cloud, in-memory tests) and chooses the serializer, and presentation provides the save/load screens.
 - The engine never uses the Windows registry.
-- Slot metadata (display name, timestamp, chapter title) is derived from the save plus game content.
+- Slot metadata (display name, timestamp, chapter title) is derived by the game layer from the snapshot plus game content.
 - The snapshot includes hero and actor state, scene runtime/hotspot state, journal, active sequence id/step and the chapter checkpoint. Saving during a sequence is supported because sequences are deterministic and resumable.
 - `chapterCheckpoint` is abbreviated in the example; it contains the mutable state needed to restore the chapter start (flags, variables, inventory, actor placements, scene state, score and journal).
 - Loading validates `worldId`, `worldVersion` and `formatVersion`; unsupported versions fail with a typed error, not a crash.
@@ -643,7 +634,7 @@ The engine should be complete enough for Vovachka, but not closed to other games
 - **Custom movement**: `IPathFinder`/`IMovementService` can be replaced.
 - **Custom text resolution**: the engine emits `TextKey`; resolution happens outside.
 - **Custom content source**: the engine accepts a built `QuestDefinition`; format and loading are the game's concern.
-- **Custom save serialization**: the engine provides the DTO; the host chooses the serializer.
+- **Custom save serialization**: the engine provides the DTO; the game layer or host chooses the serializer.
 
 Avoid extension points that leak platform types. A condition must not receive a Gum widget or a MonoGame `Rectangle`.
 
@@ -693,9 +684,7 @@ src/Sanet.Quest/
 │   ├── SequenceRunner.cs
 │   └── QuestClock.cs
 ├── Persistence/
-│   ├── SaveGame.cs
-│   ├── SaveSlotInfo.cs
-│   └── ISaveStore.cs
+│   └── SaveGame.cs
 └── Validation/
     └── QuestDefinitionValidator.cs
 ```
@@ -713,9 +702,9 @@ No folder in this project may reference `Vovachka.*`, `MonoGame.*`, `Gum.*`, `Av
 - **Scene graph validation tests**: missing target scene/spawn, duplicate connection id, inconsistent reverse link, unreachable scene, permanent condition deadlock.
 - **Sequence tests**: deterministic advancement with a fake clock, event order, scene-bound cancellation, chapter/global survival across scene changes.
 - **Busy tests**: `Interact` rejects input while `InputLocked`; the pending interaction applies effects only on arrival.
-- **Save tests**: round-trip equality, version rejection, mid-sequence id/step restore, active hazard restore.
+- **Save snapshot tests** (engine): round-trip equality, version rejection, mid-sequence id/step restore, active hazard restore.
 - **Dialogue tests**: choice conditions, effects, end nodes, shop affordability.
-- **Save tests**: round-trip equality, version rejection, migration hooks.
+- **Save store tests** (game/host): `ISaveStore` contract, slot metadata/title derivation, game-level save orchestration.
 - **Content tests** (in `Vovachka.Game`): every scene reachable, every item obtainable, every rule references known ids, every text key exists, every ending reachable.
 - **Architecture tests**: engine references only the base class library (plus explicitly approved leaf packages).
 
