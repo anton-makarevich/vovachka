@@ -1,0 +1,290 @@
+using System.Collections.ObjectModel;
+using System.Windows.Input;
+using Sanet.Localization;
+using Sanet.MVVM.Core.ViewModels;
+using Sanet.Quest;
+
+namespace Sanet.Vovachka.Presentation.ViewModels;
+
+/// <summary>Projects active dialogue lines and choices into bindable UI state.</summary>
+public sealed class DialogueViewModel : BaseViewModel
+{
+    private readonly IGameSessionHost _host;
+    private readonly ILocalizationService _localization;
+    private readonly RelayCommand _continueCommand;
+    private readonly RelayCommand<string> _chooseOptionCommand;
+    private bool _isAttached;
+    private bool _isActive;
+    private DialogueId? _dialogueId;
+    private string? _text;
+    private string? _speaker;
+
+    /// <summary>Creates a dialogue view model for the supplied host.</summary>
+    public DialogueViewModel(IGameSessionHost host, ILocalizationService localization)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(localization);
+        _host = host;
+        _localization = localization;
+        _continueCommand = new RelayCommand(() => Continue(), () => IsActive && !HasChoices);
+        _chooseOptionCommand = new RelayCommand<string>(
+            optionId => ChooseOption(optionId),
+            _ => IsActive && HasChoices);
+        ContinueCommand = _continueCommand;
+        ChooseOptionCommand = _chooseOptionCommand;
+    }
+
+    /// <summary>Whether a dialogue is currently active.</summary>
+    public bool IsActive
+    {
+        get => _isActive;
+        private set
+        {
+            SetProperty(ref _isActive, value, nameof(IsActive));
+            RaiseCommandStates();
+        }
+    }
+
+    /// <summary>Identifier of the active dialogue.</summary>
+    public DialogueId? DialogueId
+    {
+        get => _dialogueId;
+        private set => SetProperty(ref _dialogueId, value);
+    }
+
+    /// <summary>Localization key for the current dialogue line.</summary>
+    public TextKey? TextKey { get; private set; }
+
+    /// <summary>Localization key for the current speaker.</summary>
+    public TextKey? SpeakerKey { get; private set; }
+
+    /// <summary>Resolved text of the current dialogue line.</summary>
+    public string? Text
+    {
+        get => _text;
+        private set
+        {
+            SetProperty(ref _text, value, nameof(Text));
+            NotifyPropertyChanged(nameof(HasText));
+        }
+    }
+
+    /// <summary>Resolved speaker of the current dialogue line.</summary>
+    public string? Speaker
+    {
+        get => _speaker;
+        private set => SetProperty(ref _speaker, value);
+    }
+
+    /// <summary>Available choices for the active choice node.</summary>
+    public ObservableCollection<DialogueOptionViewModel> Options { get; } = [];
+
+    /// <summary>Whether the active node presents choices.</summary>
+    public bool HasChoices => Options.Count > 0;
+
+    /// <summary>Whether a dialogue line is currently displayed.</summary>
+    public bool HasText => !string.IsNullOrEmpty(Text);
+
+    /// <summary>Continues past the current dialogue line.</summary>
+    public ICommand ContinueCommand { get; }
+
+    /// <summary>Chooses a dialogue option by its identifier.</summary>
+    public ICommand ChooseOptionCommand { get; }
+
+    /// <inheritdoc />
+    public override void AttachHandlers()
+    {
+        base.AttachHandlers();
+        if (_isAttached)
+        {
+            return;
+        }
+
+        _localization.LanguageChanged += OnLanguageChanged;
+        _isAttached = true;
+    }
+
+    /// <inheritdoc />
+    public override void DetachHandlers()
+    {
+        if (_isAttached)
+        {
+            _localization.LanguageChanged -= OnLanguageChanged;
+            _isAttached = false;
+        }
+
+        base.DetachHandlers();
+    }
+
+    /// <summary>Consumes dialogue-related session events.</summary>
+    public void ProcessEvent(QuestEvent questEvent)
+    {
+        ArgumentNullException.ThrowIfNull(questEvent);
+        DialogueEventProjector.Process(this, questEvent);
+    }
+
+    /// <summary>Continues past the current dialogue line through the session.</summary>
+    public InteractionOutcome Continue() =>
+        _host.Execute(session => session.ContinueDialogue());
+
+    /// <summary>Chooses a dialogue option through the session.</summary>
+    public InteractionOutcome ChooseOption(string optionId) =>
+        _host.Execute(session => session.ChooseDialogueOption(optionId));
+
+    /// <summary>Rebuilds dialogue state from the active session, used after load.</summary>
+    public void SyncFromSession()
+    {
+        var session = _host.Quest.Session;
+        if (session.State.ActiveDialogue is not { } active)
+        {
+            ResetState();
+            return;
+        }
+
+        DialogueId = active.Dialogue;
+        IsActive = true;
+        TextKey = null;
+        SpeakerKey = null;
+        Text = null;
+        Speaker = null;
+        Options.Clear();
+        var dialogue = session.Definition.FindDialogue(active.Dialogue);
+        var node = dialogue is null ? null : FindNode(dialogue, active.NodeId);
+        switch (node)
+        {
+            case SayNode say:
+                HandleShowLine(say.Text, say.Speaker);
+                break;
+            case ChoiceNode choice:
+                HandleShowChoices(CollectAvailableChoices(choice, session));
+                break;
+            default:
+                NotifyChoiceState();
+                break;
+        }
+
+        if (session.Status == QuestStatus.Running && !session.IsPaused)
+        {
+            _host.Execute(current => current.Pause(PauseReason.Dialogue));
+        }
+    }
+
+    internal void RaiseCommandStates()
+    {
+        _continueCommand.RaiseCanExecuteChanged();
+        _chooseOptionCommand.RaiseCanExecuteChanged();
+    }
+
+    internal void HandleStartDialogue(DialogueId dialogueId)
+    {
+        DialogueId = dialogueId;
+        IsActive = true;
+        TextKey = null;
+        SpeakerKey = null;
+        Text = null;
+        Speaker = null;
+        Options.Clear();
+        NotifyChoiceState();
+        _host.Execute(session => session.Pause(PauseReason.Dialogue));
+    }
+
+    internal void HandleShowLine(TextKey textKey, TextKey? speakerKey)
+    {
+        TextKey = textKey;
+        SpeakerKey = speakerKey;
+        Text = LocalizationHelper.Resolve(_localization, textKey);
+        Speaker = LocalizationHelper.ResolveNullable(_localization, speakerKey);
+        Options.Clear();
+        NotifyChoiceState();
+    }
+
+    internal void HandleShowChoices(IReadOnlyList<ChoiceOption> options)
+    {
+        TextKey = null;
+        SpeakerKey = null;
+        Text = null;
+        Speaker = null;
+        Options.Clear();
+        foreach (var option in options)
+        {
+            Options.Add(new DialogueOptionViewModel(option.Id, option.Text, _localization));
+        }
+
+        NotifyChoiceState();
+    }
+
+    internal void HandleEndDialogue()
+    {
+        if (!IsActive)
+        {
+            return;
+        }
+
+        _host.Execute(session => session.Resume(PauseReason.Dialogue));
+        ResetState();
+    }
+
+    private void ResetState()
+    {
+        IsActive = false;
+        DialogueId = null;
+        TextKey = null;
+        SpeakerKey = null;
+        Text = null;
+        Speaker = null;
+        Options.Clear();
+        NotifyChoiceState();
+    }
+
+    private void NotifyChoiceState()
+    {
+        NotifyPropertyChanged(nameof(HasChoices));
+        NotifyPropertyChanged(nameof(HasText));
+        RaiseCommandStates();
+    }
+
+    private static List<ChoiceOption> CollectAvailableChoices(ChoiceNode choice, QuestSession session)
+    {
+        var available = new List<ChoiceOption>();
+        foreach (var option in choice.Options)
+        {
+            if (QuestConditions.EvaluateAll(session.Definition, session.State, option.Conditions))
+            {
+                available.Add(new ChoiceOption(option.Id, option.Text));
+            }
+        }
+
+        return available;
+    }
+
+    private static DialogueNode? FindNode(DialogueDefinition dialogue, string nodeId)
+    {
+        foreach (var node in dialogue.Nodes)
+        {
+            if (node.Id == nodeId)
+            {
+                return node;
+            }
+        }
+
+        return null;
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        if (TextKey is not null)
+        {
+            Text = LocalizationHelper.Resolve(_localization, TextKey.Value);
+        }
+
+        if (SpeakerKey is not null)
+        {
+            Speaker = LocalizationHelper.Resolve(_localization, SpeakerKey.Value);
+        }
+
+        foreach (var option in Options)
+        {
+            option.RefreshLocalization(_localization);
+        }
+    }
+}

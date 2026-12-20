@@ -1,0 +1,290 @@
+using Sanet.Localization;
+using Sanet.MVVM.Core.ViewModels;
+using Sanet.Quest;
+
+namespace Sanet.Vovachka.Presentation.ViewModels;
+
+/// <summary>Projects the active scene, its hotspots, and the hero into bindable UI state.</summary>
+public sealed class SceneViewModel : BaseViewModel
+{
+    private readonly IGameSessionHost _host;
+    private readonly ILocalizationService _localization;
+    private readonly RelayCommand<ScenePoint> _clickScenePointCommand;
+    private readonly RelayCommand<HotspotId> _clickHotspotCommand;
+    private readonly RelayCommand<ScenePoint> _walkToCommand;
+    private bool _isAttached;
+    private SceneId _currentSceneId;
+    private string _sceneName = string.Empty;
+    private string? _backgroundKey;
+    private ScenePoint _heroPosition;
+    private Facing _heroFacing;
+    private bool _heroVisible;
+    private bool _heroIsMoving;
+    private string _heroAnimationKey = string.Empty;
+    private IReadOnlyList<HotspotViewModel> _hotspots = [];
+
+    /// <summary>Creates the scene view model and projects the current session state.</summary>
+    public SceneViewModel(IGameSessionHost host, ILocalizationService localization)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(localization);
+        _host = host;
+        _localization = localization;
+        _clickScenePointCommand = new RelayCommand<ScenePoint>(point => ClickScenePoint(point), _ => CanAcceptInput);
+        _clickHotspotCommand = new RelayCommand<HotspotId>(id => ClickHotspot(id), _ => CanAcceptInput);
+        _walkToCommand = new RelayCommand<ScenePoint>(point => WalkTo(point), _ => CanAcceptInput);
+        ClickScenePointCommand = _clickScenePointCommand;
+        ClickHotspotCommand = _clickHotspotCommand;
+        WalkToCommand = _walkToCommand;
+        RefreshFromSession();
+    }
+
+    /// <summary>Identifier of the current scene.</summary>
+    public SceneId CurrentSceneId
+    {
+        get => _currentSceneId;
+        private set => SetProperty(ref _currentSceneId, value);
+    }
+
+    /// <summary>Localized current scene name.</summary>
+    public string SceneName
+    {
+        get => _sceneName;
+        private set => SetProperty(ref _sceneName, value);
+    }
+
+    /// <summary>Background asset key for the current scene.</summary>
+    public string? BackgroundKey
+    {
+        get => _backgroundKey;
+        private set => SetProperty(ref _backgroundKey, value);
+    }
+
+    /// <summary>Hotspots of the current scene with evaluated visibility and enabled state.</summary>
+    public IReadOnlyList<HotspotViewModel> Hotspots
+    {
+        get => _hotspots;
+        private set => SetProperty(ref _hotspots, value);
+    }
+
+    /// <summary>Current hero position in scene space.</summary>
+    public ScenePoint HeroPosition
+    {
+        get => _heroPosition;
+        private set => SetProperty(ref _heroPosition, value);
+    }
+
+    /// <summary>Direction the hero currently faces.</summary>
+    public Facing HeroFacing
+    {
+        get => _heroFacing;
+        private set => SetProperty(ref _heroFacing, value);
+    }
+
+    /// <summary>Whether the hero is visible.</summary>
+    public bool HeroVisible
+    {
+        get => _heroVisible;
+        private set => SetProperty(ref _heroVisible, value);
+    }
+
+    /// <summary>Whether the hero is moving toward a target.</summary>
+    public bool HeroIsMoving
+    {
+        get => _heroIsMoving;
+        private set => SetProperty(ref _heroIsMoving, value);
+    }
+
+    /// <summary>Animation asset key derived from hero movement and facing.</summary>
+    public string HeroAnimationKey
+    {
+        get => _heroAnimationKey;
+        private set => SetProperty(ref _heroAnimationKey, value);
+    }
+
+    /// <summary>Command that hit-tests and interacts at a scene-space point.</summary>
+    public RelayCommand<ScenePoint> ClickScenePointCommand { get; }
+
+    /// <summary>Command that interacts with a hotspot identifier.</summary>
+    public RelayCommand<HotspotId> ClickHotspotCommand { get; }
+
+    /// <summary>Command that walks the hero to a scene-space point.</summary>
+    public RelayCommand<ScenePoint> WalkToCommand { get; }
+
+    /// <inheritdoc />
+    public override void AttachHandlers()
+    {
+        base.AttachHandlers();
+        if (_isAttached)
+        {
+            return;
+        }
+
+        _localization.LanguageChanged += OnLanguageChanged;
+        _isAttached = true;
+    }
+
+    /// <inheritdoc />
+    public override void DetachHandlers()
+    {
+        if (_isAttached)
+        {
+            _localization.LanguageChanged -= OnLanguageChanged;
+            _isAttached = false;
+        }
+
+        base.DetachHandlers();
+    }
+
+    /// <summary>Returns the clickable hotspot containing <paramref name="point"/>, if any.</summary>
+    public HotspotViewModel? FindHotspotAt(ScenePoint point)
+    {
+        HotspotViewModel? best = null;
+        foreach (var candidate in _hotspots)
+        {
+            if (!candidate.IsClickable || !candidate.Contains(point))
+            {
+                continue;
+            }
+
+            if (best is null || candidate.Priority >= best.Priority)
+            {
+                best = candidate;
+            }
+        }
+
+        return best;
+    }
+
+    /// <summary>Returns the clickable hotspot identifier at <paramref name="point"/>, if any.</summary>
+    public HotspotId? HitTestHotspot(ScenePoint point) => FindHotspotAt(point)?.Id;
+
+    /// <summary>Builds an interaction request using the active verb and tool state.</summary>
+    public InteractionRequest BuildRequest(InteractionTarget target, ScenePoint? position = null)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        var toolbar = _host.Toolbar;
+        return new InteractionRequest(
+            toolbar.ActiveVerbId,
+            toolbar.ActiveToolId,
+            target,
+            position);
+    }
+
+    /// <summary>Hit-tests a scene-space point and issues the matching interaction or walk request.</summary>
+    public InteractionOutcome ClickScenePoint(ScenePoint point)
+    {
+        if (RejectInput() is { } rejected)
+        {
+            return rejected;
+        }
+
+        var hotspot = FindHotspotAt(point);
+        InteractionTarget target = hotspot is null
+            ? new InteractionTarget.Scene(point)
+            : new InteractionTarget.Hotspot(hotspot.Id);
+        var request = BuildRequest(target, point);
+        return _host.Execute(session => session.Interact(request));
+    }
+
+    /// <summary>Issues an interaction request for a hotspot using the active verb and tool.</summary>
+    public InteractionOutcome ClickHotspot(HotspotId hotspot, ScenePoint? position = null)
+    {
+        if (RejectInput() is { } rejected)
+        {
+            return rejected;
+        }
+
+        var request = BuildRequest(new InteractionTarget.Hotspot(hotspot), position);
+        return _host.Execute(session => session.Interact(request));
+    }
+
+    /// <summary>Walks the hero to a scene-space point.</summary>
+    public InteractionOutcome WalkTo(ScenePoint point)
+    {
+        if (RejectInput() is { } rejected)
+        {
+            return rejected;
+        }
+
+        return _host.Execute(session => session.WalkTo(point));
+    }
+
+    /// <summary>Reprojects scene, hotspot, and hero state from the active session.</summary>
+    public void RefreshFromSession()
+    {
+        var session = _host.Quest.Session;
+        var scene = _host.Quest.Definition.FindScene(session.State.CurrentScene);
+        if (scene is null)
+        {
+            CurrentSceneId = session.State.CurrentScene;
+            SceneName = string.Empty;
+            BackgroundKey = null;
+            Hotspots = [];
+            RefreshHeroFromSession();
+            return;
+        }
+
+        CurrentSceneId = scene.Id;
+        SceneName = LocalizationHelper.Resolve(_localization, scene.Name);
+        BackgroundKey = scene.BackgroundKey;
+        Hotspots = SceneHotspotBuilder.Build(session, scene, _localization);
+        RefreshHeroFromSession();
+    }
+
+    internal void RaiseCommandStates()
+    {
+        _clickScenePointCommand.RaiseCanExecuteChanged();
+        _clickHotspotCommand.RaiseCanExecuteChanged();
+        _walkToCommand.RaiseCanExecuteChanged();
+    }
+
+    private bool CanAcceptInput => _host.CanAcceptGameplayInput;
+
+    private InteractionOutcome? RejectInput()
+    {
+        var session = _host.Quest.Session;
+        if (_host.CanAcceptGameplayInput)
+        {
+            return null;
+        }
+
+        var reason = session.IsPaused || session.IsBusy ? "input locked" : "game ended";
+        return InteractionOutcome.Rejected(session.Status, session.InputLocked, reason);
+    }
+
+    internal void RefreshHeroFromSession()
+    {
+        var session = _host.Quest.Session;
+        if (!session.State.Actors.TryGetValue(session.State.Hero, out var hero))
+        {
+            HeroVisible = false;
+            HeroIsMoving = false;
+            HeroAnimationKey = string.Empty;
+            return;
+        }
+
+        HeroPosition = hero.Position;
+        HeroFacing = hero.Facing;
+        HeroVisible = hero.Visible;
+        HeroIsMoving = hero.MovementTarget is not null;
+        HeroAnimationKey = HeroAnimationKeyBuilder.Build(hero);
+    }
+
+    private void RefreshLocalization()
+    {
+        var session = _host.Quest.Session;
+        var scene = _host.Quest.Definition.FindScene(session.State.CurrentScene);
+        if (scene is null)
+        {
+            SceneName = string.Empty;
+            Hotspots = [];
+            return;
+        }
+
+        SceneName = LocalizationHelper.Resolve(_localization, scene.Name);
+        Hotspots = SceneHotspotBuilder.Build(session, scene, _localization);
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e) => RefreshLocalization();
+}
