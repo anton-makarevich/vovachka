@@ -1,0 +1,23 @@
+name: PR Version Check
+
+# Fails when a pull request changes shipped code under src/ without bumping
+# VersionPrefix in Directory.Build.props. The gate logic lives in Sanet.Forge;
+# this wrapper owns the PR trigger, branch/path filters, and read-only
+# permissions. The `uses:` ref is pinned to the reviewed Sanet.Forge commit.
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      # Agent instruction files are docs, not shipped code — no version bump needed.
+      - '!src/**/AGENTS.md'
+
+jobs:
+  check-version:
+    uses: anton-makarevich/Sanet.Forge/.github/workflows/pr-version-check.yml@2ee60fbdbde86127923cadf52ec533f45d3a4c11
+    permissions:
+      contents: read
