@@ -88,8 +88,10 @@ public class ProjectReferenceArchitectureTests
                 .Descendants("ProjectReference")
                 .Select(element => (string?)element.Attribute("Include"))
                 .Where(include => !string.IsNullOrWhiteSpace(include))
-                .Select(include => Path.GetFileNameWithoutExtension(
-                    Path.GetFullPath(Path.Combine(projectDirectory, include!))))
+                .Select(include => Path.GetFileNameWithoutExtension(Path.GetFullPath(
+                    Path.Combine(
+                        projectDirectory,
+                        include!.Replace('\\', Path.DirectorySeparatorChar)))))
                 .OrderBy(reference => reference, StringComparer.Ordinal)
         ];
     }
