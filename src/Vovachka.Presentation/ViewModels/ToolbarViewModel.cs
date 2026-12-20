@@ -15,6 +15,9 @@ public sealed class ToolbarViewModel : BaseViewModel
     private bool _isAttached;
     private VerbId? _activeVerbId;
     private ItemId? _activeToolId;
+    private string _inventoryLabel;
+    private string _menuLabel;
+    private string _saveLabel;
 
     /// <summary>Creates the toolbar from the quest definition.</summary>
     public ToolbarViewModel(IGameSessionHost host, ILocalizationService localization)
@@ -23,6 +26,9 @@ public sealed class ToolbarViewModel : BaseViewModel
         ArgumentNullException.ThrowIfNull(localization);
         _host = host;
         _localization = localization;
+        _inventoryLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.ToolbarInventory);
+        _menuLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.ToolbarMenu);
+        _saveLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.ToolbarSave);
         foreach (var verb in host.Quest.Definition.Verbs)
         {
             _verbs.Add(new VerbViewModel(verb, localization));
@@ -37,6 +43,20 @@ public sealed class ToolbarViewModel : BaseViewModel
         SelectUseCommand = new RelayCommand(() => SelectVerb(VerbIds.Use));
         SelectLookCommand = new RelayCommand(() => SelectVerb(VerbIds.Look));
         ClearToolCommand = new RelayCommand(ClearTool, () => ActiveToolId is not null);
+        SelectVerbByIdCommand = new RelayCommand<string>(id =>
+        {
+            if (!string.IsNullOrWhiteSpace(id))
+            {
+                SelectVerb(new VerbId(id));
+            }
+        });
+        SelectToolByIdCommand = new RelayCommand<string>(id =>
+        {
+            if (!string.IsNullOrWhiteSpace(id))
+            {
+                SelectTool(new ItemId(id));
+            }
+        });
     }
 
     /// <summary>Verbs exposed by content in declaration order.</summary>
@@ -49,12 +69,18 @@ public sealed class ToolbarViewModel : BaseViewModel
         private set => SetProperty(ref _activeVerbId, value);
     }
 
+    /// <summary>String form of the active verb identifier for UI bindings.</summary>
+    public string? ActiveVerbKey => _activeVerbId?.Value;
+
     /// <summary>Active inventory tool identifier, or null when no tool is selected.</summary>
     public ItemId? ActiveToolId
     {
         get => _activeToolId;
         private set => SetProperty(ref _activeToolId, value);
     }
+
+    /// <summary>String form of the active tool identifier for UI bindings.</summary>
+    public string? ActiveToolKey => _activeToolId?.Value;
 
     /// <summary>Active verb view model, if a verb is selected.</summary>
     public VerbViewModel? ActiveVerb => ActiveVerbId is null ? null : FindVerb(ActiveVerbId.Value);
@@ -94,11 +120,38 @@ public sealed class ToolbarViewModel : BaseViewModel
         }
     }
 
+    /// <summary>Localized inventory button label.</summary>
+    public string InventoryLabel
+    {
+        get => _inventoryLabel;
+        private set => SetProperty(ref _inventoryLabel, value);
+    }
+
+    /// <summary>Localized menu button label.</summary>
+    public string MenuLabel
+    {
+        get => _menuLabel;
+        private set => SetProperty(ref _menuLabel, value);
+    }
+
+    /// <summary>Localized save button label.</summary>
+    public string SaveLabel
+    {
+        get => _saveLabel;
+        private set => SetProperty(ref _saveLabel, value);
+    }
+
     /// <summary>Selects a verb by identifier, clearing any active tool.</summary>
     public ICommand SelectVerbCommand { get; }
 
     /// <summary>Selects an owned item as the active tool.</summary>
     public ICommand SelectToolCommand { get; }
+
+    /// <summary>UI-safe command selecting a verb by its stable identifier string.</summary>
+    public ICommand SelectVerbByIdCommand { get; }
+
+    /// <summary>UI-safe command selecting a tool by its stable item identifier string.</summary>
+    public ICommand SelectToolByIdCommand { get; }
 
     /// <summary>Hotkey command selecting the walk verb.</summary>
     public ICommand SelectWalkCommand { get; }
@@ -238,7 +291,9 @@ public sealed class ToolbarViewModel : BaseViewModel
     {
         UpdateSelectionFlags();
         NotifyPropertyChanged(nameof(ActiveVerb));
+        NotifyPropertyChanged(nameof(ActiveVerbKey));
         NotifyPropertyChanged(nameof(ActiveVerbName));
+        NotifyPropertyChanged(nameof(ActiveToolKey));
         NotifyPropertyChanged(nameof(ActiveToolName));
         NotifyPropertyChanged(nameof(HasActiveTool));
         NotifyPropertyChanged(nameof(CursorKey));
@@ -261,6 +316,9 @@ public sealed class ToolbarViewModel : BaseViewModel
             verb.RefreshLocalization(_localization);
         }
 
+        InventoryLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.ToolbarInventory);
+        MenuLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.ToolbarMenu);
+        SaveLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.ToolbarSave);
         NotifyPropertyChanged(nameof(ActiveVerb));
         NotifyPropertyChanged(nameof(ActiveVerbName));
         NotifyPropertyChanged(nameof(ActiveToolName));
