@@ -29,8 +29,7 @@ public class LayerArchitectureTests
             .AndShould().NotDependOnAny(ArchitectureSetup.AvaloniaLayer)
             .AndShould().NotDependOnAny(ArchitectureSetup.MonoGameLayer)
             .AndShould().NotDependOnAny(ArchitectureSetup.GumLayer)
-            .Because("Sanet.Quest is the reusable L1 engine and must not know about Vovachka or any UI framework")
-            .WithoutRequiringPositiveResults();
+            .Because("Sanet.Quest is the reusable L1 engine and must not know about Vovachka or any UI framework");
 
         rule.Check(Architecture);
     }
@@ -134,8 +133,7 @@ public class LayerArchitectureTests
         var engine = Types().That()
             .Are(ArchitectureSetup.EngineLayer)
             .Should().NotDependOnAny(ArchitectureSetup.GameLayer)
-            .Because("Sanet.Quest is below Vovachka.Game")
-            .WithoutRequiringPositiveResults();
+            .Because("Sanet.Quest is below Vovachka.Game");
 
         var game = Types().That()
             .Are(ArchitectureSetup.GameLayer)
