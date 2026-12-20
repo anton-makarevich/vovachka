@@ -6,13 +6,7 @@ permissions:
 on:
   pull_request:
     paths:
-      - 'src/Sanet.Quest/**'
-      - 'src/Vovachka.Game/**'
-      - 'src/Vovachka.Localization/**'
-      - 'src/Vovachka.Presentation/**'
-      - 'src/Vovachka.UI/**'
-      - 'src/Vovachka.Monogame/Vovachka.Monogame/**'
-      - 'src/Vovachka.Avalonia/Vovachka.Avalonia/**'
+      - 'src/**'
       - 'tests/Vovachka.Architecture.Tests/**'
       - 'Directory.Build.props'
       - 'tests/Directory.Build.props'
