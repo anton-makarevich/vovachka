@@ -1,0 +1,29 @@
+namespace Sanet.Vovachka.UI.Binding;
+
+/// <summary>Visual surface for the scene/room view.</summary>
+public interface ISceneVisual
+{
+    /// <summary>Raised when the scene background is clicked with viewport-relative coordinates.</summary>
+    event Action<ScenePointer>? SceneClicked;
+
+    /// <summary>Raised when a hotspot region is clicked.</summary>
+    event Action<string>? HotspotClicked;
+
+    /// <summary>Applies the current scene key, localized name, and background asset key.</summary>
+    void SetSceneHeader(string sceneKey, string sceneName, string? backgroundKey);
+
+    /// <summary>Applies the scene extent in content units.</summary>
+    void SetSceneExtent(double width, double height);
+
+    /// <summary>Applies the hotspot regions for the current scene.</summary>
+    void SetHotspots(IReadOnlyList<HotspotVisualState> hotspots);
+
+    /// <summary>Applies the hero position, facing, animation key, and visibility.</summary>
+    void SetHero(HeroVisualState hero);
+
+    /// <summary>Applies cursor and active verb/tool feedback.</summary>
+    void SetCursorFeedback(CursorFeedback feedback);
+
+    /// <summary>Applies whether gameplay input is currently accepted.</summary>
+    void SetInputEnabled(bool isEnabled);
+}

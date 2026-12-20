@@ -1,0 +1,73 @@
+using Gum.Forms.Controls;
+using Gum.Wireframe;
+using Sanet.Vovachka.UI.Binding;
+using Sanet.Vovachka.UI.Styles;
+
+namespace Sanet.Vovachka.UI.Components;
+
+/// <summary>Gum pause menu overlay.</summary>
+public sealed class MenuOverlay : IMenuVisual
+{
+    private readonly Panel _root;
+    private readonly Label _titleLabel;
+    private readonly Button _resumeButton;
+    private readonly Button _saveLoadButton;
+
+    /// <summary>Creates the Gum pause menu controls.</summary>
+    public MenuOverlay()
+    {
+        _root = new Panel
+        {
+            Width = 320,
+            Height = 220,
+            IsVisible = false
+        };
+        _root.Anchor(Anchor.Center);
+        _titleLabel = new Label
+        {
+            X = UiStyles.OverlayPadding,
+            Y = UiStyles.OverlayPadding,
+            Width = 288,
+            Height = UiStyles.LabelHeight
+        };
+        _root.AddChild(_titleLabel);
+        _resumeButton = new Button
+        {
+            X = UiStyles.OverlayPadding,
+            Y = UiStyles.OverlayPadding + UiStyles.LabelHeight + UiStyles.Spacing,
+            Width = 288,
+            Height = UiStyles.ControlHeight
+        };
+        _resumeButton.Click += (_, _) => ResumeClicked?.Invoke();
+        _root.AddChild(_resumeButton);
+        _saveLoadButton = new Button
+        {
+            X = UiStyles.OverlayPadding,
+            Y = UiStyles.OverlayPadding + (UiStyles.LabelHeight * 2) + (UiStyles.Spacing * 3),
+            Width = 288,
+            Height = UiStyles.ControlHeight
+        };
+        _saveLoadButton.Click += (_, _) => SaveLoadClicked?.Invoke();
+        _root.AddChild(_saveLoadButton);
+    }
+
+    /// <summary>Root Gum element for host composition.</summary>
+    public FrameworkElement Root => _root;
+
+    /// <inheritdoc />
+    public event Action? ResumeClicked;
+
+    /// <inheritdoc />
+    public event Action? SaveLoadClicked;
+
+    /// <inheritdoc />
+    public void SetVisible(bool visible) => _root.IsVisible = visible;
+
+    /// <inheritdoc />
+    public void SetLabels(MenuLabels labels)
+    {
+        _titleLabel.Text = labels.Title;
+        _resumeButton.Text = labels.Resume;
+        _saveLoadButton.Text = labels.SaveLoad;
+    }
+}
