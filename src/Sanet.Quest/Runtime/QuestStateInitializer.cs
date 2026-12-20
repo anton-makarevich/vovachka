@@ -1,0 +1,208 @@
+namespace Sanet.Quest;
+
+/// <summary>Builds the initial mutable state for a new quest session.</summary>
+internal static class QuestStateInitializer
+{
+    internal static QuestState Create(QuestDefinition definition)
+    {
+        if (definition.Chapters.Count == 0)
+        {
+            throw new InvalidOperationException("Quest definition has no chapters.");
+        }
+
+        if (definition.Actors.Count == 0)
+        {
+            throw new InvalidOperationException("Quest definition has no actors.");
+        }
+
+        var chapter = definition.Chapters[0];
+        var startScene = definition.FindScene(chapter.StartScene)
+            ?? throw new InvalidOperationException($"Chapter '{chapter.Id}' start scene '{chapter.StartScene}' does not exist.");
+        var spawn = ResolveStartSpawn(definition, chapter, startScene);
+        var hero = FindHero(definition);
+        var state = new QuestState
+        {
+            WorldId = definition.WorldId,
+            WorldVersion = definition.FormatVersion,
+            Chapter = chapter.Id,
+            CurrentScene = startScene.Id,
+            CurrentSpawn = spawn.Id,
+            Hero = hero.Id
+        };
+
+        foreach (var scene in definition.Scenes)
+        {
+            state.Scenes[scene.Id] = new SceneRuntimeState();
+        }
+
+        AddActors(definition, state, startScene);
+        ApplyPlacements(definition, state);
+        PlaceHero(state, spawn);
+        state.VisitedScenes.Add(startScene.Id);
+        state.Scenes[startScene.Id].VisitCount = 1;
+        return state;
+    }
+
+    internal static SpawnPointDefinition ResolveStartSpawn(
+        QuestDefinition definition,
+        ChapterDefinition chapter,
+        SceneDefinition scene)
+    {
+        if (chapter.StartSpawn is not null)
+        {
+            var explicitSpawn = definition.FindSpawn(scene.Id, chapter.StartSpawn.Value);
+            if (explicitSpawn is not null)
+            {
+                return explicitSpawn;
+            }
+        }
+
+        foreach (var spawn in scene.SpawnPoints)
+        {
+            return spawn;
+        }
+
+        return new SpawnPointDefinition(new SpawnId("spawn.default"), ScenePoint.Zero);
+    }
+
+    private static ActorDefinition FindHero(QuestDefinition definition)
+    {
+        foreach (var actor in definition.Actors)
+        {
+            if (actor.IsHero)
+            {
+                return actor;
+            }
+        }
+
+        return definition.Actors[0];
+    }
+
+    private static void AddActors(QuestDefinition definition, QuestState state, SceneDefinition startScene)
+    {
+        foreach (var actor in definition.Actors)
+        {
+            var scene = actor.DefaultScene is null
+                ? startScene
+                : definition.FindScene(actor.DefaultScene.Value) ?? startScene;
+            state.Actors[actor.Id] = new ActorState
+            {
+                Scene = scene.Id,
+                Position = ResolveActorPosition(definition, actor, scene),
+                Facing = actor.DefaultFacing,
+                Visible = actor.IsHero || (actor.DefaultScene is not null && EvaluateVisible(definition, state, actor.VisibleWhen))
+            };
+        }
+    }
+
+    private static ScenePoint ResolveActorPosition(
+        QuestDefinition definition,
+        ActorDefinition actor,
+        SceneDefinition scene)
+    {
+        if (actor.DefaultSpawn is not null)
+        {
+            var spawn = definition.FindSpawn(scene.Id, actor.DefaultSpawn.Value);
+            if (spawn is not null)
+            {
+                return spawn.Position;
+            }
+        }
+
+        if (actor.DefaultPosition is not null)
+        {
+            return actor.DefaultPosition.Value;
+        }
+
+        foreach (var spawn in scene.SpawnPoints)
+        {
+            return spawn.Position;
+        }
+
+        return ScenePoint.Zero;
+    }
+
+    private static void ApplyPlacements(QuestDefinition definition, QuestState state)
+    {
+        foreach (var scene in definition.Scenes)
+        {
+            if (scene.InitialActors is null)
+            {
+                continue;
+            }
+
+            foreach (var placement in scene.InitialActors)
+            {
+                ApplyPlacement(definition, state, scene, placement);
+            }
+        }
+    }
+
+    private static void ApplyPlacement(
+        QuestDefinition definition,
+        QuestState state,
+        SceneDefinition scene,
+        ActorPlacementDefinition placement)
+    {
+        if (!state.Actors.TryGetValue(placement.Actor, out var actorState))
+        {
+            return;
+        }
+
+        actorState.Scene = scene.Id;
+        var position = ResolvePlacementPosition(definition, scene, placement);
+        if (position is not null)
+        {
+            actorState.Position = position.Value;
+        }
+
+        actorState.Facing = placement.Facing;
+        actorState.Visible = placement.Visible;
+        actorState.MovementTarget = null;
+    }
+
+    private static ScenePoint? ResolvePlacementPosition(
+        QuestDefinition definition,
+        SceneDefinition scene,
+        ActorPlacementDefinition placement)
+    {
+        if (placement.Spawn is not null)
+        {
+            return definition.FindSpawn(scene.Id, placement.Spawn.Value)?.Position;
+        }
+
+        return placement.Position;
+    }
+
+    private static void PlaceHero(QuestState state, SpawnPointDefinition spawn)
+    {
+        var hero = state.HeroState;
+        hero.Scene = state.CurrentScene;
+        hero.Position = spawn.Position;
+        hero.Facing = spawn.Facing;
+        hero.Visible = true;
+        hero.MovementTarget = null;
+    }
+
+    private static bool EvaluateVisible(
+        QuestDefinition definition,
+        QuestState state,
+        IReadOnlyList<IQuestCondition>? conditions)
+    {
+        if (conditions is null)
+        {
+            return true;
+        }
+
+        var context = new QuestConditionContext(definition, state);
+        foreach (var condition in conditions)
+        {
+            if (!condition.Evaluate(context))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+}

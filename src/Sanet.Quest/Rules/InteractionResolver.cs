@@ -1,0 +1,288 @@
+namespace Sanet.Quest;
+
+/// <summary>Validates interaction requests and resolves them to the first matching rule.</summary>
+public sealed class InteractionResolver
+{
+    private const double RangeEpsilon = 0.0001;
+    private readonly QuestSession _session;
+    private readonly InteractionRuleSelector _selector;
+
+    internal InteractionResolver(QuestSession session)
+    {
+        _session = session;
+        _selector = new InteractionRuleSelector(session);
+    }
+
+    /// <summary>Resolves an interaction request into events, pending work or a rejection.</summary>
+    public InteractionOutcome Resolve(InteractionRequest request)
+    {
+        _session.Flow.BeginCommand();
+        if (request is null)
+        {
+            return _session.CompleteOutcome([], false, "request is null");
+        }
+
+        if (_session.Status == QuestStatus.Ended)
+        {
+            return _session.CompleteOutcome([], false, "game ended");
+        }
+
+        return _session.InputLocked
+            ? _session.CompleteOutcome([], false, "input locked")
+            : ResolveValidated(request);
+    }
+
+    /// <summary>Walks the hero to a scene point.</summary>
+    public InteractionOutcome WalkTo(ScenePoint point)
+    {
+        _session.Flow.BeginCommand();
+        if (_session.Status == QuestStatus.Ended)
+        {
+            return _session.CompleteOutcome([], false, "game ended");
+        }
+
+        if (_session.InputLocked)
+        {
+            return _session.CompleteOutcome([], false, "input locked");
+        }
+
+        var scene = _session.Definition.FindScene(_session.State.CurrentScene);
+        if (scene is null || !scene.Extent.Contains(point))
+        {
+            return _session.CompleteOutcome([], false, "scene point is out of bounds");
+        }
+
+        var events = new List<QuestEvent>();
+        _session.Actors.MoveHeroTo(point, events);
+        return _session.CompleteOutcome(events, true);
+    }
+
+    private InteractionOutcome ResolveValidated(InteractionRequest request)
+    {
+        var error = ValidateRequest(
+            request,
+            out var hotspot,
+            out var actorDefinition,
+            out var actorState,
+            out var verb);
+        if (error is not null)
+        {
+            return _session.CompleteOutcome([], false, error);
+        }
+
+        var pureWalk = IsPureWalk(request, verb);
+        var selected = _selector.Select(request, hotspot, pureWalk);
+        if (selected is null)
+        {
+            return pureWalk && request.Target is InteractionTarget.Scene sceneTarget
+                ? MoveToPoint(sceneTarget.Point)
+                : _session.CompleteOutcome([], false, "no matching rule");
+        }
+
+        return ApplySelected(request, selected, verb, hotspot, actorDefinition, actorState);
+    }
+
+    private string? ValidateRequest(
+        InteractionRequest request,
+        out HotspotDefinition? hotspot,
+        out ActorDefinition? actorDefinition,
+        out ActorState? actorState,
+        out VerbDefinition? verb)
+    {
+        var targetError = InteractionTargetValidator.Validate(
+            _session,
+            request,
+            out hotspot,
+            out actorDefinition,
+            out actorState);
+        if (targetError is not null)
+        {
+            verb = null;
+            return targetError;
+        }
+
+        verb = request.Verb is null ? null : _session.Definition.FindVerb(request.Verb.Value);
+        if (request.Verb is not null && verb is null)
+        {
+            return "unknown verb";
+        }
+
+        var toolError = ValidateTool(request);
+        if (toolError is not null)
+        {
+            return toolError;
+        }
+
+        if (hotspot is not null)
+        {
+            _session.State.VisitedHotspots.Add(hotspot.Id);
+        }
+
+        return null;
+    }
+
+    private string? ValidateTool(InteractionRequest request)
+    {
+        if (request.Tool is null)
+        {
+            return null;
+        }
+
+        if (_session.Definition.FindItem(request.Tool.Value) is null)
+        {
+            return "unknown tool item";
+        }
+
+        return _session.State.Inventory.Contains(request.Tool.Value) ? null : "tool item is not owned";
+    }
+
+    private static bool IsPureWalk(InteractionRequest request, VerbDefinition? verb) =>
+        request.Target is InteractionTarget.Scene &&
+        (request.Verb is null || verb?.AcceptsScenePosition == true);
+
+    private InteractionOutcome ApplySelected(
+        InteractionRequest request,
+        RuleCandidate selected,
+        VerbDefinition? verb,
+        HotspotDefinition? hotspot,
+        ActorDefinition? actorDefinition,
+        ActorState? actorState)
+    {
+        var approach = ResolveApproach(request, selected.Rule.Approach, verb, hotspot, actorDefinition);
+        if (approach == InteractionApproach.WalkOnly)
+        {
+            return HandleWalkOnly(request, hotspot, actorDefinition, actorState);
+        }
+
+        if (approach == InteractionApproach.WalkThenApply &&
+            NeedsApproach(request.Target, hotspot, actorDefinition))
+        {
+            var walkResult = TryWalkThenApply(request, hotspot, actorDefinition, actorState, selected.Rule);
+            if (walkResult is not null)
+            {
+                return walkResult;
+            }
+        }
+
+        var events = new List<QuestEvent>();
+        _session.Flow.ApplyEffects(selected.Rule.Effects, events);
+        return _session.CompleteOutcome(events, true);
+    }
+
+    private static InteractionApproach ResolveApproach(
+        InteractionRequest request,
+        InteractionApproach ruleApproach,
+        VerbDefinition? verb,
+        HotspotDefinition? hotspot,
+        ActorDefinition? actor)
+    {
+        if (request.Approach != InteractionApproach.Auto)
+        {
+            return request.Approach;
+        }
+
+        if (ruleApproach != InteractionApproach.Auto)
+        {
+            return ruleApproach;
+        }
+
+        if (verb is not null && verb.DefaultApproach != InteractionApproach.Auto)
+        {
+            return verb.DefaultApproach;
+        }
+
+        return request.Tool is not null && (actor is not null || hotspot is not null)
+            ? InteractionApproach.WalkThenApply
+            : InteractionApproach.Immediate;
+    }
+
+    private static bool NeedsApproach(
+        InteractionTarget target,
+        HotspotDefinition? hotspot,
+        ActorDefinition? actor) =>
+        target switch
+        {
+            InteractionTarget.InventoryItem => false,
+            InteractionTarget.Scene => true,
+            InteractionTarget.Hotspot => hotspot?.ApproachPoint is not null,
+            InteractionTarget.Actor => actor is not null,
+            _ => false
+        };
+
+    private InteractionOutcome? TryWalkThenApply(
+        InteractionRequest request,
+        HotspotDefinition? hotspot,
+        ActorDefinition? actorDefinition,
+        ActorState? actorState,
+        QuestRule rule)
+    {
+        var approachPoint = GetApproachPoint(request.Target, hotspot, actorDefinition, actorState);
+        if (approachPoint is null)
+        {
+            return null;
+        }
+
+        var range = GetInteractionRange(request.Target, hotspot, actorDefinition);
+        if (_session.State.HeroState.Position.DistanceTo(approachPoint.Value) <= range + RangeEpsilon)
+        {
+            return null;
+        }
+
+        var events = new List<QuestEvent>();
+        if (_session.Actors.StartPendingInteraction(rule.Effects, approachPoint.Value, events))
+        {
+            return _session.CompleteOutcome(events, true);
+        }
+
+        _session.Flow.ApplyEffects(rule.Effects, events);
+        return _session.CompleteOutcome(events, true);
+    }
+
+    private InteractionOutcome HandleWalkOnly(
+        InteractionRequest request,
+        HotspotDefinition? hotspot,
+        ActorDefinition? actorDefinition,
+        ActorState? actorState)
+    {
+        if (request.Target is InteractionTarget.InventoryItem)
+        {
+            return _session.CompleteOutcome([], false, "cannot walk to an inventory item");
+        }
+
+        var point = GetApproachPoint(request.Target, hotspot, actorDefinition, actorState);
+        return point is null
+            ? _session.CompleteOutcome([], false, "target has no approach point")
+            : MoveToPoint(point.Value);
+    }
+
+    private InteractionOutcome MoveToPoint(ScenePoint point)
+    {
+        var events = new List<QuestEvent>();
+        _session.Actors.MoveHeroTo(point, events);
+        return _session.CompleteOutcome(events, true);
+    }
+
+    private static ScenePoint? GetApproachPoint(
+        InteractionTarget target,
+        HotspotDefinition? hotspot,
+        ActorDefinition? actorDefinition,
+        ActorState? actorState) =>
+        target switch
+        {
+            InteractionTarget.Hotspot => hotspot?.ApproachPoint,
+            InteractionTarget.Actor => actorDefinition?.InteractionPoint ?? actorState?.Position,
+            InteractionTarget.Scene scene => scene.Point,
+            _ => null
+        };
+
+    private static double GetInteractionRange(
+        InteractionTarget target,
+        HotspotDefinition? hotspot,
+        ActorDefinition? actorDefinition) =>
+        target switch
+        {
+            InteractionTarget.Hotspot => hotspot?.InteractionRange ?? 0,
+            InteractionTarget.Actor => actorDefinition?.InteractionRange ?? 0,
+            _ => 0
+        };
+}

@@ -1,0 +1,325 @@
+using Sanet.Quest.Tests.Fixtures;
+
+namespace Sanet.Quest.Tests;
+
+public class SequenceAndDialogueTests
+{
+    [Fact]
+    public void Sequence_Intro_AdvancesDeterministicallyWithFakeClock()
+    {
+        var session = ToyWorld.CreateSession();
+        var started = session.Interact(new InteractionRequest(ToyWorld.Use, null, new InteractionTarget.Hotspot(ToyWorld.MusicBox)));
+
+        started.Accepted.ShouldBeTrue();
+        started.PendingSequence.ShouldBe(ToyWorld.IntroSequence);
+        session.State.ActiveSequences.ShouldContainKey(ToyWorld.IntroSequence);
+        started.InputLocked.ShouldBeTrue();
+
+        var immediateEvents = session.Update(TimeSpan.Zero);
+        immediateEvents.Count.ShouldBe(2);
+        immediateEvents[0].ShouldBeOfType<ShowMessageEvent>().Text.ShouldBe(ToyWorld.TextSeqHello);
+        immediateEvents[1].ShouldBeOfType<PlaySoundEvent>().Cue.ShouldBe(ToyWorld.SoundChime);
+        session.State.ActiveSequences[ToyWorld.IntroSequence].StepIndex.ShouldBe(2);
+
+        var midWaitEvents = session.Update(TimeSpan.FromSeconds(1));
+        midWaitEvents.ShouldBeEmpty();
+        session.State.ActiveSequences[ToyWorld.IntroSequence].StepElapsed.ShouldBe(TimeSpan.FromSeconds(1));
+
+        var completionEvents = session.Update(TimeSpan.FromSeconds(1));
+        completionEvents.OfType<PlayMusicEvent>().Select(item => item.Cue).ShouldBe([ToyWorld.MusicTheme]);
+        completionEvents.OfType<PlayAnimationEvent>().ShouldContain(item => item.Cue == ToyWorld.AnimationWave && item.Actor == ToyWorld.Hero);
+        session.State.Flags.ShouldContain(ToyWorld.SequenceDone);
+        session.State.Score.ShouldBe(5);
+        session.State.ActiveSequences.ShouldBeEmpty();
+        session.InputLocked.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Sequence_SceneScope_IsCancelledOnSceneChangeWhileGlobalSurvives()
+    {
+        var changeSequenceId = new SequenceId("sequence.test.change");
+        var changeSequence = new SequenceDefinition(
+            changeSequenceId,
+            SequenceScope.Global,
+            [new ChangeSceneStep(ToyWorld.Yard, ToyWorld.YardGate), new WaitStep(TimeSpan.FromSeconds(1))]);
+        var session = CreateSessionWithEffects(
+            [changeSequence],
+            new StartSequence(ToyWorld.IntroSequence),
+            new StartSequence(changeSequenceId));
+        StartEffects(session);
+
+        var events = session.Update(TimeSpan.Zero);
+
+        events.OfType<SceneChangedEvent>().ShouldContain(item => item.To == ToyWorld.Yard);
+        session.State.CurrentScene.ShouldBe(ToyWorld.Yard);
+        session.State.ActiveSequences.ShouldNotContainKey(ToyWorld.IntroSequence);
+        session.State.ActiveSequences.ShouldContainKey(changeSequenceId);
+        session.State.ActiveSequences[changeSequenceId].StepIndex.ShouldBe(1);
+    }
+
+    [Fact]
+    public void Sequence_ChapterScope_SurvivesSceneChange()
+    {
+        var sequenceId = new SequenceId("sequence.test.chapter_scope");
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Chapter,
+            [new WaitStep(TimeSpan.FromSeconds(1)), new ApplyEffectsStep([new SetFlag(ToyWorld.Secret)])]);
+        var session = CreateSessionWithEffects(
+            [sequence],
+            new StartSequence(sequenceId),
+            new ChangeScene(ToyWorld.Yard, ToyWorld.YardGate));
+        StartEffects(session);
+        session.State.CurrentScene.ShouldBe(ToyWorld.Yard);
+        session.State.ActiveSequences.ShouldContainKey(sequenceId);
+
+        var events = session.Update(TimeSpan.FromSeconds(1));
+
+        events.ShouldBeEmpty();
+        session.State.Flags.ShouldContain(ToyWorld.Secret);
+        session.State.ActiveSequences.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Interact_WhileSequenceActive_IsRejected()
+    {
+        var session = ToyWorld.CreateSession();
+        session.Interact(new InteractionRequest(ToyWorld.Use, null, new InteractionTarget.Hotspot(ToyWorld.MusicBox)));
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Use,
+            null,
+            new InteractionTarget.Hotspot(ToyWorld.Chest),
+            Approach: InteractionApproach.Immediate));
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("input locked");
+        session.State.Inventory.Contains(ToyWorld.Key).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Sequence_GlobalSurvivesSceneChangeAndPlacesActorInNewScene()
+    {
+        var session = ToyWorld.CreateSessionWithEffects(
+            [new StartSequence(ToyWorld.GlobalTravelSequence), new ChangeScene(ToyWorld.Yard, ToyWorld.YardGate)]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+        session.Update(TimeSpan.FromSeconds(1));
+        session.State.CurrentScene.ShouldBe(ToyWorld.Yard);
+        session.State.ActiveSequences.ShouldContainKey(ToyWorld.GlobalTravelSequence);
+        session.State.ActiveSequences[ToyWorld.GlobalTravelSequence].WaitingForDialogue.ShouldBeFalse();
+        var firstMoveEvents = session.Update(TimeSpan.FromSeconds(0.5));
+        firstMoveEvents.OfType<ActorArrivedEvent>().ShouldBeEmpty();
+
+        var arrivalEvents = session.Update(TimeSpan.FromSeconds(0.5));
+
+        arrivalEvents.OfType<ActorArrivedEvent>().ShouldContain(item => item.Actor == ToyWorld.Guide);
+        arrivalEvents.OfType<ShowMessageEvent>().Select(item => item.Text).ShouldContain(ToyWorld.TextGuideArrived);
+        session.State.Actors[ToyWorld.Guide].Scene.ShouldBe(ToyWorld.Yard);
+        session.State.Actors[ToyWorld.Guide].Position.ShouldBe(new ScenePoint(500, 300));
+        session.State.Actors[ToyWorld.Guide].Visible.ShouldBeTrue();
+        session.State.Flags.ShouldContain(ToyWorld.GuideMoved);
+        session.State.ActiveSequences.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Sequence_RunDialogueStep_WaitsUntilDialogueEnds()
+    {
+        var dialogueSequenceId = new SequenceId("sequence.test.dialogue");
+        var dialogueSequence = new SequenceDefinition(
+            dialogueSequenceId,
+            SequenceScope.Global,
+            [new RunDialogueStep(ToyWorld.GateDialogue), new ShowMessageStep(ToyWorld.TextWorldDefault)]);
+        var session = CreateSessionWithEffects([dialogueSequence], new StartSequence(dialogueSequenceId));
+        StartEffects(session);
+
+        var events = session.Update(TimeSpan.Zero);
+
+        events.OfType<StartDialogueEvent>().ShouldContain(item => item.Dialogue == ToyWorld.GateDialogue);
+        events.OfType<ShowMessageEvent>().Select(item => item.Text).ShouldBe([ToyWorld.TextGuestHello]);
+        session.State.ActiveSequences[dialogueSequenceId].WaitingForDialogue.ShouldBeTrue();
+        var stillWaiting = session.Update(TimeSpan.Zero);
+        stillWaiting.ShouldBeEmpty();
+
+        session.ContinueDialogue();
+        var afterDialogueEvents = session.Update(TimeSpan.Zero);
+
+        afterDialogueEvents.OfType<ShowMessageEvent>().Select(item => item.Text).ShouldBe([ToyWorld.TextWorldDefault]);
+        session.State.ActiveSequences.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Sequence_ChapterAndEndingSteps_ExecuteInOrder()
+    {
+        var chapterSequenceId = new SequenceId("sequence.test.chapter");
+        var chapterSequence = new SequenceDefinition(
+            chapterSequenceId,
+            SequenceScope.Global,
+            [new StartChapterStep(ToyWorld.ChapterTwo), new EndChapterStep(), new EndGameStep(ToyWorld.SuccessEnding)]);
+        var session = CreateSessionWithEffects([chapterSequence], new StartSequence(chapterSequenceId));
+        StartEffects(session);
+
+        var events = session.Update(TimeSpan.Zero);
+
+        events.OfType<SceneChangedEvent>().ShouldContain(item => item.To == ToyWorld.Yard);
+        events.OfType<EndGameEvent>().ShouldContain(item => item.Ending == ToyWorld.SuccessEnding);
+        session.State.Chapter.ShouldBe(ToyWorld.ChapterTwo);
+        session.State.CurrentScene.ShouldBe(ToyWorld.Yard);
+        session.State.Flags.ShouldContain(ToyWorld.ChapterTwoStarted);
+        session.Status.ShouldBe(QuestStatus.Ended);
+        session.State.Ending.ShouldBe(ToyWorld.SuccessEnding);
+        session.State.ActiveSequences.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Sequence_NavigateSceneStep_UsesDeclaredConnection()
+    {
+        var navigateSequenceId = new SequenceId("sequence.test.navigate");
+        var navigateSequence = new SequenceDefinition(
+            navigateSequenceId,
+            SequenceScope.Global,
+            [new NavigateSceneStep(ToyWorld.HallToYard)]);
+        var session = CreateSessionWithEffects([navigateSequence], new StartSequence(navigateSequenceId));
+        StartEffects(session);
+
+        var events = session.Update(TimeSpan.Zero);
+
+        events.OfType<SceneChangedEvent>().ShouldContain(item => item.To == ToyWorld.Yard);
+        session.State.CurrentScene.ShouldBe(ToyWorld.Yard);
+        session.State.Chapter.ShouldBe(ToyWorld.ChapterTwo);
+    }
+
+    [Fact]
+    public void Sequence_MidSequenceSaveAndRestore_ResumesFromIdStepAndScope()
+    {
+        var firstClock = new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero));
+        var session = new QuestSession(ToyWorld.Create(), firstClock);
+        session.Interact(new InteractionRequest(ToyWorld.Use, null, new InteractionTarget.Hotspot(ToyWorld.MusicBox)));
+        session.Update(TimeSpan.Zero);
+        session.Update(TimeSpan.FromSeconds(1));
+        var save = session.CreateSave();
+
+        var restored = new QuestSession(ToyWorld.Create(), new QuestClock());
+        restored.Restore(save);
+        var savedSequence = restored.State.ActiveSequences[ToyWorld.IntroSequence];
+        savedSequence.StepIndex.ShouldBe(2);
+        savedSequence.Scope.ShouldBe(SequenceScope.Scene);
+        savedSequence.StepElapsed.ShouldBe(TimeSpan.FromSeconds(1));
+        var events = restored.Update(TimeSpan.FromSeconds(1));
+        events.OfType<PlayMusicEvent>().ShouldNotBeEmpty();
+        restored.State.Flags.ShouldContain(ToyWorld.SequenceDone);
+        restored.State.Score.ShouldBe(5);
+        restored.State.ActiveSequences.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Dialogue_ShopPurchase_SubtractsMoneyGivesItemAndEnds()
+    {
+        var session = ToyWorld.CreateSession();
+        session.State.Variables[ToyWorld.Money] = 20;
+
+        var start = session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.Actor(ToyWorld.Merchant)));
+        var menu = session.ContinueDialogue();
+        var menuDialogue = session.State.ActiveDialogue;
+        var choices = menu.Events.OfType<ShowChoicesEvent>().Single().Options;
+        var choiceOutcome = session.ChooseDialogueOption("buy");
+        var boughtDialogue = session.State.ActiveDialogue;
+        var lockedWhileDialogueOpen = session.InputLocked;
+        var endOutcome = session.ContinueDialogue();
+
+        start.Accepted.ShouldBeTrue();
+        start.Events.OfType<ShowMessageEvent>().Select(item => item.Text).ShouldBe([ToyWorld.TextShopGreeting]);
+        choices.Select(option => option.Id).ShouldBe(["buy", "leave"]);
+        menuDialogue.ShouldNotBeNull();
+        boughtDialogue.ShouldNotBeNull();
+        lockedWhileDialogueOpen.ShouldBeTrue();
+        choiceOutcome.Events.OfType<ShowMessageEvent>().Select(item => item.Text).ShouldBe([ToyWorld.TextShopBought]);
+        endOutcome.Events.OfType<DialogueEndedEvent>().ShouldContain(item => item.Dialogue == ToyWorld.ShopDialogue);
+        session.State.ActiveDialogue.ShouldBeNull();
+        session.State.Variables[ToyWorld.Money].ShouldBe(10);
+        session.State.Inventory.Count(ToyWorld.RawSausage).ShouldBe(1);
+        session.State.Flags.ShouldContain(ToyWorld.Bought);
+        session.InputLocked.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Dialogue_ShopAffordability_HidesUnaffordableAndOwnedOptions()
+    {
+        var session = ToyWorld.CreateSession();
+        session.State.Variables[ToyWorld.Money] = 5;
+
+        var start = session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.Actor(ToyWorld.Merchant)));
+        var menu = session.ContinueDialogue();
+        var rejected = session.ChooseDialogueOption("buy");
+        var leave = session.ChooseDialogueOption("leave");
+
+        start.Accepted.ShouldBeTrue();
+        var options = menu.Events.OfType<ShowChoicesEvent>().Single().Options;
+        options.Select(option => option.Id).ShouldBe(["leave"]);
+        rejected.Accepted.ShouldBeFalse();
+        leave.Events.OfType<DialogueEndedEvent>().ShouldContain(item => item.Dialogue == ToyWorld.ShopDialogue);
+        session.State.Inventory.Contains(ToyWorld.RawSausage).ShouldBeFalse();
+        session.State.Variables[ToyWorld.Money].ShouldBe(5);
+    }
+
+    [Fact]
+    public void Dialogue_ConditionAndEffectsNodes_BranchAndApplyEffects()
+    {
+        var guestSession = ToyWorld.CreateSessionWithEffects([new StartDialogue(ToyWorld.GateDialogue)]);
+        guestSession.State.Inventory.Add(ToyWorld.Letter);
+        guestSession.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        var memberSession = ToyWorld.CreateSessionWithEffects([new StartDialogue(ToyWorld.GateDialogue)]);
+        memberSession.State.Inventory.Add(ToyWorld.Letter);
+        memberSession.State.Flags.Add(ToyWorld.Member);
+        var memberOutcome = memberSession.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        guestSession.State.ActiveDialogue.ShouldNotBeNull();
+        guestSession.ContinueDialogue().Events.OfType<DialogueEndedEvent>().ShouldNotBeEmpty();
+        memberOutcome.Events.OfType<ShowMessageEvent>().Select(item => item.Text).ShouldBe([ToyWorld.TextMemberHello]);
+        memberSession.State.Score.ShouldBe(2);
+        memberSession.ContinueDialogue();
+        memberSession.State.ActiveDialogue.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Dialogue_ChooseInvalidOption_IsRejected()
+    {
+        var session = ToyWorld.CreateSession();
+        session.State.Variables[ToyWorld.Money] = 20;
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.Actor(ToyWorld.Merchant)));
+
+        var outcome = session.ChooseDialogueOption("missing");
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.Events.ShouldBeEmpty();
+        session.State.ActiveDialogue.ShouldNotBeNull();
+    }
+
+    private static void StartEffects(QuestSession session)
+    {
+        session.State.Inventory.Add(ToyWorld.Letter);
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+    }
+
+    private static QuestSession CreateSessionWithEffects(
+        IReadOnlyList<SequenceDefinition> extraSequences,
+        params IQuestEffect[] effects)
+    {
+        var baseWorld = ToyWorld.Create();
+        var rule = new QuestRule(
+            new RuleId("rule.test.sequences"),
+            RuleMatch.ForInventoryItem(ToyWorld.Letter, verb: ToyWorld.Talk),
+            Effects: effects,
+            Approach: InteractionApproach.Immediate);
+        var world = baseWorld with
+        {
+            Sequences = [.. baseWorld.Sequences, .. extraSequences],
+            Rules = [.. baseWorld.Rules, rule]
+        };
+        return new QuestSession(
+            world,
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+    }
+}
