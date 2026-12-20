@@ -6,7 +6,7 @@ internal static class SessionBootstrapper
     internal static QuestState CreateState(QuestDefinition definition) =>
         QuestStateInitializer.Create(definition);
 
-    internal static void ApplyStartEffects(QuestSession session, QuestDefinition definition)
+    internal static IReadOnlyList<QuestEvent> ApplyStartEffects(QuestSession session, QuestDefinition definition)
     {
         var events = new List<QuestEvent>();
         var chapter = definition.FindChapter(session.State.Chapter);
@@ -16,5 +16,6 @@ internal static class SessionBootstrapper
         }
 
         session.Chapters.CaptureCheckpoint();
+        return events;
     }
 }

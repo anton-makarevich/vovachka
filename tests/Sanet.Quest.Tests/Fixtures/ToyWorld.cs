@@ -127,6 +127,7 @@ public static class ToyWorld
     public static readonly TextKey TextLetterLook = new("text.toy.letter.look");
     public static readonly TextKey TextLetterCoin = new("text.toy.letter.coin");
     public static readonly TextKey TextSeqHello = new("text.toy.sequence.hello");
+    public static readonly TextKey TextStartup = new("text.toy.startup");
     public static readonly TextKey TextGuideArrived = new("text.toy.guide.arrived");
     public static readonly TextKey TextEventSequence = new("text.toy.event.sequence");
     public static readonly TextKey TextShopGreeting = new("text.toy.shop.greeting");

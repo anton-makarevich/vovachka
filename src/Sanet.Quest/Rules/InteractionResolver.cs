@@ -108,17 +108,7 @@ public sealed class InteractionResolver
         }
 
         var toolError = ValidateTool(request);
-        if (toolError is not null)
-        {
-            return toolError;
-        }
-
-        if (hotspot is not null)
-        {
-            _session.State.VisitedHotspots.Add(hotspot.Id);
-        }
-
-        return null;
+        return toolError;
     }
 
     private string? ValidateTool(InteractionRequest request)
@@ -164,6 +154,7 @@ public sealed class InteractionResolver
             }
         }
 
+        MarkHotspotVisited(request);
         var events = new List<QuestEvent>();
         _session.Flow.ApplyEffects(selected.Rule.Effects, events);
         return _session.CompleteOutcome(events, true);
@@ -228,6 +219,7 @@ public sealed class InteractionResolver
             return null;
         }
 
+        MarkHotspotVisited(request);
         var events = new List<QuestEvent>();
         if (_session.Actors.StartPendingInteraction(rule.Effects, approachPoint.Value, events))
         {
@@ -250,9 +242,21 @@ public sealed class InteractionResolver
         }
 
         var point = GetApproachPoint(request.Target, hotspot, actorDefinition, actorState);
-        return point is null
-            ? _session.CompleteOutcome([], false, "target has no approach point")
-            : MoveToPoint(point.Value);
+        if (point is null)
+        {
+            return _session.CompleteOutcome([], false, "target has no approach point");
+        }
+
+        MarkHotspotVisited(request);
+        return MoveToPoint(point.Value);
+    }
+
+    private void MarkHotspotVisited(InteractionRequest request)
+    {
+        if (request.Target is InteractionTarget.Hotspot hotspot)
+        {
+            _session.State.VisitedHotspots.Add(hotspot.Id);
+        }
     }
 
     private InteractionOutcome MoveToPoint(ScenePoint point)

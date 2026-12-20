@@ -31,7 +31,8 @@ public sealed class QuestSession
         Actors = new QuestActorOperations(this);
         Flow = new QuestFlowController(this);
         Chapters = new QuestChapterController(this);
-        SessionBootstrapper.ApplyStartEffects(this, definition);
+        StartupEvents = SessionBootstrapper.ApplyStartEffects(this, definition);
+        PresentEvents(StartupEvents);
     }
 
     /// <summary>Quest world definition.</summary>
@@ -58,6 +59,9 @@ public sealed class QuestSession
 
     /// <summary>Whether one or more pause reasons are active.</summary>
     public bool IsPaused => _pauseReasons.Count > 0;
+
+    /// <summary>Events produced by initial chapter start effects when the session was created.</summary>
+    public IReadOnlyList<QuestEvent> StartupEvents { get; }
 
     /// <summary>Movement service.</summary>
     public MovementService Movement { get; }

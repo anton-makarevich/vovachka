@@ -298,4 +298,72 @@ public class NavigationAndSceneEventsTests
         session.State.Flags.ShouldNotContain(ToyWorld.Secret);
         outcome.Events.OfType<SceneChangedEvent>().ShouldContain(item => item.To == ToyWorld.Cellar);
     }
+
+    [Fact]
+    public void Navigate_ExitEventInvalidatesConnectionCondition_AbortsAtomically()
+    {
+        var baseWorld = ToyWorld.Create();
+        var hall = baseWorld.FindScene(ToyWorld.Hall)!;
+        var exitEvent = new SceneEventDefinition(
+            new SceneEventId("event.test.clear.cellar"),
+            SceneEventKind.Exit,
+            [new FlagSet(ToyWorld.CellarUnlocked)],
+            [new ClearFlag(ToyWorld.CellarUnlocked), new ShowMessage(ToyWorld.TextHallLook)]);
+        var world = ToyWorld.ReplaceScene(baseWorld, hall with { Events = [.. hall.Events, exitEvent] });
+        var session = new QuestSession(
+            world,
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+        session.State.Flags.Add(ToyWorld.CellarUnlocked);
+        var heroPosition = session.State.HeroState.Position;
+
+        var outcome = session.Navigation.Navigate(ToyWorld.HallToCellar);
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.Events.ShouldBeEmpty();
+        session.State.CurrentScene.ShouldBe(ToyWorld.Hall);
+        session.State.CurrentSpawn.ShouldBe(ToyWorld.HallStart);
+        session.State.Flags.ShouldContain(ToyWorld.CellarUnlocked);
+        session.State.HeroState.Position.ShouldBe(heroPosition);
+        session.State.VisitedScenes.ShouldNotContain(ToyWorld.Cellar);
+        session.State.Scenes[ToyWorld.Hall].VisitCount.ShouldBe(1);
+    }
+
+    [Fact]
+    public void NavigateTo_ExitEventInvalidatesSpawnCondition_AbortsAtomically()
+    {
+        var baseWorld = ToyWorld.Create();
+        var cellar = baseWorld.FindScene(ToyWorld.Cellar)!;
+        var conditionedSpawns = cellar.SpawnPoints
+            .Select(spawn => spawn.Id == ToyWorld.CellarEntry
+                ? spawn with { Conditions = [new FlagSet(ToyWorld.Secret)] }
+                : spawn)
+            .ToList();
+        var hall = baseWorld.FindScene(ToyWorld.Hall)!;
+        var exitEvent = new SceneEventDefinition(
+            new SceneEventId("event.test.clear.secret"),
+            SceneEventKind.Exit,
+            [new FlagSet(ToyWorld.Secret)],
+            [new ClearFlag(ToyWorld.Secret), new ShowMessage(ToyWorld.TextHallLook)]);
+        var world = ToyWorld.ReplaceScene(
+            ToyWorld.ReplaceScene(baseWorld, cellar with { SpawnPoints = conditionedSpawns }),
+            hall with { Events = [.. hall.Events, exitEvent] });
+        var session = new QuestSession(
+            world,
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+        session.State.Flags.Add(ToyWorld.Secret);
+        var heroPosition = session.State.HeroState.Position;
+
+        var outcome = session.Navigation.NavigateTo(
+            ToyWorld.Cellar,
+            ToyWorld.CellarEntry,
+            SceneTransitionStyle.Fade,
+            SceneNavigationCause.Scripted);
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.Events.ShouldBeEmpty();
+        session.State.CurrentScene.ShouldBe(ToyWorld.Hall);
+        session.State.CurrentSpawn.ShouldBe(ToyWorld.HallStart);
+        session.State.Flags.ShouldContain(ToyWorld.Secret);
+        session.State.HeroState.Position.ShouldBe(heroPosition);
+    }
 }

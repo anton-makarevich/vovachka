@@ -113,6 +113,7 @@ public sealed class SceneNavigationService : ISceneNavigationService
         }
 
         return PerformTransition(
+            connection,
             connection.To,
             connection.TargetSpawn,
             connection.Style,
@@ -140,7 +141,7 @@ public sealed class SceneNavigationService : ISceneNavigationService
             return false;
         }
 
-        return PerformTransition(sceneId, spawnId, style, cause, null, events);
+        return PerformTransition(null, sceneId, spawnId, style, cause, null, events);
     }
 
     private string? ValidateCommand()
@@ -167,6 +168,7 @@ public sealed class SceneNavigationService : ISceneNavigationService
     }
 
     private bool PerformTransition(
+        SceneConnectionDefinition? connection,
         SceneId toSceneId,
         SpawnId toSpawnId,
         SceneTransitionStyle style,
@@ -176,6 +178,8 @@ public sealed class SceneNavigationService : ISceneNavigationService
     {
         var state = _session.State;
         var fromSceneId = state.CurrentScene;
+        var eventStart = events.Count;
+        var snapshot = QuestStateSnapshot.Capture(state);
         var epochBeforeExit = _session.Flow.SceneChangeEpoch;
         _session.Flow.RunSceneEvents(fromSceneId, SceneEventKind.Exit, events);
         if (_session.Flow.SceneChangeEpoch != epochBeforeExit || _session.Status == QuestStatus.Ended)
@@ -184,8 +188,9 @@ public sealed class SceneNavigationService : ISceneNavigationService
         }
 
         var spawn = _session.Definition.FindSpawn(toSceneId, toSpawnId);
-        if (spawn is null)
+        if (spawn is null || !IsArrivalStillValid(connection, spawn))
         {
+            Rollback(state, snapshot, events, eventStart);
             return false;
         }
 
@@ -205,6 +210,29 @@ public sealed class SceneNavigationService : ISceneNavigationService
 
         _session.Flow.RunSceneEvents(toSceneId, SceneEventKind.Enter, events);
         return true;
+    }
+
+    private bool IsArrivalStillValid(SceneConnectionDefinition? connection, SpawnPointDefinition spawn)
+    {
+        if (connection is not null && !IsConnectionAvailable(connection))
+        {
+            return false;
+        }
+
+        return _session.Flow.EvaluateConditions(spawn.Conditions);
+    }
+
+    private static void Rollback(
+        QuestState state,
+        QuestStateSnapshot snapshot,
+        List<QuestEvent> events,
+        int eventStart)
+    {
+        snapshot.Restore(state);
+        if (events.Count > eventStart)
+        {
+            events.RemoveRange(eventStart, events.Count - eventStart);
+        }
     }
 
     private void CommitScene(

@@ -280,15 +280,17 @@ public class ResolverTests
             ToyWorld.Look,
             null,
             new InteractionTarget.Hotspot(ToyWorld.Hidden)));
+        hiddenOutcome.Accepted.ShouldBeFalse();
+        hiddenOutcome.RejectionReason.ShouldBe("hotspot is hidden");
+        session.State.VisitedHotspots.ShouldBeEmpty();
         session.State.Flags.Add(ToyWorld.Secret);
         var visibleOutcome = session.Interact(new InteractionRequest(
             ToyWorld.Look,
             null,
             new InteractionTarget.Hotspot(ToyWorld.Hidden)));
 
-        hiddenOutcome.Accepted.ShouldBeFalse();
-        hiddenOutcome.RejectionReason.ShouldBe("hotspot is hidden");
         visibleOutcome.Accepted.ShouldBeTrue();
+        session.State.VisitedHotspots.ShouldContain(ToyWorld.Hidden);
     }
 
     [Fact]
@@ -426,5 +428,24 @@ public class ResolverTests
         rejected.Events.ShouldBeEmpty();
         rejected.RejectionReason.ShouldBe("input locked");
         session.State.Inventory.Contains(ToyWorld.Key).ShouldBeFalse();
+        session.State.VisitedHotspots.ShouldNotContain(ToyWorld.Chest);
+    }
+
+    [Fact]
+    public void Interact_NoMatchingRule_DoesNotMarkHotspotVisited()
+    {
+        var world = ToyWorld.Create() with { Rules = [] };
+        var session = new QuestSession(
+            world,
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Look,
+            null,
+            new InteractionTarget.Hotspot(ToyWorld.Sign)));
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("no matching rule");
+        session.State.VisitedHotspots.ShouldBeEmpty();
     }
 }
