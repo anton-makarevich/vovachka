@@ -9,7 +9,7 @@ internal static class PresentationTestWorld
 
     internal static readonly SceneId Hall = new("scene.test.hall");
     internal static readonly SceneId Yard = new("scene.test.yard");
-    internal static readonly ChapterId ChapterOne = new("chapter.test.one");
+    internal static readonly ChapterId ChapterOne = new("act1");
     internal static readonly SpawnId HallStart = new("spawn.test.hall.start");
     internal static readonly SpawnId YardGate = new("spawn.test.yard.gate");
 
@@ -33,6 +33,7 @@ internal static class PresentationTestWorld
     internal static readonly HotspotId HideHeroChest = new("hotspot.test.hide-hero");
     internal static readonly HotspotId Hider = new("hotspot.test.hider");
     internal static readonly HotspotId Disabler = new("hotspot.test.disabler");
+    internal static readonly HotspotId TimedChest = new("hotspot.test.timed");
 
     internal static readonly ItemId Sausage = new("item.test.sausage");
     internal static readonly ItemId Pills = new("item.test.pills");
@@ -47,6 +48,7 @@ internal static class PresentationTestWorld
     internal static readonly DialogueId LetterDialogue = new("dialogue.test.letter");
     internal static readonly EndingId EndingWin = new("ending.test.win");
     internal static readonly SceneConnectionId HallToYard = new("connection.test.hall.yard");
+    internal static readonly SequenceId TimedSequence = new("sequence.test.timed");
 
     internal static readonly FlagId Secret = new("flag.test.secret");
     internal static readonly FlagId Chosen = new("flag.test.chosen");
@@ -83,7 +85,7 @@ internal static class PresentationTestWorld
     internal static readonly AudioCueId MusicCue = new("music.test.theme");
     internal static readonly AnimationCueId AnimationCue = new("anim.test.wave");
 
-    internal static QuestDefinition CreateDefinition()
+    internal static QuestDefinition CreateDefinition(IReadOnlyList<IQuestEffect>? startEffects = null)
     {
         var hall = new SceneDefinition(
             Hall,
@@ -122,7 +124,8 @@ internal static class PresentationTestWorld
                 Hotspot(PlaceHeroChest, 80, 0, 10, 10, 1),
                 Hotspot(HideHeroChest, 90, 0, 10, 10, 1),
                 Hotspot(Hider, 110, 0, 10, 10, 1),
-                Hotspot(Disabler, 120, 0, 10, 10, 1)
+                Hotspot(Disabler, 120, 0, 10, 10, 1),
+                Hotspot(TimedChest, 130, 0, 10, 10, 1)
             ],
             [new WalkAreaDefinition(Rect(0, 0, 800, 600))],
             [
@@ -151,7 +154,7 @@ internal static class PresentationTestWorld
         {
             WorldId = WorldId,
             FormatVersion = FormatVersion,
-            Chapters = [new ChapterDefinition(ChapterOne, Hall)],
+            Chapters = [new ChapterDefinition(ChapterOne, Hall, startEffects)],
             Scenes = [hall, yard],
             Verbs =
             [
@@ -301,6 +304,11 @@ internal static class PresentationTestWorld
                     Effects: [new DisableHotspot(Disablable)],
                     Approach: InteractionApproach.Immediate),
                 new QuestRule(
+                    new RuleId("rule.test.timed"),
+                    RuleMatch.ForHotspot(TimedChest, Use),
+                    Effects: [new StartSequence(TimedSequence)],
+                    Approach: InteractionApproach.Immediate),
+                new QuestRule(
                     new RuleId("rule.test.coin.look"),
                     RuleMatch.ForInventoryItem(Coin, Look),
                     Effects: [new ShowMessage(TextCoinLook)],
@@ -340,6 +348,16 @@ internal static class PresentationTestWorld
                                 new DialogueChoice("close", TextDialogueClose, Next: "end")
                             ]),
                         new EndNode("end")
+                    ])
+            ],
+            Sequences =
+            [
+                new SequenceDefinition(
+                    TimedSequence,
+                    SequenceScope.Global,
+                    [
+                        new WaitStep(TimeSpan.FromSeconds(1)),
+                        new ApplyEffectsStep([new GiveItem(Key), new ShowMessage(TextKeyLook)])
                     ])
             ],
             Endings =

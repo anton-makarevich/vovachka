@@ -29,22 +29,28 @@ internal static class TestGameFactory
 
     internal static GameViewModel CreateCustomGame(
         ILocalizationService? localization = null,
-        ISaveStore? store = null)
+        ISaveStore? store = null,
+        TimeProvider? timeProvider = null)
     {
         var loc = localization ?? CreateLocalization();
         var quest = new VovachkaQuest(
             PresentationTestWorld.CreateDefinition(),
-            store ?? new InMemorySaveStore(),
-            FixedNow);
+            store ?? new InMemorySaveStore().Store,
+            FixedNow,
+            timeProvider ?? new ManualTimeProvider(FixedNow));
         return new GameViewModel(quest, loc);
     }
 
     internal static GameViewModel CreateAct1Game(
         ILocalizationService? localization = null,
-        ISaveStore? store = null)
+        ISaveStore? store = null,
+        TimeProvider? timeProvider = null)
     {
         var loc = localization ?? CreateLocalization();
-        var quest = new VovachkaQuest(store ?? new InMemorySaveStore(), FixedNow);
+        var quest = new VovachkaQuest(
+            store ?? new InMemorySaveStore().Store,
+            FixedNow,
+            timeProvider ?? new ManualTimeProvider(FixedNow));
         return new GameViewModel(quest, loc);
     }
 

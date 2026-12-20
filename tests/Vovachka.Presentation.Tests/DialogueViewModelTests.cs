@@ -137,4 +137,52 @@ public class DialogueViewModelTests
         TestGameFactory.RaiseLanguageChanged(localization);
         game.Dialogue.Options.Single().Text.ShouldBe("Close-2");
     }
+
+    [Fact]
+    public void StartDialogue_WhenLineShown_DoesNotDuplicateLineIntoMessageLog()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+
+        game.StartLetterDialogue();
+
+        game.Dialogue.Text.ShouldBe("loc:text.test.dialogue.line");
+        game.MessageLog.History.ShouldBeEmpty();
+        game.MessageLog.HasMessage.ShouldBeFalse();
+        game.Dialogue.Continue();
+        game.Dialogue.ChooseOption("close");
+        game.MessageLog.History.ShouldBeEmpty();
+        game.MessageLog.HasMessage.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void AttachHandlers_WhenLanguageChangedWhileDetached_RefreshesLineSpeakerAndOptions()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["text.test.dialogue.line"] = "Line-1",
+            ["text.test.speaker"] = "Speaker-1",
+            ["text.test.dialogue.close"] = "Close-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var game = TestGameFactory.CreateCustomGame(localization);
+        game.StartLetterDialogue();
+        translations["text.test.dialogue.line"] = "Line-2";
+        translations["text.test.speaker"] = "Speaker-2";
+        translations["text.test.dialogue.close"] = "Close-2";
+        TestGameFactory.RaiseLanguageChanged(localization);
+        game.Dialogue.Text.ShouldBe("Line-1");
+
+        game.Dialogue.AttachHandlers();
+
+        game.Dialogue.Text.ShouldBe("Line-2");
+        game.Dialogue.Speaker.ShouldBe("Speaker-2");
+        game.Dialogue.Continue();
+        game.Dialogue.Options.Single().Text.ShouldBe("Close-2");
+        game.Dialogue.DetachHandlers();
+        translations["text.test.dialogue.close"] = "Close-3";
+        TestGameFactory.RaiseLanguageChanged(localization);
+        game.Dialogue.Options.Single().Text.ShouldBe("Close-2");
+        game.Dialogue.AttachHandlers();
+        game.Dialogue.Options.Single().Text.ShouldBe("Close-3");
+    }
 }

@@ -3,28 +3,48 @@ using Sanet.Vovachka.Game.Persistence;
 
 namespace Sanet.Vovachka.Presentation.Tests.Fixtures;
 
-internal sealed class DeferredSaveStore : ISaveStore
+internal sealed class DeferredSaveStore
 {
+    private readonly InMemorySaveStore _inner = new();
     private readonly TaskCompletionSource _saveStarted = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _saveCompletion = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private readonly InMemorySaveStore _inner = new();
+
+    internal DeferredSaveStore()
+    {
+        var store = Substitute.For<ISaveStore>();
+        store.ListAsync(Arg.Any<CancellationToken>())
+            .Returns(call => _inner.Store.ListAsync(call.Arg<CancellationToken>()));
+        store.LoadAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(call => _inner.Store.LoadAsync(call.ArgAt<string>(0), call.ArgAt<CancellationToken>(1)));
+        store.DeleteAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(call => _inner.Store.DeleteAsync(
+                call.ArgAt<string>(0),
+                call.ArgAt<string>(1),
+                call.ArgAt<CancellationToken>(2)));
+        store.SaveAsync(Arg.Any<SaveSlotMetadata>(), Arg.Any<SaveGame>(), Arg.Any<CancellationToken>())
+            .Returns(call => SaveAsync(
+                call.ArgAt<SaveSlotMetadata>(0),
+                call.ArgAt<SaveGame>(1),
+                call.ArgAt<CancellationToken>(2)));
+        Store = store;
+    }
+
+    internal ISaveStore Store { get; }
+
+    internal IReadOnlyDictionary<string, SaveGame> Saves => _inner.Saves;
 
     internal Task SaveStarted => _saveStarted.Task;
 
-    public Task<IReadOnlyList<SaveSlotMetadata>> ListAsync(CancellationToken cancellationToken = default) =>
-        _inner.ListAsync(cancellationToken);
+    internal void CompleteSave() => _saveCompletion.TrySetResult();
 
-    public Task<SaveGame?> LoadAsync(string slotId, CancellationToken cancellationToken = default) =>
-        _inner.LoadAsync(slotId, cancellationToken);
-
-    public async Task SaveAsync(string slotId, SaveGame save, CancellationToken cancellationToken = default)
+    private async Task SaveAsync(
+        SaveSlotMetadata metadata,
+        SaveGame snapshot,
+        CancellationToken cancellationToken)
     {
         _saveStarted.TrySetResult();
         using var registration = cancellationToken.Register(() => _saveCompletion.TrySetCanceled(cancellationToken));
         await _saveCompletion.Task;
-        await _inner.SaveAsync(slotId, save, cancellationToken);
+        await _inner.Store.SaveAsync(metadata, snapshot, cancellationToken);
     }
-
-    public Task<bool> DeleteAsync(string slotId, CancellationToken cancellationToken = default) =>
-        _inner.DeleteAsync(slotId, cancellationToken);
 }

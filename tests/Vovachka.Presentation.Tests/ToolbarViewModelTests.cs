@@ -145,4 +145,34 @@ public class ToolbarViewModelTests
         TestGameFactory.RaiseLanguageChanged(localization);
         game.Toolbar.ActiveVerbName.ShouldBe("Look-2");
     }
+
+    [Fact]
+    public void AttachHandlers_WhenLanguageChangedWhileDetached_RefreshesVerbNamesAndDependentProperties()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["verb.test.walk.name"] = "Walk-1",
+            ["verb.test.use.name"] = "Use-1",
+            ["verb.test.look.name"] = "Look-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var game = TestGameFactory.CreateCustomGame(localization);
+        translations["verb.test.walk.name"] = "Walk-2";
+        translations["verb.test.look.name"] = "Look-2";
+        TestGameFactory.RaiseLanguageChanged(localization);
+        game.Toolbar.ActiveVerbName.ShouldBe("Walk-1");
+        var changed = new List<string?>();
+        game.Toolbar.PropertyChanged += (_, args) => changed.Add(args.PropertyName);
+
+        game.Toolbar.AttachHandlers();
+
+        game.Toolbar.ActiveVerbName.ShouldBe("Walk-2");
+        game.Toolbar.Verbs.Single(verb => verb.Id == PresentationTestWorld.Walk).Name.ShouldBe("Walk-2");
+        game.Toolbar.Verbs.Single(verb => verb.Id == PresentationTestWorld.Look).Name.ShouldBe("Look-2");
+        changed.ShouldContain(nameof(game.Toolbar.ActiveVerbName));
+        game.Toolbar.DetachHandlers();
+        translations["verb.test.walk.name"] = "Walk-3";
+        TestGameFactory.RaiseLanguageChanged(localization);
+        game.Toolbar.ActiveVerbName.ShouldBe("Walk-2");
+    }
 }

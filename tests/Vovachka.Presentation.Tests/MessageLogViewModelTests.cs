@@ -116,6 +116,37 @@ public class MessageLogViewModelTests
     }
 
     [Fact]
+    public void AttachHandlers_WhenLanguageChangedWhileDetached_RefreshesCurrentQueuedAndHistory()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["text.test.lever.look"] = "Look-1",
+            ["text.test.lever.use"] = "Use-1",
+            ["text.test.speaker"] = "Speaker-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var log = new MessageLogViewModel(localization);
+        log.ProcessEvent(new ShowMessageEvent(PresentationTestWorld.TextLeverLook));
+        log.ProcessEvent(new ShowMessageEvent(PresentationTestWorld.TextLeverUse, PresentationTestWorld.TextSpeaker));
+        translations["text.test.lever.look"] = "Look-2";
+        translations["text.test.lever.use"] = "Use-2";
+        translations["text.test.speaker"] = "Speaker-2";
+        TestGameFactory.RaiseLanguageChanged(localization);
+        log.CurrentText.ShouldBe("Look-1");
+        log.History[1].Text.ShouldBe("Use-1");
+
+        log.AttachHandlers();
+
+        log.CurrentText.ShouldBe("Look-2");
+        log.History[1].Text.ShouldBe("Use-2");
+        log.History[1].Speaker.ShouldBe("Speaker-2");
+        log.DetachHandlers();
+        translations["text.test.lever.look"] = "Look-3";
+        TestGameFactory.RaiseLanguageChanged(localization);
+        log.CurrentText.ShouldBe("Look-2");
+    }
+
+    [Fact]
     public void SessionMessage_WhenShown_IsNonBlockingAndPresentationCanAdvanceIt()
     {
         var game = TestGameFactory.CreateCustomGame();

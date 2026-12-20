@@ -1,6 +1,8 @@
 using Sanet.Quest;
+using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Game.Persistence;
 using Sanet.Vovachka.Presentation.Tests.Fixtures;
+using Sanet.Vovachka.Presentation.ViewModels;
 
 namespace Sanet.Vovachka.Presentation.Tests;
 
@@ -10,7 +12,7 @@ public class SaveLoadViewModelTests
     public async Task SaveCommand_WhenExecuted_SavesSlotAndProjectsLocalizedMetadata()
     {
         var store = new InMemorySaveStore();
-        var game = TestGameFactory.CreateCustomGame(store: store);
+        var game = TestGameFactory.CreateCustomGame(store: store.Store);
 
         await game.SaveLoad.SaveCommand.ExecuteAsync("slot-1");
 
@@ -23,16 +25,21 @@ public class SaveLoadViewModelTests
         slot.SlotId.ShouldBe("slot-1");
         slot.Title.ShouldBe("loc:text.test.scene.hall");
         slot.SceneName.ShouldBe("loc:text.test.scene.hall");
-        slot.ChapterName.ShouldBe("loc:save.slot.unknown");
+        slot.ChapterName.ShouldBe("loc:chapter.act1.name");
         slot.SavedAtUtc.ShouldBe(TestGameFactory.FixedNow);
+        slot.WrittenAtUtc.ShouldBe(TestGameFactory.FixedNow);
         slot.SavedAtDisplay.ShouldBe("2026-02-03 04:05");
+        slot.WrittenAtDisplay.ShouldBe("2026-02-03 04:05");
+        slot.SaveId.ShouldNotBeNullOrWhiteSpace();
+        slot.IsCompatible.ShouldBeTrue();
+        store.GetMetadata("slot-1")!.SaveId.ShouldBe(slot.SaveId);
     }
 
     [Fact]
     public async Task LoadCommand_WhenSlotExists_RestoresSessionAndResetsPresentation()
     {
         var store = new InMemorySaveStore();
-        var game = TestGameFactory.CreateCustomGame(store: store);
+        var game = TestGameFactory.CreateCustomGame(store: store.Store);
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.Door);
         await game.SaveLoad.SaveAsync("slot-1");
@@ -64,11 +71,85 @@ public class SaveLoadViewModelTests
     }
 
     [Fact]
-    public async Task SaveCommand_WhenStoreThrows_SurfacesSaveFailedError()
+    public async Task LoadCommand_WhenSaveInvalid_SetsLoadFailedError()
     {
+        var store = new InMemorySaveStore();
+        var invalidBook = new VovachkaQuest(
+            PresentationTestWorld.CreateDefinition(),
+            store.Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        var invalid = invalidBook.Session.CreateSave() with { FormatVersion = 99 };
+        var metadata = SaveSlotMetadata.FromSaveGame(
+            "slot-bad",
+            invalid,
+            TestGameFactory.FixedNow,
+            "save-bad");
+        await store.Store.SaveAsync(metadata, invalid);
+        var game = TestGameFactory.CreateCustomGame(store: store.Store);
+
+        await game.SaveLoad.LoadCommand.ExecuteAsync("slot-bad");
+
+        game.SaveLoad.HasError.ShouldBeTrue();
+        game.SaveLoad.ErrorMessageKey.ShouldBe(PresentationTexts.LoadFailed);
+        game.SaveLoad.ErrorMessage.ShouldBe("loc:ui.load.failed");
+        game.SaveLoad.HasStatus.ShouldBeFalse();
+        game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
+    }
+
+    [Fact]
+    public async Task LoadCommand_WhenSuperseded_IgnoresResultWithoutErrorOrStatus()
+    {
+        var store = new DeferredLoadStore();
+        var writer = TestGameFactory.CreateCustomGame(store: store.Store);
+        writer.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        writer.Scene.ClickHotspot(PresentationTestWorld.Door);
+        await writer.SaveLoad.SaveAsync("slot-1");
+        var snapshot = store.Saves["slot-1"];
+        var reader = TestGameFactory.CreateCustomGame(store: store.Store);
+
+        var loadTask = reader.SaveLoad.LoadCommand.ExecuteAsync("slot-1");
+        await store.LoadStarted("slot-1");
+        reader.Quest.NewGame();
+        store.CompleteLoad("slot-1", snapshot);
+        await loadTask;
+
+        reader.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
+        reader.SaveLoad.HasError.ShouldBeFalse();
+        reader.SaveLoad.HasStatus.ShouldBeFalse();
+        reader.SaveLoad.IsBusy.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task LoadCommand_WhenNewGameStartsWhileLoadPending_DoesNotReplaceNewerSession()
+    {
+        var store = new DeferredLoadStore();
+        var writer = TestGameFactory.CreateCustomGame(store: store.Store);
+        writer.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        writer.Scene.ClickHotspot(PresentationTestWorld.Door);
+        await writer.SaveLoad.SaveAsync("slot-1");
+        var snapshot = store.Saves["slot-1"];
+        var reader = TestGameFactory.CreateCustomGame(store: store.Store);
+
+        var loadTask = reader.SaveLoad.LoadCommand.ExecuteAsync("slot-1");
+        await store.LoadStarted("slot-1");
+        reader.NewGameCommand.Execute(null);
+        store.CompleteLoad("slot-1", snapshot);
+        await loadTask;
+
+        reader.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
+        reader.Session.State.CurrentScene.ShouldBe(PresentationTestWorld.Hall);
+        reader.SaveLoad.IsBusy.ShouldBeFalse();
+        reader.SaveLoad.HasError.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task SaveCommand_WhenStoreThrows_SurfacesSaveFailedErrorAndLastException()
+    {
+        var expected = new InvalidOperationException("disk full");
         var store = Substitute.For<ISaveStore>();
-        store.SaveAsync(Arg.Any<string>(), Arg.Any<SaveGame>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromException(new InvalidOperationException("disk full")));
+        store.SaveAsync(Arg.Any<SaveSlotMetadata>(), Arg.Any<SaveGame>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromException(expected));
         var game = TestGameFactory.CreateCustomGame(store: store);
 
         await game.SaveLoad.SaveCommand.ExecuteAsync("slot-1");
@@ -76,19 +157,21 @@ public class SaveLoadViewModelTests
         game.SaveLoad.HasError.ShouldBeTrue();
         game.SaveLoad.ErrorMessageKey.ShouldBe(PresentationTexts.SaveFailed);
         game.SaveLoad.ErrorMessage.ShouldBe("loc:ui.save.failed");
+        game.SaveLoad.LastException.ShouldBeSameAs(expected);
         game.SaveLoad.IsBusy.ShouldBeFalse();
         await store.Received(1).SaveAsync(
-            "slot-1",
+            Arg.Is<SaveSlotMetadata>(metadata => metadata.SlotId == "slot-1"),
             Arg.Any<SaveGame>(),
-            Arg.Any<CancellationToken>());
+            Arg.Is<CancellationToken>(forwarded => forwarded.CanBeCanceled));
     }
 
     [Fact]
-    public async Task LoadCommand_WhenStoreThrows_SurfacesLoadFailedError()
+    public async Task LoadCommand_WhenStoreThrows_SurfacesLoadFailedErrorAndLastException()
     {
+        var expected = new InvalidOperationException("corrupt store");
         var store = Substitute.For<ISaveStore>();
         store.LoadAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromException<SaveGame?>(new InvalidOperationException("corrupt store")));
+            .Returns(Task.FromException<SaveGame?>(expected));
         var game = TestGameFactory.CreateCustomGame(store: store);
 
         await game.SaveLoad.LoadCommand.ExecuteAsync("slot-1");
@@ -96,24 +179,28 @@ public class SaveLoadViewModelTests
         game.SaveLoad.HasError.ShouldBeTrue();
         game.SaveLoad.ErrorMessageKey.ShouldBe(PresentationTexts.LoadFailed);
         game.SaveLoad.ErrorMessage.ShouldBe("loc:ui.load.failed");
+        game.SaveLoad.LastException.ShouldBeSameAs(expected);
         game.SaveLoad.IsBusy.ShouldBeFalse();
     }
 
     [Fact]
-    public async Task DeleteCommands_RequestAndCancel_ManageConfirmationState()
+    public async Task DeleteCommands_RequestAndCancel_ManageConfirmationAndIdentity()
     {
         var store = new InMemorySaveStore();
-        var game = TestGameFactory.CreateCustomGame(store: store);
+        var game = TestGameFactory.CreateCustomGame(store: store.Store);
         await game.SaveLoad.SaveCommand.ExecuteAsync("slot-1");
+        var saveId = store.GetMetadata("slot-1")!.SaveId;
 
         game.SaveLoad.RequestDeleteCommand.Execute("slot-1");
         game.SaveLoad.PendingDeleteSlotId.ShouldBe("slot-1");
+        game.SaveLoad.PendingDeleteSaveId.ShouldBe(saveId);
         game.SaveLoad.IsDeleteConfirmationOpen.ShouldBeTrue();
         game.SaveLoad.ConfirmationMessage.ShouldBe("loc:ui.delete.confirm");
         game.SaveLoad.ConfirmDeleteCommand.CanExecute(null).ShouldBeTrue();
         game.SaveLoad.CancelDeleteCommand.Execute(null);
 
         game.SaveLoad.PendingDeleteSlotId.ShouldBeNull();
+        game.SaveLoad.PendingDeleteSaveId.ShouldBeNull();
         game.SaveLoad.IsDeleteConfirmationOpen.ShouldBeFalse();
         game.SaveLoad.ConfirmationMessage.ShouldBeNull();
         game.SaveLoad.ConfirmDeleteCommand.CanExecute(null).ShouldBeFalse();
@@ -121,10 +208,10 @@ public class SaveLoadViewModelTests
     }
 
     [Fact]
-    public async Task ConfirmDeleteCommand_WhenPending_DeletesSlotAndUpdatesStatus()
+    public async Task ConfirmDeleteCommand_WhenPending_DeletesCapturedIdentityAndUpdatesStatus()
     {
         var store = new InMemorySaveStore();
-        var game = TestGameFactory.CreateCustomGame(store: store);
+        var game = TestGameFactory.CreateCustomGame(store: store.Store);
         await game.SaveLoad.SaveCommand.ExecuteAsync("slot-1");
         game.SaveLoad.RequestDelete("slot-1");
 
@@ -139,26 +226,63 @@ public class SaveLoadViewModelTests
     }
 
     [Fact]
-    public async Task ConfirmDeleteCommand_WhenSlotMissing_SurfacesDeleteFailedError()
+    public async Task ConfirmDeleteCommand_WhenSlotReplacedWhilePromptOpen_PreservesReplacementAndReportsStale()
     {
         var store = new InMemorySaveStore();
-        var game = TestGameFactory.CreateCustomGame(store: store);
-        game.SaveLoad.RequestDelete("missing");
+        var game = TestGameFactory.CreateCustomGame(store: store.Store);
+        await game.SaveLoad.SaveAsync("slot-1");
+        var originalSaveId = store.GetMetadata("slot-1")!.SaveId;
+        game.SaveLoad.RequestDelete("slot-1");
+        var replacement = await game.Quest.SaveAsync("slot-1");
+        replacement.SaveId.ShouldNotBe(originalSaveId);
 
         await game.SaveLoad.ConfirmDeleteCommand.ExecuteAsync();
 
+        store.Saves.ShouldContainKey("slot-1");
+        store.GetMetadata("slot-1")!.SaveId.ShouldBe(replacement.SaveId);
+        game.SaveLoad.Slots.ShouldHaveSingleItem().SaveId.ShouldBe(replacement.SaveId);
+        game.SaveLoad.HasError.ShouldBeTrue();
+        game.SaveLoad.ErrorMessageKey.ShouldBe(PresentationTexts.DeleteStale);
+        game.SaveLoad.ErrorMessage.ShouldBe("loc:ui.delete.stale");
+    }
+
+    [Fact]
+    public async Task SaveCommand_WhenSlotChangedDuringConfirmation_InvalidatesPendingDelete()
+    {
+        var store = new InMemorySaveStore();
+        var game = TestGameFactory.CreateCustomGame(store: store.Store);
+        await game.SaveLoad.SaveAsync("slot-1");
+        game.SaveLoad.RequestDelete("slot-1");
+
+        await game.SaveLoad.SaveAsync("slot-1");
+
+        game.SaveLoad.PendingDeleteSlotId.ShouldBeNull();
+        game.SaveLoad.PendingDeleteSaveId.ShouldBeNull();
+        game.SaveLoad.IsDeleteConfirmationOpen.ShouldBeFalse();
+        game.SaveLoad.ConfirmDeleteCommand.CanExecute(null).ShouldBeFalse();
+        store.Saves.ShouldContainKey("slot-1");
+    }
+
+    [Fact]
+    public void RequestDelete_WhenSlotMissing_SetsDeleteFailedAndNoConfirmation()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+
+        game.SaveLoad.RequestDelete("missing");
+
+        game.SaveLoad.IsDeleteConfirmationOpen.ShouldBeFalse();
+        game.SaveLoad.ConfirmDeleteCommand.CanExecute(null).ShouldBeFalse();
         game.SaveLoad.HasError.ShouldBeTrue();
         game.SaveLoad.ErrorMessageKey.ShouldBe(PresentationTexts.DeleteFailed);
-        game.SaveLoad.ErrorMessage.ShouldBe("loc:ui.delete.failed");
     }
 
     [Fact]
     public async Task RefreshCommand_WhenExecuted_ListsSavesFromStore()
     {
         var store = new InMemorySaveStore();
-        var writer = TestGameFactory.CreateCustomGame(store: store);
+        var writer = TestGameFactory.CreateCustomGame(store: store.Store);
         await writer.SaveLoad.SaveAsync("slot-1");
-        var reader = TestGameFactory.CreateCustomGame(store: store);
+        var reader = TestGameFactory.CreateCustomGame(store: store.Store);
 
         await reader.SaveLoad.RefreshCommand.ExecuteAsync();
 
@@ -172,7 +296,7 @@ public class SaveLoadViewModelTests
     public async Task CancelCommand_WhenSaveInProgress_CancelsOperationAndSetsCancelledStatus()
     {
         var store = new DeferredSaveStore();
-        var game = TestGameFactory.CreateCustomGame(store: store);
+        var game = TestGameFactory.CreateCustomGame(store: store.Store);
 
         var saveTask = game.SaveLoad.SaveCommand.ExecuteAsync("slot-1");
         await store.SaveStarted;
@@ -187,14 +311,86 @@ public class SaveLoadViewModelTests
     }
 
     [Fact]
+    public async Task OperationOwnership_WhenSupersededSaveCompletes_DoesNotClearBusyOrStatus()
+    {
+        var saveStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var saveCompletion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var listStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var listCompletion = new TaskCompletionSource<IReadOnlyList<SaveSlotMetadata>>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        var store = Substitute.For<ISaveStore>();
+        store.SaveAsync(Arg.Any<SaveSlotMetadata>(), Arg.Any<SaveGame>(), Arg.Any<CancellationToken>())
+            .Returns(_ =>
+            {
+                saveStarted.TrySetResult();
+                return saveCompletion.Task;
+            });
+        store.ListAsync(Arg.Any<CancellationToken>())
+            .Returns(_ =>
+            {
+                listStarted.TrySetResult();
+                return listCompletion.Task;
+            });
+        var game = TestGameFactory.CreateCustomGame(store: store);
+
+        var saveTask = game.SaveLoad.SaveCommand.ExecuteAsync("slot-1");
+        await saveStarted.Task;
+        var refreshTask = game.SaveLoad.RefreshCommand.ExecuteAsync();
+        await listStarted.Task;
+        saveCompletion.TrySetResult();
+        await saveTask;
+
+        game.SaveLoad.IsBusy.ShouldBeTrue();
+        game.SaveLoad.StatusMessage.ShouldBeNull();
+        game.SaveLoad.HasError.ShouldBeFalse();
+        listCompletion.TrySetResult([]);
+        await refreshTask;
+        game.SaveLoad.IsBusy.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task OperationOwnership_WhenSupersededSaveCancels_DoesNotOverwriteNewerStatus()
+    {
+        var saveStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var saveCompletion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var listStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var listCompletion = new TaskCompletionSource<IReadOnlyList<SaveSlotMetadata>>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        var store = Substitute.For<ISaveStore>();
+        store.SaveAsync(Arg.Any<SaveSlotMetadata>(), Arg.Any<SaveGame>(), Arg.Any<CancellationToken>())
+            .Returns(call => DeferredSaveAsync(saveStarted, saveCompletion, call.Arg<CancellationToken>()));
+        store.ListAsync(Arg.Any<CancellationToken>())
+            .Returns(_ =>
+            {
+                listStarted.TrySetResult();
+                return listCompletion.Task;
+            });
+        var game = TestGameFactory.CreateCustomGame(store: store);
+
+        var saveTask = game.SaveLoad.SaveCommand.ExecuteAsync("slot-1");
+        await saveStarted.Task;
+        var refreshTask = game.SaveLoad.RefreshCommand.ExecuteAsync();
+        await listStarted.Task;
+        await saveTask;
+
+        game.SaveLoad.IsBusy.ShouldBeTrue();
+        game.SaveLoad.StatusMessage.ShouldBeNull();
+        game.SaveLoad.HasError.ShouldBeFalse();
+        listCompletion.TrySetResult([]);
+        await refreshTask;
+        game.SaveLoad.IsBusy.ShouldBeFalse();
+        game.SaveLoad.StatusMessage.ShouldBeNull();
+    }
+
+    [Fact]
     public async Task Commands_ForwardSlotIdsAndTokensToSaveStore()
     {
         var store = Substitute.For<ISaveStore>();
-        store.SaveAsync(Arg.Any<string>(), Arg.Any<SaveGame>(), Arg.Any<CancellationToken>())
+        store.SaveAsync(Arg.Any<SaveSlotMetadata>(), Arg.Any<SaveGame>(), Arg.Any<CancellationToken>())
             .Returns(Task.CompletedTask);
         store.LoadAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<SaveGame?>(null));
-        store.DeleteAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+        store.DeleteAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(true));
         var game = TestGameFactory.CreateCustomGame(store: store);
         using var source = new CancellationTokenSource();
@@ -202,10 +398,10 @@ public class SaveLoadViewModelTests
 
         await game.SaveLoad.SaveAsync("slot-7", token);
         await game.SaveLoad.LoadAsync("slot-7", token);
-        await game.SaveLoad.DeleteAsync("slot-7", token);
+        await game.SaveLoad.DeleteAsync("slot-7", "save-7", token);
 
         await store.Received(1).SaveAsync(
-            "slot-7",
+            Arg.Is<SaveSlotMetadata>(metadata => metadata.SlotId == "slot-7"),
             Arg.Any<SaveGame>(),
             Arg.Is<CancellationToken>(forwarded => forwarded.CanBeCanceled));
         await store.Received(1).LoadAsync(
@@ -213,6 +409,7 @@ public class SaveLoadViewModelTests
             Arg.Is<CancellationToken>(forwarded => forwarded.CanBeCanceled));
         await store.Received(1).DeleteAsync(
             "slot-7",
+            "save-7",
             Arg.Is<CancellationToken>(forwarded => forwarded.CanBeCanceled));
     }
 
@@ -220,7 +417,7 @@ public class SaveLoadViewModelTests
     public async Task LoadCommand_WhenSavedMidDialogue_RestoresDialogueAndPausesDialogue()
     {
         var store = new InMemorySaveStore();
-        var game = TestGameFactory.CreateCustomGame(store: store);
+        var game = TestGameFactory.CreateCustomGame(store: store.Store);
         game.StartLetterDialogue();
         game.Dialogue.Continue();
         await game.SaveLoad.SaveAsync("slot-1");
@@ -248,7 +445,7 @@ public class SaveLoadViewModelTests
         };
         var localization = TestGameFactory.CreateLocalization(translations);
         var store = new InMemorySaveStore();
-        var game = TestGameFactory.CreateCustomGame(localization, store);
+        var game = TestGameFactory.CreateCustomGame(localization, store.Store);
         game.SaveLoad.AttachHandlers();
         await game.SaveLoad.RefreshAsync();
         await game.SaveLoad.SaveAsync("slot-1");
@@ -273,10 +470,10 @@ public class SaveLoadViewModelTests
     }
 
     [Fact]
-    public async Task AttachHandlers_WhenDetached_CancelsPendingSaveOperation()
+    public async Task AttachHandlers_WhenDetached_InvalidatesPendingSaveOperation()
     {
         var store = new DeferredSaveStore();
-        var game = TestGameFactory.CreateCustomGame(store: store);
+        var game = TestGameFactory.CreateCustomGame(store: store.Store);
         game.SaveLoad.AttachHandlers();
         var saveTask = game.SaveLoad.SaveCommand.ExecuteAsync("slot-1");
         await store.SaveStarted;
@@ -285,6 +482,47 @@ public class SaveLoadViewModelTests
         await saveTask;
 
         game.SaveLoad.IsBusy.ShouldBeFalse();
-        game.SaveLoad.StatusMessageKey.ShouldBe(PresentationTexts.OperationCancelled);
+        game.SaveLoad.StatusMessage.ShouldBeNull();
+        game.SaveLoad.HasError.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task LoadCommand_WhenNewerLoadStarts_SupersedesOlderLoad()
+    {
+        var store = new DeferredLoadStore();
+        var writer = TestGameFactory.CreateCustomGame(store: store.Store);
+        writer.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        writer.Scene.ClickHotspot(PresentationTestWorld.Door);
+        await writer.SaveLoad.SaveAsync("slot-old");
+        writer.NewGameCommand.Execute(null);
+        await writer.SaveLoad.SaveAsync("slot-new");
+        var oldSnapshot = store.Saves["slot-old"];
+        var newSnapshot = store.Saves["slot-new"];
+        var reader = TestGameFactory.CreateCustomGame(store: store.Store);
+        reader.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        reader.Scene.ClickHotspot(PresentationTestWorld.Door);
+        reader.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Yard);
+
+        var oldLoadTask = reader.SaveLoad.LoadCommand.ExecuteAsync("slot-old");
+        await store.LoadStarted("slot-old");
+        var newLoadTask = reader.SaveLoad.LoadCommand.ExecuteAsync("slot-new");
+        await store.LoadStarted("slot-new");
+        store.CompleteLoad("slot-old", oldSnapshot);
+        store.CompleteLoad("slot-new", newSnapshot);
+        await Task.WhenAll(oldLoadTask, newLoadTask);
+
+        reader.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
+        reader.SaveLoad.StatusMessageKey.ShouldBe(PresentationTexts.LoadCompleted);
+        reader.SaveLoad.IsBusy.ShouldBeFalse();
+    }
+
+    private static async Task DeferredSaveAsync(
+        TaskCompletionSource started,
+        TaskCompletionSource completion,
+        CancellationToken cancellationToken)
+    {
+        started.TrySetResult();
+        using var registration = cancellationToken.Register(() => completion.TrySetCanceled(cancellationToken));
+        await completion.Task;
     }
 }
