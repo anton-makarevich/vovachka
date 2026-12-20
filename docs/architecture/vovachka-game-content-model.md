@@ -14,7 +14,8 @@ This document maps the legacy game to the new content model. For the legacy impl
 - **Identity constants**: stable scene/item/hotspot/flag/variable/audio/text ids used by content and tests.
 - **Game rules**: puzzle logic expressed as `QuestRule` instances or content JSON; no imperative form-style handlers.
 - **Custom conditions/effects**: only when a generic engine primitive is insufficient, and always named as Vovachka concepts.
-- **Game facade**: a `VovachkaQuest` type that starts a new game, loads content, exposes the session and maps high-level actions (new game, continue, save) to engine calls.
+- **Game facade**: a `VovachkaQuest` type that starts a new game, loads content, exposes the session and maps high-level actions (new game, continue, save, load) to engine calls.
+- **Save/load contracts**: `ISaveStore`, `SaveSlotInfo`, slot metadata/titles derived from the snapshot plus chapter/scene, and save/load orchestration. The engine provides only the `SaveGame` snapshot and `CreateSave()`/`Restore(SaveGame)`.
 - **Content validation/tests**: reachability, item obtainability, rule coverage, walkthrough tests.
 - **Content recovery mapping**: which legacy asset becomes which scene/item/audio/text key.
 
@@ -495,6 +496,10 @@ src/Vovachka.Game/
 │       ├── act1.json
 │       ├── act2.json
 │       └── act3.json
+├── Persistence/
+│   ├── ISaveStore.cs
+│   ├── SaveSlotInfo.cs
+│   └── SaveSlotMetadata.cs
 └── Rules/
     ├── Act1Rules.cs
     ├── Act2Rules.cs
@@ -550,6 +555,7 @@ These are gameplay/quality decisions, not accidental deviations:
 - **Rule coverage**: every hotspot has look/use fallbacks; every exit has a target and spawn; no rule references an unknown id.
 - **Walkthroughs**: a headless Act I/II/III scripted walkthrough reaches the win ending; each failure ending is reachable intentionally.
 - **Save round-trip**: save at representative points in each act, including during a chapter/global sequence; load and complete.
+- **Save slots/store**: `SaveSlotInfo` metadata/titles derived from the snapshot and chapter/scene; `ISaveStore` contract with an in-memory double.
 - **Sequence scope**: scene-bound sequences cancel on scene change; chapter/global hazards (mentor, dog) survive; the dog rules work in both village scenes.
 - **Localization**: every text key emitted by rules/dialogues exists in `Vovachka.Localization`.
 - **Architecture**: `Vovachka.Game` references only `Sanet.Quest` (and the approved localization leaf if needed), never UI, MonoGame, Gum, Avalonia or MVVM.

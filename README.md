@@ -46,7 +46,7 @@ L1  Point-and-click engine       Reusable engine primitives (no Vovachka knowled
 | 4. UI | `Vovachka.UI` | Gum layouts/screens and bindings to view models | L3 |
 | 3. Presentation | `Vovachka.Presentation` | View models, commands, UI state; `Sanet.MVVM.Core` | L2, L1 |
 | 2. Game | `Vovachka.Game` | Concrete scenes, characters, items, dialogues, puzzles, rules | L1 |
-| 1. Engine | `Sanet.Quest` | Reusable scene/hotspot/verb/inventory/dialogue/save systems | None |
+| 1. Engine | `Sanet.Quest` | Reusable scene/hotspot/verb/inventory/dialogue systems and state snapshot/restore | None |
 
 Rules that keep the boundaries honest:
 
