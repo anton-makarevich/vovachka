@@ -30,14 +30,23 @@ public class EngineSourceRulesTests
         "Unall"
     ];
 
+    private static readonly string[] IdentifierForbiddenTerms =
+    [
+        .. ForbiddenTerms.Where(term => term.All(character => char.IsLetterOrDigit(character) || character == '_'))
+    ];
+
     private static readonly Regex ForbiddenTermPattern = new(
         $@"\b(?:{string.Join("|", ForbiddenTerms.Select(Regex.Escape))})\b",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
+    private static readonly Regex IdentifierPattern = new(
+        @"[A-Za-z_][A-Za-z0-9_]*",
+        RegexOptions.CultureInvariant);
+
     [Fact]
     public void SanetQuestSources_ShouldNotContainVovachkaDomainNouns()
     {
-        var repositoryRoot = FindRepositoryRoot();
+        var repositoryRoot = ArchitectureSetup.FindRepositoryRoot();
         var engineSourceDirectory = Path.Combine(repositoryRoot, "src", "Sanet.Quest");
 
         Directory.Exists(engineSourceDirectory).ShouldBeTrue(
@@ -45,7 +54,7 @@ public class EngineSourceRulesTests
 
         var sourceFiles = Directory
             .EnumerateFiles(engineSourceDirectory, "*.cs", SearchOption.AllDirectories)
-            .Where(path => !IsInBuildOutput(path))
+            .Where(path => !IsInBuildOutput(Path.GetRelativePath(engineSourceDirectory, path)))
             .OrderBy(path => path, StringComparer.Ordinal)
             .ToList();
 
@@ -55,11 +64,11 @@ public class EngineSourceRulesTests
             var lines = File.ReadAllLines(file);
             for (var index = 0; index < lines.Length; index++)
             {
-                var match = ForbiddenTermPattern.Match(lines[index]);
-                if (match.Success)
+                var matches = FindForbiddenTerms(lines[index]);
+                if (matches.Count > 0)
                 {
                     var relativePath = Path.GetRelativePath(repositoryRoot, file);
-                    violations.Add($"{relativePath}:{index + 1}: '{match.Value}'");
+                    violations.Add($"{relativePath}:{index + 1}: '{string.Join("', '", matches)}'");
                 }
             }
         }
@@ -69,21 +78,88 @@ public class EngineSourceRulesTests
             $"Violations: {string.Join("; ", violations)}");
     }
 
-    private static string FindRepositoryRoot()
+    [Fact]
+    public void FindForbiddenTerms_WhenIdentifierContainsCompoundForbiddenTerm_ReturnsViolation()
     {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            if (File.Exists(Path.Combine(directory.FullName, "Vovachka.slnx")))
-            {
-                return directory.FullName;
-            }
+        FindForbiddenTerms("public class VovachkaSession { }").ShouldContain("Vovachka");
+        FindForbiddenTerms("public class MyVovachkaFoo { }").ShouldContain("Vovachka");
+    }
 
-            directory = directory.Parent;
+    [Fact]
+    public void FindForbiddenTerms_WhenProseContainsForbiddenWord_ReturnsViolation()
+    {
+        FindForbiddenTerms("// The dog barks.").ShouldContain("dog");
+    }
+
+    [Fact]
+    public void FindForbiddenTerms_WhenTermIsOnlyPartOfUnrelatedWord_ReturnsEmpty()
+    {
+        FindForbiddenTerms("// This is dogmatic.").ShouldBeEmpty();
+        FindForbiddenTerms("public class Session { }").ShouldBeEmpty();
+    }
+
+    internal static IReadOnlyList<string> FindForbiddenTerms(string line)
+    {
+        var matches = new List<string>();
+
+        foreach (Match match in ForbiddenTermPattern.Matches(line))
+        {
+            matches.Add(match.Value);
         }
 
-        throw new InvalidOperationException(
-            $"Could not locate the repository root (Vovachka.slnx) from '{AppContext.BaseDirectory}'.");
+        foreach (Match identifierMatch in IdentifierPattern.Matches(line))
+        {
+            foreach (var token in SplitIdentifier(identifierMatch.Value))
+            {
+                var tokenWithoutDigits = token.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
+                foreach (var term in IdentifierForbiddenTerms)
+                {
+                    if (string.Equals(token, term, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(tokenWithoutDigits, term, StringComparison.OrdinalIgnoreCase))
+                    {
+                        matches.Add(term);
+                    }
+                }
+            }
+        }
+
+        return matches
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(term => term, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    private static IEnumerable<string> SplitIdentifier(string identifier)
+    {
+        var start = 0;
+        for (var index = 1; index < identifier.Length; index++)
+        {
+            var previous = identifier[index - 1];
+            var current = identifier[index];
+            var next = index + 1 < identifier.Length ? identifier[index + 1] : '\0';
+            var isBoundary =
+                current == '_' ||
+                previous == '_' ||
+                (!char.IsUpper(previous) && char.IsUpper(current)) ||
+                (char.IsUpper(previous) && char.IsUpper(current) && char.IsLower(next));
+
+            if (!isBoundary || identifier[start] == '_' && index == start)
+            {
+                continue;
+            }
+
+            if (index > start && identifier[start] != '_')
+            {
+                yield return identifier[start..index];
+            }
+
+            start = current == '_' ? index + 1 : index;
+        }
+
+        if (start < identifier.Length && identifier[start] != '_')
+        {
+            yield return identifier[start..];
+        }
     }
 
     private static bool IsInBuildOutput(string path)

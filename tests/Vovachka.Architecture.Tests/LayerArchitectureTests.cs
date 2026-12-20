@@ -1,5 +1,5 @@
 using ArchUnitNET.Fluent;
-using ArchUnitNET.xUnit;
+using ArchUnitNET.xUnitV3;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 using ArchModel = ArchUnitNET.Domain.Architecture;
 
@@ -40,8 +40,7 @@ public class LayerArchitectureTests
     {
         var rule = Types().That()
             .Are(ArchitectureSetup.GameLayer)
-            .Should().NotDependOnAny(ArchitectureSetup.LocalizationLayer)
-            .AndShould().NotDependOnAny(ArchitectureSetup.PresentationLayer)
+            .Should().NotDependOnAny(ArchitectureSetup.PresentationLayer)
             .AndShould().NotDependOnAny(ArchitectureSetup.UiLayer)
             .AndShould().NotDependOnAny(ArchitectureSetup.RendererLayer)
             .AndShould().NotDependOnAny(ArchitectureSetup.MvvmCoreLayer)
@@ -49,7 +48,7 @@ public class LayerArchitectureTests
             .AndShould().NotDependOnAny(ArchitectureSetup.AvaloniaLayer)
             .AndShould().NotDependOnAny(ArchitectureSetup.MonoGameLayer)
             .AndShould().NotDependOnAny(ArchitectureSetup.GumLayer)
-            .Because("Vovachka.Game depends only on Sanet.Quest and must stay free of UI, rendering, and MVVM dependencies")
+            .Because("Vovachka.Game depends only on Sanet.Quest and the Localization leaf, and must stay free of UI, rendering, and MVVM dependencies")
             .WithoutRequiringPositiveResults();
 
         rule.Check(Architecture);
@@ -99,7 +98,6 @@ public class LayerArchitectureTests
             .Are(ArchitectureSetup.UiLayer)
             .Should().NotDependOnAny(ArchitectureSetup.EngineLayer)
             .AndShould().NotDependOnAny(ArchitectureSetup.GameLayer)
-            .AndShould().NotDependOnAny(ArchitectureSetup.LocalizationLayer)
             .AndShould().NotDependOnAny(ArchitectureSetup.RendererLayer)
             .AndShould().NotDependOnAny(ArchitectureSetup.AvaloniaLayer)
             .AndShould().NotDependOnAny(ArchitectureSetup.MonoGameLayer)

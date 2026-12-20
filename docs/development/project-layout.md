@@ -73,7 +73,7 @@ The projects are intentionally empty: they establish the boundaries, build graph
 | --- | --- | --- |
 | `tests/Vovachka.Architecture.Tests` | test project | `Sanet.Quest`, `Vovachka.Game`, `Vovachka.Localization`, `Vovachka.Presentation`, `Vovachka.UI`, shared `Vovachka.Monogame`, shared `Vovachka.Avalonia` |
 
-The architecture test project references only the shared libraries, never the platform heads, so running it does not require the Android, iOS, or WebAssembly workloads. It uses `TngTech.ArchUnitNET.xUnit` and `Mono.Cecil` to enforce the layer graph and anti-corruption rules, plus assembly-reference and source checks.
+The architecture test project references only the shared libraries, never the platform heads, so running it does not require the Android, iOS, or WebAssembly workloads. It uses `TngTech.ArchUnitNET.xUnitV3` and `Mono.Cecil` to enforce the layer graph and anti-corruption rules, plus assembly-reference, declared project-reference, and source checks.
 
 ## Shared build settings
 

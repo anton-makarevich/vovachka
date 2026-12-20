@@ -93,6 +93,23 @@ internal static class ArchitectureSetup
         .ResideInAssemblyMatching("^Gum")
         .As("Gum");
 
+    public static string FindRepositoryRoot()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null)
+        {
+            if (File.Exists(Path.Combine(directory.FullName, "Vovachka.slnx")))
+            {
+                return directory.FullName;
+            }
+
+            directory = directory.Parent;
+        }
+
+        throw new InvalidOperationException(
+            $"Could not locate the repository root (Vovachka.slnx) from '{AppContext.BaseDirectory}'.");
+    }
+
     private static Assembly LoadAssembly(string assemblyName)
     {
         try

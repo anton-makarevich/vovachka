@@ -42,15 +42,15 @@ public class AssemblyReferenceArchitectureTests
     }
 
     [Fact]
-    public void VovachkaGame_ShouldReferenceOnlyEngineAndBcl()
+    public void VovachkaGame_ShouldReferenceOnlyEngineLocalizationAndBcl()
     {
         var unexpected = GetUnexpectedReferences(
             ArchitectureSetup.GameAssembly,
-            allowedExact: ["Sanet.Quest"],
+            allowedExact: ["Sanet.Quest", "Vovachka.Localization"],
             allowedPrefixes: []);
 
         unexpected.ShouldBeEmpty(
-            "Vovachka.Game may reference only Sanet.Quest and the BCL. " +
+            "Vovachka.Game may reference only Sanet.Quest, Vovachka.Localization, and the BCL. " +
             $"Unexpected references: {string.Join(", ", unexpected)}");
     }
 
@@ -88,20 +88,21 @@ public class AssemblyReferenceArchitectureTests
     }
 
     [Fact]
-    public void VovachkaUi_ShouldReferenceOnlyPresentationMvvmCoreGumAndBcl()
+    public void VovachkaUi_ShouldReferenceOnlyPresentationLocalizationMvvmCoreGumAndBcl()
     {
         var unexpected = GetUnexpectedReferences(
             ArchitectureSetup.UiAssembly,
             allowedExact:
             [
                 "Vovachka.Presentation",
+                "Vovachka.Localization",
                 "Sanet.MVVM.Core"
             ],
             allowedPrefixes: ["Gum"]);
 
         unexpected.ShouldBeEmpty(
-            "Vovachka.UI may reference only Vovachka.Presentation, Sanet.MVVM.Core, Gum, and the BCL; " +
-            "MonoGame, XNA, and Avalonia are forbidden. " +
+            "Vovachka.UI may reference only Vovachka.Presentation, Vovachka.Localization, Sanet.MVVM.Core, Gum, " +
+            "and the BCL; MonoGame, XNA, Avalonia, Game, and Engine are forbidden. " +
             $"Unexpected references: {string.Join(", ", unexpected)}");
     }
 
