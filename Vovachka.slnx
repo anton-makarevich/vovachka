@@ -26,5 +26,7 @@
     <Project Path="tests/Vovachka.Presentation.Tests/Vovachka.Presentation.Tests.csproj" />
     <Project Path="tests/Vovachka.UI.Tests/Vovachka.UI.Tests.csproj" />
     <Project Path="tests/Vovachka.Architecture.Tests/Vovachka.Architecture.Tests.csproj" />
+    <Project Path="tests/Vovachka.Avalonia.Benchmarks/Vovachka.Avalonia.Benchmarks.csproj" />
+    <Project Path="tests/Vovachka.Monogame.Benchmarks/Vovachka.Monogame.Benchmarks.csproj" />
   </Folder>
 </Solution>

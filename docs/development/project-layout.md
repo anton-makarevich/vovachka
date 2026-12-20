@@ -65,7 +65,7 @@ Vovachka.<Renderer>.<Platform> ──> Vovachka.<Renderer> ──┬─> Vovachk
                                                          └─> Sanet.Quest, Vovachka.Game, Vovachka.Presentation
 ```
 
-The projects are intentionally empty: they establish the boundaries, build graph, and test harness. No game code, Gum layout, renderer packages, or bootstrap code has landed yet.
+The production projects are intentionally empty: they establish the boundaries, build graph, and test harness. No game code, Gum layout, renderer packages, or bootstrap code has landed yet; the benchmark projects below are infrastructure for the desktop UI heads.
 
 ### Architecture tests
 
@@ -75,20 +75,31 @@ The projects are intentionally empty: they establish the boundaries, build graph
 
 The architecture test project references only the shared libraries, never the platform heads, so running it does not require the Android, iOS, or WebAssembly workloads. It uses `TngTech.ArchUnitNET.xUnitV3` and `Mono.Cecil` to enforce the layer graph and anti-corruption rules, plus assembly-reference, declared project-reference, and source checks.
 
+### Desktop-head benchmarks
+
+| Project | Kind | References | Purpose |
+| --- | --- | --- | --- |
+| `tests/Vovachka.Avalonia.Benchmarks` | BenchmarkDotNet executable | `Vovachka.Avalonia.Desktop` | Headless Skia render smoke suite for the Avalonia desktop head |
+| `tests/Vovachka.Monogame.Benchmarks` | BenchmarkDotNet executable | `Vovachka.Monogame.Desktop` | Offscreen render smoke suite for the MonoGame desktop head |
+
+Both benchmarks are local, Release-only developer tooling. They reference only the desktop heads (never the Android, iOS, or Browser heads), so they build without the Android, iOS, or WebAssembly workloads. They are not xUnit test projects and do not inherit the test stack from `tests/Directory.Build.props`: projects whose name ends in `.Benchmarks` get `IsTestProject=false` and skip the xUnit/Shouldly/NSubstitute/coverlet package and using references. `dotnet test Vovachka.slnx` therefore ignores them.
+
+Each project has a suite dispatcher in `Program.cs`: no BenchmarkDotNet arguments runs the default suite with `BenchmarkRunner`, while remaining arguments go through `BenchmarkSwitcher` so normal BenchmarkDotNet options pass through. The default and `--render` suite run the head's smoke benchmark (`AvaloniaHeadlessRenderBenchmarks` renders a deterministic control tree into an offscreen bitmap on the headless Skia surface; `MonogameDesktopRenderBenchmarks` runs an offscreen `Game` update/draw/present tick). Additional suite flags can be added as real UI suites and bootstrap code land; when the shared renderers get their real `App`/DI graph, point the Avalonia benchmark helper at it and replace the minimal MonoGame test game with the shared renderer bootstrap. Benchmarks must stay deterministic with no network, external file assets, sleeps, or clock dependence.
+
 ## Shared build settings
 
 - `global.json` pins the .NET 11 SDK (`11.0.100`, `rollForward: latestFeature`).
-- `Directory.Build.props` sets the version, nullable reference types, implicit usings, `LangVersion`, and deterministic builds for every project. It also enables the deterministic analyzer suite (`AnalysisMode=Recommended`, `EnforceCodeStyleInBuild`, `SonarAnalyzer.CSharp`) for the reusable libraries only: `Sanet.Quest`, `Vovachka.Game`, `Vovachka.Localization`, `Vovachka.Presentation`, and `Vovachka.UI`.
+- `Directory.Build.props` sets the version, nullable reference types, implicit usings, `LangVersion`, and deterministic builds for every project. It is also the single source of truth for `AvaloniaVersion` (`12.2.2`, used by Avalonia packages and the headless benchmarks) and `MonoGameVersion` (`3.8.6`, used by the MonoGame benchmark harness). It enables the deterministic analyzer suite (`AnalysisMode=Recommended`, `EnforceCodeStyleInBuild`, `SonarAnalyzer.CSharp`) for the reusable libraries only: `Sanet.Quest`, `Vovachka.Game`, `Vovachka.Localization`, `Vovachka.Presentation`, and `Vovachka.UI`.
 - `.editorconfig` is the single source of rule severities. Analyzer rules are off by default and opt in the deterministic style, code-metric, and Sonar rules; the strict CA opt-ins apply to `src/**/*.cs`. `CodeMetricsConfig.txt` holds the CA1502/CA1506 thresholds, and `.globalconfig` enables CA1509 because it cannot be configured from `.editorconfig`.
 - `tools/analyzer-gate/AnalyzerGate.cs` is a .NET file-based app that runs the diff-scoped gate. It runs `dotnet format analyzers` for the reusable libraries and `dotnet format style` for them and the shared renderer projects, and fails on any finding outside the allowlist in `tools/analyzer-gate/exclusions.txt`. It also rejects suppressions introduced by the diff.
 - Each `src/` project sets its own `TargetFramework` and, where needed, `OutputType` and `IsPackable`.
-- `tests/Directory.Build.props` imports the root settings and adds the test stack so individual test projects only declare their project references.
+- `tests/Directory.Build.props` imports the root settings and adds the test stack for test projects only, so individual test projects only declare their project references. Projects matching `*.Benchmarks` are conditioned out of `IsTestProject` and the test package/usings items.
 
 The solution therefore contains `net11.0-android`, `net11.0-ios`, and `net11.0-browser` projects. A solution-wide build or restore needs the `android`, `ios`, and `wasm-tools` workloads (`dotnet workload install android ios wasm-tools`). Individual heads can be built without the other workloads.
 
 ## Test stack
 
-Tests use **xUnit.net v3** (`xunit.v3.mtp-off`, run through VSTest), **Shouldly** for assertions, and **NSubstitute** for test doubles. The packages, `OutputType=Exe`, `net11.0`, and the global `Xunit`/`NSubstitute`/`Shouldly` usings are declared once in `tests/Directory.Build.props`. The conventions are enforced in [`tests/AGENTS.md`](../../tests/AGENTS.md). Architecture tests additionally use **ArchUnitNET** and **Mono.Cecil**.
+Tests use **xUnit.net v3** (`xunit.v3.mtp-off`, run through VSTest), **Shouldly** for assertions, and **NSubstitute** for test doubles. The packages, `OutputType=Exe`, `net11.0`, and the global `Xunit`/`NSubstitute`/`Shouldly` usings are declared once in `tests/Directory.Build.props` for non-benchmark projects. The conventions are enforced in [`tests/AGENTS.md`](../../tests/AGENTS.md). Architecture tests additionally use **ArchUnitNET** and **Mono.Cecil**; benchmark projects use **BenchmarkDotNet** and are ordinary local executables, not test projects.
 
 xUnit v3 test projects are stand-alone executables, so a test project can also be run directly with `dotnet run --project tests/<Project>.Tests`.
 
@@ -102,7 +113,11 @@ mise run format           # dotnet format Vovachka.slnx
 mise run analyzer-gate    # diff-scoped analyzer + style gate (vs origin/main)
 mise run run              # empty MonoGame desktop executable (exits immediately)
 mise run run-avalonia     # empty Avalonia desktop executable (exits immediately)
+mise run benchmarks-avalonia  # Avalonia desktop-head benchmarks (Release, local only)
+mise run benchmarks-monogame  # MonoGame desktop-head benchmarks (Release, local only)
 ```
+
+Benchmark tasks run in Release and forward arguments after `--`. Use `mise run benchmarks-avalonia -- --list`, `mise run benchmarks-monogame -- --list`, or pass `-- --render` / BenchmarkDotNet options such as `-- --job Dry`. Benchmark results are written to the ignored `BenchmarkDotNet.Artifacts/` directory. There is no benchmark CI workflow.
 
 A single project can be built or tested directly:
 
@@ -143,7 +158,7 @@ Platform heads are never built together: each one has its own workflow, runner, 
 
 1. Add a shared layer library under `src/<Name>/` with a `net11.0` target, a `Description`, and only the references allowed by the root `AGENTS.md`.
 2. For a renderer, add `src/<Renderer>/<Renderer>/` (shared library) and one `src/<Renderer>/<Renderer>.<Platform>/` executable per platform. Platform heads reference only the shared renderer project.
-3. Add a test project under `tests/<Name>.Tests/` when the project has testable logic; hosts and platform heads do not get test projects.
+3. Add a test project under `tests/<Name>.Tests/` when the project has testable logic; hosts and platform heads do not get test projects. Benchmark projects are the separate `tests/<Head>.Benchmarks/` exception: they are not xUnit projects, reference only the desktop head they benchmark, and are conditioned out of the test stack in `tests/Directory.Build.props`.
 4. Add every project to `Vovachka.slnx` under the matching solution folder (the `dotnet sln` command currently mishandles solution folders in `.slnx`, so edit the file directly).
 5. Add the project to the matching workflow path filters, or create a workflow following `sanet-quest.yml` (libraries) or `vovachka-monogame-desktop.yml` (platform heads).
 6. If the project is a reusable library, add it to the analyzer gate: the `EnableDeterministicAnalyzers` regex in `Directory.Build.props` and `AnalyzedProjectPrefixes` in `tools/analyzer-gate/AnalyzerGate.cs`.
@@ -151,7 +166,7 @@ Platform heads are never built together: each one has its own workflow, runner, 
 
 ## Not yet in the build
 
-- Gum, MonoGame, and Avalonia package references and renderer/bootstrap code.
+- Gum, MonoGame, and Avalonia package references and renderer/bootstrap code in the production projects (the benchmark projects only carry their headless benchmark harness packages and desktop-head references).
 - Game content, `.resx` resources, and recovered legacy assets.
 - A MonoGame web head; MonoGame 3.8.6 has no supported web target.
 - NuGet packing and publishing.
