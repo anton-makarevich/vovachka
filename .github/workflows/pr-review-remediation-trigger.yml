@@ -1,0 +1,45 @@
+name: PR Review Remediation Trigger
+
+# Remediation is strictly opt-in: a maintainer comments `/remediate-review` on a
+# pull request. The reusable trigger workflow is pinned in Sanet.Forge and runs
+# from the default branch, so the PAT secrets stay out of PR-controlled
+# workflows.
+
+on:
+  issue_comment:
+    types:
+      - created
+
+permissions: {}
+
+jobs:
+  remediate:
+    # Cheap caller-side gate: unrelated issue comments must not invoke the
+    # reusable Sanet.Forge workflow or expose secrets. The shared workflow still
+    # enforces the authoritative first-word `/remediate-review` check and all
+    # other command/PR validations.
+    if: |
+      github.event_name == 'issue_comment' &&
+      github.event.issue.pull_request != null &&
+      contains(github.event.comment.body, '/remediate-review') &&
+      github.event.comment.user.type != 'Bot' &&
+      contains(fromJson('["OWNER","MEMBER"]'), github.event.comment.author_association)
+    uses: anton-makarevich/Sanet.Forge/.github/workflows/pr-review-remediation-trigger.yml@158ae0c865619cf00859366ec0a5f6462625d135
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    secrets:
+      OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+      OPENCODE_BOT_TOKEN: ${{ secrets.OPENCODE_BOT_TOKEN }}
+      RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+    with:
+      solution_file: Vovachka.slnx
+      android_project: src/Vovachka.Avalonia/Vovachka.Avalonia.Android/Vovachka.Avalonia.Android.csproj
+      browser_project: src/Vovachka.Avalonia/Vovachka.Avalonia.Browser/Vovachka.Avalonia.Browser.csproj
+      ios_project: src/Vovachka.Avalonia/Vovachka.Avalonia.iOS/Vovachka.Avalonia.iOS.csproj
+      skills_hint: >-
+        Load the relevant repository skills with the `skill` tool BEFORE changing
+        an area, for example `sanet-mvvm` for ViewModels, commands, DI and
+        navigation, `generate-unit-tests` for tests, or `coverage-check` for test
+        coverage. They are installed from the trusted default branch.
