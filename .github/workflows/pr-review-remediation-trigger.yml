@@ -24,7 +24,7 @@ jobs:
       contains(github.event.comment.body, '/remediate-review') &&
       github.event.comment.user.type != 'Bot' &&
       contains(fromJson('["OWNER","MEMBER"]'), github.event.comment.author_association)
-    uses: anton-makarevich/Sanet.Forge/.github/workflows/pr-review-remediation-trigger.yml@158ae0c865619cf00859366ec0a5f6462625d135
+    uses: anton-makarevich/Sanet.Forge/.github/workflows/pr-review-remediation-trigger.yml@b7cace8d383f79fda9ffecb5c55a6fbda66b30b0
     permissions:
       actions: read
       contents: write

@@ -25,5 +25,6 @@
     <Project Path="tests/Vovachka.Localization.Tests/Vovachka.Localization.Tests.csproj" />
     <Project Path="tests/Vovachka.Presentation.Tests/Vovachka.Presentation.Tests.csproj" />
     <Project Path="tests/Vovachka.UI.Tests/Vovachka.UI.Tests.csproj" />
+    <Project Path="tests/Vovachka.Architecture.Tests/Vovachka.Architecture.Tests.csproj" />
   </Folder>
 </Solution>

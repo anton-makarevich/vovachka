@@ -10,7 +10,7 @@ Read `README.md` first. Its architecture section is normative.
 
 ## Current state
 
-- `src/` contains the scaffolded, empty layers plus the `Vovachka.Monogame` and `Vovachka.Avalonia` renderer folders with one executable per platform; `tests/` contains one test project per testable project. See [project layout](docs/development/project-layout.md).
+- `src/` contains the scaffolded, empty layers plus the `Vovachka.Monogame` and `Vovachka.Avalonia` renderer folders with one executable per platform; `tests/` contains one test project per testable project plus `Vovachka.Architecture.Tests`. See [project layout](docs/development/project-layout.md).
 - `references/` contains the old VB6 game and the 2015 XNA/MonoGame prototype. Treat it as read-only.
 - `mise run build` and `mise run test` cover the whole solution.
 
@@ -23,7 +23,7 @@ Read `README.md` first. Its architecture section is normative.
 5. `Vovachka.UI` (Gum) contains layout and bindings only. No game rules, no direct engine mutation.
 6. Hosts are composition roots and platform adapters only. No business logic.
 7. Never modify, build, or add projects from `references/` to the solution. Extract content into new locations instead.
-8. Do not add a project without updating `Vovachka.slnx`, the architecture description in `README.md` if the layout changes, and the architecture tests once they exist.
+8. Do not add a project without updating `Vovachka.slnx`, the architecture description in `README.md` if the layout changes, and the architecture tests when the layer layout changes.
 9. Keep changes focused. Do not reformat or refactor unrelated files.
 10. Do not commit build outputs, local IDE state, or secrets. Do not commit unless the user asks.
 
