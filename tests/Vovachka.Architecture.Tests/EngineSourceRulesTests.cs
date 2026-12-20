@@ -43,6 +43,10 @@ public class EngineSourceRulesTests
         @"[A-Za-z_][A-Za-z0-9_]*",
         RegexOptions.CultureInvariant);
 
+    private static readonly Regex UnicodeEscapePattern = new(
+        @"\\u([0-9A-Fa-f]{4})|\\U([0-9A-Fa-f]{8})",
+        RegexOptions.CultureInvariant);
+
     [Fact]
     public void SanetQuestSources_ShouldNotContainVovachkaDomainNouns()
     {
@@ -98,16 +102,24 @@ public class EngineSourceRulesTests
         FindForbiddenTerms("public class Session { }").ShouldBeEmpty();
     }
 
+    [Fact]
+    public void FindForbiddenTerms_WhenTermUsesUnicodeEscape_ReturnsViolation()
+    {
+        FindForbiddenTerms(@"public class \u0056ovachkaSession { }").ShouldContain("Vovachka");
+        FindForbiddenTerms(@"public class \U00000056ovachkaSession { }").ShouldContain("Vovachka");
+    }
+
     internal static IReadOnlyList<string> FindForbiddenTerms(string line)
     {
+        var decodedLine = DecodeUnicodeEscapes(line);
         var matches = new List<string>();
 
-        foreach (Match match in ForbiddenTermPattern.Matches(line))
+        foreach (Match match in ForbiddenTermPattern.Matches(decodedLine))
         {
             matches.Add(match.Value);
         }
 
-        foreach (Match identifierMatch in IdentifierPattern.Matches(line))
+        foreach (Match identifierMatch in IdentifierPattern.Matches(decodedLine))
         {
             foreach (var token in SplitIdentifier(identifierMatch.Value))
             {
@@ -128,6 +140,19 @@ public class EngineSourceRulesTests
             .OrderBy(term => term, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
+
+    private static string DecodeUnicodeEscapes(string line) =>
+        UnicodeEscapePattern.Replace(line, match =>
+        {
+            var hex = match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value;
+            var codePoint = Convert.ToUInt32(hex, 16);
+            if (codePoint > 0x10FFFF || (codePoint >= 0xD800 && codePoint <= 0xDFFF))
+            {
+                return match.Value;
+            }
+
+            return char.ConvertFromUtf32((int)codePoint);
+        });
 
     private static IEnumerable<string> SplitIdentifier(string identifier)
     {
