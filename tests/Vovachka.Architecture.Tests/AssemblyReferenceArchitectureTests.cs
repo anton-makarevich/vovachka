@@ -99,7 +99,8 @@ public class AssemblyReferenceArchitectureTests
             [
                 "Vovachka.Presentation",
                 "Vovachka.Localization",
-                "Sanet.MVVM.Core"
+                "Sanet.MVVM.Core",
+                "AsyncAwaitBestPractices.MVVM"
             ],
             allowedPrefixes: ["Gum"]);
 
