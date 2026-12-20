@@ -45,6 +45,7 @@ The old `intro.score` is always zero and unused; the rebuild may keep a score fi
 | `Form1.dver` | `flag.hall.wardrobe.open` |
 | `Form2.mal` | `flag.bedroom.book.drawn` |
 | `Form2.Image2.Visible` | `flag.bedroom.lamp.on` |
+| `Form3.Picture1.Visible` | `flag.living.cabinet.open` |
 | `Form10.Kuded` | `flag.bus.correct-destination` or two flags `bus.destination.varoni` / `bus.destination.wrong` |
 | `Form12.zdoh` | `flag.dog.dead` |
 | `Sumk.grosh` | `variable.money` |
