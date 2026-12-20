@@ -27,6 +27,15 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
     private string? _statusMessage;
     private string? _errorMessage;
     private Exception? _lastException;
+    private bool _isOpen;
+    private string _title;
+    private string _saveLabel;
+    private string _loadLabel;
+    private string _deleteLabel;
+    private string _refreshLabel;
+    private string _confirmDeleteLabel;
+    private string _cancelDeleteLabel;
+    private string _closeLabel;
 
     /// <summary>Creates the save/load view model for the supplied host.</summary>
     public SaveLoadViewModel(IGameSessionHost host, ILocalizationService localization)
@@ -35,6 +44,16 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
         ArgumentNullException.ThrowIfNull(localization);
         _host = host;
         _localization = localization;
+        _title = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadTitle);
+        _saveLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadSave);
+        _loadLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadLoad);
+        _deleteLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadDelete);
+        _refreshLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadRefresh);
+        _confirmDeleteLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadConfirmDelete);
+        _cancelDeleteLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadCancelDelete);
+        _closeLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadClose);
+        OpenCommand = new RelayCommand(Open);
+        CloseCommand = new RelayCommand(Close);
         SaveCommand = new AsyncCommand<string>(
             slotId => SaveSlotAsync(slotId),
             _ => true,
@@ -61,6 +80,13 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
         CancelCommand = new RelayCommand(CancelPendingOperation);
     }
 
+    /// <summary>Whether the save/load overlay is open.</summary>
+    public bool IsOpen
+    {
+        get => _isOpen;
+        private set => SetProperty(ref _isOpen, value);
+    }
+
     /// <summary>Save slots listed by the game facade.</summary>
     public IReadOnlyList<SaveSlotViewModel> Slots
     {
@@ -81,6 +107,62 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
 
     /// <summary>Localized placeholder shown when there are no save slots.</summary>
     public string EmptyMessage => LocalizationHelper.Resolve(_localization, PresentationTexts.SavesEmpty);
+
+    /// <summary>Localized save/load panel title.</summary>
+    public string Title
+    {
+        get => _title;
+        private set => SetProperty(ref _title, value);
+    }
+
+    /// <summary>Localized save action label.</summary>
+    public string SaveLabel
+    {
+        get => _saveLabel;
+        private set => SetProperty(ref _saveLabel, value);
+    }
+
+    /// <summary>Localized load action label.</summary>
+    public string LoadLabel
+    {
+        get => _loadLabel;
+        private set => SetProperty(ref _loadLabel, value);
+    }
+
+    /// <summary>Localized delete action label.</summary>
+    public string DeleteLabel
+    {
+        get => _deleteLabel;
+        private set => SetProperty(ref _deleteLabel, value);
+    }
+
+    /// <summary>Localized refresh action label.</summary>
+    public string RefreshLabel
+    {
+        get => _refreshLabel;
+        private set => SetProperty(ref _refreshLabel, value);
+    }
+
+    /// <summary>Localized delete confirmation label.</summary>
+    public string ConfirmDeleteLabel
+    {
+        get => _confirmDeleteLabel;
+        private set => SetProperty(ref _confirmDeleteLabel, value);
+    }
+
+    /// <summary>Localized delete cancellation label.</summary>
+    public string CancelDeleteLabel
+    {
+        get => _cancelDeleteLabel;
+        private set => SetProperty(ref _cancelDeleteLabel, value);
+    }
+
+    /// <summary>Localized save/load close label.</summary>
+    public string CloseLabel
+    {
+        get => _closeLabel;
+        private set => SetProperty(ref _closeLabel, value);
+    }
 
     /// <summary>Slot identifier awaiting delete confirmation.</summary>
     public string? PendingDeleteSlotId => _pendingDeleteSlotId;
@@ -137,6 +219,12 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
         get => _lastException;
         private set => SetProperty(ref _lastException, value);
     }
+
+    /// <summary>Opens the save/load overlay.</summary>
+    public ICommand OpenCommand { get; }
+
+    /// <summary>Closes the save/load overlay.</summary>
+    public ICommand CloseCommand { get; }
 
     /// <summary>Async command saving the active session to a slot identifier.</summary>
     public IAsyncCommand<string> SaveCommand { get; }
@@ -195,6 +283,16 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
         InvalidatePendingOperation();
         lifetime?.Dispose();
         base.DetachHandlers();
+    }
+
+    /// <summary>Opens the save/load overlay.</summary>
+    public void Open() => IsOpen = true;
+
+    /// <summary>Closes the save/load overlay and dismisses any pending delete confirmation.</summary>
+    public void Close()
+    {
+        PendingDeleteSlotId = null;
+        IsOpen = false;
     }
 
     /// <summary>Lists save slots from the game facade.</summary>
@@ -795,6 +893,14 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
             ErrorMessage = LocalizationHelper.Resolve(_localization, _errorKey.Value);
         }
 
+        Title = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadTitle);
+        SaveLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadSave);
+        LoadLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadLoad);
+        DeleteLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadDelete);
+        RefreshLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadRefresh);
+        ConfirmDeleteLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadConfirmDelete);
+        CancelDeleteLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadCancelDelete);
+        CloseLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadClose);
         NotifyPropertyChanged(nameof(Slots));
         NotifyPropertyChanged(nameof(ConfirmationMessage));
         NotifyPropertyChanged(nameof(EmptyMessage));

@@ -16,6 +16,8 @@ public sealed class SceneViewModel : BaseViewModel
     private SceneId _currentSceneId;
     private string _sceneName = string.Empty;
     private string? _backgroundKey;
+    private double _sceneWidth;
+    private double _sceneHeight;
     private ScenePoint _heroPosition;
     private Facing _heroFacing;
     private bool _heroVisible;
@@ -43,8 +45,15 @@ public sealed class SceneViewModel : BaseViewModel
     public SceneId CurrentSceneId
     {
         get => _currentSceneId;
-        private set => SetProperty(ref _currentSceneId, value);
+        private set
+        {
+            SetProperty(ref _currentSceneId, value);
+            NotifyPropertyChanged(nameof(CurrentSceneKey));
+        }
     }
+
+    /// <summary>String form of the current scene identifier for UI bindings.</summary>
+    public string CurrentSceneKey => _currentSceneId.Value;
 
     /// <summary>Localized current scene name.</summary>
     public string SceneName
@@ -60,6 +69,20 @@ public sealed class SceneViewModel : BaseViewModel
         private set => SetProperty(ref _backgroundKey, value);
     }
 
+    /// <summary>Scene width in scene-space content units.</summary>
+    public double SceneWidth
+    {
+        get => _sceneWidth;
+        private set => SetProperty(ref _sceneWidth, value);
+    }
+
+    /// <summary>Scene height in scene-space content units.</summary>
+    public double SceneHeight
+    {
+        get => _sceneHeight;
+        private set => SetProperty(ref _sceneHeight, value);
+    }
+
     /// <summary>Hotspots of the current scene with evaluated visibility and enabled state.</summary>
     public IReadOnlyList<HotspotViewModel> Hotspots
     {
@@ -71,15 +94,39 @@ public sealed class SceneViewModel : BaseViewModel
     public ScenePoint HeroPosition
     {
         get => _heroPosition;
-        private set => SetProperty(ref _heroPosition, value);
+        private set
+        {
+            SetProperty(ref _heroPosition, value);
+            NotifyPropertyChanged(nameof(HeroX));
+            NotifyPropertyChanged(nameof(HeroY));
+        }
     }
+
+    /// <summary>Hero scene-space X coordinate for UI bindings.</summary>
+    public double HeroX => _heroPosition.X;
+
+    /// <summary>Hero scene-space Y coordinate for UI bindings.</summary>
+    public double HeroY => _heroPosition.Y;
 
     /// <summary>Direction the hero currently faces.</summary>
     public Facing HeroFacing
     {
         get => _heroFacing;
-        private set => SetProperty(ref _heroFacing, value);
+        private set
+        {
+            SetProperty(ref _heroFacing, value);
+            NotifyPropertyChanged(nameof(HeroFacingKey));
+        }
     }
+
+    /// <summary>String form of the hero facing direction for UI bindings.</summary>
+    public string HeroFacingKey => _heroFacing switch
+    {
+        Facing.Left => "left",
+        Facing.Right => "right",
+        Facing.Up => "up",
+        _ => "down"
+    };
 
     /// <summary>Whether the hero is visible.</summary>
     public bool HeroVisible
@@ -221,6 +268,8 @@ public sealed class SceneViewModel : BaseViewModel
             CurrentSceneId = session.State.CurrentScene;
             SceneName = string.Empty;
             BackgroundKey = null;
+            SceneWidth = 0;
+            SceneHeight = 0;
             Hotspots = [];
             RefreshHeroFromSession();
             return;
@@ -229,6 +278,8 @@ public sealed class SceneViewModel : BaseViewModel
         CurrentSceneId = scene.Id;
         SceneName = LocalizationHelper.Resolve(_localization, scene.Name);
         BackgroundKey = scene.BackgroundKey;
+        SceneWidth = scene.Extent.Width;
+        SceneHeight = scene.Extent.Height;
         Hotspots = SceneHotspotBuilder.Build(session, scene, _localization);
         RefreshHeroFromSession();
     }

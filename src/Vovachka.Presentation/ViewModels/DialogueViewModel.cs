@@ -19,6 +19,7 @@ public sealed class DialogueViewModel : BaseViewModel
     private DialogueId? _dialogueId;
     private string? _text;
     private string? _speaker;
+    private string _continueLabel;
 
     /// <summary>Creates a dialogue view model for the supplied host.</summary>
     public DialogueViewModel(IGameSessionHost host, ILocalizationService localization)
@@ -27,6 +28,7 @@ public sealed class DialogueViewModel : BaseViewModel
         ArgumentNullException.ThrowIfNull(localization);
         _host = host;
         _localization = localization;
+        _continueLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.DialogueContinue);
         _continueCommand = new RelayCommand(() => Continue(), () => IsActive && _isAwaitingContinuation && !HasChoices);
         _chooseOptionCommand = new RelayCommand<string>(
             optionId => ChooseOption(optionId),
@@ -56,8 +58,15 @@ public sealed class DialogueViewModel : BaseViewModel
     public DialogueId? DialogueId
     {
         get => _dialogueId;
-        private set => SetProperty(ref _dialogueId, value);
+        private set
+        {
+            SetProperty(ref _dialogueId, value);
+            NotifyPropertyChanged(nameof(DialogueKey));
+        }
     }
+
+    /// <summary>String form of the active dialogue identifier for UI bindings.</summary>
+    public string? DialogueKey => _dialogueId?.Value;
 
     /// <summary>Localization key for the current dialogue line.</summary>
     public TextKey? TextKey { get; private set; }
@@ -91,6 +100,13 @@ public sealed class DialogueViewModel : BaseViewModel
 
     /// <summary>Whether a dialogue line is currently displayed.</summary>
     public bool HasText => !string.IsNullOrEmpty(Text);
+
+    /// <summary>Localized continue button label.</summary>
+    public string ContinueLabel
+    {
+        get => _continueLabel;
+        private set => SetProperty(ref _continueLabel, value);
+    }
 
     /// <summary>Continues past the current dialogue line.</summary>
     public ICommand ContinueCommand { get; }
@@ -309,6 +325,8 @@ public sealed class DialogueViewModel : BaseViewModel
         {
             option.RefreshLocalization(_localization);
         }
+
+        ContinueLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.DialogueContinue);
     }
 
     private void OnLanguageChanged(object? sender, EventArgs e) => RefreshLocalization();

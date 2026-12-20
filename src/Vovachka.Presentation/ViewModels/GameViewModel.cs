@@ -20,6 +20,15 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     private EndingId? _endingId;
     private TextKey? _statusMessageKey;
     private string? _statusMessage;
+    private string _mainMenuTitle;
+    private string _newGameLabel;
+    private string _continueLabel;
+    private string _menuTitle;
+    private string _resumeLabel;
+    private string _saveLoadLabel;
+    private string _inventoryTitleLabel;
+    private string _inventoryCloseLabel;
+    private string _inventoryClearToolLabel;
 
     /// <summary>Creates the root game view model and its child view models.</summary>
     public GameViewModel(VovachkaQuest quest, ILocalizationService localization)
@@ -33,6 +42,15 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         var host = components.Host;
         Quest = host.Quest;
         _localization = host.Localization;
+        _mainMenuTitle = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuTitle);
+        _newGameLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuNewGame);
+        _continueLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuContinue);
+        _menuTitle = LocalizationHelper.Resolve(_localization, PresentationTexts.MenuTitle);
+        _resumeLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MenuResume);
+        _saveLoadLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MenuSaveLoad);
+        _inventoryTitleLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryTitle);
+        _inventoryCloseLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryClose);
+        _inventoryClearToolLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryClearTool);
         Toolbar = components.Toolbar;
         Scene = components.Scene;
         Inventory = components.Inventory;
@@ -138,6 +156,69 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
 
     /// <summary>Whether a root status message is present.</summary>
     public bool HasStatus => StatusMessage is not null;
+
+    /// <summary>Localized main menu title.</summary>
+    public string MainMenuTitle
+    {
+        get => _mainMenuTitle;
+        private set => SetProperty(ref _mainMenuTitle, value);
+    }
+
+    /// <summary>Localized main menu new game label.</summary>
+    public string NewGameLabel
+    {
+        get => _newGameLabel;
+        private set => SetProperty(ref _newGameLabel, value);
+    }
+
+    /// <summary>Localized main menu continue label.</summary>
+    public string ContinueLabel
+    {
+        get => _continueLabel;
+        private set => SetProperty(ref _continueLabel, value);
+    }
+
+    /// <summary>Localized pause menu title.</summary>
+    public string MenuTitle
+    {
+        get => _menuTitle;
+        private set => SetProperty(ref _menuTitle, value);
+    }
+
+    /// <summary>Localized resume label.</summary>
+    public string ResumeLabel
+    {
+        get => _resumeLabel;
+        private set => SetProperty(ref _resumeLabel, value);
+    }
+
+    /// <summary>Localized save/load menu label.</summary>
+    public string SaveLoadLabel
+    {
+        get => _saveLoadLabel;
+        private set => SetProperty(ref _saveLoadLabel, value);
+    }
+
+    /// <summary>Localized inventory overlay title.</summary>
+    public string InventoryTitleLabel
+    {
+        get => _inventoryTitleLabel;
+        private set => SetProperty(ref _inventoryTitleLabel, value);
+    }
+
+    /// <summary>Localized inventory close label.</summary>
+    public string InventoryCloseLabel
+    {
+        get => _inventoryCloseLabel;
+        private set => SetProperty(ref _inventoryCloseLabel, value);
+    }
+
+    /// <summary>Localized inventory clear-tool label.</summary>
+    public string InventoryClearToolLabel
+    {
+        get => _inventoryClearToolLabel;
+        private set => SetProperty(ref _inventoryClearToolLabel, value);
+    }
 
     /// <inheritdoc />
     public bool CanInteractWithInventory
@@ -414,5 +495,15 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         {
             StatusMessage = LocalizationHelper.Resolve(_localization, _statusMessageKey.Value);
         }
+
+        MainMenuTitle = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuTitle);
+        NewGameLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuNewGame);
+        ContinueLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuContinue);
+        MenuTitle = LocalizationHelper.Resolve(_localization, PresentationTexts.MenuTitle);
+        ResumeLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MenuResume);
+        SaveLoadLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MenuSaveLoad);
+        InventoryTitleLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryTitle);
+        InventoryCloseLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryClose);
+        InventoryClearToolLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryClearTool);
     }
 }
