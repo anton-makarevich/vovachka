@@ -1,0 +1,339 @@
+namespace Sanet.Quest;
+
+/// <summary>Validates snapshot collections and referenced identifiers.</summary>
+internal static class SaveSnapshotValueValidator
+{
+    internal static SaveGameValidationError? ValidateFlags(IReadOnlyList<FlagId>? flags, string owner)
+    {
+        if (flags is null)
+        {
+            return Invalid($"{owner} flags collection is missing.");
+        }
+
+        foreach (var flag in flags)
+        {
+            if (string.IsNullOrWhiteSpace(flag.Value))
+            {
+                return Invalid($"{owner} contains an empty flag id.");
+            }
+        }
+
+        return null;
+    }
+
+    internal static SaveGameValidationError? ValidateVariables(
+        IReadOnlyDictionary<VariableId, int>? variables,
+        string owner)
+    {
+        if (variables is null)
+        {
+            return Invalid($"{owner} variables collection is missing.");
+        }
+
+        foreach (var variable in variables)
+        {
+            if (string.IsNullOrWhiteSpace(variable.Key.Value))
+            {
+                return Invalid($"{owner} contains an empty variable id.");
+            }
+        }
+
+        return null;
+    }
+
+    internal static SaveGameValidationError? ValidateInventory(
+        IReadOnlyList<SaveInventoryItem>? inventory,
+        QuestDefinition definition,
+        string owner)
+    {
+        if (inventory is null)
+        {
+            return Invalid($"{owner} inventory collection is missing.");
+        }
+
+        foreach (var item in inventory)
+        {
+            if (item is null)
+            {
+                return Invalid($"{owner} inventory contains a null item.");
+            }
+
+            if (definition.FindItem(item.Id) is null)
+            {
+                return Invalid($"{owner} inventory references unknown item '{item.Id}'.");
+            }
+
+            if (item.Count < 0)
+            {
+                return Invalid($"{owner} inventory contains a negative count for item '{item.Id}'.");
+            }
+        }
+
+        return null;
+    }
+
+    internal static SaveGameValidationError? ValidateJournal(IReadOnlyList<TextKey>? journal, string owner)
+    {
+        if (journal is null)
+        {
+            return Invalid($"{owner} journal collection is missing.");
+        }
+
+        foreach (var entry in journal)
+        {
+            if (string.IsNullOrWhiteSpace(entry.Value))
+            {
+                return Invalid($"{owner} journal contains an empty text key.");
+            }
+        }
+
+        return null;
+    }
+
+    internal static SaveGameValidationError? ValidateSceneList(
+        IReadOnlyList<SceneId>? scenes,
+        QuestDefinition definition,
+        string owner)
+    {
+        if (scenes is null)
+        {
+            return Invalid($"{owner} visited scenes collection is missing.");
+        }
+
+        foreach (var scene in scenes)
+        {
+            if (definition.FindScene(scene) is null)
+            {
+                return Invalid($"{owner} references unknown visited scene '{scene}'.");
+            }
+        }
+
+        return null;
+    }
+
+    internal static SaveGameValidationError? ValidateHotspotList(
+        IReadOnlyList<HotspotId>? hotspots,
+        QuestDefinition definition,
+        string owner)
+    {
+        if (hotspots is null)
+        {
+            return Invalid($"{owner} visited hotspots collection is missing.");
+        }
+
+        foreach (var hotspot in hotspots)
+        {
+            if (definition.FindHotspot(hotspot) is null)
+            {
+                return Invalid($"{owner} references unknown visited hotspot '{hotspot}'.");
+            }
+        }
+
+        return null;
+    }
+
+    internal static SaveGameValidationError? ValidateActors(
+        IReadOnlyDictionary<ActorId, SaveActor>? actors,
+        QuestDefinition definition,
+        string owner)
+    {
+        if (actors is null)
+        {
+            return Invalid($"{owner} actors collection is missing.");
+        }
+
+        foreach (var entry in actors)
+        {
+            var error = ValidateActor(entry.Key, entry.Value, definition, owner);
+            if (error is not null)
+            {
+                return error;
+            }
+        }
+
+        return null;
+    }
+
+    internal static SaveGameValidationError? ValidateSceneRuntime(
+        IReadOnlyDictionary<SceneId, SaveSceneRuntime>? scenes,
+        QuestDefinition definition,
+        string owner)
+    {
+        if (scenes is null)
+        {
+            return Invalid($"{owner} scene runtime collection is missing.");
+        }
+
+        foreach (var entry in scenes)
+        {
+            var error = ValidateSceneRuntime(entry.Key, entry.Value, definition, owner);
+            if (error is not null)
+            {
+                return error;
+            }
+        }
+
+        return null;
+    }
+
+    internal static SaveGameValidationError? ValidateActiveSequences(
+        IReadOnlyList<SaveActiveSequence>? sequences,
+        QuestDefinition definition,
+        string owner)
+    {
+        if (sequences is null)
+        {
+            return Invalid($"{owner} active sequences collection is missing.");
+        }
+
+        foreach (var sequence in sequences)
+        {
+            var error = ValidateSequence(sequence, definition, owner);
+            if (error is not null)
+            {
+                return error;
+            }
+        }
+
+        return null;
+    }
+
+    private static SaveGameValidationError? ValidateActor(
+        ActorId actorId,
+        SaveActor? actor,
+        QuestDefinition definition,
+        string owner)
+    {
+        if (definition.FindActor(actorId) is null)
+        {
+            return Invalid($"{owner} references unknown actor '{actorId}'.");
+        }
+
+        if (actor is null)
+        {
+            return Invalid($"{owner} contains a null actor state for '{actorId}'.");
+        }
+
+        if (actor.Actor != actorId)
+        {
+            return Invalid($"{owner} actor state id '{actor.Actor}' does not match key '{actorId}'.");
+        }
+
+        return definition.FindScene(actor.Scene) is null
+            ? Invalid($"{owner} actor '{actorId}' references unknown scene '{actor.Scene}'.")
+            : null;
+    }
+
+    private static SaveGameValidationError? ValidateSceneRuntime(
+        SceneId sceneId,
+        SaveSceneRuntime? scene,
+        QuestDefinition definition,
+        string owner)
+    {
+        if (definition.FindScene(sceneId) is null)
+        {
+            return Invalid($"{owner} references unknown scene runtime '{sceneId}'.");
+        }
+
+        if (scene is null)
+        {
+            return Invalid($"{owner} contains a null scene runtime for '{sceneId}'.");
+        }
+
+        if (scene.VisitCount < 0)
+        {
+            return Invalid($"{owner} scene runtime '{sceneId}' has a negative visit count.");
+        }
+
+        var hotspotError = ValidateHotspotRuntime(sceneId, scene.Hotspots, definition, owner);
+        return hotspotError ?? ValidateSceneProperties(sceneId, scene.Properties, owner);
+    }
+
+    private static SaveGameValidationError? ValidateHotspotRuntime(
+        SceneId sceneId,
+        IReadOnlyDictionary<HotspotId, SaveHotspotRuntime>? hotspots,
+        QuestDefinition definition,
+        string owner)
+    {
+        if (hotspots is null)
+        {
+            return null;
+        }
+
+        foreach (var entry in hotspots)
+        {
+            var hotspot = definition.FindHotspot(entry.Key);
+            if (hotspot is null || hotspot.Scene != sceneId)
+            {
+                return Invalid($"{owner} scene runtime '{sceneId}' references unknown hotspot '{entry.Key}'.");
+            }
+
+            if (entry.Value is null)
+            {
+                return Invalid($"{owner} scene runtime '{sceneId}' has a null hotspot state for '{entry.Key}'.");
+            }
+        }
+
+        return null;
+    }
+
+    private static SaveGameValidationError? ValidateSceneProperties(
+        SceneId sceneId,
+        IReadOnlyDictionary<string, string>? properties,
+        string owner)
+    {
+        if (properties is null)
+        {
+            return null;
+        }
+
+        foreach (var entry in properties)
+        {
+            if (string.IsNullOrWhiteSpace(entry.Key) || entry.Value is null)
+            {
+                return Invalid($"{owner} scene runtime '{sceneId}' has an invalid property entry.");
+            }
+        }
+
+        return null;
+    }
+
+    private static SaveGameValidationError? ValidateSequence(
+        SaveActiveSequence? sequence,
+        QuestDefinition definition,
+        string owner)
+    {
+        if (sequence is null)
+        {
+            return Invalid($"{owner} active sequences collection contains a null entry.");
+        }
+
+        var sequenceDefinition = definition.FindSequence(sequence.Id);
+        if (sequenceDefinition is null)
+        {
+            return Invalid($"{owner} references unknown active sequence '{sequence.Id}'.");
+        }
+
+        if (sequence.Scope != sequenceDefinition.Scope)
+        {
+            return Invalid($"{owner} active sequence '{sequence.Id}' has scope '{sequence.Scope}' but definition requires '{sequenceDefinition.Scope}'.");
+        }
+
+        if (sequence.OriginScene is not null && definition.FindScene(sequence.OriginScene.Value) is null)
+        {
+            return Invalid($"{owner} active sequence '{sequence.Id}' references unknown origin scene '{sequence.OriginScene.Value}'.");
+        }
+
+        if (sequence.StepIndex < 0 || sequence.StepIndex > sequenceDefinition.Steps.Count)
+        {
+            return Invalid($"{owner} active sequence '{sequence.Id}' has invalid step index {sequence.StepIndex}.");
+        }
+
+        return sequence.StepElapsed < TimeSpan.Zero
+            ? Invalid($"{owner} active sequence '{sequence.Id}' has negative elapsed time.")
+            : null;
+    }
+
+    private static SaveGameValidationError Invalid(string message) =>
+        new(SaveGameErrorCode.InvalidSnapshot, message);
+}
