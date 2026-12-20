@@ -6,32 +6,23 @@ name: PR Review (fork notice)
 # content — it only posts a notice. Never add a checkout to this file.
 #
 # `synchronize` is intentionally omitted so that a follow-up push does not
-# overwrite an existing review result with the notice.
+# overwrite an existing review result with the notice. Automatic reviews only
+# run for PRs targeting main; `edited` is included so a fork PR retargeted to
+# main gets the notice too, while unrelated edits are ignored.
 
 on:
   pull_request_target:
-    types: [opened, reopened, ready_for_review]
+    types: [opened, reopened, ready_for_review, edited]
+    branches: [main]
 
 permissions: {}
 
 jobs:
   notice:
-    runs-on: ubuntu-latest
     if: |
+      (github.event.action != 'edited' || github.event.changes.base != null) &&
       github.event.pull_request.draft == false &&
       github.event.pull_request.head.repo.full_name != github.repository
+    uses: anton-makarevich/Sanet.Forge/.github/workflows/pr-review-fork-notice.yml@33a56fc50525e0ec88985c22e7a0ecdb0a3e94e9
     permissions:
       pull-requests: write
-    steps:
-      - name: Notice that the review is available on request
-        uses: marocchino/sticky-pull-request-comment@v3
-        with:
-          header: pr-review
-          message: |
-            ### Code Review
-
-            This PR comes from a fork, so the code review does not run
-            automatically — the reviewer needs repository secrets that are not
-            exposed to fork-triggered workflows.
-
-            A maintainer can run it by commenting `/code-review` on this PR.
