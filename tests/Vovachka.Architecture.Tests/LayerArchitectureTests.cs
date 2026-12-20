@@ -83,8 +83,7 @@ public class LayerArchitectureTests
             .AndShould().NotDependOnAny(ArchitectureSetup.MonoGameLayer)
             .AndShould().NotDependOnAny(ArchitectureSetup.GumLayer)
             .AndShould().NotDependOnAny(ArchitectureSetup.MvvmNonCoreLayer)
-            .Because("Presentation must stay platform-neutral and use Sanet.MVVM.Core only")
-            .WithoutRequiringPositiveResults();
+            .Because("Presentation must stay platform-neutral and use Sanet.MVVM.Core only");
 
         rule.Check(Architecture);
     }
@@ -142,8 +141,7 @@ public class LayerArchitectureTests
         var presentation = Types().That()
             .Are(ArchitectureSetup.PresentationLayer)
             .Should().NotDependOnAny(ArchitectureSetup.UiLayer)
-            .Because("Vovachka.Presentation is below Vovachka.UI")
-            .WithoutRequiringPositiveResults();
+            .Because("Vovachka.Presentation is below Vovachka.UI");
 
         var ui = Types().That()
             .Are(ArchitectureSetup.UiLayer)

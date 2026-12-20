@@ -1,0 +1,53 @@
+using Sanet.Localization;
+using Sanet.Vovachka.Game;
+using Sanet.Vovachka.Game.Persistence;
+using Sanet.Vovachka.Presentation.ViewModels;
+
+namespace Sanet.Vovachka.Presentation.Tests.Fixtures;
+
+internal static class TestGameFactory
+{
+    internal static readonly DateTimeOffset FixedNow = new(2026, 2, 3, 4, 5, 6, TimeSpan.Zero);
+
+    internal static ILocalizationService CreateLocalization()
+    {
+        var localization = Substitute.For<ILocalizationService>();
+        localization.GetString(Arg.Any<string>())
+            .Returns(callInfo => "loc:" + callInfo.Arg<string>());
+        return localization;
+    }
+
+    internal static ILocalizationService CreateLocalization(IDictionary<string, string> strings)
+    {
+        var localization = Substitute.For<ILocalizationService>();
+        localization.GetString(Arg.Any<string>())
+            .Returns(callInfo => strings.TryGetValue(callInfo.Arg<string>(), out var value)
+                ? value
+                : callInfo.Arg<string>());
+        return localization;
+    }
+
+    internal static GameViewModel CreateCustomGame(
+        ILocalizationService? localization = null,
+        ISaveStore? store = null)
+    {
+        var loc = localization ?? CreateLocalization();
+        var quest = new VovachkaQuest(
+            PresentationTestWorld.CreateDefinition(),
+            store ?? new InMemorySaveStore(),
+            FixedNow);
+        return new GameViewModel(quest, loc);
+    }
+
+    internal static GameViewModel CreateAct1Game(
+        ILocalizationService? localization = null,
+        ISaveStore? store = null)
+    {
+        var loc = localization ?? CreateLocalization();
+        var quest = new VovachkaQuest(store ?? new InMemorySaveStore(), FixedNow);
+        return new GameViewModel(quest, loc);
+    }
+
+    internal static void RaiseLanguageChanged(ILocalizationService localization) =>
+        localization.LanguageChanged += Raise.Event();
+}

@@ -1,0 +1,140 @@
+using Sanet.Quest;
+using Sanet.Vovachka.Presentation.Tests.Fixtures;
+
+namespace Sanet.Vovachka.Presentation.Tests;
+
+public class DialogueViewModelTests
+{
+    [Fact]
+    public void StartDialogue_WhenRuleRuns_PausesDialogueAndShowsLocalizedLine()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+
+        game.Scene.ClickHotspot(PresentationTestWorld.DialogueChest);
+
+        game.Dialogue.IsActive.ShouldBeTrue();
+        game.Dialogue.DialogueId.ShouldBe(PresentationTestWorld.LetterDialogue);
+        game.Dialogue.Text.ShouldBe("loc:text.test.dialogue.line");
+        game.Dialogue.Speaker.ShouldBe("loc:text.test.speaker");
+        game.Dialogue.HasText.ShouldBeTrue();
+        game.Dialogue.HasChoices.ShouldBeFalse();
+        game.Session.IsPaused.ShouldBeTrue();
+        game.Dialogue.ContinueCommand.CanExecute(null).ShouldBeTrue();
+        game.Dialogue.ChooseOptionCommand.CanExecute("close").ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Continue_WhenAwaitingLine_ShowsLocalizedChoices()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.StartLetterDialogue();
+
+        game.Dialogue.ContinueCommand.Execute(null);
+
+        game.Dialogue.Text.ShouldBeNull();
+        game.Dialogue.Speaker.ShouldBeNull();
+        game.Dialogue.Options.ShouldHaveSingleItem().Id.ShouldBe("close");
+        game.Dialogue.Options.Single().Text.ShouldBe("loc:text.test.dialogue.close");
+        game.Dialogue.HasChoices.ShouldBeTrue();
+        game.Dialogue.ContinueCommand.CanExecute(null).ShouldBeFalse();
+        game.Dialogue.ChooseOptionCommand.CanExecute("close").ShouldBeTrue();
+        game.Session.IsPaused.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void ChooseOption_WhenOptionValid_EndsDialogueAndResumesSession()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.StartLetterDialogue();
+        game.Dialogue.Continue();
+
+        var outcome = game.Dialogue.ChooseOption("close");
+
+        outcome.Accepted.ShouldBeTrue();
+        game.Dialogue.IsActive.ShouldBeFalse();
+        game.Dialogue.DialogueId.ShouldBeNull();
+        game.Dialogue.Options.ShouldBeEmpty();
+        game.Dialogue.Text.ShouldBeNull();
+        game.Session.IsPaused.ShouldBeFalse();
+        game.InputLocked.ShouldBeFalse();
+        game.Dialogue.ContinueCommand.CanExecute(null).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void ChooseOption_WhenSecretFlagSet_ShowsConditionalChoiceAndAppliesEffects()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.RevealChest);
+        game.StartLetterDialogue();
+        game.Dialogue.Continue();
+
+        game.Dialogue.Options.Count.ShouldBe(2);
+        game.Dialogue.Options.ShouldContain(option => option.Id == "secret");
+        game.Dialogue.Options.Single(option => option.Id == "secret").Text
+            .ShouldBe("loc:text.test.dialogue.secret");
+        game.Dialogue.ChooseOption("secret");
+
+        game.Dialogue.IsActive.ShouldBeFalse();
+        game.Session.State.Flags.ShouldContain(PresentationTestWorld.Chosen);
+        game.Session.IsPaused.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void EndGameEvent_WhenDialogueActive_EndsDialogueAndResumesDialoguePause()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.StartLetterDialogue();
+
+        game.Dialogue.ProcessEvent(new EndGameEvent(PresentationTestWorld.EndingWin));
+
+        game.Dialogue.IsActive.ShouldBeFalse();
+        game.Dialogue.DialogueId.ShouldBeNull();
+        game.Dialogue.Options.ShouldBeEmpty();
+        game.Session.IsPaused.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void ContinueAndChooseOption_WhenNoDialogue_ReturnRejectedOutcome()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+
+        var continued = game.Dialogue.Continue();
+        var chosen = game.Dialogue.ChooseOption("close");
+
+        continued.Accepted.ShouldBeFalse();
+        chosen.Accepted.ShouldBeFalse();
+        game.Session.State.ActiveDialogue.ShouldBeNull();
+    }
+
+    [Fact]
+    public void LanguageChanged_WhenAttached_ReResolvesLineSpeakerAndOptions()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["text.test.dialogue.line"] = "Line-1",
+            ["text.test.speaker"] = "Speaker-1",
+            ["text.test.dialogue.close"] = "Close-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var game = TestGameFactory.CreateCustomGame(localization);
+        game.StartLetterDialogue();
+        game.Dialogue.AttachHandlers();
+
+        translations["text.test.dialogue.line"] = "Line-2";
+        translations["text.test.speaker"] = "Speaker-2";
+        TestGameFactory.RaiseLanguageChanged(localization);
+
+        game.Dialogue.Text.ShouldBe("Line-2");
+        game.Dialogue.Speaker.ShouldBe("Speaker-2");
+        game.Dialogue.Continue();
+        translations["text.test.dialogue.close"] = "Close-2";
+        TestGameFactory.RaiseLanguageChanged(localization);
+        game.Dialogue.Options.Single().Text.ShouldBe("Close-2");
+        game.Dialogue.DetachHandlers();
+        translations["text.test.dialogue.close"] = "Close-3";
+        TestGameFactory.RaiseLanguageChanged(localization);
+        game.Dialogue.Options.Single().Text.ShouldBe("Close-2");
+    }
+}

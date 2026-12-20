@@ -1,0 +1,212 @@
+using Sanet.Quest;
+using Sanet.Vovachka.Presentation.Tests.Fixtures;
+
+namespace Sanet.Vovachka.Presentation.Tests;
+
+public class SceneViewModelTests
+{
+    [Fact]
+    public void Constructor_ProjectsSceneBackgroundHeroAndHotspots()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+
+        var scene = game.Scene;
+
+        scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
+        scene.SceneName.ShouldBe("loc:text.test.scene.hall");
+        scene.BackgroundKey.ShouldBe("bg.test.hall");
+        scene.HeroPosition.ShouldBe(new ScenePoint(100, 100));
+        scene.HeroFacing.ShouldBe(Facing.Down);
+        scene.HeroVisible.ShouldBeTrue();
+        scene.HeroIsMoving.ShouldBeFalse();
+        scene.HeroAnimationKey.ShouldBe("actor.hero.idle.down");
+        var lever = scene.Hotspots.Single(hotspot => hotspot.Id == PresentationTestWorld.Lever);
+        lever.Priority.ShouldBe(5);
+        lever.Shape.Contains(new ScenePoint(210, 210)).ShouldBeTrue();
+        lever.ApproachPoint.ShouldBe(new ScenePoint(250, 320));
+        lever.Name.ShouldBe("loc:text.test.hotspot.lever");
+        scene.Hotspots.Single(hotspot => hotspot.Id == PresentationTestWorld.HiddenHotspot)
+            .IsVisible.ShouldBeFalse();
+        scene.Hotspots.Single(hotspot => hotspot.Id == PresentationTestWorld.DisabledOverlap)
+            .IsEnabled.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void FindHotspotAt_OverlappingHotspots_RespectsPriorityAndEnabledState()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+
+        var overlap = game.Scene.FindHotspotAt(new ScenePoint(210, 210));
+        var lever = game.Scene.FindHotspotAt(new ScenePoint(280, 280));
+        var underDisabled = game.Scene.FindHotspotAt(new ScenePoint(310, 310));
+
+        overlap.ShouldNotBeNull().Id.ShouldBe(PresentationTestWorld.Overlap);
+        lever.ShouldNotBeNull().Id.ShouldBe(PresentationTestWorld.Lever);
+        underDisabled.ShouldNotBeNull().Id.ShouldBe(PresentationTestWorld.UnderDisabled);
+        game.Scene.HitTestHotspot(new ScenePoint(700, 100)).ShouldBeNull();
+    }
+
+    [Fact]
+    public void BuildRequest_WithActiveVerbAndTool_ContainsVerbToolTargetPositionAndAutoApproach()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Toolbar.SelectTool(PresentationTestWorld.Coin);
+        var target = new InteractionTarget.Hotspot(PresentationTestWorld.Lever);
+        var position = new ScenePoint(10, 20);
+
+        var toolRequest = game.Scene.BuildRequest(target, position);
+
+        toolRequest.Verb.ShouldBeNull();
+        toolRequest.Tool.ShouldBe(PresentationTestWorld.Coin);
+        toolRequest.Target.ShouldBe(target);
+        toolRequest.Position.ShouldBe(position);
+        toolRequest.Approach.ShouldBe(InteractionApproach.Auto);
+        game.Toolbar.SelectVerb(PresentationTestWorld.Look);
+        var verbRequest = game.Scene.BuildRequest(target, position);
+        verbRequest.Verb.ShouldBe(PresentationTestWorld.Look);
+        verbRequest.Tool.ShouldBeNull();
+    }
+
+    [Fact]
+    public void ClickHotspot_WithLookVerb_InteractsThroughSessionAndShowsMessage()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Look);
+
+        var outcome = game.Scene.ClickHotspot(PresentationTestWorld.Lever);
+
+        outcome.Accepted.ShouldBeTrue();
+        game.MessageLog.CurrentText.ShouldBe("loc:text.test.lever.look");
+        game.MessageLog.History.ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public void ClickScenePoint_OnHotspot_UsesHotspotTarget()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Look);
+
+        var outcome = game.Scene.ClickScenePoint(new ScenePoint(280, 280));
+
+        outcome.Accepted.ShouldBeTrue();
+        game.MessageLog.CurrentText.ShouldBe("loc:text.test.lever.look");
+    }
+
+    [Fact]
+    public void ClickScenePoint_OnEmptyGround_WalksHeroAndUpdatesAnimation()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Walk);
+
+        var outcome = game.Scene.ClickScenePoint(new ScenePoint(700, 100));
+
+        outcome.Accepted.ShouldBeTrue();
+        game.Scene.HeroIsMoving.ShouldBeTrue();
+        game.Scene.HeroAnimationKey.ShouldBe("actor.hero.walk.right");
+        game.Update(TimeSpan.FromSeconds(5));
+        game.Scene.HeroPosition.ShouldBe(new ScenePoint(700, 100));
+        game.Scene.HeroIsMoving.ShouldBeFalse();
+        game.Scene.HeroAnimationKey.ShouldBe("actor.hero.idle.right");
+    }
+
+    [Fact]
+    public void WalkTo_WhenInputLocked_IsRejectedAndCommandDisabled()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.OpenMenu();
+
+        var outcome = game.Scene.WalkTo(new ScenePoint(300, 300));
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("input locked");
+        game.Scene.HeroPosition.ShouldBe(new ScenePoint(100, 100));
+        game.Scene.WalkToCommand.CanExecute(new ScenePoint(300, 300)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void ClickHotspot_WhenHeroIsMoving_IsRejected()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.MoveHeroChest);
+        var messageCount = game.MessageLog.History.Count;
+
+        var outcome = game.Scene.ClickHotspot(PresentationTestWorld.Lever);
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("input locked");
+        game.MessageLog.History.Count.ShouldBe(messageCount);
+    }
+
+    [Fact]
+    public void ClickHotspot_WhenGameEnded_IsRejectedAndCommandsDisabled()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.EndingChest);
+
+        var outcome = game.Scene.ClickHotspot(PresentationTestWorld.Lever);
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("game ended");
+        game.Scene.ClickHotspotCommand.CanExecute(PresentationTestWorld.Lever).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void ProcessEvent_SceneChanged_ProjectsTargetSceneSpawnAndBackground()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+
+        game.Scene.ClickHotspot(PresentationTestWorld.Door);
+
+        game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Yard);
+        game.Scene.SceneName.ShouldBe("loc:text.test.scene.yard");
+        game.Scene.BackgroundKey.ShouldBe("bg.test.yard");
+        game.Scene.Hotspots.ShouldBeEmpty();
+        game.Scene.HeroPosition.ShouldBe(new ScenePoint(100, 100));
+        game.Scene.HeroFacing.ShouldBe(Facing.Right);
+        game.Scene.HeroAnimationKey.ShouldBe("actor.hero.idle.right");
+    }
+
+    [Fact]
+    public void ClickHotspot_HotspotVisibilityAndEnabledEffects_RefreshHotspotList()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.Hider);
+        game.Scene.ClickHotspot(PresentationTestWorld.Disabler);
+
+        game.Scene.Hotspots.Single(hotspot => hotspot.Id == PresentationTestWorld.Hidable)
+            .IsVisible.ShouldBeFalse();
+        game.Scene.Hotspots.Single(hotspot => hotspot.Id == PresentationTestWorld.Disablable)
+            .IsEnabled.ShouldBeFalse();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.RevealChest);
+        game.Scene.Hotspots.Single(hotspot => hotspot.Id == PresentationTestWorld.HiddenHotspot)
+            .IsVisible.ShouldBeTrue();
+        game.Scene.Hotspots.Single(hotspot => hotspot.Id == PresentationTestWorld.DisabledOverlap)
+            .IsEnabled.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void ClickHotspot_ActorEvents_UpdateHeroPositionFacingVisibilityAndAnimation()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.MoveHeroChest);
+        game.Scene.HeroIsMoving.ShouldBeTrue();
+        game.Scene.HeroAnimationKey.ShouldBe("actor.hero.walk.right");
+        game.Update(TimeSpan.FromSeconds(5));
+        game.Scene.HeroPosition.ShouldBe(new ScenePoint(300, 300));
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.PlaceHeroChest);
+        game.Scene.HeroPosition.ShouldBe(new ScenePoint(400, 400));
+        game.Scene.HeroFacing.ShouldBe(Facing.Left);
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.HideHeroChest);
+        game.Scene.HeroVisible.ShouldBeFalse();
+    }
+}
