@@ -48,7 +48,7 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
         ContinueCommand = new AsyncCommand(
             () => ContinueLatestAsync(CancellationToken.None),
             _ => true,
-            exception => HandleContinueCommandException(exception));
+            exception => HandleCommandException(PresentationTexts.LoadFailed, exception));
         _confirmDeleteCommand = new AsyncCommand(
             () => ConfirmDeleteAsync(CancellationToken.None),
             _ => IsDeleteConfirmationOpen,
@@ -219,13 +219,13 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
             async (operationId, token) =>
             {
                 var info = await _host.Quest.SaveAsync(slotId, token);
+                ReplaceOrAddSlot(info);
+                EnsurePendingDeleteIsCurrent();
                 if (!IsCurrentOperation(operationId))
                 {
                     return;
                 }
 
-                ReplaceOrAddSlot(info);
-                EnsurePendingDeleteIsCurrent();
                 SetStatus(PresentationTexts.SaveCompleted);
             },
             cancellationToken);
@@ -240,11 +240,6 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
             async (operationId, token) =>
             {
                 var result = await _host.Quest.LoadGameAsync(slotId, token);
-                if (!IsCurrentOperation(operationId))
-                {
-                    return;
-                }
-
                 HandleLoadResult(operationId, result, isContinue: false);
             },
             cancellationToken);
@@ -270,14 +265,10 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
                 }
 
                 var result = await _host.Quest.LoadGameAsync(latest.SlotId, token);
-                if (!IsCurrentOperation(operationId))
-                {
-                    return;
-                }
-
                 HandleLoadResult(operationId, result, isContinue: true);
             },
-            cancellationToken);
+            cancellationToken,
+            () => _host.ReportStatus(PresentationTexts.LoadFailed));
 
     /// <summary>Deletes <paramref name="slotId"/> using its currently listed or stored save identity.</summary>
     public Task DeleteAsync(string slotId, CancellationToken cancellationToken = default)
@@ -290,19 +281,8 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
                 var expectedSaveId = FindSlot(slotId)?.SaveId;
                 if (string.IsNullOrWhiteSpace(expectedSaveId))
                 {
-                    var infos = await _host.Quest.ListSavesAsync(token);
-                    if (!IsCurrentOperation(operationId))
-                    {
-                        return;
-                    }
-
-                    SetSlots(infos);
-                    expectedSaveId = FindSlot(slotId)?.SaveId;
-                    if (string.IsNullOrWhiteSpace(expectedSaveId))
-                    {
-                        SetError(PresentationTexts.DeleteFailed);
-                        return;
-                    }
+                    await DeleteResolvedWithoutCachedIdentityAsync(operationId, slotId, token);
+                    return;
                 }
 
                 await DeleteResolvedAsync(operationId, slotId, expectedSaveId, token);
@@ -404,6 +384,11 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
         var deleted = await _host.Quest.DeleteSaveAsync(slotId, expectedSaveId, token);
         if (!IsCurrentOperation(operationId))
         {
+            if (deleted)
+            {
+                RemoveSlot(slotId, expectedSaveId);
+            }
+
             return;
         }
 
@@ -424,22 +409,49 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
         SetStatus(PresentationTexts.DeleteCompleted);
     }
 
+    private async Task DeleteResolvedWithoutCachedIdentityAsync(
+        int operationId,
+        string slotId,
+        CancellationToken token)
+    {
+        var deleted = await _host.Quest.DeleteSaveAsync(slotId, token);
+        if (!IsCurrentOperation(operationId))
+        {
+            if (deleted)
+            {
+                RemoveSlot(slotId);
+            }
+
+            return;
+        }
+
+        if (!deleted)
+        {
+            SetError(PresentationTexts.DeleteFailed);
+            return;
+        }
+
+        RemoveSlot(slotId);
+        SetStatus(PresentationTexts.DeleteCompleted);
+    }
+
     private void HandleLoadResult(int operationId, QuestLoadResult result, bool isContinue)
     {
+        if (result == QuestLoadResult.Loaded)
+        {
+            _host.OnSessionReplaced();
+        }
+
+        if (!IsCurrentOperation(operationId))
+        {
+            return;
+        }
+
         switch (result)
         {
             case QuestLoadResult.Loaded:
-                _host.OnSessionReplaced();
-                if (!IsCurrentOperation(operationId))
-                {
-                    return;
-                }
-
-                if (isContinue)
-                {
-                    _host.ReportStatus(null);
-                }
-                else
+                _host.ReportStatus(null);
+                if (!isContinue)
                 {
                     SetStatus(PresentationTexts.LoadCompleted);
                 }
@@ -497,7 +509,8 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
     private async Task RunOperationAsync(
         TextKey failureKey,
         Func<int, CancellationToken, Task> operation,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        Action? onFailure = null)
     {
         var lifetimeToken = _lifetimeCts?.Token ?? CancellationToken.None;
         var operationCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, lifetimeToken);
@@ -528,6 +541,7 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
             {
                 LastException = exception;
                 SetError(failureKey);
+                onFailure?.Invoke();
             }
         }
         finally
@@ -560,12 +574,6 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
     {
         LastException = exception;
         SetError(failureKey);
-    }
-
-    private void HandleContinueCommandException(Exception exception)
-    {
-        LastException = exception;
-        _host.ReportStatus(PresentationTexts.LoadFailed);
     }
 
     private void SetSlots(IReadOnlyList<SaveSlotInfo> infos)
@@ -605,13 +613,15 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
         Slots = updated;
     }
 
-    private void RemoveSlot(string slotId)
+    private void RemoveSlot(string slotId, string? expectedSaveId = null)
     {
         var updated = new List<SaveSlotViewModel>(Slots.Count);
         var removed = false;
         foreach (var slot in Slots)
         {
-            if (slot.SlotId == slotId)
+            if (slot.SlotId == slotId &&
+                (expectedSaveId is null ||
+                 string.Equals(slot.SaveId, expectedSaveId, StringComparison.Ordinal)))
             {
                 removed = true;
             }

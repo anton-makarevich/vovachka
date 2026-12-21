@@ -55,7 +55,7 @@ internal sealed class DeferredLoadStore
         var gate = GetGate(slotId);
         gate.Started.TrySetResult();
         using var registration = cancellationToken.Register(() => gate.Completion.TrySetCanceled(cancellationToken));
-        return await gate.Completion.Task;
+        return await gate.Completion.Task.ConfigureAwait(false);
     }
 
     private sealed class LoadGate
