@@ -45,6 +45,7 @@ public class DialogueBinderTests
 
         options.ShouldNotBeNull();
         options.ShouldContain(option => option.Id == "close");
+        visual.ClearReceivedCalls();
 
         visual.OptionClicked += Raise.Event<Action<string>>("close");
 

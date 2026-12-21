@@ -45,6 +45,38 @@ public class GameHotkeysTests
     }
 
     [Fact]
+    public void Handle_MenuWhenSaveLoadOpen_IsIgnoredAndSaveLoadClosesFirst()
+    {
+        var game = TestUiFactory.CreateGame();
+        var sut = new GameHotkeys(game);
+
+        sut.Handle(GameHotkey.SaveLoad).ShouldBeTrue();
+        game.SaveLoad.IsOpen.ShouldBeTrue();
+        sut.Handle(GameHotkey.Menu).ShouldBeFalse();
+        game.IsMenuOpen.ShouldBeFalse();
+        game.SaveLoad.IsOpen.ShouldBeTrue();
+
+        sut.Handle(GameHotkey.Cancel).ShouldBeTrue();
+        game.SaveLoad.IsOpen.ShouldBeFalse();
+        sut.Handle(GameHotkey.Menu).ShouldBeTrue();
+        game.IsMenuOpen.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Handle_SaveLoadWhenMenuOpen_ClosesMenuAndKeepsOverlaysExclusive()
+    {
+        var game = TestUiFactory.CreateGame();
+        var sut = new GameHotkeys(game);
+
+        sut.Handle(GameHotkey.Menu).ShouldBeTrue();
+        game.IsMenuOpen.ShouldBeTrue();
+        sut.Handle(GameHotkey.SaveLoad).ShouldBeTrue();
+
+        game.IsMenuOpen.ShouldBeFalse();
+        game.SaveLoad.IsOpen.ShouldBeTrue();
+    }
+
+    [Fact]
     public void Handle_MessageAndDialogueHotkeys_InvokeBoundCommands()
     {
         var game = TestUiFactory.CreateGame();

@@ -97,15 +97,30 @@ public class ToolbarBinderTests
         var game = TestUiFactory.CreateGame(localization);
         var visual = Substitute.For<IToolbarVisual>();
         using var sut = new ToolbarBinder(game, visual);
-        sut.Attach();
-        sut.Detach();
-        visual.ClearReceivedCalls();
+        game.Toolbar.AttachHandlers();
+        try
+        {
+            sut.Attach();
 
-        strings["ui.toolbar.inventory"] = "Inventory-2";
-        TestUiFactory.RaiseLanguageChanged(localization);
-        visual.InventoryClicked += Raise.Event<Action>();
+            strings["ui.toolbar.inventory"] = "Inventory-2";
+            TestUiFactory.RaiseLanguageChanged(localization);
+            visual.Received().SetLabels(new ToolbarLabels(
+                "Inventory-2",
+                "ui.toolbar.menu",
+                "ui.toolbar.save"));
 
-        visual.DidNotReceive().SetLabels(Arg.Any<ToolbarLabels>());
-        game.Inventory.IsOpen.ShouldBeFalse();
+            sut.Detach();
+            visual.ClearReceivedCalls();
+            strings["ui.toolbar.inventory"] = "Inventory-3";
+            TestUiFactory.RaiseLanguageChanged(localization);
+            visual.InventoryClicked += Raise.Event<Action>();
+
+            visual.DidNotReceive().SetLabels(Arg.Any<ToolbarLabels>());
+            game.Inventory.IsOpen.ShouldBeFalse();
+        }
+        finally
+        {
+            game.Toolbar.DetachHandlers();
+        }
     }
 }

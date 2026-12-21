@@ -1,3 +1,4 @@
+using Gum.DataTypes;
 using Gum.Forms.Controls;
 using Sanet.Vovachka.Presentation.ViewModels;
 using Sanet.Vovachka.UI.Binding;
@@ -22,8 +23,10 @@ public sealed class UiShell : IDisposable
         ArgumentNullException.ThrowIfNull(viewModel);
         _root = new Panel
         {
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.DesignWidth,
-            Height = UiStyles.DesignHeight,
+            HeightUnits = DimensionUnitType.Absolute,
+            Height = UiStyles.ShellHeight,
             IsVisible = false
         };
         _mainMenu = new MainMenuScreen(viewModel);

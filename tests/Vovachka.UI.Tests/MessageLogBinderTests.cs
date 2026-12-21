@@ -65,6 +65,7 @@ public class MessageLogBinderTests
         visual.AdvanceClicked += Raise.Event<Action>();
 
         game.MessageLog.CurrentText.ShouldBe("loc:hall.letter.look");
+        visual.ClearReceivedCalls();
 
         visual.SkipClicked += Raise.Event<Action>();
 

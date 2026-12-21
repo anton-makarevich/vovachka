@@ -1,3 +1,4 @@
+using Gum.DataTypes;
 using Gum.Forms.Controls;
 using Sanet.Vovachka.UI.Binding;
 using Sanet.Vovachka.UI.Styles;
@@ -18,14 +19,18 @@ public sealed class MainMenuView : IMainMenuVisual
     {
         _root = new Panel
         {
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.DesignWidth,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.DesignHeight
         };
         _titleLabel = new Label
         {
             X = 0,
             Y = 120,
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.DesignWidth,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = 48
         };
         _root.AddChild(_titleLabel);
@@ -39,7 +44,9 @@ public sealed class MainMenuView : IMainMenuVisual
         {
             X = 0,
             Y = 320,
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.DesignWidth,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.LabelHeight,
             IsVisible = false
         };
@@ -74,7 +81,9 @@ public sealed class MainMenuView : IMainMenuVisual
     {
         X = (UiStyles.DesignWidth - 260) / 2,
         Y = y,
+        WidthUnits = DimensionUnitType.Absolute,
         Width = 260,
+        HeightUnits = DimensionUnitType.Absolute,
         Height = UiStyles.ControlHeight + 8
     };
 }

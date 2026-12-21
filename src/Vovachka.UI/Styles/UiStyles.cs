@@ -9,6 +9,9 @@ public static class UiStyles
     /// <summary>Legacy 4:3 scene design height.</summary>
     public const float DesignHeight = 600;
 
+    /// <summary>Total shell design height including the docked toolbar below the scene.</summary>
+    public const float ShellHeight = DesignHeight + ToolbarHeight;
+
     /// <summary>Toolbar height docked below the scene.</summary>
     public const float ToolbarHeight = 64;
 

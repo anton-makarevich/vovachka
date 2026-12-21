@@ -1,3 +1,4 @@
+using Gum.DataTypes;
 using Gum.Forms.Controls;
 using Gum.Wireframe;
 using Sanet.Vovachka.UI.Binding;
@@ -22,7 +23,9 @@ public sealed class MessageLogOverlay : IMessageLogVisual
     {
         _root = new Panel
         {
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.OverlayHeight,
             IsVisible = false
         };
@@ -31,7 +34,9 @@ public sealed class MessageLogOverlay : IMessageLogVisual
         {
             X = UiStyles.OverlayPadding,
             Y = UiStyles.OverlayPadding,
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.LabelHeight,
             IsVisible = false
         };
@@ -40,7 +45,9 @@ public sealed class MessageLogOverlay : IMessageLogVisual
         {
             X = UiStyles.OverlayPadding,
             Y = UiStyles.OverlayPadding + UiStyles.LabelHeight,
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
+            HeightUnits = DimensionUnitType.Absolute,
             Height = 80
         };
         _root.AddChild(_textLabel);
@@ -48,7 +55,9 @@ public sealed class MessageLogOverlay : IMessageLogVisual
         {
             X = UiStyles.OverlayPadding,
             Y = UiStyles.OverlayPadding + UiStyles.LabelHeight + 88,
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
+            HeightUnits = DimensionUnitType.Absolute,
             Height = 220,
             Orientation = Orientation.Vertical,
             Spacing = UiStyles.Spacing
@@ -127,7 +136,9 @@ public sealed class MessageLogOverlay : IMessageLogVisual
     {
         X = x,
         Y = UiStyles.OverlayHeight - UiStyles.ControlHeight - UiStyles.OverlayPadding,
+        WidthUnits = DimensionUnitType.Absolute,
         Width = 112,
+        HeightUnits = DimensionUnitType.Absolute,
         Height = UiStyles.ControlHeight
     };
 
@@ -142,7 +153,9 @@ public sealed class MessageLogOverlay : IMessageLogVisual
         {
             row.AddChild(new Label
             {
+                WidthUnits = DimensionUnitType.Absolute,
                 Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
+                HeightUnits = DimensionUnitType.Absolute,
                 Height = 20,
                 Text = entry.Speaker
             });
@@ -150,7 +163,9 @@ public sealed class MessageLogOverlay : IMessageLogVisual
 
         row.AddChild(new Label
         {
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.LabelHeight,
             Text = entry.Text
         });

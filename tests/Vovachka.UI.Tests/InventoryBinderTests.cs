@@ -21,7 +21,8 @@ public class InventoryBinderTests
         visual.Received(1).SetLabels(new InventoryLabels(
             "loc:ui.inventory.title",
             "loc:ui.inventory.close",
-            "loc:ui.inventory.clear-tool"));
+            "loc:ui.inventory.clear-tool",
+            "loc:ui.inventory.select-tool"));
     }
 
     [Fact]
@@ -65,6 +66,41 @@ public class InventoryBinderTests
         game.Toolbar.ActiveToolId.ShouldBe(Items.Letter);
         items.ShouldNotBeNull();
         items.ShouldHaveSingleItem().IsActiveTool.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void VisualItemInteraction_WithLookVerb_OpensDialogueInsteadOfSelectingTool()
+    {
+        var game = TestUiFactory.CreateGame();
+        TestUiFactory.TakeHallLetterAndCloseWardrobe(game);
+        game.Toolbar.SelectVerb(Verbs.Look);
+        game.Inventory.OpenCommand.Execute(null);
+        var visual = Substitute.For<IInventoryVisual>();
+        using var sut = new InventoryBinder(game, visual);
+        sut.Attach();
+
+        visual.ItemInteracted += Raise.Event<Action<string>>(Items.Letter.Value);
+
+        game.Dialogue.IsActive.ShouldBeTrue();
+        game.Dialogue.Text.ShouldBe("loc:document.grandfather-letter");
+        game.Toolbar.ActiveVerbId.ShouldBe(Verbs.Look);
+        game.Toolbar.ActiveToolId.ShouldBeNull();
+    }
+
+    [Fact]
+    public void VisualItemSelection_WithOwnedItem_SelectsTool()
+    {
+        var game = TestUiFactory.CreateGame();
+        TestUiFactory.TakeHallLetterAndCloseWardrobe(game);
+        game.Inventory.OpenCommand.Execute(null);
+        var visual = Substitute.For<IInventoryVisual>();
+        using var sut = new InventoryBinder(game, visual);
+        sut.Attach();
+
+        visual.ItemClicked += Raise.Event<Action<string>>(Items.Letter.Value);
+
+        game.Toolbar.ActiveToolId.ShouldBe(Items.Letter);
+        game.Dialogue.IsActive.ShouldBeFalse();
     }
 
     [Fact]

@@ -83,8 +83,12 @@ public sealed class ToolbarBinder : IDisposable
     /// <summary>Toggles the pause menu overlay.</summary>
     public void ToggleMenu() => _game.ToggleMenuCommand.Execute(null);
 
-    /// <summary>Opens the save/load overlay.</summary>
-    public void OpenSaveLoad() => _game.SaveLoad.OpenCommand.Execute(null);
+    /// <summary>Closes the pause menu when open and opens the save/load overlay.</summary>
+    public void OpenSaveLoad()
+    {
+        _game.CloseMenuCommand.Execute(null);
+        _game.SaveLoad.OpenCommand.Execute(null);
+    }
 
     /// <inheritdoc />
     public void Dispose()

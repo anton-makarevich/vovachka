@@ -1,3 +1,4 @@
+using Gum.DataTypes;
 using Gum.Forms.Controls;
 using Gum.Wireframe;
 using Sanet.Vovachka.UI.Binding;
@@ -12,6 +13,7 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
     private readonly Label _titleLabel;
     private readonly Button _refreshButton;
     private readonly Button _closeButton;
+    private readonly Button _newSlotButton;
     private readonly Label _emptyLabel;
     private readonly Label _statusLabel;
     private readonly Label _errorLabel;
@@ -30,7 +32,9 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
     {
         _root = new Panel
         {
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.OverlayHeight,
             IsVisible = false
         };
@@ -39,7 +43,9 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
         {
             X = UiStyles.OverlayPadding,
             Y = UiStyles.OverlayPadding,
+            WidthUnits = DimensionUnitType.Absolute,
             Width = 260,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.LabelHeight
         };
         _root.AddChild(_titleLabel);
@@ -49,11 +55,19 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
         _closeButton = CreateButton(UiStyles.OverlayWidth - 140, UiStyles.OverlayPadding, 120);
         _closeButton.Click += (_, _) => CloseClicked?.Invoke();
         _root.AddChild(_closeButton);
+        _newSlotButton = CreateButton(
+            UiStyles.OverlayPadding,
+            UiStyles.OverlayPadding + UiStyles.LabelHeight + UiStyles.Spacing,
+            120);
+        _newSlotButton.Click += (_, _) => NewSlotClicked?.Invoke();
+        _root.AddChild(_newSlotButton);
         _emptyLabel = new Label
         {
-            X = UiStyles.OverlayPadding,
-            Y = UiStyles.OverlayPadding + UiStyles.ControlHeight + UiStyles.Spacing,
-            Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
+            X = UiStyles.OverlayPadding + 136,
+            Y = UiStyles.OverlayPadding + UiStyles.LabelHeight + UiStyles.Spacing,
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = UiStyles.OverlayWidth - 168,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.LabelHeight,
             IsVisible = false
         };
@@ -62,7 +76,9 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
         {
             X = UiStyles.OverlayPadding,
             Y = UiStyles.OverlayHeight - 72,
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.LabelHeight,
             IsVisible = false
         };
@@ -71,7 +87,9 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
         {
             X = UiStyles.OverlayPadding,
             Y = UiStyles.OverlayHeight - 44,
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.LabelHeight,
             IsVisible = false
         };
@@ -80,7 +98,9 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
         {
             X = UiStyles.OverlayPadding,
             Y = UiStyles.OverlayPadding + UiStyles.ControlHeight + (UiStyles.LabelHeight * 2),
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.OverlayHeight - 130,
             Orientation = Orientation.Vertical,
             Spacing = UiStyles.Spacing
@@ -110,6 +130,9 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
 
     /// <inheritdoc />
     public event Action? CancelDeleteClicked;
+
+    /// <inheritdoc />
+    public event Action? NewSlotClicked;
 
     /// <inheritdoc />
     public event Action? CloseClicked;
@@ -185,7 +208,9 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
     {
         X = x,
         Y = y,
+        WidthUnits = DimensionUnitType.Absolute,
         Width = width,
+        HeightUnits = DimensionUnitType.Absolute,
         Height = UiStyles.ControlHeight
     };
 
@@ -198,7 +223,9 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
         {
             X = UiStyles.OverlayPadding,
             Y = (UiStyles.OverlayHeight - 160) / 2,
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
+            HeightUnits = DimensionUnitType.Absolute,
             Height = 140,
             IsVisible = false
         };
@@ -206,7 +233,9 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
         {
             X = UiStyles.OverlayPadding,
             Y = UiStyles.OverlayPadding,
+            WidthUnits = DimensionUnitType.Absolute,
             Width = panel.Width - (UiStyles.OverlayPadding * 2),
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.LabelHeight
         };
         confirmButton = CreateButton(UiStyles.OverlayPadding, 96, 120);
@@ -225,15 +254,16 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
         {
             Orientation = Orientation.Horizontal,
             Spacing = UiStyles.Spacing,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.ControlHeight
         };
         row.AddChild(CreateSlotLabel(slot.Title, 120));
         row.AddChild(CreateSlotLabel(slot.ChapterName, 100));
         row.AddChild(CreateSlotLabel(slot.SceneName, 80));
         row.AddChild(CreateSlotLabel(slot.SavedAtDisplay, 100));
-        var saveButton = AddSlotButton(row, _labels.Save, slot.SlotId, SaveClicked);
-        var loadButton = AddSlotButton(row, _labels.Load, slot.SlotId, LoadClicked);
-        var deleteButton = AddSlotButton(row, _labels.Delete, slot.SlotId, DeleteClicked);
+        var saveButton = AddSlotButton(row, _labels.Save, slot.SlotId, () => SaveClicked);
+        var loadButton = AddSlotButton(row, _labels.Load, slot.SlotId, () => LoadClicked);
+        var deleteButton = AddSlotButton(row, _labels.Delete, slot.SlotId, () => DeleteClicked);
         saveButton.IsEnabled = !_isBusy;
         loadButton.IsEnabled = !_isBusy;
         deleteButton.IsEnabled = !_isBusy;
@@ -245,7 +275,9 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
 
     private static Label CreateSlotLabel(string text, float width) => new()
     {
+        WidthUnits = DimensionUnitType.Absolute,
         Width = width,
+        HeightUnits = DimensionUnitType.Absolute,
         Height = UiStyles.ControlHeight,
         Text = text
     };
@@ -254,15 +286,17 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
         StackPanel row,
         string text,
         string slotId,
-        Action<string>? clicked)
+        Func<Action<string>?> eventAccessor)
     {
         var button = new Button
         {
+            WidthUnits = DimensionUnitType.Absolute,
             Width = 48,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.ControlHeight,
             Text = text
         };
-        button.Click += (_, _) => clicked?.Invoke(slotId);
+        button.Click += (_, _) => eventAccessor()?.Invoke(slotId);
         row.AddChild(button);
         return button;
     }
@@ -272,6 +306,7 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
         _titleLabel.Text = _labels.Title;
         _refreshButton.Text = _labels.Refresh;
         _closeButton.Text = _labels.Close;
+        _newSlotButton.Text = "+ " + _labels.Save;
         _confirmButton.Text = _labels.ConfirmDelete;
         _cancelButton.Text = _labels.CancelDelete;
     }

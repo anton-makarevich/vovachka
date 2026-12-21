@@ -1,3 +1,4 @@
+using Gum.DataTypes;
 using Gum.Forms.Controls;
 using Gum.Wireframe;
 using Sanet.Vovachka.UI.Binding;
@@ -14,13 +15,16 @@ public sealed class InventoryOverlay : IInventoryVisual
     private readonly Button _clearToolButton;
     private readonly StackPanel _itemsPanel;
     private readonly List<StackPanel> _itemRows = [];
+    private InventoryLabels _labels = new(string.Empty, string.Empty, string.Empty, string.Empty);
 
     /// <summary>Creates the Gum inventory overlay controls.</summary>
     public InventoryOverlay()
     {
         _root = new Panel
         {
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.OverlayHeight,
             IsVisible = false
         };
@@ -29,7 +33,9 @@ public sealed class InventoryOverlay : IInventoryVisual
         {
             X = UiStyles.OverlayPadding,
             Y = UiStyles.OverlayPadding,
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth - 160,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.LabelHeight
         };
         _root.AddChild(_titleLabel);
@@ -37,7 +43,9 @@ public sealed class InventoryOverlay : IInventoryVisual
         {
             X = UiStyles.OverlayWidth - 120,
             Y = UiStyles.OverlayPadding,
+            WidthUnits = DimensionUnitType.Absolute,
             Width = 104,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.ControlHeight
         };
         _closeButton.Click += (_, _) => CloseClicked?.Invoke();
@@ -46,7 +54,9 @@ public sealed class InventoryOverlay : IInventoryVisual
         {
             X = UiStyles.OverlayWidth - 180,
             Y = UiStyles.OverlayPadding + UiStyles.ControlHeight + UiStyles.Spacing,
+            WidthUnits = DimensionUnitType.Absolute,
             Width = 164,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.ControlHeight
         };
         _clearToolButton.Click += (_, _) => ClearToolClicked?.Invoke();
@@ -55,7 +65,9 @@ public sealed class InventoryOverlay : IInventoryVisual
         {
             X = UiStyles.OverlayPadding,
             Y = UiStyles.OverlayPadding + UiStyles.LabelHeight + (UiStyles.ControlHeight * 2) + (UiStyles.Spacing * 2),
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.OverlayHeight - UiStyles.OverlayPadding - UiStyles.LabelHeight - (UiStyles.ControlHeight * 2),
             Orientation = Orientation.Vertical,
             Spacing = UiStyles.Spacing
@@ -68,6 +80,9 @@ public sealed class InventoryOverlay : IInventoryVisual
 
     /// <inheritdoc />
     public event Action<string>? ItemClicked;
+
+    /// <inheritdoc />
+    public event Action<string>? ItemInteracted;
 
     /// <inheritdoc />
     public event Action? ClearToolClicked;
@@ -101,6 +116,7 @@ public sealed class InventoryOverlay : IInventoryVisual
     /// <inheritdoc />
     public void SetLabels(InventoryLabels labels)
     {
+        _labels = labels;
         _titleLabel.Text = labels.Title;
         _closeButton.Text = labels.Close;
         _clearToolButton.Text = labels.ClearTool;
@@ -112,31 +128,56 @@ public sealed class InventoryOverlay : IInventoryVisual
         {
             Orientation = Orientation.Horizontal,
             Spacing = UiStyles.Spacing,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = 48
         };
         var icon = new Image
         {
+            WidthUnits = DimensionUnitType.Absolute,
             Width = 32,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = 32,
             Source = item.IconKey ?? string.Empty
         };
-        var nameButton = new ToggleButton
+        var itemId = item.Id;
+        var interactButton = new Button
         {
-            Width = 180,
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = 140,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.ControlHeight,
-            Text = item.Name,
+            Text = item.Name
+        };
+        interactButton.Click += (_, _) => ItemInteracted?.Invoke(itemId);
+        var selectButton = new ToggleButton
+        {
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = 100,
+            HeightUnits = DimensionUnitType.Absolute,
+            Height = UiStyles.ControlHeight,
+            Text = _labels.SelectTool,
             IsChecked = item.IsActiveTool
         };
-        var itemId = item.Id;
-        nameButton.Click += (_, _) => ItemClicked?.Invoke(itemId);
+        var wasActiveTool = item.IsActiveTool;
+        selectButton.Click += (_, _) =>
+        {
+            ItemClicked?.Invoke(itemId);
+            if (_itemRows.Contains(row))
+            {
+                selectButton.IsChecked = wasActiveTool;
+            }
+        };
         var description = new Label
         {
-            Width = 320,
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = 240,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.ControlHeight,
             Text = item.Description
         };
         row.AddChild(icon);
-        row.AddChild(nameButton);
+        row.AddChild(interactButton);
+        row.AddChild(selectButton);
         row.AddChild(description);
         return row;
     }

@@ -42,6 +42,7 @@ public sealed class InventoryBinder : IDisposable
         _scope.AddCollectionChanged(_inventory.Items, OnItemsChanged);
         _scope.AddPropertyChanged(_game, OnGamePropertyChanged);
         _visual.ItemClicked += SelectItem;
+        _visual.ItemInteracted += InteractItem;
         _visual.ClearToolClicked += ClearTool;
         _visual.CloseClicked += Close;
         ApplyAll();
@@ -57,6 +58,7 @@ public sealed class InventoryBinder : IDisposable
 
         _isAttached = false;
         _visual.ItemClicked -= SelectItem;
+        _visual.ItemInteracted -= InteractItem;
         _visual.ClearToolClicked -= ClearTool;
         _visual.CloseClicked -= Close;
         _scope.Clear();
@@ -85,8 +87,8 @@ public sealed class InventoryBinder : IDisposable
     private void ApplyAll()
     {
         _visual.SetVisible(_inventory.IsOpen);
-        ApplyItems();
         ApplyLabels();
+        ApplyItems();
     }
 
     private void ApplyItems()
@@ -114,7 +116,8 @@ public sealed class InventoryBinder : IDisposable
         _visual.SetLabels(new InventoryLabels(
             _game.InventoryTitleLabel,
             _game.InventoryCloseLabel,
-            _game.InventoryClearToolLabel));
+            _game.InventoryClearToolLabel,
+            _game.InventorySelectToolLabel));
 
     private void OnInventoryPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -140,9 +143,11 @@ public sealed class InventoryBinder : IDisposable
     {
         if (e.PropertyName is nameof(GameViewModel.InventoryTitleLabel)
             or nameof(GameViewModel.InventoryCloseLabel)
-            or nameof(GameViewModel.InventoryClearToolLabel))
+            or nameof(GameViewModel.InventoryClearToolLabel)
+            or nameof(GameViewModel.InventorySelectToolLabel))
         {
             ApplyLabels();
+            ApplyItems();
         }
     }
 }

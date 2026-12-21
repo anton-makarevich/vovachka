@@ -91,6 +91,22 @@ public class SaveLoadBinderTests
     }
 
     [Fact]
+    public void VisualNewSlotClick_AllocatesNextFreeSlotAndSaves()
+    {
+        var game = TestUiFactory.CreateGame();
+        var visual = Substitute.For<ISaveLoadVisual>();
+        using var sut = new SaveLoadBinder(game.SaveLoad, visual);
+        sut.Attach();
+
+        visual.NewSlotClicked += Raise.Event<Action>();
+        visual.NewSlotClicked += Raise.Event<Action>();
+
+        game.SaveLoad.Slots.Count.ShouldBe(2);
+        game.SaveLoad.Slots.ShouldContain(slot => slot.SlotId == "slot-1");
+        game.SaveLoad.Slots.ShouldContain(slot => slot.SlotId == "slot-2");
+    }
+
+    [Fact]
     public void Detach_StopsSaveLoadSubscriptionsAndVisualInput()
     {
         var game = TestUiFactory.CreateGame();

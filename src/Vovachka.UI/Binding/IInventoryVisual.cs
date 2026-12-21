@@ -3,8 +3,11 @@ namespace Sanet.Vovachka.UI.Binding;
 /// <summary>Visual surface for the inventory overlay.</summary>
 public interface IInventoryVisual
 {
-    /// <summary>Raised when an inventory item is clicked.</summary>
+    /// <summary>Raised when an inventory item is selected as the active tool.</summary>
     event Action<string>? ItemClicked;
+
+    /// <summary>Raised when an inventory item is interacted with using the active verb or tool.</summary>
+    event Action<string>? ItemInteracted;
 
     /// <summary>Raised when the clear-tool button is clicked.</summary>
     event Action? ClearToolClicked;

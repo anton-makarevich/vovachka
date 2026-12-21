@@ -140,7 +140,7 @@ public class SceneBinderTests
         sut.Detach();
         visual.ClearReceivedCalls();
 
-        game.Toolbar.SelectVerb(Verbs.Look);
+        game.Toolbar.SelectVerb(Verbs.Use);
         visual.HotspotClicked += Raise.Event<Action<string>>(Hotspots.HallWardrobe.Value);
 
         visual.DidNotReceive().SetCursorFeedback(Arg.Any<CursorFeedback>());
