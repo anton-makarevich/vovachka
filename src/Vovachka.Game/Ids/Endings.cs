@@ -1,0 +1,13 @@
+using Sanet.Quest;
+
+namespace Sanet.Vovachka.Game.Ids;
+
+/// <summary>Stable ending identifiers.</summary>
+public static class Endings
+{
+    /// <summary>Hero kills himself with the hammer.</summary>
+    public static readonly EndingId Suicide = new("ending.suicide");
+
+    /// <summary>Hero enters the street without using the toilet first.</summary>
+    public static readonly EndingId ToiletAccident = new("ending.toilet-accident");
+}

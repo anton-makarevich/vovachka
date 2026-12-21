@@ -15,7 +15,7 @@ This document maps the legacy game to the new content model. For the legacy impl
 - **Game rules**: puzzle logic expressed as `QuestRule` instances or content JSON; no imperative form-style handlers.
 - **Custom conditions/effects**: only when a generic engine primitive is insufficient, and always named as Vovachka concepts.
 - **Game facade**: a `VovachkaQuest` type that starts a new game, loads content, exposes the session and maps high-level actions (new game, continue, save, load) to engine calls.
-- **Save/load contracts**: `ISaveStore`, `SaveSlotInfo`, slot metadata/titles derived from the snapshot plus chapter/scene, and save/load orchestration. The engine provides only the `SaveGame` snapshot and `CreateSave()`/`Restore(SaveGame)`.
+- **Save/load contracts**: `ISaveStore`, `SaveSlotInfo`, `SaveSlotMetadata`, write-recency and save-identity metadata, conditional deletion, `QuestLoadResult` load outcomes, slot metadata/titles derived from the snapshot plus chapter/scene, and save/load orchestration. The engine provides only the `SaveGame` snapshot and `CreateSave()`/`Restore(SaveGame)`.
 - **Content validation/tests**: reachability, item obtainability, rule coverage, walkthrough tests.
 - **Content recovery mapping**: which legacy asset becomes which scene/item/audio/text key.
 
@@ -45,6 +45,7 @@ The old `intro.score` is always zero and unused; the rebuild may keep a score fi
 | `Form1.dver` | `flag.hall.wardrobe.open` |
 | `Form2.mal` | `flag.bedroom.book.drawn` |
 | `Form2.Image2.Visible` | `flag.bedroom.lamp.on` |
+| `Form3.Picture1.Visible` | `flag.living.cabinet.open` |
 | `Form10.Kuded` | `flag.bus.correct-destination` or two flags `bus.destination.varoni` / `bus.destination.wrong` |
 | `Form12.zdoh` | `flag.dog.dead` |
 | `Sumk.grosh` | `variable.money` |
@@ -498,6 +499,7 @@ src/Vovachka.Game/
 │       └── act3.json
 ├── Persistence/
 │   ├── ISaveStore.cs
+│   ├── QuestLoadResult.cs
 │   ├── SaveSlotInfo.cs
 │   └── SaveSlotMetadata.cs
 └── Rules/

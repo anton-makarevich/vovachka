@@ -1,0 +1,249 @@
+using Sanet.Quest;
+using Sanet.Vovachka.Game.Ids;
+
+namespace Sanet.Vovachka.Game.Tests;
+
+public class WorldValidationTests
+{
+    [Fact]
+    public void Create_World_HasExpectedIdentityChaptersAndCatalog()
+    {
+        var world = VovachkaWorld.Create();
+
+        world.WorldId.ShouldBe("vovachka");
+        world.FormatVersion.ShouldBe(1);
+        world.Chapters.Count.ShouldBe(2);
+        world.Chapters[0].Id.ShouldBe(Chapters.Act1);
+        world.Chapters[0].StartScene.ShouldBe(Scenes.HomeHall);
+        world.Chapters[0].StartSpawn.ShouldBe(Spawns.HomeHallStart);
+        world.Chapters[0].NextChapter.ShouldBe(Chapters.Act2);
+        world.Chapters[1].Id.ShouldBe(Chapters.Act2);
+        world.Chapters[1].StartScene.ShouldBe(Scenes.Street);
+        world.Chapters[1].StartSpawn.ShouldBe(Spawns.StreetFromHall);
+        world.Scenes.Select(scene => scene.Id).ShouldBe(
+            [
+                Scenes.HomeHall,
+                Scenes.HomeBedroom,
+                Scenes.HomeLiving,
+                Scenes.HomeCorridor,
+                Scenes.Street
+            ]);
+        world.Items.Select(item => item.Id).ShouldBe(
+            [Items.Letter, Items.Hammer, Items.Wallet, Items.Key]);
+        world.Verbs.Select(verb => verb.Id).ShouldBe([Verbs.Walk, Verbs.Use, Verbs.Look]);
+        world.Actors.Select(actor => actor.Id).ShouldBe([Actors.Hero]);
+        world.Endings.Select(ending => ending.Id).ShouldBe([Endings.Suicide, Endings.ToiletAccident]);
+    }
+
+    [Fact]
+    public void Validate_World_ReturnsNoErrors()
+    {
+        var world = VovachkaWorld.Create();
+
+        var result = new QuestDefinitionValidator(world).Validate();
+
+        result.IsValid.ShouldBeTrue(string.Join("; ", result.Errors.Select(error => error.Message)));
+        result.Errors.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void World_AllScenes_AreReachableFromAct1Start()
+    {
+        var world = VovachkaWorld.Create();
+
+        var reachable = world.SceneGraph.ReachableFrom(ChaptersStartScene(world));
+
+        reachable.ShouldBe(world.Scenes.Select(scene => scene.Id), ignoreOrder: true);
+    }
+
+    [Fact]
+    public void World_Connections_TargetKnownScenesSpawnsAndTriggerHotspots()
+    {
+        var world = VovachkaWorld.Create();
+        var connections = world.Scenes.SelectMany(scene => scene.Connections).ToList();
+
+        connections.Count.ShouldBe(7);
+        foreach (var connection in connections)
+        {
+            connection.From.ShouldBe(world.Scenes.Single(scene => scene.Connections.Contains(connection)).Id);
+            world.FindScene(connection.To).ShouldNotBeNull();
+            world.FindSpawn(connection.To, connection.TargetSpawn).ShouldNotBeNull();
+            if (connection.Trigger == SceneConnectionTrigger.Hotspot)
+            {
+                connection.TriggerHotspot.ShouldNotBeNull();
+                var hotspot = world.FindHotspot(connection.TriggerHotspot!.Value);
+                hotspot.ShouldNotBeNull();
+                hotspot!.Scene.ShouldBe(connection.From);
+            }
+        }
+    }
+
+    [Fact]
+    public void World_CanonicalConnections_MatchContentModelTopology()
+    {
+        var world = VovachkaWorld.Create();
+
+        AssertConnection(world, Connections.HallToBedroom, Scenes.HomeHall, Scenes.HomeBedroom, Spawns.HomeBedroomFromHall, SceneTransitionStyle.WalkThrough);
+        AssertConnection(world, Connections.BedroomToHall, Scenes.HomeBedroom, Scenes.HomeHall, Spawns.HomeHallFromBedroom, SceneTransitionStyle.WalkThrough);
+        AssertConnection(world, Connections.HallToLiving, Scenes.HomeHall, Scenes.HomeLiving, Spawns.HomeLivingFromHall, SceneTransitionStyle.WalkThrough);
+        AssertConnection(world, Connections.LivingToHall, Scenes.HomeLiving, Scenes.HomeHall, Spawns.HomeHallFromLiving, SceneTransitionStyle.WalkThrough);
+        AssertConnection(world, Connections.HallToCorridor, Scenes.HomeHall, Scenes.HomeCorridor, Spawns.HomeCorridorFromHall, SceneTransitionStyle.WalkThrough);
+        AssertConnection(world, Connections.CorridorToHall, Scenes.HomeCorridor, Scenes.HomeHall, Spawns.HomeHallFromCorridor, SceneTransitionStyle.WalkThrough);
+        AssertConnection(world, Connections.HallToStreet, Scenes.HomeHall, Scenes.Street, Spawns.StreetFromHall, SceneTransitionStyle.Fade);
+
+        var street = world.FindConnection(Connections.HallToStreet)!;
+        street.Effects.ShouldNotBeNull();
+        street.Effects!.OfType<RemoveItem>().ShouldContain(effect => effect.Item == Items.Key);
+        street.Effects!.OfType<StartChapter>().ShouldContain(effect => effect.Chapter == Chapters.Act2);
+    }
+
+    [Fact]
+    public void World_EveryRule_ReferencesOnlyKnownIds()
+    {
+        var world = VovachkaWorld.Create();
+
+        var result = world.Validate();
+
+        result.Errors.ShouldNotContain(error => error.Code == QuestValidationErrorCode.UnknownReference);
+        result.Errors.ShouldNotContain(error => error.Code == QuestValidationErrorCode.InvalidRuleMatch);
+        foreach (var rule in world.Rules)
+        {
+            world.FindRule(rule.Id).ShouldNotBeNull($"Rule '{rule.Id}' could not be found again.");
+        }
+    }
+
+    [Fact]
+    public void World_RuleApproaches_MatchWalkThenActAndImmediatePolicy()
+    {
+        var world = VovachkaWorld.Create();
+
+        world.FindRule(RuleIds.HallBagTake)!.Approach.ShouldBe(InteractionApproach.Immediate);
+        foreach (var ruleId in new[]
+                 {
+                     RuleIds.HallLetterTake,
+                     RuleIds.BedroomHammerTake,
+                     RuleIds.LivingKeyTake,
+                     RuleIds.LivingWalletTake,
+                     RuleIds.CorridorToiletUse,
+                     RuleIds.HallExitStreetKey
+                 })
+        {
+            world.FindRule(ruleId)!.Approach.ShouldBe(InteractionApproach.WalkThenApply, $"Rule '{ruleId}' should walk then act.");
+        }
+
+        foreach (var ruleId in new[]
+                 {
+                     RuleIds.HallWardrobeOpen,
+                     RuleIds.HallWardrobeClose,
+                     RuleIds.HallExitBedroomWalkBlocked,
+                     RuleIds.SelfHammerHit1,
+                     RuleIds.SelfHammerHit2,
+                     RuleIds.SelfHammerHit3
+                 })
+        {
+            world.FindRule(ruleId)!.Approach.ShouldBe(InteractionApproach.Immediate, $"Rule '{ruleId}' should apply immediately.");
+        }
+    }
+
+    [Fact]
+    public void World_EveryHotspot_HasLookAndUseFallbackRules()
+    {
+        var world = VovachkaWorld.Create();
+
+        foreach (var hotspot in world.Scenes.SelectMany(scene => scene.Hotspots))
+        {
+            world.Rules.Any(rule =>
+                rule.Match.Hotspot == hotspot.Id &&
+                rule.Match.Verb == Verbs.Look &&
+                rule.Match.Tool == null)
+                .ShouldBeTrue($"Hotspot '{hotspot.Id}' needs a look rule.");
+            world.Rules.Any(rule =>
+                rule.Match.Hotspot == hotspot.Id &&
+                rule.Match.Verb == Verbs.Use &&
+                rule.Match.Tool == null)
+                .ShouldBeTrue($"Hotspot '{hotspot.Id}' needs a use fallback rule.");
+        }
+    }
+
+    [Fact]
+    public void World_EveryItem_HasSourceAndUseOrRedHerringStatus()
+    {
+        var world = VovachkaWorld.Create();
+        var sources = new HashSet<ItemId>();
+        foreach (var rule in world.Rules)
+        {
+            CollectItems(rule.Effects, sources);
+        }
+
+        foreach (var scene in world.Scenes)
+        {
+            foreach (var connection in scene.Connections)
+            {
+                CollectItems(connection.Effects, sources);
+            }
+
+            foreach (var sceneEvent in scene.Events)
+            {
+                CollectItems(sceneEvent.Effects, sources);
+            }
+        }
+
+        foreach (var sequence in world.Sequences)
+        {
+            foreach (var step in sequence.Steps.OfType<ApplyEffectsStep>())
+            {
+                CollectItems(step.Effects, sources);
+            }
+        }
+
+        foreach (var item in world.Items)
+        {
+            sources.ShouldContain(item.Id, $"Item '{item.Id}' needs a source.");
+            var hasUseRule = world.Rules.Any(rule =>
+                rule.Match.Tool == item.Id ||
+                rule.Match.InventoryItem == item.Id);
+            (item.UseText is not null || hasUseRule).ShouldBeTrue($"Item '{item.Id}' needs a use or red-herring status.");
+            item.LookText.ShouldNotBeNull();
+        }
+    }
+
+    private static SceneId ChaptersStartScene(QuestDefinition world) => world.Chapters[0].StartScene;
+
+    private static void AssertConnection(
+        QuestDefinition world,
+        SceneConnectionId id,
+        SceneId from,
+        SceneId to,
+        SpawnId targetSpawn,
+        SceneTransitionStyle style)
+    {
+        var connection = world.FindConnection(id);
+        connection.ShouldNotBeNull($"Connection '{id}' is missing.");
+        connection!.From.ShouldBe(from);
+        connection.To.ShouldBe(to);
+        connection.TargetSpawn.ShouldBe(targetSpawn);
+        connection.Style.ShouldBe(style);
+        connection.Trigger.ShouldBe(SceneConnectionTrigger.Hotspot);
+    }
+
+    private static void CollectItems(IReadOnlyList<IQuestEffect>? effects, HashSet<ItemId> sources)
+    {
+        if (effects is null)
+        {
+            return;
+        }
+
+        foreach (var effect in effects)
+        {
+            if (effect is GiveItem give)
+            {
+                sources.Add(give.Item);
+            }
+            else if (effect is Conditional conditional)
+            {
+                CollectItems(conditional.ThenEffects, sources);
+                CollectItems(conditional.ElseEffects, sources);
+            }
+        }
+    }
+}

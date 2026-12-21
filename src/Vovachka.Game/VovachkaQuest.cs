@@ -1,0 +1,250 @@
+using System.Globalization;
+using Sanet.Quest;
+using Sanet.Vovachka.Game.Persistence;
+
+namespace Sanet.Vovachka.Game;
+
+/// <summary>Game facade coordinating content loading, new games and save-slot orchestration.</summary>
+public sealed class VovachkaQuest
+{
+    private readonly ISaveStore _saveStore;
+    private readonly DateTimeOffset? _startTime;
+    private readonly TimeProvider _timeProvider;
+    private readonly object _sessionGate = new();
+    private QuestDefinition _definition;
+    private QuestSession _session;
+    private long _sessionRevision;
+
+    /// <summary>Creates a facade for the code-authored Vovachka world.</summary>
+    /// <param name="saveStore">Host storage implementation for save slots.</param>
+    /// <param name="startTime">
+    /// Optional deterministic session start time. When omitted, sessions start at the current
+    /// <paramref name="timeProvider"/> time.
+    /// </param>
+    /// <param name="timeProvider">Clock used for session start and save-write timestamps.</param>
+    public VovachkaQuest(
+        ISaveStore saveStore,
+        DateTimeOffset? startTime = null,
+        TimeProvider? timeProvider = null)
+        : this(VovachkaWorld.CreateValidated(), saveStore, startTime, timeProvider)
+    {
+    }
+
+    /// <summary>Creates a facade for an explicit quest definition and save store.</summary>
+    /// <param name="definition">Quest definition to run.</param>
+    /// <param name="saveStore">Host storage implementation for save slots.</param>
+    /// <param name="startTime">
+    /// Optional deterministic session start time. When omitted, sessions start at the current
+    /// <paramref name="timeProvider"/> time.
+    /// </param>
+    /// <param name="timeProvider">Clock used for session start and save-write timestamps.</param>
+    public VovachkaQuest(
+        QuestDefinition definition,
+        ISaveStore saveStore,
+        DateTimeOffset? startTime = null,
+        TimeProvider? timeProvider = null)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        ArgumentNullException.ThrowIfNull(saveStore);
+        _definition = definition;
+        _saveStore = saveStore;
+        _startTime = startTime;
+        _timeProvider = timeProvider ?? TimeProvider.System;
+        _session = CreateSession(definition);
+    }
+
+    /// <summary>Quest definition used by this facade.</summary>
+    public QuestDefinition Definition
+    {
+        get
+        {
+            lock (_sessionGate)
+            {
+                return _definition;
+            }
+        }
+    }
+
+    /// <summary>Active quest session.</summary>
+    public QuestSession Session
+    {
+        get
+        {
+            lock (_sessionGate)
+            {
+                return _session;
+            }
+        }
+    }
+
+    /// <summary>Loads and validates the default Vovachka content, starting a new game.</summary>
+    public QuestDefinition LoadContent()
+    {
+        var definition = VovachkaWorld.CreateValidated();
+        var session = CreateSession(definition);
+        lock (_sessionGate)
+        {
+            _definition = definition;
+            _session = session;
+            _sessionRevision++;
+        }
+
+        return definition;
+    }
+
+    /// <summary>Starts a new game session at the Act I start.</summary>
+    public QuestSession NewGame()
+    {
+        QuestSession session;
+        lock (_sessionGate)
+        {
+            session = CreateSession(_definition);
+            _session = session;
+            _sessionRevision++;
+        }
+
+        return session;
+    }
+
+    /// <summary>Saves the active session to a slot and returns derived display info.</summary>
+    public async Task<SaveSlotInfo> SaveAsync(string slotId, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(slotId);
+        QuestDefinition definition;
+        QuestSession session;
+        lock (_sessionGate)
+        {
+            definition = _definition;
+            session = _session;
+        }
+
+        var save = session.CreateSave();
+        var writtenAtUtc = _timeProvider.GetUtcNow();
+        var saveId = Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture);
+        var metadata = SaveSlotMetadata.FromSaveGame(slotId, save, writtenAtUtc, saveId);
+        await _saveStore.SaveAsync(metadata, save, cancellationToken).ConfigureAwait(false);
+        return SaveSlotInfo.FromMetadata(metadata, definition);
+    }
+
+    /// <summary>
+    /// Loads a slot into a fresh session and reports whether it loaded, was missing, failed
+    /// validation, or was superseded by a newer session replacement.
+    /// </summary>
+    public async Task<QuestLoadResult> LoadGameAsync(
+        string slotId,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(slotId);
+        QuestDefinition definition;
+        long expectedRevision;
+        lock (_sessionGate)
+        {
+            definition = _definition;
+            expectedRevision = _sessionRevision;
+        }
+
+        var save = await _saveStore.LoadAsync(slotId, cancellationToken).ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_sessionGate)
+        {
+            if (_sessionRevision != expectedRevision)
+            {
+                return QuestLoadResult.Superseded;
+            }
+        }
+
+        if (save is null)
+        {
+            return QuestLoadResult.Missing;
+        }
+
+        var restored = new QuestSession(definition, new QuestClock(StartTime()));
+        if (!restored.TryRestore(save, out _))
+        {
+            return QuestLoadResult.Failed;
+        }
+
+        lock (_sessionGate)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (_sessionRevision != expectedRevision)
+            {
+                return QuestLoadResult.Superseded;
+            }
+
+            _session = restored;
+            _sessionRevision++;
+        }
+
+        return QuestLoadResult.Loaded;
+    }
+
+    /// <summary>
+    /// Loads a slot into a new session, returning true only when it loaded successfully.
+    /// Prefer <see cref="LoadGameAsync"/> when missing and failed slots must be distinguished.
+    /// </summary>
+    public async Task<bool> LoadAsync(string slotId, CancellationToken cancellationToken = default) =>
+        await LoadGameAsync(slotId, cancellationToken).ConfigureAwait(false) == QuestLoadResult.Loaded;
+
+    /// <summary>Lists compatible save slots as presentation-neutral info with derived title keys.</summary>
+    public async Task<IReadOnlyList<SaveSlotInfo>> ListSavesAsync(CancellationToken cancellationToken = default)
+    {
+        var definition = Definition;
+        var metadata = await _saveStore.ListAsync(cancellationToken).ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
+        var infos = new List<SaveSlotInfo>(metadata.Count);
+        for (var index = 0; index < metadata.Count; index++)
+        {
+            var info = SaveSlotInfo.FromMetadata(metadata[index], definition);
+            if (info.IsCompatible)
+            {
+                infos.Add(info);
+            }
+        }
+
+        return infos;
+    }
+
+    /// <summary>Deletes a save slot when its current identity still matches <paramref name="expectedSaveId"/>.</summary>
+    public async Task<bool> DeleteSaveAsync(
+        string slotId,
+        string expectedSaveId,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(slotId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(expectedSaveId);
+        return await _saveStore.DeleteAsync(slotId, expectedSaveId, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Deletes the current contents of a slot using its current save identity. Prefer the
+    /// conditional overload when confirming a previously listed slot.
+    /// </summary>
+    public async Task<bool> DeleteSaveAsync(string slotId, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(slotId);
+        var metadata = await _saveStore.ListAsync(cancellationToken).ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
+        string? expectedSaveId = null;
+        for (var index = 0; index < metadata.Count; index++)
+        {
+            if (metadata[index].SlotId == slotId)
+            {
+                expectedSaveId = metadata[index].SaveId;
+                break;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(expectedSaveId))
+        {
+            return false;
+        }
+
+        return await _saveStore.DeleteAsync(slotId, expectedSaveId, cancellationToken).ConfigureAwait(false);
+    }
+
+    private QuestSession CreateSession(QuestDefinition definition) =>
+        new(definition, new QuestClock(StartTime()));
+
+    private DateTimeOffset StartTime() => _startTime ?? _timeProvider.GetUtcNow();
+}

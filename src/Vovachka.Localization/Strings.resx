@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="language_name" xml:space="preserve"><value>English</value></data>
+  <data name="world.default" xml:space="preserve"><value>Nothing happens.</value></data>
+  <data name="hall.close-wardrobe-first" xml:space="preserve"><value>I need to close the wardrobe first.</value></data>
+  <data name="save.slot.unknown" xml:space="preserve"><value>Unknown location</value></data>
+  <data name="scene.home.hall.name" xml:space="preserve"><value>Hallway</value></data>
+  <data name="scene.home.bedroom.name" xml:space="preserve"><value>Bedroom</value></data>
+  <data name="scene.home.living.name" xml:space="preserve"><value>Living room</value></data>
+  <data name="scene.home.corridor.name" xml:space="preserve"><value>Corridor</value></data>
+  <data name="scene.street.name" xml:space="preserve"><value>Street</value></data>
+  <data name="chapter.act1.name" xml:space="preserve"><value>Act I: Unpleasant News</value></data>
+  <data name="chapter.act2.name" xml:space="preserve"><value>Act II: Final Preparations</value></data>
+  <data name="verb.walk" xml:space="preserve"><value>Walk</value></data>
+  <data name="verb.use" xml:space="preserve"><value>Use</value></data>
+  <data name="verb.look" xml:space="preserve"><value>Look</value></data>
+  <data name="actor.hero.name" xml:space="preserve"><value>Vovachka</value></data>
+  <data name="item.letter.name" xml:space="preserve"><value>Letter</value></data>
+  <data name="item.letter.description" xml:space="preserve"><value>A letter from grandfather.</value></data>
+  <data name="item.letter.look" xml:space="preserve"><value>A letter from grandfather.</value></data>
+  <data name="item.letter.use" xml:space="preserve"><value>I should read it.</value></data>
+  <data name="item.hammer.name" xml:space="preserve"><value>Hammer</value></data>
+  <data name="item.hammer.description" xml:space="preserve"><value>An ordinary hammer.</value></data>
+  <data name="item.hammer.look" xml:space="preserve"><value>A hammer.</value></data>
+  <data name="item.hammer.use" xml:space="preserve"><value>I should use it on something.</value></data>
+  <data name="item.wallet.name" xml:space="preserve"><value>Wallet</value></data>
+  <data name="item.wallet.description" xml:space="preserve"><value>A wallet, probably with money inside.</value></data>
+  <data name="item.wallet.look" xml:space="preserve"><value>A wallet (probably with money).</value></data>
+  <data name="item.wallet.use" xml:space="preserve"><value>I had better keep it in the bag.</value></data>
+  <data name="item.key.name" xml:space="preserve"><value>Key</value></data>
+  <data name="item.key.description" xml:space="preserve"><value>The key to the street door.</value></data>
+  <data name="item.key.look" xml:space="preserve"><value>The key to the street door.</value></data>
+  <data name="item.key.use" xml:space="preserve"><value>I should use it on a door.</value></data>
+  <data name="document.grandfather-letter" xml:space="preserve"><value>My dear grandson! I have not seen you for a long time. Come visit me in the village. Your grandfather.</value></data>
+  <data name="document.grandfather-letter.close" xml:space="preserve"><value>Close</value></data>
+  <data name="hall.wardrobe.look" xml:space="preserve"><value>The wardrobe doors.</value></data>
+  <data name="hall.wardrobe.already-open" xml:space="preserve"><value>The wardrobe is already open.</value></data>
+  <data name="hall.wardrobe.door.look" xml:space="preserve"><value>The wardrobe doors.</value></data>
+  <data name="hall.wardrobe.door.already-closed" xml:space="preserve"><value>The wardrobe is already closed.</value></data>
+  <data name="hall.wardrobe.interior.look" xml:space="preserve"><value>Inside the wardrobe: a bag and an old coat.</value></data>
+  <data name="hall.bag.taken" xml:space="preserve"><value>I took the bag.</value></data>
+  <data name="hall.bag.already-taken" xml:space="preserve"><value>I already took the bag.</value></data>
+  <data name="hall.letter.look" xml:space="preserve"><value>Grandfather's letter.</value></data>
+  <data name="hall.letter.taken" xml:space="preserve"><value>I picked up the letter.</value></data>
+  <data name="hall.letter.need-bag" xml:space="preserve"><value>I would take it if I had somewhere to put it.</value></data>
+  <data name="hall.exit.bedroom.look" xml:space="preserve"><value>My room.</value></data>
+  <data name="hall.exit.living.look" xml:space="preserve"><value>The entrance to the big room.</value></data>
+  <data name="hall.exit.corridor.look" xml:space="preserve"><value>Kitchen, bath, toilet... the road is long.</value></data>
+  <data name="hall.exit.street.look" xml:space="preserve"><value>The front door to the street. It is locked.</value></data>
+  <data name="hall.exit.street.locked" xml:space="preserve"><value>It opens with a key.</value></data>
+  <data name="bedroom.hammer.look" xml:space="preserve"><value>A hammer.</value></data>
+  <data name="bedroom.hammer.taken" xml:space="preserve"><value>A hammer. It might come in handy.</value></data>
+  <data name="bedroom.hammer.need-bag" xml:space="preserve"><value>It might come in handy, but I will not carry it in my hands.</value></data>
+  <data name="bedroom.lamp.look" xml:space="preserve"><value>A lamp.</value></data>
+  <data name="bedroom.lamp.on" xml:space="preserve"><value>Patsa-Vatsa said to save electricity!</value></data>
+  <data name="bedroom.lamp.off" xml:space="preserve"><value>I turned the lamp off.</value></data>
+  <data name="bedroom.exit.hall.look" xml:space="preserve"><value>Hallway.</value></data>
+  <data name="living.cabinet.look" xml:space="preserve"><value>A cabinet.</value></data>
+  <data name="living.cabinet.already-open" xml:space="preserve"><value>The cabinet is already open.</value></data>
+  <data name="living.cabinet.open.look" xml:space="preserve"><value>An open cabinet.</value></data>
+  <data name="living.cabinet.already-closed" xml:space="preserve"><value>The cabinet is already closed.</value></data>
+  <data name="living.key.look" xml:space="preserve"><value>The key to the street door.</value></data>
+  <data name="living.key.taken" xml:space="preserve"><value>I took the key.</value></data>
+  <data name="living.key.need-bag" xml:space="preserve"><value>If I carried the key in my hands, I could lose it.</value></data>
+  <data name="living.wallet.look" xml:space="preserve"><value>A wallet (probably with money).</value></data>
+  <data name="living.wallet.taken" xml:space="preserve"><value>I took the wallet.</value></data>
+  <data name="living.wallet.need-bag" xml:space="preserve"><value>If I carried the wallet in my hands, someone could take it.</value></data>
+  <data name="living.exit.hall.look" xml:space="preserve"><value>Hallway.</value></data>
+  <data name="corridor.toilet.look" xml:space="preserve"><value>Toilet.</value></data>
+  <data name="corridor.toilet.done" xml:space="preserve"><value>Well, now I can hit the road.</value></data>
+  <data name="corridor.toilet.already-done" xml:space="preserve"><value>I already went.</value></data>
+  <data name="corridor.bath.look" xml:space="preserve"><value>Bath.</value></data>
+  <data name="corridor.bath.use" xml:space="preserve"><value>I will not wash my hands.</value></data>
+  <data name="corridor.kitchen.look" xml:space="preserve"><value>Kitchen.</value></data>
+  <data name="corridor.kitchen.use" xml:space="preserve"><value>I will have dinner in Varoni.</value></data>
+  <data name="corridor.exit.hall.look" xml:space="preserve"><value>Hallway.</value></data>
+  <data name="street.forgot-key" xml:space="preserve"><value>Forgot the key in the lock? Oh well...</value></data>
+  <data name="street.toilet-accident" xml:space="preserve"><value>I... I could not make it in time. What a shame.</value></data>
+  <data name="self.look" xml:space="preserve"><value>It is me!</value></data>
+  <data name="self.use" xml:space="preserve"><value>I grabbed myself by...</value></data>
+  <data name="self.hammer.hit1" xml:space="preserve"><value>Ouch!!! I have become an invalid.</value></data>
+  <data name="self.hammer.hit2" xml:space="preserve"><value>Ouch!!! I feel really bad.</value></data>
+  <data name="self.hammer.death" xml:space="preserve"><value>Vovachka committed suicide.</value></data>
+  <data name="inventory.letter.key-joke" xml:space="preserve"><value>Interesting, what did I unlock there?</value></data>
+</root>

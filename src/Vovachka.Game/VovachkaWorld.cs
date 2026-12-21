@@ -1,0 +1,44 @@
+using Sanet.Quest;
+using Sanet.Vovachka.Game.Content;
+using Sanet.Vovachka.Game.Rules;
+
+namespace Sanet.Vovachka.Game;
+
+/// <summary>Builds the Vovachka quest world definition and validates its content.</summary>
+public static class VovachkaWorld
+{
+    /// <summary>Stable world identifier.</summary>
+    public const string WorldId = "vovachka";
+
+    /// <summary>Current world content version.</summary>
+    public const int WorldVersion = 1;
+
+    /// <summary>Builds the code-authored Vovachka world definition.</summary>
+    public static QuestDefinition Create() => new()
+    {
+        WorldId = WorldId,
+        FormatVersion = WorldVersion,
+        Chapters = Act1Chapters.Create(),
+        Scenes = Act1Scenes.Create(),
+        Verbs = Act1Catalog.CreateVerbs(),
+        Items = Act1Catalog.CreateItems(),
+        Actors = Act1Catalog.CreateActors(),
+        Rules = Act1Rules.Create(),
+        Dialogues = Act1Dialogues.Create(),
+        Sequences = Act1Sequences.Create(),
+        Endings = Act1Catalog.CreateEndings()
+    };
+
+    /// <summary>Builds and validates the world, throwing when content is invalid.</summary>
+    public static QuestDefinition CreateValidated()
+    {
+        var definition = Create();
+        var result = definition.Validate();
+        if (!result.IsValid)
+        {
+            throw new QuestValidationException(result.Errors);
+        }
+
+        return definition;
+    }
+}

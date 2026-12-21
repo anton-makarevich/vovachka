@@ -8,7 +8,7 @@ namespace Sanet.Vovachka.Monogame.Benchmarks;
 /// set of sprites into an offscreen render target while running the standard update/draw path.
 /// Replace or extend it once the shared MonoGame renderer owns a real game/bootstrap.
 /// </summary>
-internal sealed class BenchmarkGame : Game
+internal sealed class BenchmarkGame : Microsoft.Xna.Framework.Game
 {
     private const int BackBufferWidth = 320;
     private const int BackBufferHeight = 180;

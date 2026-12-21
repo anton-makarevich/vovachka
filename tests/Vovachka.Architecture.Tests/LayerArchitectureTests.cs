@@ -47,8 +47,7 @@ public class LayerArchitectureTests
             .AndShould().NotDependOnAny(ArchitectureSetup.AvaloniaLayer)
             .AndShould().NotDependOnAny(ArchitectureSetup.MonoGameLayer)
             .AndShould().NotDependOnAny(ArchitectureSetup.GumLayer)
-            .Because("Vovachka.Game depends only on Sanet.Quest and the Localization leaf, and must stay free of UI, rendering, and MVVM dependencies")
-            .WithoutRequiringPositiveResults();
+            .Because("Vovachka.Game depends only on Sanet.Quest and the Localization leaf, and must stay free of UI, rendering, and MVVM dependencies");
 
         rule.Check(Architecture);
     }
@@ -138,8 +137,7 @@ public class LayerArchitectureTests
         var game = Types().That()
             .Are(ArchitectureSetup.GameLayer)
             .Should().NotDependOnAny(ArchitectureSetup.PresentationLayer)
-            .Because("Vovachka.Game is below Vovachka.Presentation")
-            .WithoutRequiringPositiveResults();
+            .Because("Vovachka.Game is below Vovachka.Presentation");
 
         var presentation = Types().That()
             .Are(ArchitectureSetup.PresentationLayer)
