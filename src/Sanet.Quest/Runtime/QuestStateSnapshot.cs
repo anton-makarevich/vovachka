@@ -18,6 +18,7 @@ internal sealed class QuestStateSnapshot
     private readonly int _score;
     private readonly JournalState _journal;
     private readonly ActiveDialogueState? _activeDialogue;
+    private readonly PendingInteractionState? _pendingInteraction;
     private readonly EndingId? _ending;
 
     private QuestStateSnapshot(QuestState state)
@@ -43,6 +44,7 @@ internal sealed class QuestStateSnapshot
                 Dialogue = state.ActiveDialogue.Dialogue,
                 NodeId = state.ActiveDialogue.NodeId
             };
+        _pendingInteraction = state.PendingInteraction;
         _ending = state.Ending;
     }
 
@@ -105,6 +107,7 @@ internal sealed class QuestStateSnapshot
                 Dialogue = _activeDialogue.Dialogue,
                 NodeId = _activeDialogue.NodeId
             };
+        state.PendingInteraction = _pendingInteraction;
         state.Ending = _ending;
     }
 

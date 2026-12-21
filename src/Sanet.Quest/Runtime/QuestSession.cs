@@ -190,7 +190,6 @@ public sealed class QuestSession
         }
 
         _state = restoredState!;
-        Actors.ClearPending();
         _pauseReasons.Clear();
         Flow.ResetAfterRestore(_state);
         _status = _state.Ending is not null ? QuestStatus.Ended : QuestStatus.Running;

@@ -74,7 +74,8 @@ internal sealed class InteractionRuleSelector
                     CreateConnectionRule(connection, RuleMatch.ForHotspot(hotspot!.Id)),
                     request,
                     sceneId,
-                    order++);
+                    order++,
+                    connection.Id);
             }
 
             if (IsPortalCandidate(connection, request))
@@ -87,7 +88,8 @@ internal sealed class InteractionRuleSelector
                     CreateConnectionRule(connection, portalMatch),
                     request,
                     sceneId,
-                    order++);
+                    order++,
+                    connection.Id);
             }
         }
     }
@@ -129,11 +131,12 @@ internal sealed class InteractionRuleSelector
         QuestRule rule,
         InteractionRequest request,
         SceneId sceneId,
-        int order)
+        int order,
+        SceneConnectionId? connectionId = null)
     {
         if (rule.Match is not null && RuleMatcher.Matches(rule, request, sceneId))
         {
-            candidates.Add(new RuleCandidate(rule, RuleMatcher.Specificity(rule.Match), order));
+            candidates.Add(new RuleCandidate(rule, RuleMatcher.Specificity(rule.Match), order, connectionId));
         }
     }
 

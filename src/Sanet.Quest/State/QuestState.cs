@@ -60,6 +60,9 @@ public sealed class QuestState
     /// <summary>Active dialogue state, if a dialogue is running.</summary>
     public ActiveDialogueState? ActiveDialogue { get; set; }
 
+    /// <summary>Queued walk-then-act interaction waiting for the hero to arrive.</summary>
+    public PendingInteractionState? PendingInteraction { get; set; }
+
     /// <summary>Ending reached by the session, if any.</summary>
     public EndingId? Ending { get; set; }
 }

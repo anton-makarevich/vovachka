@@ -6,6 +6,7 @@ internal static class SaveGameReader
     internal static QuestState ToState(SaveGame save)
     {
         var state = CreateState(save);
+        SaveGameTransientStateReader.Copy(save, state);
         CopyCollections(save, state);
         CopyActors(save, state);
         CopyScenes(save, state);
@@ -26,14 +27,7 @@ internal static class SaveGameReader
         CurrentSpawn = save.Spawn,
         Hero = save.Hero!.Actor,
         Score = save.Score,
-        Ending = save.Ending,
-        ActiveDialogue = save.ActiveDialogue is null
-            ? null
-            : new ActiveDialogueState
-            {
-                Dialogue = save.ActiveDialogue.Dialogue,
-                NodeId = save.ActiveDialogue.NodeId
-            }
+        Ending = save.Ending
     };
 
     private static void CopyCollections(SaveGame save, QuestState state)

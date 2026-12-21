@@ -397,7 +397,33 @@ public class ValidationTests
         AssertDialogueCycle(effectsCycleWorld);
     }
 
+    [Fact]
+    public void Validate_ChapterStartSceneWithoutSpawns_ReturnsInvalidDefinition()
+    {
+        var invalid = CreateSpawnlessChapterStartWorld();
+
+        var result = invalid.Validate();
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidDefinition &&
+            error.Message.Contains("spawn", StringComparison.OrdinalIgnoreCase));
+    }
+
     private static readonly ScenePoint BlockedPoint = new(350, 450);
+
+    private static QuestDefinition CreateSpawnlessChapterStartWorld()
+    {
+        var world = ToyWorld.Create();
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var chapters = world.Chapters
+            .Select(chapter => chapter.Id == ToyWorld.ChapterOne
+                ? chapter with { StartSpawn = null }
+                : chapter)
+            .ToList();
+        return ToyWorld.ReplaceScene(
+            world with { Chapters = chapters },
+            hall with { SpawnPoints = [] });
+    }
 
     private static QuestDefinition ReplaceShopDialogue(QuestDefinition world, params DialogueNode[] nodes)
     {

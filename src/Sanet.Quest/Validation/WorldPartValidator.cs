@@ -49,13 +49,21 @@ internal static class WorldPartValidator
         List<QuestValidationError> errors,
         string owner)
     {
-        if (definition.FindScene(chapter.StartScene) is null)
+        var startScene = definition.FindScene(chapter.StartScene);
+        if (startScene is null)
         {
             ValidationHelpers.Add(errors, QuestValidationErrorCode.UnknownReference, $"Chapter '{owner}' references unknown start scene '{chapter.StartScene}'.", owner);
         }
-        else if (chapter.StartSpawn is not null && definition.FindSpawn(chapter.StartScene, chapter.StartSpawn.Value) is null)
+        else if (chapter.StartSpawn is not null)
         {
-            ValidationHelpers.Add(errors, QuestValidationErrorCode.UnknownReference, $"Chapter '{owner}' references unknown start spawn '{chapter.StartSpawn.Value}'.", owner);
+            if (definition.FindSpawn(chapter.StartScene, chapter.StartSpawn.Value) is null)
+            {
+                ValidationHelpers.Add(errors, QuestValidationErrorCode.UnknownReference, $"Chapter '{owner}' references unknown start spawn '{chapter.StartSpawn.Value}'.", owner);
+            }
+        }
+        else if (startScene.SpawnPoints is null || startScene.SpawnPoints.Count == 0)
+        {
+            ValidationHelpers.Add(errors, QuestValidationErrorCode.InvalidDefinition, $"Chapter '{owner}' start scene '{chapter.StartScene}' has no spawn points.", owner);
         }
 
         if (chapter.NextChapter is not null && definition.FindChapter(chapter.NextChapter.Value) is null)

@@ -7,7 +7,8 @@ internal static class SessionSnapshotService
     {
         var save = SaveGameMetadataWriter.Create(state, clock.UtcNow);
         save = SaveGameStateWriter.Apply(save, state);
-        return SaveGameRuntimeWriter.Apply(save, state);
+        save = SaveGameRuntimeWriter.Apply(save, state);
+        return SavePendingInteractionWriter.Apply(save, state);
     }
 
     internal static bool TryRead(

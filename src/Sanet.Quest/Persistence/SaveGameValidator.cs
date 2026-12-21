@@ -170,6 +170,12 @@ internal static class SaveGameValidator
             return error;
         }
 
+        error = SavePendingInteractionValidator.Validate(save.PendingInteraction, definition);
+        if (error is not null)
+        {
+            return error;
+        }
+
         return SaveCheckpointValidator.Validate(definition, save.ChapterCheckpoint);
     }
 

@@ -4,17 +4,16 @@ namespace Sanet.Quest;
 internal sealed class QuestActorOperations
 {
     private readonly QuestSession _session;
-    private IReadOnlyList<IQuestEffect>? _pendingInteraction;
 
     internal QuestActorOperations(QuestSession session)
     {
         _session = session;
     }
 
-    internal bool HasPendingInteraction => _pendingInteraction is not null;
+    internal bool HasPendingInteraction => _session.State.PendingInteraction is not null;
 
     internal bool StartPendingInteraction(
-        IReadOnlyList<IQuestEffect>? effects,
+        PendingInteractionState pending,
         ScenePoint target,
         List<QuestEvent> events)
     {
@@ -23,23 +22,39 @@ internal sealed class QuestActorOperations
             return false;
         }
 
-        _pendingInteraction = effects ?? [];
+        _session.State.PendingInteraction = pending;
         return true;
     }
 
     internal void ApplyPendingArrival(List<QuestEvent> events)
     {
-        if (_pendingInteraction is null || IsHeroMoving())
+        var pending = _session.State.PendingInteraction;
+        if (pending is null || IsHeroMoving())
         {
             return;
         }
 
-        var pending = _pendingInteraction;
-        _pendingInteraction = null;
-        _session.Flow.ApplyEffects(pending, events);
+        _session.State.PendingInteraction = null;
+        var effects = ResolvePendingEffects(pending);
+        if (effects is not null)
+        {
+            _session.Flow.ApplyEffects(effects, events);
+        }
     }
 
-    internal void ClearPending() => _pendingInteraction = null;
+    internal void ClearPending() => _session.State.PendingInteraction = null;
+
+    private IReadOnlyList<IQuestEffect>? ResolvePendingEffects(PendingInteractionState pending)
+    {
+        if (pending.ConnectionId is not null)
+        {
+            return [new NavigateScene(pending.ConnectionId.Value)];
+        }
+
+        return pending.RuleId is not null
+            ? _session.Definition.FindRule(pending.RuleId.Value)?.Effects
+            : null;
+    }
 
     internal void MoveActor(ActorId actor, ScenePoint target, List<QuestEvent> events) =>
         events.AddRange(_session.Movement.MoveActor(_session.State, actor, target));

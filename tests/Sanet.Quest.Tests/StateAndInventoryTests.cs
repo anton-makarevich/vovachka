@@ -27,6 +27,27 @@ public class StateAndInventoryTests
     }
 
     [Fact]
+    public void QuestSession_ChapterStartSceneWithoutSpawns_ThrowsInvalidOperationException()
+    {
+        var world = ToyWorld.Create();
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var chapters = world.Chapters
+            .Select(chapter => chapter.Id == ToyWorld.ChapterOne
+                ? chapter with { StartSpawn = null }
+                : chapter)
+            .ToList();
+        var spawnless = ToyWorld.ReplaceScene(
+            world with { Chapters = chapters },
+            hall with { SpawnPoints = [] });
+
+        var exception = Should.Throw<InvalidOperationException>(() => new QuestSession(
+            spawnless,
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero))));
+
+        exception.Message.ShouldContain("spawn");
+    }
+
+    [Fact]
     public void InventoryState_AddSetRemoveAndCount_TrackItemCounts()
     {
         var inventory = new InventoryState();

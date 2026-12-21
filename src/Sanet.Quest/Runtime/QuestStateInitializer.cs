@@ -19,7 +19,8 @@ internal static class QuestStateInitializer
         var startScene = definition.FindScene(chapter.StartScene)
             ?? throw new InvalidOperationException($"Chapter '{chapter.Id}' start scene '{chapter.StartScene}' does not exist.");
         var spawn = ResolveStartSpawn(definition, chapter, startScene)
-            ?? new SpawnPointDefinition(new SpawnId("spawn.default"), ScenePoint.Zero);
+            ?? throw new InvalidOperationException(
+                $"Chapter '{chapter.Id}' start scene '{startScene.Id}' has no valid start spawn.");
         var hero = FindHero(definition);
         var state = new QuestState
         {

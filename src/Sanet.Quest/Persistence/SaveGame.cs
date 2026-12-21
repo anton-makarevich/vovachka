@@ -49,6 +49,9 @@ public sealed record SaveGame
     /// <summary>Active sequences.</summary>
     public IReadOnlyList<SaveActiveSequence> ActiveSequences { get; init; } = [];
 
+    /// <summary>Queued walk-then-act interaction waiting for the hero to arrive.</summary>
+    public SavePendingInteraction? PendingInteraction { get; init; }
+
     /// <summary>Chapter-start checkpoint, if captured.</summary>
     public SaveChapterCheckpoint? ChapterCheckpoint { get; init; }
 

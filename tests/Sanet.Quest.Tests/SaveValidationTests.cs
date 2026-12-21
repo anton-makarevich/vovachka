@@ -127,6 +127,26 @@ public class SaveValidationTests
         });
     }
 
+    [Fact]
+    public void TryRestore_InvalidPendingInteraction_ReturnsInvalidSnapshot()
+    {
+        var save = NewSave();
+
+        AssertRejected(save with { PendingInteraction = new SavePendingInteraction() });
+        AssertRejected(save with
+        {
+            PendingInteraction = new SavePendingInteraction(RuleId: new RuleId("rule.toy.missing"))
+        });
+        AssertRejected(save with
+        {
+            PendingInteraction = new SavePendingInteraction(ConnectionId: new SceneConnectionId("connection.toy.missing"))
+        });
+        AssertRejected(save with
+        {
+            PendingInteraction = new SavePendingInteraction(ToyWorld.RuleChestDefault, ToyWorld.HallToYard)
+        });
+    }
+
     private static SaveGame NewSave() =>
         ToyWorld.CreateSession(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)).CreateSave();
 

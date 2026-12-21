@@ -46,6 +46,67 @@ public class SaveLoadAndWalkthroughTests
     }
 
     [Fact]
+    public void Restore_MidPendingWalkThenAct_ResumesAndAppliesRuleEffectsOnArrival()
+    {
+        var session = ToyWorld.CreateSession();
+        var started = session.Interact(new InteractionRequest(
+            ToyWorld.Use,
+            null,
+            new InteractionTarget.Hotspot(ToyWorld.Chest)));
+        started.Accepted.ShouldBeTrue();
+        session.State.PendingInteraction.ShouldNotBeNull();
+        session.State.PendingInteraction!.RuleId.ShouldBe(ToyWorld.RuleChestDefault);
+        session.Update(TimeSpan.FromSeconds(0.5));
+        var save = session.CreateSave();
+
+        save.PendingInteraction.ShouldNotBeNull();
+        save.PendingInteraction!.RuleId.ShouldBe(ToyWorld.RuleChestDefault);
+        var restored = ToyWorld.CreateSession();
+        restored.Restore(save);
+        AssertStatesEquivalent(session.State, restored.State);
+        restored.InputLocked.ShouldBeTrue();
+        restored.State.PendingInteraction.ShouldNotBeNull();
+        restored.State.PendingInteraction!.RuleId.ShouldBe(ToyWorld.RuleChestDefault);
+
+        var arrivalEvents = restored.Update(TimeSpan.FromSeconds(2));
+
+        arrivalEvents.OfType<ShowMessageEvent>().Select(item => item.Text).ShouldContain(ToyWorld.TextChestDefault);
+        restored.State.Inventory.Count(ToyWorld.Key).ShouldBe(1);
+        restored.State.Variables[ToyWorld.Money].ShouldBe(15);
+        restored.State.PendingInteraction.ShouldBeNull();
+        restored.InputLocked.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Restore_MidPendingImplicitConnection_ResumesAndNavigatesOnArrival()
+    {
+        var session = ToyWorld.CreateSession();
+        var started = session.Interact(new InteractionRequest(
+            ToyWorld.Use,
+            null,
+            new InteractionTarget.Hotspot(ToyWorld.Door)));
+        started.Accepted.ShouldBeTrue();
+        session.State.PendingInteraction.ShouldNotBeNull();
+        session.State.PendingInteraction!.ConnectionId.ShouldBe(ToyWorld.HallToYard);
+        session.Update(TimeSpan.FromSeconds(1));
+        var save = session.CreateSave();
+
+        save.PendingInteraction.ShouldNotBeNull();
+        save.PendingInteraction!.ConnectionId.ShouldBe(ToyWorld.HallToYard);
+        save.PendingInteraction.RuleId.ShouldBeNull();
+        var restored = ToyWorld.CreateSession();
+        restored.Restore(save);
+        AssertStatesEquivalent(session.State, restored.State);
+
+        var arrivalEvents = restored.Update(TimeSpan.FromSeconds(5));
+
+        arrivalEvents.OfType<SceneChangedEvent>().ShouldContain(item => item.To == ToyWorld.Yard);
+        restored.State.CurrentScene.ShouldBe(ToyWorld.Yard);
+        restored.State.Chapter.ShouldBe(ToyWorld.ChapterTwo);
+        restored.State.PendingInteraction.ShouldBeNull();
+    }
+
+    [Fact]
     public void Restore_MidSequence_ResumesStepsAndElapsedWait()
     {
         var session = ToyWorld.CreateSession();
@@ -278,6 +339,7 @@ public class SaveLoadAndWalkthroughTests
         AssertScenesEquivalent(expected, actual);
         AssertSequencesEquivalent(expected, actual);
         AssertDialogueEquivalent(expected, actual);
+        actual.PendingInteraction.ShouldBe(expected.PendingInteraction);
         AssertCheckpointEquivalent(expected.ChapterStart, actual.ChapterStart);
         actual.Journal.Entries.ShouldBe(expected.Journal.Entries);
     }

@@ -151,7 +151,7 @@ public sealed class InteractionResolver
         if (approach == InteractionApproach.WalkThenApply &&
             NeedsApproach(request.Target, hotspot, actorDefinition))
         {
-            var walkResult = TryWalkThenApply(request, hotspot, actorDefinition, actorState, selected.Rule);
+            var walkResult = TryWalkThenApply(request, hotspot, actorDefinition, actorState, selected);
             if (walkResult is not null)
             {
                 return walkResult;
@@ -209,7 +209,7 @@ public sealed class InteractionResolver
         HotspotDefinition? hotspot,
         ActorDefinition? actorDefinition,
         ActorState? actorState,
-        QuestRule rule)
+        RuleCandidate selected)
     {
         var approachPoint = GetApproachPoint(request.Target, hotspot, actorDefinition, actorState);
         if (approachPoint is null)
@@ -233,7 +233,7 @@ public sealed class InteractionResolver
         }
 
         var events = new List<QuestEvent>();
-        if (!_session.Actors.StartPendingInteraction(rule.Effects, approachPoint.Value, events))
+        if (!_session.Actors.StartPendingInteraction(CreatePendingInteraction(selected), approachPoint.Value, events))
         {
             return _session.CompleteOutcome([], false, "cannot move to target");
         }
@@ -241,6 +241,11 @@ public sealed class InteractionResolver
         MarkHotspotVisited(request);
         return _session.CompleteOutcome(events, true);
     }
+
+    private static PendingInteractionState CreatePendingInteraction(RuleCandidate selected) =>
+        selected.ConnectionId is not null
+            ? new PendingInteractionState(ConnectionId: selected.ConnectionId)
+            : new PendingInteractionState(RuleId: selected.Rule.Id);
 
     private InteractionOutcome HandleWalkOnly(
         InteractionRequest request,
