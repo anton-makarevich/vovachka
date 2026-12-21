@@ -75,6 +75,16 @@ public sealed class SaveSlotViewModel : BindableBase
     /// <summary>Unique identity token for this slot revision.</summary>
     public string SaveId => Info.SaveId;
 
+    internal int MutationVersion { get; set; }
+
+    internal SaveSlotViewModel(string slotId)
+    {
+        Info = new SaveSlotInfo(slotId, default, default, default, default, default, default);
+        _title = string.Empty;
+        _chapterName = string.Empty;
+        _sceneName = string.Empty;
+    }
+
     /// <summary>Whether this slot matches the current world content version.</summary>
     public bool IsCompatible => Info.IsCompatible;
 

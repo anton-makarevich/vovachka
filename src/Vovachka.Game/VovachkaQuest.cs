@@ -11,9 +11,11 @@ public sealed class VovachkaQuest
     private readonly DateTimeOffset? _startTime;
     private readonly TimeProvider _timeProvider;
     private readonly object _sessionGate = new();
+    private readonly object _writeStampGate = new();
     private QuestDefinition _definition;
     private QuestSession _session;
     private long _sessionRevision;
+    private DateTimeOffset _lastWrittenAtUtc = DateTimeOffset.MinValue;
 
     /// <summary>Creates a facade for the code-authored Vovachka world.</summary>
     /// <param name="saveStore">Host storage implementation for save slots.</param>
@@ -119,7 +121,7 @@ public sealed class VovachkaQuest
         }
 
         var save = session.CreateSave();
-        var writtenAtUtc = _timeProvider.GetUtcNow();
+        var writtenAtUtc = NextWrittenAtUtc();
         var saveId = Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture);
         var metadata = SaveSlotMetadata.FromSaveGame(slotId, save, writtenAtUtc, saveId);
         await _saveStore.SaveAsync(metadata, save, cancellationToken).ConfigureAwait(false);
@@ -247,4 +249,19 @@ public sealed class VovachkaQuest
         new(definition, new QuestClock(StartTime()));
 
     private DateTimeOffset StartTime() => _startTime ?? _timeProvider.GetUtcNow();
+
+    private DateTimeOffset NextWrittenAtUtc()
+    {
+        var now = _timeProvider.GetUtcNow();
+        lock (_writeStampGate)
+        {
+            if (now <= _lastWrittenAtUtc)
+            {
+                now = _lastWrittenAtUtc.AddTicks(1);
+            }
+
+            _lastWrittenAtUtc = now;
+            return now;
+        }
+    }
 }

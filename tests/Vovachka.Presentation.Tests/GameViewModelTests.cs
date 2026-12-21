@@ -274,6 +274,29 @@ public class GameViewModelTests
     }
 
     [Fact]
+    public async Task ContinueCommand_WhenSavesHaveSameWriteTimestamp_LoadsLastWrittenSlot()
+    {
+        var time = new ManualTimeProvider(TestGameFactory.FixedNow);
+        var store = new InMemorySaveStore();
+        var game = TestGameFactory.CreateCustomGame(store: store.Store, timeProvider: time);
+        await game.SaveLoad.SaveAsync("slot-a");
+        game.NewGameCommand.Execute(null);
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.Door);
+        game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Yard);
+        await game.SaveLoad.SaveAsync("slot-b");
+        store.GetMetadata("slot-b")!.WrittenAtUtc
+            .ShouldBeGreaterThan(store.GetMetadata("slot-a")!.WrittenAtUtc);
+        game.NewGameCommand.Execute(null);
+        game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
+
+        await ((IAsyncCommand)game.ContinueCommand).ExecuteAsync();
+
+        game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Yard);
+        game.SaveLoad.HasError.ShouldBeFalse();
+    }
+
+    [Fact]
     public async Task ContinueCommand_WhenNoSaves_SetsContinueNoSaveStatus()
     {
         var game = TestGameFactory.CreateCustomGame();

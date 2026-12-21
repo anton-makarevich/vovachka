@@ -1,5 +1,6 @@
 using Sanet.Quest;
 using Sanet.Vovachka.Presentation.Tests.Fixtures;
+using Sanet.Vovachka.Presentation.ViewModels;
 
 namespace Sanet.Vovachka.Presentation.Tests;
 
@@ -269,6 +270,44 @@ public class InventoryViewModelTests
 
         observations.ShouldContain(observation => observation.IsOpen && observation.CanExecute);
         game.Inventory.IsOpen.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void InteractWithItem_WhenInteractionStartsDialogue_NotifiesRootAvailabilityAfterDialogueStarts()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.Workbench);
+        game.Toolbar.SelectVerb(PresentationTestWorld.Look);
+        game.Inventory.Open();
+        var observations = new List<(string? PropertyName, bool CanInteract, bool CanOpenInventory, bool CanOpenMenu)>();
+        game.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(GameViewModel.CanInteractWithInventory) ||
+                args.PropertyName == nameof(GameViewModel.CanOpenInventory) ||
+                args.PropertyName == nameof(GameViewModel.CanOpenMenu))
+            {
+                observations.Add((
+                    args.PropertyName,
+                    game.CanInteractWithInventory,
+                    game.CanOpenInventory,
+                    game.CanOpenMenu));
+            }
+        };
+
+        game.Inventory.InteractWithItem(PresentationTestWorld.Pills);
+
+        game.Inventory.IsOpen.ShouldBeFalse();
+        game.Dialogue.IsActive.ShouldBeTrue();
+        game.CanInteractWithInventory.ShouldBeFalse();
+        game.CanOpenInventory.ShouldBeFalse();
+        game.CanOpenMenu.ShouldBeFalse();
+        observations.Where(observation => observation.PropertyName == nameof(GameViewModel.CanInteractWithInventory))
+            .Last().CanInteract.ShouldBeFalse();
+        observations.Where(observation => observation.PropertyName == nameof(GameViewModel.CanOpenInventory))
+            .Last().CanOpenInventory.ShouldBeFalse();
+        observations.Where(observation => observation.PropertyName == nameof(GameViewModel.CanOpenMenu))
+            .Last().CanOpenMenu.ShouldBeFalse();
     }
 
     [Fact]

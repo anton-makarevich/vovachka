@@ -127,6 +127,46 @@ public class SaveLoadAndWalkthroughTests
     }
 
     [Fact]
+    public void Restore_ActiveChoiceNodeWithNoAvailableOptions_EndsDialogue()
+    {
+        var world = ToyWorld.Create();
+        var shop = world.FindDialogue(ToyWorld.ShopDialogue)!;
+        var blockedShop = shop with
+        {
+            Nodes = shop.Nodes
+                .Select(node => node is ChoiceNode choice && choice.Id == "menu"
+                    ? choice with { Options = choice.Options.Where(option => option.Id == "buy").ToList() }
+                    : node)
+                .ToList()
+        };
+        var blockedWorld = world with
+        {
+            Dialogues = world.Dialogues
+                .Select(dialogue => dialogue.Id == ToyWorld.ShopDialogue ? blockedShop : dialogue)
+                .ToList()
+        };
+        var source = new QuestSession(
+            blockedWorld,
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+        source.State.Variables[ToyWorld.Money] = 20;
+        source.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.Actor(ToyWorld.Merchant)));
+        source.ContinueDialogue();
+        var save = source.CreateSave();
+        var withoutFunds = new Dictionary<VariableId, int>(save.Variables)
+        {
+            [ToyWorld.Money] = 5
+        };
+        var restored = new QuestSession(
+            blockedWorld,
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+
+        restored.Restore(save with { Variables = withoutFunds });
+
+        restored.State.ActiveDialogue.ShouldBeNull();
+        restored.IsBusy.ShouldBeFalse();
+    }
+
+    [Fact]
     public void Restore_MidDialogue_ResumesAtChoiceNode()
     {
         var session = ToyWorld.CreateSession();

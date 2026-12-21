@@ -15,6 +15,7 @@ public sealed class DialogueViewModel : BaseViewModel
     private readonly RelayCommand<string> _chooseOptionCommand;
     private bool _isAttached;
     private bool _isActive;
+    private bool _isAwaitingContinuation;
     private DialogueId? _dialogueId;
     private string? _text;
     private string? _speaker;
@@ -26,7 +27,7 @@ public sealed class DialogueViewModel : BaseViewModel
         ArgumentNullException.ThrowIfNull(localization);
         _host = host;
         _localization = localization;
-        _continueCommand = new RelayCommand(() => Continue(), () => IsActive && !HasChoices);
+        _continueCommand = new RelayCommand(() => Continue(), () => IsActive && _isAwaitingContinuation && !HasChoices);
         _chooseOptionCommand = new RelayCommand<string>(
             optionId => ChooseOption(optionId),
             _ => IsActive && HasChoices);
@@ -40,8 +41,14 @@ public sealed class DialogueViewModel : BaseViewModel
         get => _isActive;
         private set
         {
+            if (_isActive == value)
+            {
+                return;
+            }
+
             SetProperty(ref _isActive, value, nameof(IsActive));
             RaiseCommandStates();
+            _host.OnOverlayStateChanged();
         }
     }
 
@@ -157,22 +164,26 @@ public sealed class DialogueViewModel : BaseViewModel
         Text = null;
         Speaker = null;
         Options.Clear();
+        _isAwaitingContinuation = false;
         var dialogue = session.Definition.FindDialogue(active.Dialogue);
         var node = dialogue is null ? null : FindNode(dialogue, active.NodeId);
+        var canResolve = false;
         switch (node)
         {
             case SayNode say:
                 HandleShowLine(say.Text, say.Speaker);
+                canResolve = true;
                 break;
             case ChoiceNode:
                 HandleShowChoices(session.Dialogues.GetAvailableChoices());
+                canResolve = HasChoices;
                 break;
             default:
                 NotifyChoiceState();
                 break;
         }
 
-        if (session.Status == QuestStatus.Running && !session.IsPaused)
+        if (canResolve && session.Status == QuestStatus.Running && !session.IsPaused)
         {
             _host.Execute(current => current.Pause(PauseReason.Dialogue));
         }
@@ -193,6 +204,7 @@ public sealed class DialogueViewModel : BaseViewModel
         Text = null;
         Speaker = null;
         Options.Clear();
+        _isAwaitingContinuation = false;
         NotifyChoiceState();
         _host.Execute(session => session.Pause(PauseReason.Dialogue));
     }
@@ -203,6 +215,7 @@ public sealed class DialogueViewModel : BaseViewModel
         SpeakerKey = speakerKey;
         Text = LocalizationHelper.Resolve(_localization, textKey);
         Speaker = LocalizationHelper.ResolveNullable(_localization, speakerKey);
+        _isAwaitingContinuation = true;
         Options.Clear();
         NotifyChoiceState();
     }
@@ -219,6 +232,7 @@ public sealed class DialogueViewModel : BaseViewModel
             Options.Add(new DialogueOptionViewModel(option.Id, option.Text, _localization));
         }
 
+        _isAwaitingContinuation = false;
         NotifyChoiceState();
     }
 
@@ -237,6 +251,7 @@ public sealed class DialogueViewModel : BaseViewModel
 
     private void ResetState()
     {
+        _isAwaitingContinuation = false;
         IsActive = false;
         DialogueId = null;
         TextKey = null;

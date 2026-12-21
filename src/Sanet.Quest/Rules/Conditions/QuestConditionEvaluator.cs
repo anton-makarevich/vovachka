@@ -1,7 +1,6 @@
 namespace Sanet.Quest;
 
 /// <summary>Evaluates content conditions against state.</summary>
-/// <summary>Evaluates content conditions against state.</summary>
 public static class QuestConditionEvaluator
 {
     /// <summary>Evaluates a single condition, returning false when it is missing.</summary>

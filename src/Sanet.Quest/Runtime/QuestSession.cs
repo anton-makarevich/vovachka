@@ -192,6 +192,7 @@ public sealed class QuestSession
         _state = restoredState!;
         _pauseReasons.Clear();
         Flow.ResetAfterRestore(_state);
+        Dialogues.DiscardUnresolvableRestoredDialogue();
         _status = _state.Ending is not null ? QuestStatus.Ended : QuestStatus.Running;
         _clock.SetUtcNow(save.SavedAtUtc);
         return true;

@@ -11,6 +11,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
 {
     private readonly ILocalizationService _localization;
     private bool _isAttached;
+    private QuestSession? _projectedSession;
     private QuestSession? _startupEventsSession;
     private QuestStatus _status = QuestStatus.Running;
     private bool _inputLocked;
@@ -40,6 +41,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         SaveLoad = components.SaveLoad;
         Menu = components.Menu;
         host.AttachGame(this);
+        _projectedSession = Quest.Session;
         NewGameCommand = components.ChildFactory.CreateNewGameCommand(this);
         ContinueCommand = SaveLoad.ContinueCommand;
         RefreshFromSession();
@@ -292,6 +294,13 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     /// <inheritdoc />
     public void OnSessionReplaced()
     {
+        var session = Quest.Session;
+        if (ReferenceEquals(_projectedSession, session))
+        {
+            return;
+        }
+
+        _projectedSession = session;
         Menu.Reset();
         Toolbar.ResetToDefault();
         Inventory.ResetForSession();

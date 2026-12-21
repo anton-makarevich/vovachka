@@ -13,10 +13,12 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
     private readonly IGameSessionHost _host;
     private readonly ILocalizationService _localization;
     private readonly AsyncCommand _confirmDeleteCommand;
+    private readonly List<SaveSlotViewModel> _slotMutationHistory = [];
     private bool _isAttached;
     private CancellationTokenSource? _lifetimeCts;
     private CancellationTokenSource? _operationCts;
     private int _operationVersion;
+    private int _slotsVersion;
     private IReadOnlyList<SaveSlotViewModel> _slots = [];
     private string? _pendingDeleteSlotId;
     private string? _pendingDeleteSaveId;
@@ -66,6 +68,7 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
         private set
         {
             SetProperty(ref _slots, value, nameof(Slots));
+            _slotsVersion++;
             NotifySlotsState();
         }
     }
@@ -219,8 +222,13 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
             async (operationId, token) =>
             {
                 var info = await _host.Quest.SaveAsync(slotId, token);
-                ReplaceOrAddSlot(info);
-                EnsurePendingDeleteIsCurrent();
+                if (!IsStaleSlotMutation(slotId, operationId))
+                {
+                    ReplaceOrAddSlot(info);
+                    EnsurePendingDeleteIsCurrent();
+                    RecordSlotMutation(slotId, operationId);
+                }
+
                 if (!IsCurrentOperation(operationId))
                 {
                     return;
@@ -384,9 +392,10 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
         var deleted = await _host.Quest.DeleteSaveAsync(slotId, expectedSaveId, token);
         if (!IsCurrentOperation(operationId))
         {
-            if (deleted)
+            if (deleted && !IsStaleSlotMutation(slotId, operationId))
             {
                 RemoveSlot(slotId, expectedSaveId);
+                RecordSlotMutation(slotId, operationId);
             }
 
             return;
@@ -405,7 +414,8 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
             return;
         }
 
-        RemoveSlot(slotId);
+        RemoveSlot(slotId, expectedSaveId);
+        RecordSlotMutation(slotId, operationId);
         SetStatus(PresentationTexts.DeleteCompleted);
     }
 
@@ -417,9 +427,10 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
         var deleted = await _host.Quest.DeleteSaveAsync(slotId, token);
         if (!IsCurrentOperation(operationId))
         {
-            if (deleted)
+            if (deleted && !IsStaleSlotMutation(slotId, operationId))
             {
-                RemoveSlot(slotId);
+                await ReconcileSlotsFromStorageAsync();
+                RecordSlotMutation(slotId, operationId);
             }
 
             return;
@@ -432,6 +443,7 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
         }
 
         RemoveSlot(slotId);
+        RecordSlotMutation(slotId, operationId);
         SetStatus(PresentationTexts.DeleteCompleted);
     }
 
@@ -637,6 +649,49 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
         }
 
         EnsurePendingDeleteIsCurrent();
+    }
+
+    private bool IsStaleSlotMutation(string slotId, int operationId)
+    {
+        foreach (var slot in _slotMutationHistory)
+        {
+            if (string.Equals(slot.SlotId, slotId, StringComparison.Ordinal))
+            {
+                return slot.MutationVersion > operationId;
+            }
+        }
+
+        return false;
+    }
+
+    private void RecordSlotMutation(string slotId, int operationId)
+    {
+        foreach (var slot in _slotMutationHistory)
+        {
+            if (string.Equals(slot.SlotId, slotId, StringComparison.Ordinal))
+            {
+                if (operationId > slot.MutationVersion)
+                {
+                    slot.MutationVersion = operationId;
+                }
+
+                return;
+            }
+        }
+
+        _slotMutationHistory.Add(new SaveSlotViewModel(slotId) { MutationVersion = operationId });
+    }
+
+    private async Task ReconcileSlotsFromStorageAsync()
+    {
+        var version = _slotsVersion;
+        var infos = await _host.Quest.ListSavesAsync(CancellationToken.None);
+        if (_slotsVersion != version)
+        {
+            return;
+        }
+
+        SetSlots(infos);
     }
 
     private SaveSlotViewModel? FindSlot(string slotId)

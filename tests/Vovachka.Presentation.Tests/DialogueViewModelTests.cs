@@ -1,5 +1,7 @@
 using Sanet.Quest;
+using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Presentation.Tests.Fixtures;
+using Sanet.Vovachka.Presentation.ViewModels;
 
 namespace Sanet.Vovachka.Presentation.Tests;
 
@@ -195,6 +197,73 @@ public class DialogueViewModelTests
         game.Dialogue.IsActive.ShouldBeFalse();
         game.MessageLog.History.Select(entry => entry.Text).ShouldBe(["loc:text.test.ending"]);
         game.MessageLog.CurrentText.ShouldBe("loc:text.test.ending");
+    }
+
+    [Fact]
+    public void ChooseOption_WhenRestartChapterClearsDialogue_NotifiesSiblingCommandsWithFinalState()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.DialogueRestartChest);
+        game.Dialogue.Continue();
+        var observations = new List<(bool IsActive, bool CanOpenInventory, bool CanOpenMenu)>();
+        game.Inventory.OpenCommand.CanExecuteChanged += (_, _) =>
+            observations.Add((
+                game.Dialogue.IsActive,
+                game.Inventory.OpenCommand.CanExecute(null),
+                game.OpenMenuCommand.CanExecute(null)));
+
+        var outcome = game.Dialogue.ChooseOption("restart");
+
+        outcome.Accepted.ShouldBeTrue();
+        game.Dialogue.IsActive.ShouldBeFalse();
+        game.Inventory.OpenCommand.CanExecute(null).ShouldBeTrue();
+        game.OpenMenuCommand.CanExecute(null).ShouldBeTrue();
+        observations.ShouldContain(observation =>
+            !observation.IsActive && observation.CanOpenInventory && observation.CanOpenMenu);
+    }
+
+    [Fact]
+    public void SyncFromSession_WhenChoiceNodeHasNoAvailableOptions_DoesNotPauseOrOfferContinue()
+    {
+        var baseDefinition = PresentationTestWorld.CreateDefinition();
+        var blockedDialogue = new DialogueDefinition(
+            PresentationTestWorld.LetterDialogue,
+            "choices",
+            [
+                new ChoiceNode(
+                    "choices",
+                    [
+                        new DialogueChoice(
+                            "secret",
+                            PresentationTestWorld.TextDialogueSecret,
+                            Conditions: [new FlagSet(PresentationTestWorld.Secret)])
+                    ])
+            ]);
+        var definition = baseDefinition with
+        {
+            Dialogues = baseDefinition.Dialogues
+                .Select(dialogue => dialogue.Id == PresentationTestWorld.LetterDialogue ? blockedDialogue : dialogue)
+                .ToList()
+        };
+        var quest = new VovachkaQuest(
+            definition,
+            new InMemorySaveStore().Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        var game = new GameViewModel(quest, TestGameFactory.CreateLocalization());
+        quest.Session.State.ActiveDialogue = new ActiveDialogueState
+        {
+            Dialogue = PresentationTestWorld.LetterDialogue,
+            NodeId = "choices"
+        };
+
+        game.Dialogue.SyncFromSession();
+
+        game.Dialogue.IsActive.ShouldBeTrue();
+        game.Dialogue.Options.ShouldBeEmpty();
+        game.Dialogue.ContinueCommand.CanExecute(null).ShouldBeFalse();
+        game.Session.IsPaused.ShouldBeFalse();
     }
 
     [Fact]

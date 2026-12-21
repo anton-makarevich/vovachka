@@ -337,6 +337,11 @@ internal static class PresentationTestWorld
                     Effects: [new ShowMessage(TextKeyLook)],
                     Approach: InteractionApproach.Immediate),
                 new QuestRule(
+                    new RuleId("rule.test.pills.look.dialogue"),
+                    RuleMatch.ForInventoryItem(Pills, Look),
+                    Effects: [new StartDialogue(LetterDialogue)],
+                    Approach: InteractionApproach.Immediate),
+                new QuestRule(
                     new RuleId("rule.test.combine"),
                     RuleMatch.ForInventoryItem(Pills, tool: Coin),
                     Effects:

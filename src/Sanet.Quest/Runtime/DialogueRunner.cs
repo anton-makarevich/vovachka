@@ -108,6 +108,29 @@ public sealed class DialogueRunner
         events.Add(new DialogueEndedEvent(active.Dialogue));
     }
 
+    internal void DiscardUnresolvableRestoredDialogue()
+    {
+        var active = _session.State.ActiveDialogue;
+        if (active is null)
+        {
+            return;
+        }
+
+        var dialogue = _session.Definition.FindDialogue(active.Dialogue);
+        var node = dialogue is null ? null : FindNode(dialogue, active.NodeId);
+        if (node is SayNode)
+        {
+            return;
+        }
+
+        if (node is ChoiceNode && GetAvailableChoices().Count > 0)
+        {
+            return;
+        }
+
+        _session.State.ActiveDialogue = null;
+    }
+
     private bool ContinueInternal(List<QuestEvent> events)
     {
         var active = _session.State.ActiveDialogue;
