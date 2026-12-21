@@ -115,8 +115,8 @@ public class AssemblyReferenceArchitectureTests
     {
         var unexpected = GetUnexpectedReferences(
             ArchitectureSetup.MonogameAssembly,
-            allowedExact: SharedLayerNames,
-            allowedPrefixes: ["MonoGame", "Microsoft.Xna", "Gum", "Sanet.MVVM"]);
+            allowedExact: [.. SharedLayerNames, "Sanet.Localization"],
+            allowedPrefixes: ["MonoGame", "Microsoft.Xna", "Gum", "Sanet.MVVM", "Microsoft.Extensions.DependencyInjection"]);
 
         unexpected.ShouldBeEmpty(
             "The shared MonoGame renderer may reference only the lower layers, the MonoGame/Gum/Sanet.MVVM stacks, " +

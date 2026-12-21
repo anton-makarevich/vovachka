@@ -102,7 +102,7 @@ Vovachka/
 └── global.json                    # .NET SDK pin
 ```
 
-The projects are scaffolded but empty: they establish the dependency graph, the test harness, CI, and the architecture tests. See [project layout](docs/development/project-layout.md) for references, packages, and conventions.
+The MonoGame shared renderer and desktop head are wired for the Stage 1 Act I vertical slice: the desktop executable composes the DI graph, loads the Vovachka world and Gum UI, and runs `scene.home.hall` with placeholder assets. The Avalonia renderer and the Android/iOS heads remain compiling stubs for later sessions. See [project layout](docs/development/project-layout.md) for references, packages, and conventions.
 
 ## Technology choices
 
@@ -158,7 +158,7 @@ The solution builds all scaffolded projects. See [project layout](docs/developme
 
 Desktop UI-head performance benchmarks are local, Release-only BenchmarkDotNet projects for `Vovachka.Avalonia.Desktop` (`tests/Vovachka.Avalonia.Benchmarks`) and `Vovachka.Monogame.Desktop` (`tests/Vovachka.Monogame.Benchmarks`). Run them with `mise run benchmarks-avalonia` and `mise run benchmarks-monogame`; pass BenchmarkDotNet arguments or suite flags after `--`. The default and `--render` suite run each head's smoke benchmark, and `BenchmarkDotNet.Artifacts/` is ignored.
 
-A solution-wide build also compiles the Android, iOS, and browser heads, so it requires the `android`, `ios`, and `wasm-tools` workloads (`dotnet workload install android ios wasm-tools`). Build a single head directly if those are not installed. The desktop executables start and exit immediately until their bootstrap and content are wired in a later session.
+A solution-wide build also compiles the Android, iOS, and browser heads, so it requires the `android`, `ios`, and `wasm-tools` workloads (`dotnet workload install android ios wasm-tools`). Build a single head directly if those are not installed. The MonoGame desktop executable starts the Stage 1 Act I slice (placeholder scene and UI assets, desktop file saves under the user application-data folder, and no-op audio when cue assets are missing); the Avalonia desktop executable still starts and exits immediately until its bootstrap is wired in a later session.
 
 ## Rebuild roadmap
 

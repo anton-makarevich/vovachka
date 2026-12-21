@@ -44,10 +44,12 @@ A renderer is not a platform, so there is no single cross-platform executable. P
 
 | Project | Kind | Target | References |
 | --- | --- | --- | --- |
-| `src/Vovachka.Monogame/Vovachka.Monogame` | library | `net11.0` | `Sanet.Quest`, `Vovachka.Game`, `Vovachka.Localization`, `Vovachka.Presentation`, `Vovachka.UI` |
+| `src/Vovachka.Monogame/Vovachka.Monogame` | library | `net11.0` | `Sanet.Quest`, `Vovachka.Game`, `Vovachka.Localization`, `Vovachka.Presentation`, `Vovachka.UI`; packages `MonoGame.Framework.DesktopGL` (`$(MonoGameVersion)`), `Gum.MonoGame` (`$(GumVersion)`), `Microsoft.Extensions.DependencyInjection` (`$(MicrosoftExtensionsDependencyInjectionVersion)`) |
 | `.../Vovachka.Monogame.Desktop` | desktop executable | `net11.0` | `Vovachka.Monogame` |
 | `.../Vovachka.Monogame.Android` | mobile executable | `net11.0-android` | `Vovachka.Monogame` |
 | `.../Vovachka.Monogame.iOS` | mobile executable | `net11.0-ios` | `Vovachka.Monogame` |
+
+The shared MonoGame renderer is desktop-first: it references `MonoGame.Framework.DesktopGL` so the desktop head and shared bootstrap share one game loop, DI composition root, Gum initialization, save store, asset placeholders, and audio-cue adapter. Android/iOS heads stay compiling stubs until their platform MonoGame runtime packages replace the DesktopGL package in a future platform-package split.
 
 ### Avalonia
 
@@ -65,7 +67,7 @@ Vovachka.<Renderer>.<Platform> ──> Vovachka.<Renderer> ──┬─> Vovachk
                                                          └─> Sanet.Quest, Vovachka.Game, Vovachka.Presentation
 ```
 
-The production projects are intentionally empty: they establish the boundaries, build graph, and test harness. No game code, Gum layout, renderer packages, or bootstrap code has landed yet; the benchmark projects below are infrastructure for the desktop UI heads.
+The shared MonoGame renderer and desktop head are wired for the Stage 1 Act I slice. The MonoGame shared bootstrap owns the `VovachkaMonogameGame` loop, letterboxed 4:3-ish design canvas (`800x664`, including the toolbar), Gum MonoGame initialization, DI composition root (`ILocalizationService`, `VovachkaQuest`, desktop `ISaveStore`, view models, host adapters), input/hotkey adapter, host cue handling, and placeholder asset provider. Content files, when present, are resolved from `AppContext.BaseDirectory/Content` (textures under `Content/Textures`, audio cues under `Content/Audio`); missing textures and audio cues fall back to generated placeholders or no-ops. Desktop saves are JSON files under the user application-data folder (`%LOCALAPPDATA%/Vovachka/Saves` on Windows), not the registry or working directory. The Avalonia renderer, Avalonia desktop head, and Android/iOS heads remain compiling stubs; the MonoGame benchmark still uses its offscreen `BenchmarkGame` smoke harness against the desktop head.
 
 ### Architecture tests
 
@@ -89,7 +91,7 @@ Each project has a suite dispatcher in `Program.cs`: no BenchmarkDotNet argument
 ## Shared build settings
 
 - `global.json` pins the .NET 11 SDK (`11.0.100`, `rollForward: latestFeature`).
-- `Directory.Build.props` sets the version, nullable reference types, implicit usings, `LangVersion`, and deterministic builds for every project. It is also the single source of truth for `AvaloniaVersion` (`12.2.2`, used by Avalonia packages and the headless benchmarks) and `MonoGameVersion` (`3.8.6`, used by the MonoGame benchmark harness). It enables the deterministic analyzer suite (`AnalysisMode=Recommended`, `EnforceCodeStyleInBuild`, `SonarAnalyzer.CSharp`) for the reusable libraries only: `Sanet.Quest`, `Vovachka.Game`, `Vovachka.Localization`, `Vovachka.Presentation`, and `Vovachka.UI`.
+- `Directory.Build.props` sets the version, nullable reference types, implicit usings, `LangVersion`, and deterministic builds for every project. It is also the single source of truth for `AvaloniaVersion` (`12.2.2`, used by Avalonia packages and the headless benchmarks), `MonoGameVersion` (`3.8.6`, used by the MonoGame shared renderer, desktop head, and benchmark harness), `GumVersion` (`2026.12.2.1`, used by `FlatRedBall.GumCommon` in `Vovachka.UI` and `Gum.MonoGame` in the shared renderer), and `MicrosoftExtensionsDependencyInjectionVersion` (`11.0.1`, used by the shared renderer composition root). It enables the deterministic analyzer suite (`AnalysisMode=Recommended`, `EnforceCodeStyleInBuild`, `SonarAnalyzer.CSharp`) for the reusable libraries only: `Sanet.Quest`, `Vovachka.Game`, `Vovachka.Localization`, `Vovachka.Presentation`, and `Vovachka.UI`.
 - `.editorconfig` is the single source of rule severities. Analyzer rules are off by default and opt in the deterministic style, code-metric, and Sonar rules; the strict CA opt-ins apply to `src/**/*.cs`. `CodeMetricsConfig.txt` holds the CA1502/CA1506 thresholds, and `.globalconfig` enables CA1509 because it cannot be configured from `.editorconfig`.
 - `tools/analyzer-gate/AnalyzerGate.cs` is a .NET file-based app that runs the diff-scoped gate. It runs `dotnet format analyzers` for the reusable libraries and `dotnet format style` for them and the shared renderer projects, and fails on any finding outside the allowlist in `tools/analyzer-gate/exclusions.txt`. It also rejects suppressions introduced by the diff.
 - Each `src/` project sets its own `TargetFramework` and, where needed, `OutputType` and `IsPackable`.
@@ -111,7 +113,7 @@ mise run build            # dotnet build Vovachka.slnx
 mise run test             # dotnet test Vovachka.slnx
 mise run format           # dotnet format Vovachka.slnx
 mise run analyzer-gate    # diff-scoped analyzer + style gate (vs origin/main)
-mise run run              # empty MonoGame desktop executable (exits immediately)
+mise run run              # launch the MonoGame desktop Act I Stage 1 slice
 mise run run-avalonia     # empty Avalonia desktop executable (exits immediately)
 mise run benchmarks-avalonia  # Avalonia desktop-head benchmarks (Release, local only)
 mise run benchmarks-monogame  # MonoGame desktop-head benchmarks (Release, local only)
@@ -166,7 +168,8 @@ Platform heads are never built together: each one has its own workflow, runner, 
 
 ## Not yet in the build
 
-- Gum, MonoGame, and Avalonia package references and renderer/bootstrap code in the production projects (the benchmark projects only carry their headless benchmark harness packages and desktop-head references).
-- Game content, `.resx` resources, and recovered legacy assets.
+- Avalonia package references and renderer/bootstrap code in the production projects (the Avalonia benchmark project only carries its headless benchmark harness packages and desktop-head reference).
+- MonoGame Android/iOS runtime packages and platform bootstrap code (the shared renderer currently uses the desktop-first `MonoGame.Framework.DesktopGL` package; the mobile heads remain compiling stubs).
+- Recovered game content, `.resx` resources beyond the Stage 1 keys, and recovered legacy assets (the MonoGame host currently uses generated placeholder textures and no-op audio for missing cues).
 - A MonoGame web head; MonoGame 3.8.6 has no supported web target.
 - NuGet packing and publishing.

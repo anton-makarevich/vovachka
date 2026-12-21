@@ -10,7 +10,7 @@ Read `README.md` first. Its architecture section is normative.
 
 ## Current state
 
-- `src/` contains the scaffolded, empty layers plus the `Vovachka.Monogame` and `Vovachka.Avalonia` renderer folders with one executable per platform; `tests/` contains one test project per testable project plus `Vovachka.Architecture.Tests` and the two desktop-head benchmark projects under `tests/Vovachka.Avalonia.Benchmarks` and `tests/Vovachka.Monogame.Benchmarks`. See [project layout](docs/development/project-layout.md).
+- `src/` contains the Stage 1 layers: `Sanet.Quest`, `Vovachka.Game`, `Vovachka.Localization`, `Vovachka.Presentation`, `Vovachka.UI`, and the `Vovachka.Monogame` shared renderer plus platform heads; the MonoGame shared renderer and desktop head are wired for the Act I vertical slice while the Avalonia renderer and Android/iOS heads remain compiling stubs. `tests/` contains one test project per testable project plus `Vovachka.Architecture.Tests` and the two desktop-head benchmark projects under `tests/Vovachka.Avalonia.Benchmarks` and `tests/Vovachka.Monogame.Benchmarks`. See [project layout](docs/development/project-layout.md).
 - `references/` contains the old VB6 game and the 2015 XNA/MonoGame prototype. Treat it as read-only.
 - `mise run build` and `mise run test` cover the whole solution.
 
