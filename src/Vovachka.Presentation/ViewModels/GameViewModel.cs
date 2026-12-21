@@ -22,19 +22,25 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
 
     /// <summary>Creates the root game view model and its child view models.</summary>
     public GameViewModel(VovachkaQuest quest, ILocalizationService localization)
+        : this(GameViewModelFactory.CreateDefaultComponents(quest, localization))
     {
-        ArgumentNullException.ThrowIfNull(quest);
-        ArgumentNullException.ThrowIfNull(localization);
-        Quest = quest;
-        _localization = localization;
-        Toolbar = new ToolbarViewModel(this, localization);
-        Scene = new SceneViewModel(this, localization);
-        Inventory = new InventoryViewModel(this, localization);
-        MessageLog = new MessageLogViewModel(localization);
-        Dialogue = new DialogueViewModel(this, localization);
-        SaveLoad = new SaveLoadViewModel(this, localization);
-        Menu = new MenuViewModel(this, () => NotifyPropertyChanged(nameof(IsMenuOpen)));
-        NewGameCommand = GameCommandFactory.CreateNewGameCommand(this);
+    }
+
+    internal GameViewModel(GameViewModelComponents components)
+    {
+        ArgumentNullException.ThrowIfNull(components);
+        var host = components.Host;
+        Quest = host.Quest;
+        _localization = host.Localization;
+        Toolbar = components.Toolbar;
+        Scene = components.Scene;
+        Inventory = components.Inventory;
+        MessageLog = components.MessageLog;
+        Dialogue = components.Dialogue;
+        SaveLoad = components.SaveLoad;
+        Menu = components.Menu;
+        host.AttachGame(this);
+        NewGameCommand = components.ChildFactory.CreateNewGameCommand(this);
         ContinueCommand = SaveLoad.ContinueCommand;
         RefreshFromSession();
     }
@@ -273,6 +279,17 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     public void OnOperationStateChanged() => RefreshBusyState();
 
     /// <inheritdoc />
+    public void OnOverlayStateChanged()
+    {
+        NotifyPropertyChanged(nameof(IsMenuOpen));
+        NotifyPropertyChanged(nameof(CanInteractWithInventory));
+        NotifyPropertyChanged(nameof(CanOpenInventory));
+        NotifyPropertyChanged(nameof(CanOpenMenu));
+        Inventory.RaiseCommandStates();
+        Menu.RaiseCommandStates();
+    }
+
+    /// <inheritdoc />
     public void OnSessionReplaced()
     {
         Menu.Reset();
@@ -280,8 +297,6 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         Inventory.ResetForSession();
         Dialogue.ResetForSession();
         MessageLog.Clear();
-        SaveLoad.ClearMessages();
-        SetStatus(null);
         RouteStartupEvents();
         Dialogue.SyncFromSession();
         RefreshFromSession();
@@ -292,6 +307,8 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     {
         SaveLoad.InvalidatePendingOperation();
         Quest.NewGame();
+        SaveLoad.ClearMessages();
+        SetStatus(null);
         OnSessionReplaced();
     }
 

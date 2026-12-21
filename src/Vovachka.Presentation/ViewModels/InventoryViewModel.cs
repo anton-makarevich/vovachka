@@ -60,6 +60,7 @@ public sealed class InventoryViewModel : BaseViewModel
 
             SetProperty(ref _isOpen, value, nameof(IsOpen));
             RaiseCommandStates();
+            _host.OnOverlayStateChanged();
         }
     }
 

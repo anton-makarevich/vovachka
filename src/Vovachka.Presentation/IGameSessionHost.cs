@@ -38,6 +38,9 @@ public interface IGameSessionHost
     /// <summary>Notifies the host that an asynchronous save/load operation busy state changed.</summary>
     void OnOperationStateChanged();
 
+    /// <summary>Notifies the host that an overlay visibility flag changed.</summary>
+    void OnOverlayStateChanged();
+
     /// <summary>Executes a session command and routes its outcome through presentation.</summary>
     InteractionOutcome Execute(Func<QuestSession, InteractionOutcome> command);
 

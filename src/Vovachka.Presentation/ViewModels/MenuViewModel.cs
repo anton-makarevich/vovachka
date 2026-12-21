@@ -8,19 +8,16 @@ namespace Sanet.Vovachka.Presentation.ViewModels;
 public sealed class MenuViewModel : BaseViewModel
 {
     private readonly IGameSessionHost _host;
-    private readonly Action _onStateChanged;
     private readonly RelayCommand _openCommand;
     private readonly RelayCommand _closeCommand;
     private readonly RelayCommand _toggleCommand;
     private bool _isOpen;
 
     /// <summary>Creates the menu view model for the supplied host.</summary>
-    public MenuViewModel(IGameSessionHost host, Action onStateChanged)
+    public MenuViewModel(IGameSessionHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
-        ArgumentNullException.ThrowIfNull(onStateChanged);
         _host = host;
-        _onStateChanged = onStateChanged;
         _openCommand = new RelayCommand(() => Open(), () => !IsOpen && _host.CanOpenMenu);
         _closeCommand = new RelayCommand(() => Close(), () => IsOpen);
         _toggleCommand = new RelayCommand(() => Toggle(), () => IsOpen || _host.CanOpenMenu);
@@ -44,7 +41,7 @@ public sealed class MenuViewModel : BaseViewModel
 
             SetProperty(ref _isOpen, value, nameof(IsOpen));
             RaiseCommandStates();
-            _onStateChanged();
+            _host.OnOverlayStateChanged();
         }
     }
 

@@ -1,3 +1,4 @@
+using System.Windows.Input;
 using AsyncAwaitBestPractices.MVVM;
 using Sanet.Localization;
 using Sanet.Localization.Providers;
@@ -30,6 +31,66 @@ public class GameViewModelTests
         game.Dialogue.IsActive.ShouldBeFalse();
         game.SaveLoad.Slots.ShouldBeEmpty();
         game.Menu.IsOpen.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void GameViewModelFactory_WithInjectedChildFactory_UsesSuppliedChildrenAndCommand()
+    {
+        var localization = TestGameFactory.CreateLocalization();
+        var quest = new VovachkaQuest(
+            PresentationTestWorld.CreateDefinition(),
+            new InMemorySaveStore().Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        var childFactory = new TestGameViewModelChildFactory();
+
+        var game = new GameViewModelFactory(childFactory).Create(quest, localization);
+
+        childFactory.CreatedToolbar.ShouldBeSameAs(game.Toolbar);
+        childFactory.CreatedScene.ShouldBeSameAs(game.Scene);
+        childFactory.CreatedInventory.ShouldBeSameAs(game.Inventory);
+        childFactory.CreatedMessageLog.ShouldBeSameAs(game.MessageLog);
+        childFactory.CreatedDialogue.ShouldBeSameAs(game.Dialogue);
+        childFactory.CreatedSaveLoad.ShouldBeSameAs(game.SaveLoad);
+        childFactory.CreatedMenu.ShouldBeSameAs(game.Menu);
+        childFactory.Host.ShouldNotBeNull();
+        childFactory.Localization.ShouldBeSameAs(localization);
+        game.NewGameCommand.ShouldBeSameAs(childFactory.CreatedNewGameCommand);
+        game.Status.ShouldBe(QuestStatus.Running);
+    }
+
+    [Fact]
+    public void CloseMenu_WhenMenuCloses_InvalidatesInventoryCommands()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.OpenMenu();
+        game.Inventory.OpenCommand.CanExecute(null).ShouldBeFalse();
+        var observations = new List<(bool IsMenuOpen, bool CanExecute)>();
+        game.Inventory.OpenCommand.CanExecuteChanged += (_, _) =>
+            observations.Add((game.IsMenuOpen, game.Inventory.OpenCommand.CanExecute(null)));
+
+        game.CloseMenu();
+
+        game.IsMenuOpen.ShouldBeFalse();
+        game.Inventory.OpenCommand.CanExecute(null).ShouldBeTrue();
+        observations.ShouldContain(observation => !observation.IsMenuOpen && observation.CanExecute);
+    }
+
+    [Fact]
+    public void CloseInventory_WhenInventoryCloses_InvalidatesMenuCommands()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Inventory.Open();
+        game.OpenMenuCommand.CanExecute(null).ShouldBeFalse();
+        var observations = new List<(bool IsInventoryOpen, bool CanExecute)>();
+        game.OpenMenuCommand.CanExecuteChanged += (_, _) =>
+            observations.Add((game.Inventory.IsOpen, game.OpenMenuCommand.CanExecute(null)));
+
+        game.Inventory.Close();
+
+        game.Inventory.IsOpen.ShouldBeFalse();
+        game.OpenMenuCommand.CanExecute(null).ShouldBeTrue();
+        observations.ShouldContain(observation => !observation.IsInventoryOpen && observation.CanExecute);
     }
 
     [Fact]
@@ -572,5 +633,88 @@ public class GameViewModelTests
         await ((IAsyncCommand)game.ContinueCommand).ExecuteAsync();
 
         game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
+    }
+
+    private sealed class TestGameViewModelChildFactory : IGameViewModelChildFactory
+    {
+        internal IGameSessionHost? Host { get; private set; }
+
+        internal ILocalizationService? Localization { get; private set; }
+
+        internal ToolbarViewModel? CreatedToolbar { get; private set; }
+
+        internal SceneViewModel? CreatedScene { get; private set; }
+
+        internal InventoryViewModel? CreatedInventory { get; private set; }
+
+        internal MessageLogViewModel? CreatedMessageLog { get; private set; }
+
+        internal DialogueViewModel? CreatedDialogue { get; private set; }
+
+        internal SaveLoadViewModel? CreatedSaveLoad { get; private set; }
+
+        internal MenuViewModel? CreatedMenu { get; private set; }
+
+        internal ICommand? CreatedNewGameCommand { get; private set; }
+
+        public ToolbarViewModel CreateToolbar(IGameSessionHost host, ILocalizationService localization)
+        {
+            CaptureHost(host, localization);
+            CreatedToolbar = new ToolbarViewModel(host, localization);
+            return CreatedToolbar;
+        }
+
+        public SceneViewModel CreateScene(IGameSessionHost host, ILocalizationService localization)
+        {
+            CaptureHost(host, localization);
+            CreatedScene = new SceneViewModel(host, localization);
+            return CreatedScene;
+        }
+
+        public InventoryViewModel CreateInventory(IGameSessionHost host, ILocalizationService localization)
+        {
+            CaptureHost(host, localization);
+            CreatedInventory = new InventoryViewModel(host, localization);
+            return CreatedInventory;
+        }
+
+        public MessageLogViewModel CreateMessageLog(ILocalizationService localization)
+        {
+            CreatedMessageLog = new MessageLogViewModel(localization);
+            return CreatedMessageLog;
+        }
+
+        public DialogueViewModel CreateDialogue(IGameSessionHost host, ILocalizationService localization)
+        {
+            CaptureHost(host, localization);
+            CreatedDialogue = new DialogueViewModel(host, localization);
+            return CreatedDialogue;
+        }
+
+        public SaveLoadViewModel CreateSaveLoad(IGameSessionHost host, ILocalizationService localization)
+        {
+            CaptureHost(host, localization);
+            CreatedSaveLoad = new SaveLoadViewModel(host, localization);
+            return CreatedSaveLoad;
+        }
+
+        public MenuViewModel CreateMenu(IGameSessionHost host)
+        {
+            Host ??= host;
+            CreatedMenu = new MenuViewModel(host);
+            return CreatedMenu;
+        }
+
+        public ICommand CreateNewGameCommand(GameViewModel game)
+        {
+            CreatedNewGameCommand = new RelayCommand(game.NewGame);
+            return CreatedNewGameCommand;
+        }
+
+        private void CaptureHost(IGameSessionHost host, ILocalizationService localization)
+        {
+            Host ??= host;
+            Localization ??= localization;
+        }
     }
 }
