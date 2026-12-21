@@ -36,7 +36,12 @@ internal sealed class GameAssetProvider : IContentLoader, IDisposable
             }
 
             var assetId = NormalizeAssetId(contentName);
-            return string.IsNullOrWhiteSpace(assetId) ? default : (T)(object)GetTexture(assetId);
+            if (IsGameAssetId(assetId))
+            {
+                return (T)(object)GetTexture(assetId);
+            }
+
+            return _fallback is null ? default : _fallback.TryLoadContent<T>(contentName);
         }
 
         return _fallback is null ? default : _fallback.TryLoadContent<T>(contentName);
@@ -116,6 +121,12 @@ internal sealed class GameAssetProvider : IContentLoader, IDisposable
 
         return null;
     }
+
+    private static bool IsGameAssetId(string assetId) =>
+        assetId.StartsWith("scene.", StringComparison.Ordinal) ||
+        assetId.StartsWith("actor.", StringComparison.Ordinal) ||
+        assetId.StartsWith("item.", StringComparison.Ordinal) ||
+        assetId.StartsWith("verb.", StringComparison.Ordinal);
 
     private static string NormalizeAssetId(string contentName)
     {
