@@ -74,6 +74,9 @@ public static class PresentationTexts
     /// <summary>Inventory clear tool button label.</summary>
     public static readonly TextKey InventoryClearTool = new("ui.inventory.clear-tool");
 
+    /// <summary>Inventory item tool-selection label.</summary>
+    public static readonly TextKey InventorySelectTool = new("ui.inventory.select-tool");
+
     /// <summary>Message log advance button label.</summary>
     public static readonly TextKey MessageAdvance = new("ui.message.advance");
 

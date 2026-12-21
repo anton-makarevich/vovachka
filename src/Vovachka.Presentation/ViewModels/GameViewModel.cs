@@ -29,6 +29,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     private string _inventoryTitleLabel;
     private string _inventoryCloseLabel;
     private string _inventoryClearToolLabel;
+    private string _inventorySelectToolLabel;
 
     /// <summary>Creates the root game view model and its child view models.</summary>
     public GameViewModel(VovachkaQuest quest, ILocalizationService localization)
@@ -51,6 +52,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         _inventoryTitleLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryTitle);
         _inventoryCloseLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryClose);
         _inventoryClearToolLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryClearTool);
+        _inventorySelectToolLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventorySelectTool);
         Toolbar = components.Toolbar;
         Scene = components.Scene;
         Inventory = components.Inventory;
@@ -220,6 +222,13 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         private set => SetProperty(ref _inventoryClearToolLabel, value);
     }
 
+    /// <summary>Localized inventory item selection label.</summary>
+    public string InventorySelectToolLabel
+    {
+        get => _inventorySelectToolLabel;
+        private set => SetProperty(ref _inventorySelectToolLabel, value);
+    }
+
     /// <inheritdoc />
     public bool CanInteractWithInventory
     {
@@ -261,6 +270,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
             return session.Status == QuestStatus.Running &&
                    !Inventory.IsOpen &&
                    !Dialogue.IsActive &&
+                   !SaveLoad.IsOpen &&
                    !session.IsPaused;
         }
     }
@@ -505,5 +515,6 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         InventoryTitleLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryTitle);
         InventoryCloseLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryClose);
         InventoryClearToolLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryClearTool);
+        InventorySelectToolLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventorySelectTool);
     }
 }
