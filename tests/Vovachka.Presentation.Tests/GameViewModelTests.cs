@@ -142,6 +142,22 @@ public class GameViewModelTests
     }
 
     [Fact]
+    public void OpenMenu_WhenSaveLoadOpen_IsRejectedAndOverlaysStayExclusive()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.SaveLoad.Open();
+
+        var outcome = game.OpenMenu();
+
+        outcome.Accepted.ShouldBeFalse();
+        game.IsMenuOpen.ShouldBeFalse();
+        game.OpenMenuCommand.CanExecute(null).ShouldBeFalse();
+        game.SaveLoad.IsOpen.ShouldBeTrue();
+        game.SaveLoad.Close();
+        game.OpenMenuCommand.CanExecute(null).ShouldBeTrue();
+    }
+
+    [Fact]
     public void HostCues_FromOutcomeEvents_AreRaisedForHost()
     {
         var game = TestGameFactory.CreateCustomGame();

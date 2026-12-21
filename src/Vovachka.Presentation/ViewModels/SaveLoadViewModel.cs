@@ -351,9 +351,14 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
             cancellationToken);
     }
 
-    /// <summary>Loads the most recently written save slot into a fresh session.</summary>
-    public Task ContinueLatestAsync(CancellationToken cancellationToken = default) =>
-        RunOperationAsync(
+    /// <summary>
+    /// Loads the most recently written save slot into a fresh session and reports whether a saved
+    /// session became active.
+    /// </summary>
+    public async Task<bool> ContinueLatestAsync(CancellationToken cancellationToken = default)
+    {
+        var succeeded = false;
+        await RunOperationAsync(
             PresentationTexts.LoadFailed,
             async (operationId, token) =>
             {
@@ -372,9 +377,12 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
 
                 var result = await _host.Quest.LoadGameAsync(latest.SlotId, token);
                 HandleLoadResult(operationId, result, isContinue: true);
+                succeeded = result == QuestLoadResult.Loaded;
             },
             cancellationToken,
             () => _host.ReportStatus(PresentationTexts.LoadFailed));
+        return succeeded;
+    }
 
     /// <summary>Deletes <paramref name="slotId"/> using its currently listed or stored save identity.</summary>
     public Task DeleteAsync(string slotId, CancellationToken cancellationToken = default)
