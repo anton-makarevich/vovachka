@@ -33,6 +33,7 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
     private RenderTarget2D? _renderTarget;
     private bool _contentLoaded;
     private bool _disposed;
+    private SynchronizationContext? _previousSynchronizationContext;
 
     /// <summary>Creates the shared MonoGame game with desktop-first host settings.</summary>
     public VovachkaMonogameGame()
@@ -71,6 +72,8 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
             DepthFormat.None);
 
         GumService.Default.Initialize(this, DefaultVisualsVersion.V3);
+        _previousSynchronizationContext = SynchronizationContext.Current;
+        GumService.Default.UseSingleThreadedAsync();
         GraphicalUiElement.MissingFileBehavior = MissingFileBehavior.ConsumeSilently;
         GumService.Default.CanvasWidth = DesignWidth;
         GumService.Default.CanvasHeight = DesignHeight;
@@ -272,6 +275,8 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
                 GumService.Default.Uninitialize();
             }
 
+            SynchronizationContext.SetSynchronizationContext(_previousSynchronizationContext);
+            _previousSynchronizationContext = null;
             _services?.Dispose();
             _services = null;
             _cueHandler = null;
