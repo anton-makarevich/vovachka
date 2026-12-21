@@ -213,6 +213,7 @@ public sealed class DesktopSaveStore : ISaveStore, IDisposable
                             return false;
                         }
 
+                        cancellationToken.ThrowIfCancellationRequested();
                         try
                         {
                             File.Move(temporaryPath, path, overwrite: false);

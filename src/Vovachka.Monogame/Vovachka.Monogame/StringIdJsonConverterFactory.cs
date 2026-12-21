@@ -46,8 +46,16 @@ internal sealed class StringIdJsonConverterFactory : JsonConverterFactory
             typeof(T).GetConstructor([typeof(string)])
             ?? throw new InvalidOperationException($"Type '{typeof(T).Name}' does not expose a string constructor.");
 
-        public override T Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
-            Create(reader.GetString() ?? string.Empty);
+        public override T Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            if (reader.TokenType != JsonTokenType.String)
+            {
+                throw new JsonException(
+                    $"Expected a string value for '{typeof(T).Name}' but found {reader.TokenType}.");
+            }
+
+            return Create(reader.GetString() ?? string.Empty);
+        }
 
         public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options) =>
             writer.WriteStringValue(GetValue(value));
@@ -55,8 +63,16 @@ internal sealed class StringIdJsonConverterFactory : JsonConverterFactory
         public override T ReadAsPropertyName(
             ref Utf8JsonReader reader,
             Type typeToConvert,
-            JsonSerializerOptions options) =>
-            Create(reader.GetString() ?? string.Empty);
+            JsonSerializerOptions options)
+        {
+            if (reader.TokenType != JsonTokenType.PropertyName)
+            {
+                throw new JsonException(
+                    $"Expected a property name for '{typeof(T).Name}' but found {reader.TokenType}.");
+            }
+
+            return Create(reader.GetString() ?? string.Empty);
+        }
 
         public override void WriteAsPropertyName(Utf8JsonWriter writer, T value, JsonSerializerOptions options) =>
             writer.WritePropertyName(GetValue(value));
