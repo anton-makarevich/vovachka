@@ -34,6 +34,23 @@ public sealed class DialogueRunner
         return _session.CompleteOutcome(events, true);
     }
 
+    /// <summary>Returns the options currently available in the active choice node.</summary>
+    /// <remarks>
+    /// Returns an empty list when no dialogue is active or the active node is not a choice node.
+    /// </remarks>
+    public IReadOnlyList<ChoiceOption> GetAvailableChoices()
+    {
+        var active = _session.State.ActiveDialogue;
+        if (active is null)
+        {
+            return [];
+        }
+
+        var dialogue = _session.Definition.FindDialogue(active.Dialogue);
+        var node = dialogue is null ? null : FindNode(dialogue, active.NodeId);
+        return node is ChoiceNode choice ? CollectAvailableChoices(choice) : [];
+    }
+
     /// <summary>Selects an available option in the current choice node.</summary>
     public InteractionOutcome Choose(string optionId)
     {
@@ -255,6 +272,18 @@ public sealed class DialogueRunner
 
     private void PresentChoices(ChoiceNode choice, List<QuestEvent> events)
     {
+        var options = CollectAvailableChoices(choice);
+        if (options.Count == 0)
+        {
+            EndInternal(events);
+            return;
+        }
+
+        events.Add(new ShowChoicesEvent(options));
+    }
+
+    private List<ChoiceOption> CollectAvailableChoices(ChoiceNode choice)
+    {
         var options = new List<ChoiceOption>();
         foreach (var option in choice.Options)
         {
@@ -264,13 +293,7 @@ public sealed class DialogueRunner
             }
         }
 
-        if (options.Count == 0)
-        {
-            EndInternal(events);
-            return;
-        }
-
-        events.Add(new ShowChoicesEvent(options));
+        return options;
     }
 
     private static DialogueNode? FindNode(DialogueDefinition dialogue, string nodeId)

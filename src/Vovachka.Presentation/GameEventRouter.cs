@@ -9,11 +9,7 @@ internal static class GameEventRouter
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(outcome);
-        foreach (var questEvent in outcome.Events)
-        {
-            ProcessEvent(game, questEvent);
-        }
-
+        ProcessEvents(game, outcome.Events);
         game.RefreshFromSession();
     }
 
@@ -25,11 +21,7 @@ internal static class GameEventRouter
         var events = session.Update(delta);
         var requiresFullRefresh = events.Count > 0 ||
                                   sequenceProgress != ComputeSequenceProgress(session.State);
-        foreach (var questEvent in events)
-        {
-            ProcessEvent(game, questEvent);
-        }
-
+        ProcessEvents(game, events);
         if (requiresFullRefresh)
         {
             game.RefreshFromSession();
@@ -43,13 +35,21 @@ internal static class GameEventRouter
     internal static void ProcessStartupEvents(GameViewModel game)
     {
         ArgumentNullException.ThrowIfNull(game);
-        foreach (var questEvent in game.Quest.Session.StartupEvents)
+        ProcessEvents(game, game.Quest.Session.StartupEvents);
+    }
+
+    private static void ProcessEvents(GameViewModel game, IReadOnlyList<QuestEvent> events)
+    {
+        for (var index = 0; index < events.Count; index++)
         {
-            ProcessEvent(game, questEvent);
+            ProcessEvent(game, events[index], HasEndGameEventAfter(events, index));
         }
     }
 
-    private static void ProcessEvent(GameViewModel game, QuestEvent questEvent)
+    private static void ProcessEvent(
+        GameViewModel game,
+        QuestEvent questEvent,
+        bool logMessageDuringDialogue = false)
     {
         if (questEvent is SnapshotChangedEvent)
         {
@@ -58,7 +58,9 @@ internal static class GameEventRouter
 
         SceneEventProjector.Process(game, game.Scene, questEvent);
         game.Dialogue.ProcessEvent(questEvent);
-        if (questEvent is not ShowMessageEvent || !game.Dialogue.IsActive)
+        if (questEvent is not ShowMessageEvent ||
+            !game.Dialogue.IsActive ||
+            logMessageDuringDialogue)
         {
             game.MessageLog.ProcessEvent(questEvent);
         }
@@ -67,6 +69,19 @@ internal static class GameEventRouter
         {
             game.RaiseHostCue(cue);
         }
+    }
+
+    private static bool HasEndGameEventAfter(IReadOnlyList<QuestEvent> events, int index)
+    {
+        for (var next = index + 1; next < events.Count; next++)
+        {
+            if (events[next] is EndGameEvent)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static int ComputeSequenceProgress(QuestState state)

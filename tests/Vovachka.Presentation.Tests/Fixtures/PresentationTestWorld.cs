@@ -34,6 +34,8 @@ internal static class PresentationTestWorld
     internal static readonly HotspotId Hider = new("hotspot.test.hider");
     internal static readonly HotspotId Disabler = new("hotspot.test.disabler");
     internal static readonly HotspotId TimedChest = new("hotspot.test.timed");
+    internal static readonly HotspotId DialogueRestartChest = new("hotspot.test.dialogue-restart");
+    internal static readonly HotspotId DialogueEndingChest = new("hotspot.test.dialogue-ending");
 
     internal static readonly ItemId Sausage = new("item.test.sausage");
     internal static readonly ItemId Pills = new("item.test.pills");
@@ -46,6 +48,8 @@ internal static class PresentationTestWorld
 
     internal static readonly ActorId Hero = new("actor.test.hero");
     internal static readonly DialogueId LetterDialogue = new("dialogue.test.letter");
+    internal static readonly DialogueId RestartDialogue = new("dialogue.test.restart");
+    internal static readonly DialogueId EndingDialogue = new("dialogue.test.ending");
     internal static readonly EndingId EndingWin = new("ending.test.win");
     internal static readonly SceneConnectionId HallToYard = new("connection.test.hall.yard");
     internal static readonly SequenceId TimedSequence = new("sequence.test.timed");
@@ -79,6 +83,8 @@ internal static class PresentationTestWorld
     internal static readonly TextKey TextDialogueLine = new("text.test.dialogue.line");
     internal static readonly TextKey TextDialogueClose = new("text.test.dialogue.close");
     internal static readonly TextKey TextDialogueSecret = new("text.test.dialogue.secret");
+    internal static readonly TextKey TextDialogueRestart = new("text.test.dialogue.restart");
+    internal static readonly TextKey TextDialogueFinish = new("text.test.dialogue.finish");
     internal static readonly TextKey TextEnding = new("text.test.ending");
 
     internal static readonly AudioCueId SoundCue = new("sfx.test.sound");
@@ -125,7 +131,9 @@ internal static class PresentationTestWorld
                 Hotspot(HideHeroChest, 90, 0, 10, 10, 1),
                 Hotspot(Hider, 110, 0, 10, 10, 1),
                 Hotspot(Disabler, 120, 0, 10, 10, 1),
-                Hotspot(TimedChest, 130, 0, 10, 10, 1)
+                Hotspot(TimedChest, 130, 0, 10, 10, 1),
+                Hotspot(DialogueRestartChest, 140, 0, 10, 10, 1),
+                Hotspot(DialogueEndingChest, 150, 0, 10, 10, 1)
             ],
             [new WalkAreaDefinition(Rect(0, 0, 800, 600))],
             [
@@ -309,6 +317,16 @@ internal static class PresentationTestWorld
                     Effects: [new StartSequence(TimedSequence)],
                     Approach: InteractionApproach.Immediate),
                 new QuestRule(
+                    new RuleId("rule.test.dialogue.restart"),
+                    RuleMatch.ForHotspot(DialogueRestartChest, Use),
+                    Effects: [new StartDialogue(RestartDialogue)],
+                    Approach: InteractionApproach.Immediate),
+                new QuestRule(
+                    new RuleId("rule.test.dialogue.ending"),
+                    RuleMatch.ForHotspot(DialogueEndingChest, Use),
+                    Effects: [new StartDialogue(EndingDialogue)],
+                    Approach: InteractionApproach.Immediate),
+                new QuestRule(
                     new RuleId("rule.test.coin.look"),
                     RuleMatch.ForInventoryItem(Coin, Look),
                     Effects: [new ShowMessage(TextCoinLook)],
@@ -348,6 +366,34 @@ internal static class PresentationTestWorld
                                 new DialogueChoice("close", TextDialogueClose, Next: "end")
                             ]),
                         new EndNode("end")
+                    ]),
+                new DialogueDefinition(
+                    RestartDialogue,
+                    "line",
+                    [
+                        new SayNode("line", TextDialogueLine, TextSpeaker, "choices"),
+                        new ChoiceNode(
+                            "choices",
+                            [
+                                new DialogueChoice(
+                                    "restart",
+                                    TextDialogueRestart,
+                                    Effects: [new RestartChapter()])
+                            ])
+                    ]),
+                new DialogueDefinition(
+                    EndingDialogue,
+                    "line",
+                    [
+                        new SayNode("line", TextDialogueLine, TextSpeaker, "choices"),
+                        new ChoiceNode(
+                            "choices",
+                            [
+                                new DialogueChoice(
+                                    "finish",
+                                    TextDialogueFinish,
+                                    Effects: [new EndGame(EndingWin)])
+                            ])
                     ])
             ],
             Sequences =

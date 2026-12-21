@@ -125,12 +125,20 @@ public sealed class DialogueViewModel : BaseViewModel
     }
 
     /// <summary>Continues past the current dialogue line through the session.</summary>
-    public InteractionOutcome Continue() =>
-        _host.Execute(session => session.ContinueDialogue());
+    public InteractionOutcome Continue()
+    {
+        var outcome = _host.Execute(session => session.ContinueDialogue());
+        ReconcileWithSession();
+        return outcome;
+    }
 
     /// <summary>Chooses a dialogue option through the session.</summary>
-    public InteractionOutcome ChooseOption(string optionId) =>
-        _host.Execute(session => session.ChooseDialogueOption(optionId));
+    public InteractionOutcome ChooseOption(string optionId)
+    {
+        var outcome = _host.Execute(session => session.ChooseDialogueOption(optionId));
+        ReconcileWithSession();
+        return outcome;
+    }
 
     /// <summary>Rebuilds dialogue state from the active session, used after load.</summary>
     public void SyncFromSession()
@@ -156,8 +164,8 @@ public sealed class DialogueViewModel : BaseViewModel
             case SayNode say:
                 HandleShowLine(say.Text, say.Speaker);
                 break;
-            case ChoiceNode choice:
-                HandleShowChoices(CollectAvailableChoices(choice, session));
+            case ChoiceNode:
+                HandleShowChoices(session.Dialogues.GetAvailableChoices());
                 break;
             default:
                 NotifyChoiceState();
@@ -246,18 +254,15 @@ public sealed class DialogueViewModel : BaseViewModel
         RaiseCommandStates();
     }
 
-    private static List<ChoiceOption> CollectAvailableChoices(ChoiceNode choice, QuestSession session)
+    private void ReconcileWithSession()
     {
-        var available = new List<ChoiceOption>();
-        foreach (var option in choice.Options)
+        if (!IsActive || _host.Quest.Session.State.ActiveDialogue is not null)
         {
-            if (QuestConditions.EvaluateAll(session.Definition, session.State, option.Conditions))
-            {
-                available.Add(new ChoiceOption(option.Id, option.Text));
-            }
+            return;
         }
 
-        return available;
+        _host.Execute(session => session.Resume(PauseReason.Dialogue));
+        ResetState();
     }
 
     private static DialogueNode? FindNode(DialogueDefinition dialogue, string nodeId)

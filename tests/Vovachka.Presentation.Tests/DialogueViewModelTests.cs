@@ -155,6 +155,49 @@ public class DialogueViewModelTests
     }
 
     [Fact]
+    public void ChooseOption_WhenRestartChapterClearsDialogue_ReleasesDialoguePauseAndPreservesOtherPauses()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.DialogueRestartChest);
+        game.Dialogue.Continue();
+        game.Dialogue.IsActive.ShouldBeTrue();
+        game.Dialogue.Options.ShouldHaveSingleItem().Id.ShouldBe("restart");
+        game.Session.Pause(PauseReason.Cutscene);
+
+        var outcome = game.Dialogue.ChooseOption("restart");
+
+        outcome.Accepted.ShouldBeTrue();
+        game.Session.State.ActiveDialogue.ShouldBeNull();
+        game.Dialogue.IsActive.ShouldBeFalse();
+        game.Dialogue.DialogueId.ShouldBeNull();
+        game.Dialogue.Options.ShouldBeEmpty();
+        game.Dialogue.Text.ShouldBeNull();
+        game.Session.IsPaused.ShouldBeTrue();
+        game.Session.Resume(PauseReason.Cutscene).Accepted.ShouldBeTrue();
+        game.Session.IsPaused.ShouldBeFalse();
+        game.Update(TimeSpan.Zero);
+        game.InputLocked.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void ChooseOption_WhenEndingEmitsMessages_RetainsEndingTextInMessageLog()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.DialogueEndingChest);
+        game.Dialogue.Continue();
+
+        var outcome = game.Dialogue.ChooseOption("finish");
+
+        outcome.Accepted.ShouldBeTrue();
+        game.Status.ShouldBe(QuestStatus.Ended);
+        game.Dialogue.IsActive.ShouldBeFalse();
+        game.MessageLog.History.Select(entry => entry.Text).ShouldBe(["loc:text.test.ending"]);
+        game.MessageLog.CurrentText.ShouldBe("loc:text.test.ending");
+    }
+
+    [Fact]
     public void AttachHandlers_WhenLanguageChangedWhileDetached_RefreshesLineSpeakerAndOptions()
     {
         var translations = new Dictionary<string, string>(StringComparer.Ordinal)

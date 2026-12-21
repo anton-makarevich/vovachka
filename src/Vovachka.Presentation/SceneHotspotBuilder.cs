@@ -26,9 +26,9 @@ internal static class SceneHotspotBuilder
             }
 
             var isVisible = visibleOverride ??
-                            QuestConditions.EvaluateAll(session.Definition, state, hotspot.VisibleWhen);
+                            QuestConditionEvaluator.EvaluateAll(session.Definition, state, hotspot.VisibleWhen);
             var isEnabled = enabledOverride ??
-                            QuestConditions.EvaluateAll(session.Definition, state, hotspot.EnabledWhen);
+                            QuestConditionEvaluator.EvaluateAll(session.Definition, state, hotspot.EnabledWhen);
             var name = LocalizationHelper.ResolveNullable(localization, hotspot.Name);
             views.Add(new HotspotViewModel(hotspot, isVisible, isEnabled, name));
         }
