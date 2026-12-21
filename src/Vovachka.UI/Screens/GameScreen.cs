@@ -1,3 +1,4 @@
+using Gum.DataTypes;
 using Gum.Forms.Controls;
 using Gum.Wireframe;
 using Sanet.Vovachka.Presentation.ViewModels;
@@ -30,12 +31,13 @@ public sealed class GameScreen : IDisposable
         ArgumentNullException.ThrowIfNull(viewModel);
         _root = new Panel
         {
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.DesignWidth,
-            Height = UiStyles.DesignHeight,
+            HeightUnits = DimensionUnitType.Absolute,
+            Height = UiStyles.ShellHeight,
             IsVisible = false
         };
         _scene = new SceneView();
-        _scene.Root.Dock(Dock.Fill);
         _toolbar = new ToolbarComponent();
         _toolbar.Root.Dock(Dock.Bottom);
         _inventory = new InventoryOverlay();

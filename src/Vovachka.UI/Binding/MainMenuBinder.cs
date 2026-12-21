@@ -10,6 +10,7 @@ public sealed class MainMenuBinder : IDisposable
     private readonly IMainMenuVisual _visual;
     private readonly BindingScope _scope = new();
     private bool _isAttached;
+    private bool _isContinuing;
 
     /// <summary>Creates a main menu binder for the supplied game view model and visual target.</summary>
     public MainMenuBinder(GameViewModel game, IMainMenuVisual visual)
@@ -20,11 +21,14 @@ public sealed class MainMenuBinder : IDisposable
         _visual = visual;
     }
 
-    /// <summary>Raised after a new game or continue action has been invoked.</summary>
+    /// <summary>Raised after a new game action or a successful continue action.</summary>
     public event EventHandler? GameStarted;
 
     /// <summary>Whether this binder is attached to the view model and visual target.</summary>
     public bool IsAttached => _isAttached;
+
+    /// <summary>Whether a continue operation is currently pending.</summary>
+    public bool IsContinuing => _isContinuing;
 
     /// <summary>Subscribes to view-model and visual input events and applies the current state.</summary>
     public void Attach()
@@ -62,11 +66,36 @@ public sealed class MainMenuBinder : IDisposable
         GameStarted?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Invokes the continue command and signals that the game screen should be shown.</summary>
-    public void Continue()
+    /// <summary>Starts a continue operation and raises <see cref="GameStarted"/> only on success.</summary>
+    public void Continue() => _ = ContinueAsync();
+
+    /// <summary>
+    /// Loads the latest save and raises <see cref="GameStarted"/> only when a saved session became
+    /// active; failure, cancellation, and superseded loads leave the menu in place.
+    /// </summary>
+    public async Task<bool> ContinueAsync(CancellationToken cancellationToken = default)
     {
-        _game.ContinueCommand.Execute(null);
-        GameStarted?.Invoke(this, EventArgs.Empty);
+        if (_isContinuing)
+        {
+            return false;
+        }
+
+        _isContinuing = true;
+        try
+        {
+            var succeeded = await _game.SaveLoad.ContinueLatestAsync(cancellationToken);
+            if (!succeeded)
+            {
+                return false;
+            }
+
+            GameStarted?.Invoke(this, EventArgs.Empty);
+            return true;
+        }
+        finally
+        {
+            _isContinuing = false;
+        }
     }
 
     /// <inheritdoc />

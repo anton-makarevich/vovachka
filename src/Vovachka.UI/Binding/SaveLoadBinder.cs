@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using System.Windows.Input;
 using Sanet.Vovachka.Presentation.ViewModels;
 
@@ -41,6 +42,7 @@ public sealed class SaveLoadBinder : IDisposable
         _visual.RefreshClicked += Refresh;
         _visual.ConfirmDeleteClicked += ConfirmDelete;
         _visual.CancelDeleteClicked += CancelDelete;
+        _visual.NewSlotClicked += SaveNewSlot;
         _visual.CloseClicked += Close;
         ApplyAll();
     }
@@ -60,6 +62,7 @@ public sealed class SaveLoadBinder : IDisposable
         _visual.RefreshClicked -= Refresh;
         _visual.ConfirmDeleteClicked -= ConfirmDelete;
         _visual.CancelDeleteClicked -= CancelDelete;
+        _visual.NewSlotClicked -= SaveNewSlot;
         _visual.CloseClicked -= Close;
         _scope.Clear();
         _slotScope.Clear();
@@ -70,6 +73,9 @@ public sealed class SaveLoadBinder : IDisposable
 
     /// <summary>Loads the supplied slot.</summary>
     public void Load(string slotId) => Execute(_viewModel.LoadCommand, slotId);
+
+    /// <summary>Saves to the next unused slot identifier.</summary>
+    public void SaveNewSlot() => Save(FindNextSlotId());
 
     /// <summary>Requests delete confirmation for the supplied slot.</summary>
     public void RequestDelete(string slotId) => _viewModel.RequestDeleteCommand.Execute(slotId);
@@ -97,6 +103,28 @@ public sealed class SaveLoadBinder : IDisposable
     }
 
     private static void Execute(ICommand? command, object? parameter) => command?.Execute(parameter);
+
+    private string FindNextSlotId()
+    {
+        for (var index = 1; ; index++)
+        {
+            var candidate = string.Create(CultureInfo.InvariantCulture, $"slot-{index}");
+            var exists = false;
+            foreach (var slot in _viewModel.Slots)
+            {
+                if (string.Equals(slot.SlotId, candidate, StringComparison.Ordinal))
+                {
+                    exists = true;
+                    break;
+                }
+            }
+
+            if (!exists)
+            {
+                return candidate;
+            }
+        }
+    }
 
     private void ApplyAll()
     {

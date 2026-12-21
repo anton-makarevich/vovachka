@@ -30,9 +30,13 @@ internal static class TestUiFactory
 
     internal static GameViewModel CreateGame(
         ILocalizationService? localization = null,
-        ISaveStore? store = null)
+        ISaveStore? store = null,
+        TimeProvider? timeProvider = null)
     {
-        var quest = new VovachkaQuest(store ?? new InMemorySaveStore(), FixedNow);
+        var quest = new VovachkaQuest(
+            store ?? new InMemorySaveStore().Store,
+            FixedNow,
+            timeProvider ?? new ManualTimeProvider(FixedNow));
         return new GameViewModel(quest, localization ?? CreateLocalization());
     }
 

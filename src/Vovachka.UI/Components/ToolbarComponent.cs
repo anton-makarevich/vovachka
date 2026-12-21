@@ -1,3 +1,4 @@
+using Gum.DataTypes;
 using Gum.Forms.Controls;
 using Sanet.Vovachka.UI.Binding;
 using Sanet.Vovachka.UI.Styles;
@@ -15,6 +16,9 @@ public sealed class ToolbarComponent : IToolbarVisual
     private readonly ToggleButton _saveButton;
     private readonly List<ToggleButton> _verbButtons = [];
     private ToolbarLabels _labels = new(string.Empty, string.Empty, string.Empty);
+    private bool _inventoryOpen;
+    private bool _saveLoadOpen;
+    private bool _menuOpen;
 
     /// <summary>Creates the Gum toolbar controls.</summary>
     public ToolbarComponent()
@@ -23,7 +27,9 @@ public sealed class ToolbarComponent : IToolbarVisual
         {
             Orientation = Orientation.Horizontal,
             Spacing = UiStyles.Spacing,
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.DesignWidth,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.ToolbarHeight
         };
         _verbsPanel = new StackPanel
@@ -39,9 +45,21 @@ public sealed class ToolbarComponent : IToolbarVisual
         _inventoryButton = CreateActionButton();
         _menuButton = CreateActionButton();
         _saveButton = CreateActionButton();
-        _inventoryButton.Click += (_, _) => InventoryClicked?.Invoke();
-        _menuButton.Click += (_, _) => MenuClicked?.Invoke();
-        _saveButton.Click += (_, _) => SaveClicked?.Invoke();
+        _inventoryButton.Click += (_, _) =>
+        {
+            InventoryClicked?.Invoke();
+            RestoreOverlayState();
+        };
+        _menuButton.Click += (_, _) =>
+        {
+            MenuClicked?.Invoke();
+            RestoreOverlayState();
+        };
+        _saveButton.Click += (_, _) =>
+        {
+            SaveClicked?.Invoke();
+            RestoreOverlayState();
+        };
         _actionsPanel.AddChild(_inventoryButton);
         _actionsPanel.AddChild(_menuButton);
         _actionsPanel.AddChild(_saveButton);
@@ -79,11 +97,21 @@ public sealed class ToolbarComponent : IToolbarVisual
             {
                 Text = verb.Text,
                 IsChecked = verb.IsSelected,
+                WidthUnits = DimensionUnitType.Absolute,
                 Width = 96,
+                HeightUnits = DimensionUnitType.Absolute,
                 Height = UiStyles.ControlHeight
             };
             var verbId = verb.Id;
-            button.Click += (_, _) => VerbClicked?.Invoke(verbId);
+            var wasSelected = verb.IsSelected;
+            button.Click += (_, _) =>
+            {
+                VerbClicked?.Invoke(verbId);
+                if (_verbButtons.Contains(button))
+                {
+                    button.IsChecked = wasSelected;
+                }
+            };
             _verbButtons.Add(button);
             _verbsPanel.AddChild(button);
         }
@@ -99,14 +127,24 @@ public sealed class ToolbarComponent : IToolbarVisual
     /// <inheritdoc />
     public void SetOverlayState(bool inventoryOpen, bool saveLoadOpen, bool menuOpen)
     {
-        _inventoryButton.IsChecked = inventoryOpen;
-        _menuButton.IsChecked = menuOpen;
-        _saveButton.IsChecked = saveLoadOpen;
+        _inventoryOpen = inventoryOpen;
+        _saveLoadOpen = saveLoadOpen;
+        _menuOpen = menuOpen;
+        RestoreOverlayState();
+    }
+
+    private void RestoreOverlayState()
+    {
+        _inventoryButton.IsChecked = _inventoryOpen;
+        _menuButton.IsChecked = _menuOpen;
+        _saveButton.IsChecked = _saveLoadOpen;
     }
 
     private static ToggleButton CreateActionButton() => new()
     {
+        WidthUnits = DimensionUnitType.Absolute,
         Width = 104,
+        HeightUnits = DimensionUnitType.Absolute,
         Height = UiStyles.ControlHeight
     };
 

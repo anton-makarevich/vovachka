@@ -1,3 +1,4 @@
+using Gum.DataTypes;
 using Gum.Forms.Controls;
 using Gum.Wireframe;
 using Sanet.Vovachka.UI.Binding;
@@ -18,7 +19,9 @@ public sealed class MenuOverlay : IMenuVisual
     {
         _root = new Panel
         {
+            WidthUnits = DimensionUnitType.Absolute,
             Width = 320,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = 220,
             IsVisible = false
         };
@@ -27,7 +30,9 @@ public sealed class MenuOverlay : IMenuVisual
         {
             X = UiStyles.OverlayPadding,
             Y = UiStyles.OverlayPadding,
+            WidthUnits = DimensionUnitType.Absolute,
             Width = 288,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.LabelHeight
         };
         _root.AddChild(_titleLabel);
@@ -35,7 +40,9 @@ public sealed class MenuOverlay : IMenuVisual
         {
             X = UiStyles.OverlayPadding,
             Y = UiStyles.OverlayPadding + UiStyles.LabelHeight + UiStyles.Spacing,
+            WidthUnits = DimensionUnitType.Absolute,
             Width = 288,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.ControlHeight
         };
         _resumeButton.Click += (_, _) => ResumeClicked?.Invoke();
@@ -44,7 +51,9 @@ public sealed class MenuOverlay : IMenuVisual
         {
             X = UiStyles.OverlayPadding,
             Y = UiStyles.OverlayPadding + (UiStyles.LabelHeight * 2) + (UiStyles.Spacing * 3),
+            WidthUnits = DimensionUnitType.Absolute,
             Width = 288,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.ControlHeight
         };
         _saveLoadButton.Click += (_, _) => SaveLoadClicked?.Invoke();

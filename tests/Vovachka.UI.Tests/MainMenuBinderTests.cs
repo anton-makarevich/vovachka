@@ -1,3 +1,4 @@
+using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.UI.Binding;
 using Sanet.Vovachka.UI.Tests.Fixtures;
 
@@ -35,13 +36,38 @@ public class MainMenuBinderTests
         visual.NewGameClicked += Raise.Event<Action>();
 
         started.ShouldBe(1);
-        game.Session.State.Flags.ShouldNotContain(Sanet.Vovachka.Game.Ids.Flags.BagAcquired);
+        game.Session.State.Flags.ShouldNotContain(Flags.BagAcquired);
     }
 
     [Fact]
-    public void VisualContinueClick_RaisesGameStarted()
+    public async Task ContinueAsync_WhenNoSave_DoesNotRaiseGameStartedAndReportsStatus()
     {
         var game = TestUiFactory.CreateGame();
+        var visual = Substitute.For<IMainMenuVisual>();
+        using var sut = new MainMenuBinder(game, visual);
+        var started = 0;
+        sut.GameStarted += (_, _) => started++;
+        sut.Attach();
+
+        var succeeded = await sut.ContinueAsync();
+
+        succeeded.ShouldBeFalse();
+        started.ShouldBe(0);
+        sut.IsContinuing.ShouldBeFalse();
+        sut.IsAttached.ShouldBeTrue();
+        game.StatusMessage.ShouldBe("loc:ui.continue.no-save");
+        visual.Received().SetStatus("loc:ui.continue.no-save", true);
+    }
+
+    [Fact]
+    public async Task VisualContinueClick_WhenSavedGameExists_RaisesGameStartedAfterLoad()
+    {
+        var store = new InMemorySaveStore();
+        var game = TestUiFactory.CreateGame(store: store.Store);
+        TestUiFactory.TakeHallBag(game);
+        await game.SaveLoad.SaveAsync("slot-1");
+        game.NewGameCommand.Execute(null);
+        game.Session.State.Flags.ShouldNotContain(Flags.BagAcquired);
         var visual = Substitute.For<IMainMenuVisual>();
         using var sut = new MainMenuBinder(game, visual);
         var started = 0;
@@ -51,5 +77,87 @@ public class MainMenuBinderTests
         visual.ContinueClicked += Raise.Event<Action>();
 
         started.ShouldBe(1);
+        game.Session.State.Flags.ShouldContain(Flags.BagAcquired);
+    }
+
+    [Fact]
+    public async Task ContinueAsync_WhileLoadIsPending_KeepsMenuAttachedUntilSuccess()
+    {
+        var store = new DeferredLoadStore();
+        var writer = TestUiFactory.CreateGame(store: store.Store);
+        TestUiFactory.TakeHallBag(writer);
+        await writer.SaveLoad.SaveAsync("slot-1");
+        var snapshot = store.Saves["slot-1"];
+        var reader = TestUiFactory.CreateGame(store: store.Store);
+        var visual = Substitute.For<IMainMenuVisual>();
+        using var sut = new MainMenuBinder(reader, visual);
+        var started = 0;
+        sut.GameStarted += (_, _) => started++;
+        sut.Attach();
+
+        var continueTask = sut.ContinueAsync();
+        await store.LoadStarted("slot-1");
+
+        started.ShouldBe(0);
+        sut.IsAttached.ShouldBeTrue();
+        sut.IsContinuing.ShouldBeTrue();
+        reader.SaveLoad.IsBusy.ShouldBeTrue();
+
+        store.CompleteLoad("slot-1", snapshot);
+        var succeeded = await continueTask;
+
+        succeeded.ShouldBeTrue();
+        started.ShouldBe(1);
+        sut.IsContinuing.ShouldBeFalse();
+        reader.Session.State.Flags.ShouldContain(Flags.BagAcquired);
+    }
+
+    [Fact]
+    public async Task ContinueAsync_WhenLoadFails_DoesNotRaiseGameStarted()
+    {
+        var store = new DeferredLoadStore();
+        var writer = TestUiFactory.CreateGame(store: store.Store);
+        TestUiFactory.TakeHallBag(writer);
+        await writer.SaveLoad.SaveAsync("slot-1");
+        var reader = TestUiFactory.CreateGame(store: store.Store);
+        var visual = Substitute.For<IMainMenuVisual>();
+        using var sut = new MainMenuBinder(reader, visual);
+        var started = 0;
+        sut.GameStarted += (_, _) => started++;
+        sut.Attach();
+
+        var continueTask = sut.ContinueAsync();
+        await store.LoadStarted("slot-1");
+        store.CompleteLoad("slot-1", null);
+        var succeeded = await continueTask;
+
+        succeeded.ShouldBeFalse();
+        started.ShouldBe(0);
+        sut.IsAttached.ShouldBeTrue();
+        reader.StatusMessage.ShouldBe("loc:ui.load.failed");
+    }
+
+    [Fact]
+    public async Task ContinueAsync_WhenCancelled_DoesNotRaiseGameStarted()
+    {
+        var store = new DeferredLoadStore();
+        var writer = TestUiFactory.CreateGame(store: store.Store);
+        TestUiFactory.TakeHallBag(writer);
+        await writer.SaveLoad.SaveAsync("slot-1");
+        var reader = TestUiFactory.CreateGame(store: store.Store);
+        var visual = Substitute.For<IMainMenuVisual>();
+        using var sut = new MainMenuBinder(reader, visual);
+        var started = 0;
+        sut.GameStarted += (_, _) => started++;
+        sut.Attach();
+
+        var continueTask = sut.ContinueAsync();
+        await store.LoadStarted("slot-1");
+        reader.SaveLoad.CancelPendingOperation();
+        var succeeded = await continueTask;
+
+        succeeded.ShouldBeFalse();
+        started.ShouldBe(0);
+        sut.IsContinuing.ShouldBeFalse();
     }
 }

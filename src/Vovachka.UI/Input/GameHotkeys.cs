@@ -23,7 +23,7 @@ public sealed class GameHotkeys
         GameHotkey.Look => Execute(_game.Toolbar.SelectLookCommand),
         GameHotkey.Inventory => Execute(_game.Inventory.ToggleCommand),
         GameHotkey.Menu => Execute(_game.ToggleMenuCommand),
-        GameHotkey.SaveLoad => Execute(_game.SaveLoad.OpenCommand),
+        GameHotkey.SaveLoad => OpenSaveLoad(),
         GameHotkey.AdvanceMessage => Execute(_game.MessageLog.AdvanceCommand),
         GameHotkey.SkipMessage => Execute(_game.MessageLog.SkipCommand),
         GameHotkey.ContinueDialogue => Execute(_game.Dialogue.ContinueCommand),
@@ -40,6 +40,12 @@ public sealed class GameHotkeys
 
         command.Execute(null);
         return true;
+    }
+
+    private bool OpenSaveLoad()
+    {
+        _game.CloseMenuCommand.Execute(null);
+        return Execute(_game.SaveLoad.OpenCommand);
     }
 
     private bool CancelTopOverlay()

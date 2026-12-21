@@ -21,6 +21,9 @@ public interface ISaveLoadVisual
     /// <summary>Raised when delete confirmation is cancelled.</summary>
     event Action? CancelDeleteClicked;
 
+    /// <summary>Raised when creating a new save slot is requested.</summary>
+    event Action? NewSlotClicked;
+
     /// <summary>Raised when the overlay close button is clicked.</summary>
     event Action? CloseClicked;
 

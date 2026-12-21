@@ -1,3 +1,4 @@
+using Gum.DataTypes;
 using Gum.Forms.Controls;
 using Sanet.Vovachka.Presentation;
 using Sanet.Vovachka.UI.Binding;
@@ -23,7 +24,9 @@ public sealed class SceneView : ISceneVisual
     {
         _root = new Panel
         {
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.DesignWidth,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.DesignHeight
         };
 
@@ -31,9 +34,12 @@ public sealed class SceneView : ISceneVisual
         {
             X = 0,
             Y = 0,
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.DesignWidth,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.DesignHeight
         };
+        _background.Visual.HasEvents = true;
         _background.Visual.Click += OnBackgroundClicked;
         _root.AddChild(_background);
 
@@ -41,14 +47,19 @@ public sealed class SceneView : ISceneVisual
         {
             X = 0,
             Y = 0,
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.DesignWidth,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.DesignHeight
         };
+        _hotspotLayer.Visual.HasEvents = false;
         _root.AddChild(_hotspotLayer);
 
         _hero = new Image
         {
+            WidthUnits = DimensionUnitType.Absolute,
             Width = 48,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = 64,
             IsVisible = false
         };
@@ -58,7 +69,9 @@ public sealed class SceneView : ISceneVisual
         {
             X = UiStyles.OverlayPadding,
             Y = UiStyles.OverlayPadding,
+            WidthUnits = DimensionUnitType.Absolute,
             Width = 360,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.LabelHeight
         };
         _root.AddChild(_sceneName);
@@ -67,7 +80,9 @@ public sealed class SceneView : ISceneVisual
         {
             X = UiStyles.OverlayPadding,
             Y = UiStyles.DesignHeight - UiStyles.LabelHeight - UiStyles.OverlayPadding,
+            WidthUnits = DimensionUnitType.Absolute,
             Width = 360,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.LabelHeight
         };
         _root.AddChild(_cursorLabel);
@@ -108,6 +123,8 @@ public sealed class SceneView : ISceneVisual
         _sceneHeight = height;
         var rootWidth = (float)width;
         var rootHeight = (float)height;
+        _root.WidthUnits = DimensionUnitType.Absolute;
+        _root.HeightUnits = DimensionUnitType.Absolute;
         _root.Width = rootWidth;
         _root.Height = rootHeight;
         _background.Width = rootWidth;
@@ -133,7 +150,9 @@ public sealed class SceneView : ISceneVisual
             {
                 X = bounds.X,
                 Y = bounds.Y,
+                WidthUnits = DimensionUnitType.Absolute,
                 Width = Math.Max(1f, bounds.Width),
+                HeightUnits = DimensionUnitType.Absolute,
                 Height = Math.Max(1f, bounds.Height),
                 Text = hotspot.Name ?? string.Empty,
                 IsVisible = hotspot.IsVisible,

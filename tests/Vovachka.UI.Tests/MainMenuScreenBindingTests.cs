@@ -35,7 +35,26 @@ public class MainMenuScreenBindingTests
     }
 
     [Fact]
-    public void NewGameAndContinue_RaiseGameStartedEvent()
+    public async Task NewGameAndContinue_RaiseGameStartedAfterSuccess()
+    {
+        var store = new InMemorySaveStore();
+        var game = TestUiFactory.CreateGame(store: store.Store);
+        await game.SaveLoad.SaveAsync("slot-1");
+        var visual = Substitute.For<IMainMenuVisual>();
+        using var sut = new MainMenuScreenBinding(game, visual);
+        var started = 0;
+        sut.GameStarted += (_, _) => started++;
+        sut.Attach();
+
+        visual.NewGameClicked += Raise.Event<Action>();
+        var continued = await sut.ContinueAsync();
+
+        continued.ShouldBeTrue();
+        started.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task VisualContinueClick_WhenNoSave_DoesNotRaiseGameStarted()
     {
         var game = TestUiFactory.CreateGame();
         var visual = Substitute.For<IMainMenuVisual>();
@@ -44,10 +63,13 @@ public class MainMenuScreenBindingTests
         sut.GameStarted += (_, _) => started++;
         sut.Attach();
 
-        visual.NewGameClicked += Raise.Event<Action>();
         visual.ContinueClicked += Raise.Event<Action>();
+        var continued = await sut.ContinueAsync();
 
-        started.ShouldBe(2);
+        continued.ShouldBeFalse();
+        started.ShouldBe(0);
+        sut.IsAttached.ShouldBeTrue();
+        game.StatusMessage.ShouldBe("loc:ui.continue.no-save");
     }
 
     [Fact]

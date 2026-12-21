@@ -1,3 +1,4 @@
+using Gum.DataTypes;
 using Gum.Forms.Controls;
 using Gum.Wireframe;
 using Sanet.Vovachka.UI.Binding;
@@ -20,7 +21,9 @@ public sealed class DialogueOverlay : IDialogueVisual
     {
         _root = new Panel
         {
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.OverlayHeight,
             IsVisible = false
         };
@@ -29,7 +32,9 @@ public sealed class DialogueOverlay : IDialogueVisual
         {
             X = UiStyles.OverlayPadding,
             Y = UiStyles.OverlayPadding,
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.LabelHeight
         };
         _root.AddChild(_speakerLabel);
@@ -37,7 +42,9 @@ public sealed class DialogueOverlay : IDialogueVisual
         {
             X = UiStyles.OverlayPadding,
             Y = UiStyles.OverlayPadding + UiStyles.LabelHeight,
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
+            HeightUnits = DimensionUnitType.Absolute,
             Height = 120
         };
         _root.AddChild(_textLabel);
@@ -45,7 +52,9 @@ public sealed class DialogueOverlay : IDialogueVisual
         {
             X = UiStyles.OverlayPadding,
             Y = UiStyles.OverlayPadding + UiStyles.LabelHeight + 128,
+            WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
+            HeightUnits = DimensionUnitType.Absolute,
             Height = 200,
             Orientation = Orientation.Vertical,
             Spacing = UiStyles.Spacing
@@ -55,7 +64,9 @@ public sealed class DialogueOverlay : IDialogueVisual
         {
             X = (UiStyles.OverlayWidth - 140) / 2,
             Y = UiStyles.OverlayHeight - UiStyles.ControlHeight - UiStyles.OverlayPadding,
+            WidthUnits = DimensionUnitType.Absolute,
             Width = 120,
+            HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.ControlHeight
         };
         _continueButton.Click += (_, _) => ContinueClicked?.Invoke();
@@ -94,7 +105,9 @@ public sealed class DialogueOverlay : IDialogueVisual
         {
             var button = new Button
             {
+                WidthUnits = DimensionUnitType.Absolute,
                 Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
+                HeightUnits = DimensionUnitType.Absolute,
                 Height = UiStyles.ControlHeight,
                 Text = option.Text
             };
