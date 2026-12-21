@@ -19,6 +19,11 @@ internal sealed class InMemorySaveStore
                 call.ArgAt<SaveSlotMetadata>(0),
                 call.ArgAt<SaveGame>(1),
                 call.ArgAt<CancellationToken>(2)));
+        store.SaveNewAsync(Arg.Any<SaveSlotMetadata>(), Arg.Any<SaveGame>(), Arg.Any<CancellationToken>())
+            .Returns(call => SaveNewAsync(
+                call.ArgAt<SaveSlotMetadata>(0),
+                call.ArgAt<SaveGame>(1),
+                call.ArgAt<CancellationToken>(2)));
         store.DeleteAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(call => DeleteAsync(
                 call.ArgAt<string>(0),
@@ -69,6 +74,23 @@ internal sealed class InMemorySaveStore
         ArgumentException.ThrowIfNullOrWhiteSpace(metadata.SlotId);
         _saves[metadata.SlotId] = new StoredSave(metadata, snapshot);
         return Task.CompletedTask;
+    }
+
+    private Task<bool> SaveNewAsync(
+        SaveSlotMetadata metadata,
+        SaveGame snapshot,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(metadata);
+        ArgumentNullException.ThrowIfNull(snapshot);
+        if (_saves.ContainsKey(metadata.SlotId))
+        {
+            return Task.FromResult(false);
+        }
+
+        _saves[metadata.SlotId] = new StoredSave(metadata, snapshot);
+        return Task.FromResult(true);
     }
 
     private Task<bool> DeleteAsync(

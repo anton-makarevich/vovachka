@@ -58,6 +58,10 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
             slotId => SaveSlotAsync(slotId),
             _ => true,
             exception => HandleCommandException(PresentationTexts.SaveFailed, exception));
+        SaveNewCommand = new AsyncCommand(
+            () => SaveNewAsync(CancellationToken.None),
+            _ => true,
+            exception => HandleCommandException(PresentationTexts.SaveFailed, exception));
         LoadCommand = new AsyncCommand<string>(
             slotId => LoadSlotAsync(slotId),
             _ => true,
@@ -229,6 +233,9 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
     /// <summary>Async command saving the active session to a slot identifier.</summary>
     public IAsyncCommand<string> SaveCommand { get; }
 
+    /// <summary>Async command saving the active session to a newly allocated slot.</summary>
+    public IAsyncCommand SaveNewCommand { get; }
+
     /// <summary>Async command loading a slot identifier into the session.</summary>
     public IAsyncCommand<string> LoadCommand { get; }
 
@@ -315,18 +322,32 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
     public Task SaveAsync(string slotId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(slotId);
-        return RunOperationAsync(
+        return SaveOperationAsync(
+            token => _host.Quest.SaveAsync(slotId, token),
+            cancellationToken);
+    }
+
+    /// <summary>Saves the active session to a newly allocated slot.</summary>
+    public Task SaveNewAsync(CancellationToken cancellationToken = default) =>
+        SaveOperationAsync(
+            token => _host.Quest.SaveNewAsync(token),
+            cancellationToken);
+
+    private Task SaveOperationAsync(
+        Func<CancellationToken, Task<SaveSlotInfo>> save,
+        CancellationToken cancellationToken) =>
+        RunOperationAsync(
             PresentationTexts.SaveFailed,
             async (operationId, token) =>
             {
-                var info = await _host.Quest.SaveAsync(slotId, token);
+                var info = await save(token);
+                var slotId = info.SlotId;
                 if (!IsStaleSlotMutation(slotId, operationId))
                 {
                     ReplaceOrAddSlot(info);
                     EnsurePendingDeleteIsCurrent();
                     RecordSlotMutation(slotId, operationId);
                 }
-
                 if (!IsCurrentOperation(operationId))
                 {
                     return;
@@ -335,7 +356,6 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
                 SetStatus(PresentationTexts.SaveCompleted);
             },
             cancellationToken);
-    }
 
     /// <summary>Loads <paramref name="slotId"/> into a fresh session without touching the current one on failure.</summary>
     public Task LoadAsync(string slotId, CancellationToken cancellationToken = default)

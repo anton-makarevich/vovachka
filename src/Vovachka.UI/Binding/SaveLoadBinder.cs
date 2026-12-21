@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Globalization;
 using System.Windows.Input;
 using Sanet.Vovachka.Presentation.ViewModels;
 
@@ -74,8 +73,8 @@ public sealed class SaveLoadBinder : IDisposable
     /// <summary>Loads the supplied slot.</summary>
     public void Load(string slotId) => Execute(_viewModel.LoadCommand, slotId);
 
-    /// <summary>Saves to the next unused slot identifier.</summary>
-    public void SaveNewSlot() => Save(FindNextSlotId());
+    /// <summary>Saves to a newly allocated slot.</summary>
+    public void SaveNewSlot() => Execute(_viewModel.SaveNewCommand, null);
 
     /// <summary>Requests delete confirmation for the supplied slot.</summary>
     public void RequestDelete(string slotId) => _viewModel.RequestDeleteCommand.Execute(slotId);
@@ -103,28 +102,6 @@ public sealed class SaveLoadBinder : IDisposable
     }
 
     private static void Execute(ICommand? command, object? parameter) => command?.Execute(parameter);
-
-    private string FindNextSlotId()
-    {
-        for (var index = 1; ; index++)
-        {
-            var candidate = string.Create(CultureInfo.InvariantCulture, $"slot-{index}");
-            var exists = false;
-            foreach (var slot in _viewModel.Slots)
-            {
-                if (string.Equals(slot.SlotId, candidate, StringComparison.Ordinal))
-                {
-                    exists = true;
-                    break;
-                }
-            }
-
-            if (!exists)
-            {
-                return candidate;
-            }
-        }
-    }
 
     private void ApplyAll()
     {

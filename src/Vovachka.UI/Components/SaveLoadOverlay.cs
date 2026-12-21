@@ -191,6 +191,7 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
     {
         _isBusy = isBusy;
         _refreshButton.IsEnabled = !isBusy;
+        _newSlotButton.IsEnabled = !isBusy;
         foreach (var button in _slotActionButtons)
         {
             button.IsEnabled = !isBusy;

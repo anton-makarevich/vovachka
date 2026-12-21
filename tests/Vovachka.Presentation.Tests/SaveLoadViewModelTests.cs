@@ -36,6 +36,27 @@ public class SaveLoadViewModelTests
     }
 
     [Fact]
+    public async Task SaveNewCommand_WhenExecuted_AllocatesSlotAndProjectsMetadata()
+    {
+        var store = new InMemorySaveStore();
+        var game = TestGameFactory.CreateCustomGame(store: store.Store);
+        await game.SaveLoad.SaveCommand.ExecuteAsync("slot-1");
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.Door);
+
+        await game.SaveLoad.SaveNewCommand.ExecuteAsync();
+
+        game.SaveLoad.IsBusy.ShouldBeFalse();
+        game.SaveLoad.HasError.ShouldBeFalse();
+        game.SaveLoad.StatusMessageKey.ShouldBe(PresentationTexts.SaveCompleted);
+        game.SaveLoad.Slots.Count.ShouldBe(2);
+        game.SaveLoad.Slots[0].SlotId.ShouldBe("slot-1");
+        game.SaveLoad.Slots[1].SlotId.ShouldBe("slot-2");
+        store.Saves.ShouldContainKey("slot-1");
+        store.Saves.ShouldContainKey("slot-2");
+    }
+
+    [Fact]
     public async Task LoadCommand_WhenSlotExists_RestoresSessionAndResetsPresentation()
     {
         var store = new InMemorySaveStore();

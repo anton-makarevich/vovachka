@@ -129,6 +129,41 @@ public sealed class VovachkaQuest
     }
 
     /// <summary>
+    /// Saves the active session to a newly allocated slot without replacing an existing slot.
+    /// Slot identifiers are allocated from the raw store metadata, and creation is enforced by
+    /// the store so collisions are retried with the next identifier.
+    /// </summary>
+    public async Task<SaveSlotInfo> SaveNewAsync(CancellationToken cancellationToken = default)
+    {
+        QuestDefinition definition;
+        QuestSession session;
+        lock (_sessionGate)
+        {
+            definition = _definition;
+            session = _session;
+        }
+
+        var metadata = await _saveStore.ListAsync(cancellationToken).ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
+        var save = session.CreateSave();
+        var writtenAtUtc = _timeProvider.GetUtcNow();
+        var saveId = Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture);
+        var slotNumber = FindNextSlotNumber(metadata);
+        while (true)
+        {
+            var slotId = string.Create(CultureInfo.InvariantCulture, $"slot-{slotNumber}");
+            var candidate = SaveSlotMetadata.FromSaveGame(slotId, save, writtenAtUtc, saveId);
+            if (await _saveStore.SaveNewAsync(candidate, save, cancellationToken).ConfigureAwait(false))
+            {
+                return SaveSlotInfo.FromMetadata(candidate, definition);
+            }
+
+            slotNumber++;
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+    }
+
+    /// <summary>
     /// Loads a slot into a fresh session and reports whether it loaded, was missing, failed
     /// validation, or was superseded by a newer session replacement.
     /// </summary>
@@ -243,6 +278,28 @@ public sealed class VovachkaQuest
         }
 
         return await _saveStore.DeleteAsync(slotId, expectedSaveId, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static int FindNextSlotNumber(IReadOnlyList<SaveSlotMetadata> metadata)
+    {
+        const string prefix = "slot-";
+        var maximum = 0;
+        for (var index = 0; index < metadata.Count; index++)
+        {
+            var slotId = metadata[index].SlotId;
+            if (slotId.StartsWith(prefix, StringComparison.Ordinal) &&
+                int.TryParse(
+                    slotId.AsSpan(prefix.Length),
+                    NumberStyles.None,
+                    CultureInfo.InvariantCulture,
+                    out var number) &&
+                number > maximum)
+            {
+                maximum = number;
+            }
+        }
+
+        return maximum + 1;
     }
 
     private QuestSession CreateSession(QuestDefinition definition) =>

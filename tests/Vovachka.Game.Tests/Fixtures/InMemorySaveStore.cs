@@ -49,6 +49,24 @@ internal sealed class InMemorySaveStore : ISaveStore
         return Task.CompletedTask;
     }
 
+    public Task<bool> SaveNewAsync(
+        SaveSlotMetadata metadata,
+        SaveGame snapshot,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(metadata);
+        ArgumentNullException.ThrowIfNull(snapshot);
+        ArgumentException.ThrowIfNullOrWhiteSpace(metadata.SlotId);
+        if (_saves.ContainsKey(metadata.SlotId))
+        {
+            return Task.FromResult(false);
+        }
+
+        _saves[metadata.SlotId] = new StoredSave(metadata, snapshot);
+        return Task.FromResult(true);
+    }
+
     public Task<bool> DeleteAsync(
         string slotId,
         string expectedSaveId,
