@@ -10,9 +10,13 @@ namespace Sanet.Vovachka.Monogame;
 public sealed class DesktopSaveStore : ISaveStore, IDisposable
 {
     private const string SaveFileExtension = ".json";
+    private const string LockFileName = ".save.lock";
     private static readonly JsonSerializerOptions SerializerOptions = CreateSerializerOptions();
     private readonly SemaphoreSlim _gate = new(1, 1);
-    private bool _disposed;
+    private readonly object _lifecycleLock = new();
+    private int _activeOperations;
+    private bool _disposeRequested;
+    private bool _gateDisposed;
 
     /// <summary>Creates a save store in the default user application-data directory.</summary>
     public DesktopSaveStore()
@@ -50,61 +54,86 @@ public sealed class DesktopSaveStore : ISaveStore, IDisposable
     /// <inheritdoc />
     public async Task<IReadOnlyList<SaveSlotMetadata>> ListAsync(CancellationToken cancellationToken = default)
     {
-        ThrowIfDisposed();
-        cancellationToken.ThrowIfCancellationRequested();
-        if (!Directory.Exists(SaveDirectory))
-        {
-            return [];
-        }
-
-        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        EnterOperation();
         try
         {
-            var metadata = new List<SaveSlotMetadata>();
-            foreach (var path in Directory.EnumerateFiles(SaveDirectory, "*" + SaveFileExtension))
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!Directory.Exists(SaveDirectory))
             {
-                cancellationToken.ThrowIfCancellationRequested();
-                var envelope = await TryReadEnvelopeAsync(path, cancellationToken).ConfigureAwait(false);
-                if (envelope is not null)
-                {
-                    metadata.Add(envelope.Metadata);
-                }
+                return [];
             }
 
-            metadata.Sort((left, right) => string.CompareOrdinal(left.SlotId, right.SlotId));
-            return metadata;
+            await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                var metadata = new List<SaveSlotMetadata>();
+                foreach (var path in Directory.EnumerateFiles(SaveDirectory, "*" + SaveFileExtension))
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    var envelope = await TryReadEnvelopeAsync(path, cancellationToken).ConfigureAwait(false);
+                    if (envelope is not null)
+                    {
+                        metadata.Add(envelope.Metadata);
+                    }
+                }
+
+                metadata.Sort((left, right) => string.CompareOrdinal(left.SlotId, right.SlotId));
+                return metadata;
+            }
+            finally
+            {
+                _gate.Release();
+            }
         }
         finally
         {
-            _gate.Release();
+            ExitOperation();
         }
     }
 
     /// <inheritdoc />
     public async Task<SaveGame?> LoadAsync(string slotId, CancellationToken cancellationToken = default)
     {
-        ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrWhiteSpace(slotId);
-        cancellationToken.ThrowIfCancellationRequested();
-        var path = GetSlotPath(slotId);
-
-        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        EnterOperation();
         try
         {
+            ArgumentException.ThrowIfNullOrWhiteSpace(slotId);
             cancellationToken.ThrowIfCancellationRequested();
-            if (!File.Exists(path))
-            {
-                return null;
-            }
+            var path = GetSlotPath(slotId);
 
-            var envelope = await ReadEnvelopeAsync(path, cancellationToken).ConfigureAwait(false);
-            return string.Equals(envelope.Metadata.SlotId, slotId, StringComparison.Ordinal)
-                ? envelope.Snapshot
-                : null;
+            await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (!File.Exists(path))
+                {
+                    return null;
+                }
+
+                try
+                {
+                    var envelope = await ReadEnvelopeAsync(path, cancellationToken).ConfigureAwait(false);
+                    return string.Equals(envelope.Metadata.SlotId, slotId, StringComparison.Ordinal)
+                        ? envelope.Snapshot
+                        : null;
+                }
+                catch (FileNotFoundException)
+                {
+                    return null;
+                }
+                catch (DirectoryNotFoundException)
+                {
+                    return null;
+                }
+            }
+            finally
+            {
+                _gate.Release();
+            }
         }
         finally
         {
-            _gate.Release();
+            ExitOperation();
         }
     }
 
@@ -114,50 +143,100 @@ public sealed class DesktopSaveStore : ISaveStore, IDisposable
         SaveGame snapshot,
         CancellationToken cancellationToken = default)
     {
-        ThrowIfDisposed();
-        ArgumentNullException.ThrowIfNull(metadata);
-        ArgumentNullException.ThrowIfNull(snapshot);
-        ArgumentException.ThrowIfNullOrWhiteSpace(metadata.SlotId);
-        cancellationToken.ThrowIfCancellationRequested();
-        var path = GetSlotPath(metadata.SlotId);
-
-        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        EnterOperation();
         try
         {
+            ValidateMetadataAndSnapshot(metadata, snapshot);
             cancellationToken.ThrowIfCancellationRequested();
-            Directory.CreateDirectory(SaveDirectory);
-            var envelope = new StoredSaveEnvelope(metadata, snapshot);
-            var bytes = JsonSerializer.SerializeToUtf8Bytes(envelope, SerializerOptions);
-            var temporaryPath = Path.Combine(
-                SaveDirectory,
-                $"{Path.GetFileNameWithoutExtension(path)}.{Guid.NewGuid():N}.tmp");
+            var path = GetSlotPath(metadata.SlotId);
 
+            await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
-                await using (var stream = new FileStream(
-                    temporaryPath,
-                    FileMode.CreateNew,
-                    FileAccess.Write,
-                    FileShare.None,
-                    4096,
-                    FileOptions.Asynchronous | FileOptions.WriteThrough))
-                {
-                    await stream.WriteAsync(bytes, cancellationToken).ConfigureAwait(false);
-                    await stream.FlushAsync(cancellationToken).ConfigureAwait(false);
-                }
-
                 cancellationToken.ThrowIfCancellationRequested();
-                File.Move(temporaryPath, path, overwrite: true);
+                Directory.CreateDirectory(SaveDirectory);
+                var bytes = SerializeEnvelope(metadata, snapshot);
+                var temporaryPath = CreateTemporaryPath(path);
+                try
+                {
+                    await WriteTemporaryFileAsync(temporaryPath, bytes, cancellationToken).ConfigureAwait(false);
+                    using (await AcquireFileLockAsync(cancellationToken).ConfigureAwait(false))
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        File.Move(temporaryPath, path, overwrite: true);
+                    }
+                }
+                finally
+                {
+                    TryDelete(temporaryPath);
+                }
             }
-            catch
+            finally
             {
-                TryDelete(temporaryPath);
-                throw;
+                _gate.Release();
             }
         }
         finally
         {
-            _gate.Release();
+            ExitOperation();
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> SaveNewAsync(
+        SaveSlotMetadata metadata,
+        SaveGame snapshot,
+        CancellationToken cancellationToken = default)
+    {
+        EnterOperation();
+        try
+        {
+            ValidateMetadataAndSnapshot(metadata, snapshot);
+            cancellationToken.ThrowIfCancellationRequested();
+            var path = GetSlotPath(metadata.SlotId);
+
+            await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                Directory.CreateDirectory(SaveDirectory);
+                var bytes = SerializeEnvelope(metadata, snapshot);
+                var temporaryPath = CreateTemporaryPath(path);
+                try
+                {
+                    await WriteTemporaryFileAsync(temporaryPath, bytes, cancellationToken).ConfigureAwait(false);
+                    using (await AcquireFileLockAsync(cancellationToken).ConfigureAwait(false))
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        if (File.Exists(path))
+                        {
+                            return false;
+                        }
+
+                        try
+                        {
+                            File.Move(temporaryPath, path, overwrite: false);
+                            return true;
+                        }
+                        catch (IOException) when (File.Exists(path))
+                        {
+                            return false;
+                        }
+                    }
+                }
+                finally
+                {
+                    TryDelete(temporaryPath);
+                }
+            }
+            finally
+            {
+                _gate.Release();
+            }
+        }
+        finally
+        {
+            ExitOperation();
         }
     }
 
@@ -167,48 +246,78 @@ public sealed class DesktopSaveStore : ISaveStore, IDisposable
         string expectedSaveId,
         CancellationToken cancellationToken = default)
     {
-        ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrWhiteSpace(slotId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(expectedSaveId);
-        cancellationToken.ThrowIfCancellationRequested();
-        var path = GetSlotPath(slotId);
-
-        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        EnterOperation();
         try
         {
+            ArgumentException.ThrowIfNullOrWhiteSpace(slotId);
+            ArgumentException.ThrowIfNullOrWhiteSpace(expectedSaveId);
             cancellationToken.ThrowIfCancellationRequested();
-            if (!File.Exists(path))
-            {
-                return false;
-            }
+            var path = GetSlotPath(slotId);
 
-            var envelope = await ReadEnvelopeAsync(path, cancellationToken).ConfigureAwait(false);
-            if (!string.Equals(envelope.Metadata.SlotId, slotId, StringComparison.Ordinal) ||
-                !string.Equals(envelope.Metadata.SaveId, expectedSaveId, StringComparison.Ordinal))
+            await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
             {
-                return false;
-            }
+                cancellationToken.ThrowIfCancellationRequested();
+                if (!Directory.Exists(SaveDirectory))
+                {
+                    return false;
+                }
 
-            cancellationToken.ThrowIfCancellationRequested();
-            File.Delete(path);
-            return true;
+                using (await AcquireFileLockAsync(cancellationToken).ConfigureAwait(false))
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    if (!File.Exists(path))
+                    {
+                        return false;
+                    }
+
+                    var envelope = await ReadEnvelopeAsync(path, cancellationToken).ConfigureAwait(false);
+                    if (!string.Equals(envelope.Metadata.SlotId, slotId, StringComparison.Ordinal) ||
+                        !string.Equals(envelope.Metadata.SaveId, expectedSaveId, StringComparison.Ordinal))
+                    {
+                        return false;
+                    }
+
+                    cancellationToken.ThrowIfCancellationRequested();
+                    File.Delete(path);
+                    return true;
+                }
+            }
+            finally
+            {
+                _gate.Release();
+            }
         }
         finally
         {
-            _gate.Release();
+            ExitOperation();
         }
     }
 
     /// <inheritdoc />
     public void Dispose()
     {
-        if (_disposed)
+        var disposeGate = false;
+        lock (_lifecycleLock)
         {
-            return;
+            if (_disposeRequested)
+            {
+                return;
+            }
+
+            _disposeRequested = true;
+            if (_activeOperations == 0 && !_gateDisposed)
+            {
+                _gateDisposed = true;
+                disposeGate = true;
+            }
         }
 
-        _disposed = true;
-        _gate.Dispose();
+        if (disposeGate)
+        {
+            _gate.Dispose();
+        }
+
         GC.SuppressFinalize(this);
     }
 
@@ -216,6 +325,24 @@ public sealed class DesktopSaveStore : ISaveStore, IDisposable
     {
         var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(slotId)));
         return Path.Combine(SaveDirectory, hash + SaveFileExtension);
+    }
+
+    private async Task<FileStream> AcquireFileLockAsync(CancellationToken cancellationToken)
+    {
+        Directory.CreateDirectory(SaveDirectory);
+        var lockPath = Path.Combine(SaveDirectory, LockFileName);
+        while (true)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            try
+            {
+                return new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            }
+            catch (IOException)
+            {
+                await Task.Delay(15, cancellationToken).ConfigureAwait(false);
+            }
+        }
     }
 
     private static async Task<StoredSaveEnvelope> ReadEnvelopeAsync(
@@ -226,13 +353,21 @@ public sealed class DesktopSaveStore : ISaveStore, IDisposable
             path,
             FileMode.Open,
             FileAccess.Read,
-            FileShare.Read,
+            FileShare.ReadWrite | FileShare.Delete,
             4096,
             FileOptions.Asynchronous | FileOptions.SequentialScan);
         var envelope = await JsonSerializer
             .DeserializeAsync<StoredSaveEnvelope>(stream, SerializerOptions, cancellationToken)
             .ConfigureAwait(false);
-        return envelope ?? throw new InvalidDataException($"Save slot '{path}' does not contain a save envelope.");
+        if (envelope is null ||
+            envelope.Metadata is null ||
+            envelope.Snapshot is null ||
+            string.IsNullOrWhiteSpace(envelope.Metadata.SlotId))
+        {
+            throw new InvalidDataException($"Save slot '{path}' does not contain a valid save envelope.");
+        }
+
+        return envelope;
     }
 
     private static async Task<StoredSaveEnvelope?> TryReadEnvelopeAsync(
@@ -252,6 +387,37 @@ public sealed class DesktopSaveStore : ISaveStore, IDisposable
         {
             return null;
         }
+    }
+
+    private static void ValidateMetadataAndSnapshot(SaveSlotMetadata metadata, SaveGame snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(metadata);
+        ArgumentNullException.ThrowIfNull(snapshot);
+        ArgumentException.ThrowIfNullOrWhiteSpace(metadata.SlotId);
+    }
+
+    private static byte[] SerializeEnvelope(SaveSlotMetadata metadata, SaveGame snapshot) =>
+        JsonSerializer.SerializeToUtf8Bytes(new StoredSaveEnvelope(metadata, snapshot), SerializerOptions);
+
+    private static string CreateTemporaryPath(string slotPath) =>
+        Path.Combine(
+            Path.GetDirectoryName(slotPath) ?? throw new InvalidOperationException("Save slot path has no directory."),
+            $"{Path.GetFileNameWithoutExtension(slotPath)}.{Guid.NewGuid():N}.tmp");
+
+    private static async Task WriteTemporaryFileAsync(
+        string path,
+        byte[] bytes,
+        CancellationToken cancellationToken)
+    {
+        await using var stream = new FileStream(
+            path,
+            FileMode.CreateNew,
+            FileAccess.Write,
+            FileShare.None,
+            4096,
+            FileOptions.Asynchronous | FileOptions.WriteThrough);
+        await stream.WriteAsync(bytes, cancellationToken).ConfigureAwait(false);
+        await stream.FlushAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private static JsonSerializerOptions CreateSerializerOptions()
@@ -279,5 +445,31 @@ public sealed class DesktopSaveStore : ISaveStore, IDisposable
         }
     }
 
-    private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_disposed, this);
+    private void EnterOperation()
+    {
+        lock (_lifecycleLock)
+        {
+            ObjectDisposedException.ThrowIf(_disposeRequested, this);
+            _activeOperations++;
+        }
+    }
+
+    private void ExitOperation()
+    {
+        var disposeGate = false;
+        lock (_lifecycleLock)
+        {
+            _activeOperations--;
+            if (_disposeRequested && _activeOperations == 0 && !_gateDisposed)
+            {
+                _gateDisposed = true;
+                disposeGate = true;
+            }
+        }
+
+        if (disposeGate)
+        {
+            _gate.Dispose();
+        }
+    }
 }

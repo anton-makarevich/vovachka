@@ -62,6 +62,31 @@ public class SaveLoadBinderTests
     }
 
     [Fact]
+    public async Task NewSlotClicked_SavesNewSlotThroughPresentationCommand()
+    {
+        var game = TestUiFactory.CreateGame();
+        var visual = Substitute.For<ISaveLoadVisual>();
+        var savedNewSlot = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        visual.When(target => target.SetSlots(Arg.Any<IReadOnlyList<SaveSlotVisualState>>()))
+            .Do(call =>
+            {
+                if (call.Arg<IReadOnlyList<SaveSlotVisualState>>().Count >= 2)
+                {
+                    savedNewSlot.TrySetResult();
+                }
+            });
+        using var sut = new SaveLoadBinder(game.SaveLoad, visual);
+        sut.Attach();
+        await game.SaveLoad.SaveAsync("slot-1");
+
+        visual.NewSlotClicked += Raise.Event<Action>();
+        await savedNewSlot.Task;
+
+        game.SaveLoad.Slots.Count.ShouldBe(2);
+        game.SaveLoad.Slots[1].SlotId.ShouldBe("slot-2");
+    }
+
+    [Fact]
     public async Task VisualEvents_OpenCloseDeleteAndCancel()
     {
         var game = TestUiFactory.CreateGame();
