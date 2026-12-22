@@ -1,7 +1,7 @@
 using Microsoft.Xna.Framework.Input;
 using Sanet.Vovachka.Presentation.ViewModels;
-using Sanet.Vovachka.UI;
 using Sanet.Vovachka.UI.Input;
+using Sanet.Vovachka.UI.Screens;
 
 namespace Sanet.Vovachka.Monogame;
 
@@ -9,21 +9,22 @@ internal sealed class MonogameInputAdapter
 {
     private KeyboardState _previousKeyboardState;
 
-    public void Update(GameViewModel game, UiShell shell)
+    public void Update(GameScreen? activeGameScreen)
     {
-        ArgumentNullException.ThrowIfNull(game);
-        ArgumentNullException.ThrowIfNull(shell);
         var current = Keyboard.GetState();
-        foreach (var key in current.GetPressedKeys())
+        if (activeGameScreen?.ViewModel is { } game)
         {
-            if (_previousKeyboardState.IsKeyDown(key))
+            foreach (var key in current.GetPressedKeys())
             {
-                continue;
-            }
+                if (_previousKeyboardState.IsKeyDown(key))
+                {
+                    continue;
+                }
 
-            if (MapKey(key, game) is { } hotkey)
-            {
-                shell.HandleHotkey(hotkey);
+                if (MapKey(key, game) is { } hotkey)
+                {
+                    activeGameScreen.HandleHotkey(hotkey);
+                }
             }
         }
 

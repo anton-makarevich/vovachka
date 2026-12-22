@@ -12,6 +12,7 @@
          their platform MonoGame runtime packages replace the DesktopGL package. -->
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="$(MonoGameVersion)" />
     <PackageReference Include="Gum.MonoGame" Version="$(GumVersion)" />
+    <PackageReference Include="Sanet.MVVM.Navigation.Gum" Version="$(SanetMvvmGumVersion)" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="$(MicrosoftExtensionsDependencyInjectionVersion)" />
   </ItemGroup>
 

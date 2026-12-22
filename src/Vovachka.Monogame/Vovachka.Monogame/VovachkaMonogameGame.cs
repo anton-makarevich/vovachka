@@ -8,7 +8,6 @@ using RenderingLibrary.Content;
 using Sanet.MVVM.Core.Services;
 using Sanet.Vovachka.Presentation;
 using Sanet.Vovachka.Presentation.ViewModels;
-using Sanet.Vovachka.UI;
 using Sanet.Vovachka.UI.Screens;
 using Sanet.Vovachka.UI.Styles;
 
@@ -23,9 +22,8 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
     private readonly GraphicsDeviceManager _graphics;
     private readonly HostSettings _settings;
     private ServiceProvider? _services;
-    private UiShell? _uiShell;
-    private GameViewModel? _gameViewModel;
-    private GumNavigationService? _navigationService;
+    private MonogameGumNavigationHost? _navigationHost;
+    private GameViewModel? _cueViewModel;
     private HostCueHandler? _cueHandler;
     private MonogameInputAdapter? _inputAdapter;
     private SpriteBatch? _spriteBatch;
@@ -81,24 +79,22 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
         GumService.Default.Renderer.Camera.X = 0f;
         GumService.Default.Renderer.Camera.Y = 0f;
 
+        _navigationHost = new MonogameGumNavigationHost(DesignWidth, DesignHeight);
         var loaderManager = LoaderManager.Self;
         var fallbackContentLoader = loaderManager.ContentLoader;
         var contentRoot = Path.Combine(AppContext.BaseDirectory, "Content");
-        _services = MonogameCompositionRoot.Build(GraphicsDevice, contentRoot, fallbackContentLoader);
+        _services = MonogameCompositionRoot.Build(
+            GraphicsDevice,
+            contentRoot,
+            fallbackContentLoader,
+            _navigationHost);
         loaderManager.ContentLoader = _services.GetRequiredService<GameAssetProvider>();
 
-        _gameViewModel = _services.GetRequiredService<GameViewModel>();
-        _navigationService = _services.GetRequiredService<GumNavigationService>();
-        var navigation = _services.GetRequiredService<INavigationService>();
-        ConfigureNavigation(_gameViewModel, navigation);
         _cueHandler = _services.GetRequiredService<HostCueHandler>();
-        _gameViewModel.HostCueRequested += OnHostCueRequested;
-
-        _uiShell = new UiShell(_gameViewModel);
-        _navigationService.AttachShell(_uiShell);
-        _navigationService.RegisterViews(typeof(GameScreen), typeof(GameViewModel));
-        _uiShell.AttachToRoot();
-        _uiShell.ShowGame();
+        var navigation = _services.GetRequiredService<INavigationService>();
+        var navigationTask = navigation.NavigateToViewModelAsync<MainMenuViewModel>();
+        _navigationHost.ProcessPendingActions();
+        navigationTask.GetAwaiter().GetResult();
         _inputAdapter = new MonogameInputAdapter();
         _contentLoaded = true;
     }
@@ -107,8 +103,7 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
     protected override void Update(GameTime gameTime)
     {
         if (!_contentLoaded ||
-            _gameViewModel is null ||
-            _uiShell is null ||
+            _navigationHost is null ||
             _cueHandler is null ||
             _inputAdapter is null)
         {
@@ -133,9 +128,12 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
         }
 
         var scaledDelta = TimeSpan.FromTicks((long)(delta.Ticks * speed));
-        _gameViewModel.Update(scaledDelta);
+        _navigationHost.ProcessPendingActions();
+        var activeGameScreen = _navigationHost.CurrentScreen as GameScreen;
+        SyncCueSubscription(activeGameScreen?.ViewModel);
+        activeGameScreen?.Update(scaledDelta);
         _cueHandler.Update(delta);
-        _inputAdapter.Update(_gameViewModel, _uiShell);
+        _inputAdapter.Update(activeGameScreen);
         UpdateCursorTransform();
         GumService.Default.Update(gameTime);
         base.Update(gameTime);
@@ -262,14 +260,11 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
         if (_contentLoaded)
         {
             _contentLoaded = false;
-            if (_gameViewModel is not null)
-            {
-                _gameViewModel.HostCueRequested -= OnHostCueRequested;
-            }
-
-            _uiShell?.Dispose();
-            _uiShell = null;
-            _gameViewModel = null;
+            UnsubscribeCueHandler();
+            _navigationHost?.Dispose();
+            _navigationHost = null;
+            _services?.Dispose();
+            _services = null;
             if (GumService.Default.IsInitialized)
             {
                 GumService.Default.Uninitialize();
@@ -277,10 +272,7 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
 
             SynchronizationContext.SetSynchronizationContext(_previousSynchronizationContext);
             _previousSynchronizationContext = null;
-            _services?.Dispose();
-            _services = null;
             _cueHandler = null;
-            _navigationService = null;
             _inputAdapter = null;
         }
 
@@ -292,15 +284,31 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
         _spriteBatch = null;
     }
 
-    private static void ConfigureNavigation(GameViewModel game, INavigationService navigation)
+    private void SyncCueSubscription(GameViewModel? gameViewModel)
     {
-        game.SetNavigationService(navigation);
-        game.Scene.SetNavigationService(navigation);
-        game.Toolbar.SetNavigationService(navigation);
-        game.Inventory.SetNavigationService(navigation);
-        game.MessageLog.SetNavigationService(navigation);
-        game.Dialogue.SetNavigationService(navigation);
-        game.SaveLoad.SetNavigationService(navigation);
-        game.Menu.SetNavigationService(navigation);
+        if (ReferenceEquals(_cueViewModel, gameViewModel))
+        {
+            return;
+        }
+
+        UnsubscribeCueHandler();
+        if (gameViewModel is null)
+        {
+            return;
+        }
+
+        _cueViewModel = gameViewModel;
+        _cueViewModel.HostCueRequested += OnHostCueRequested;
+    }
+
+    private void UnsubscribeCueHandler()
+    {
+        if (_cueViewModel is null)
+        {
+            return;
+        }
+
+        _cueViewModel.HostCueRequested -= OnHostCueRequested;
+        _cueViewModel = null;
     }
 }

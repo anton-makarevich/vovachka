@@ -4,11 +4,13 @@ using RenderingLibrary.Content;
 using Sanet.Localization;
 using Sanet.Localization.Providers;
 using Sanet.MVVM.Core.Services;
+using Sanet.MVVM.Navigation.Gum;
 using Sanet.Quest;
 using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Game.Persistence;
 using Sanet.Vovachka.Localization;
 using Sanet.Vovachka.Presentation.ViewModels;
+using Sanet.Vovachka.UI.Screens;
 
 namespace Sanet.Vovachka.Monogame;
 
@@ -17,10 +19,12 @@ internal static class MonogameCompositionRoot
     public static ServiceProvider Build(
         GraphicsDevice graphicsDevice,
         string contentRoot,
-        IContentLoader? fallbackContentLoader)
+        IContentLoader? fallbackContentLoader,
+        IGumNavigationHost gumNavigationHost)
     {
         ArgumentNullException.ThrowIfNull(graphicsDevice);
         ArgumentException.ThrowIfNullOrWhiteSpace(contentRoot);
+        ArgumentNullException.ThrowIfNull(gumNavigationHost);
         var services = new ServiceCollection();
         services.AddLocalization(new EmbeddedResourcesProvider(
             typeof(LocalizationResourcesAnchor).Assembly,
@@ -35,10 +39,21 @@ internal static class MonogameCompositionRoot
             new GameAssetProvider(graphicsDevice, contentRoot, fallbackContentLoader));
         services.AddSingleton<HostAudioService>();
         services.AddSingleton<HostCueHandler>();
-        services.AddSingleton<GumNavigationService>();
+        services.AddSingleton<IGumNavigationHost>(gumNavigationHost);
+        services.AddSingleton<GumNavigationService>(provider =>
+            new GumNavigationService(provider, provider.GetRequiredService<IGumNavigationHost>()));
         services.AddSingleton<INavigationService>(provider =>
             provider.GetRequiredService<GumNavigationService>());
+        services.AddTransient<MainMenuViewModel>();
         services.AddTransient<GameViewModel>();
-        return services.BuildServiceProvider();
+        var provider = services.BuildServiceProvider();
+        RegisterViews(provider.GetRequiredService<GumNavigationService>());
+        return provider;
+    }
+
+    private static void RegisterViews(GumNavigationService navigation)
+    {
+        navigation.RegisterViews(typeof(MainMenuScreen), typeof(MainMenuViewModel));
+        navigation.RegisterViews(typeof(GameScreen), typeof(GameViewModel));
     }
 }

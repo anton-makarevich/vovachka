@@ -44,7 +44,7 @@ A renderer is not a platform, so there is no single cross-platform executable. P
 
 | Project | Kind | Target | References |
 | --- | --- | --- | --- |
-| `src/Vovachka.Monogame/Vovachka.Monogame` | library | `net11.0` | `Sanet.Quest`, `Vovachka.Game`, `Vovachka.Localization`, `Vovachka.Presentation`, `Vovachka.UI` |
+| `src/Vovachka.Monogame/Vovachka.Monogame` | library | `net11.0` | `Sanet.Quest`, `Vovachka.Game`, `Vovachka.Localization`, `Vovachka.Presentation`, `Vovachka.UI`; NuGet: `MonoGame.Framework.DesktopGL` 3.8.6, `Gum.MonoGame` + `FlatRedBall.GumCommon` 2026.12.2.1, `Sanet.MVVM.Navigation.Gum` 1.8.12210, `Microsoft.Extensions.DependencyInjection` 11.0.1 |
 | `.../Vovachka.Monogame.Desktop` | desktop executable | `net11.0` | `Vovachka.Monogame` |
 | `.../Vovachka.Monogame.Android` | mobile executable | `net11.0-android` | `Vovachka.Monogame` |
 | `.../Vovachka.Monogame.iOS` | mobile executable | `net11.0-ios` | `Vovachka.Monogame` |
@@ -67,7 +67,7 @@ Vovachka.<Renderer>.<Platform> ──> Vovachka.<Renderer> ──┬─> Vovachk
 
 The shared-layer projects implement the Act 1 vertical slice: the engine, game content/rules, localization resources, platform-neutral view models (`MainMenuViewModel` and `GameViewModel`) with `INavigationService` navigation, and Gum UI screens/components with binder classes. `Vovachka.UI` screens derive from `Sanet.MVVM.Views.Gum` `BaseView<TViewModel>` and implement `IGumViewLifecycle`; lifecycle calls are owned by the navigation service/host, while binders own only their own visual-target subscriptions.
 
-The shared renderer projects are composition roots and host adapters only. Each renderer (currently `Vovachka.Monogame`; the `Vovachka.Avalonia` host is optional and secondary) supplies an `IGumNavigationHost` implementation that owns the root container, current screen, modal overlay presentation (with a dimmed hit-test-blocking backdrop), and marshalling to the Gum/game-loop thread. The composition root constructs `GumNavigationService(serviceProvider, gumHost)` from `Sanet.MVVM.Navigation.Gum` (1.8.12210, also pulling `Sanet.MVVM.Views.Gum` 1.8.12210 and `Sanet.MVVM.Core` 1.8.0), registers each view/view-model pair once, and starts navigation. `Sanet.MVVM.Views.Gum` and `Sanet.MVVM.Navigation.Gum` are renderer-neutral packages; they do not reference MonoGame or Avalonia. On this stacked branch the shared renderer projects are still composition-root stubs without renderer package references or bootstrap code; issue #44 adds the MonoGame `IGumNavigationHost` adapter and Gum/MonoGame bootstrap. The platform heads remain thin executables until that wiring lands. The benchmark projects below are infrastructure for the desktop UI heads.
+The shared renderer projects are composition roots and host adapters only. The implemented `Vovachka.Monogame` renderer owns the MonoGame/Gum bootstrap and host adapters: `MonogameGumNavigationHost` implements `IGumNavigationHost` (design-resolution screen and overlay layers, dimmed hit-test-blocking modal backdrop, and game-loop marshalling through `InvokeAsync`/`ProcessPendingActions`), the composition root constructs `GumNavigationService(serviceProvider, gumHost)` from `Sanet.MVVM.Navigation.Gum` (1.8.12210, also pulling `Sanet.MVVM.Views.Gum` 1.8.12210 and `Sanet.MVVM.Core` 1.8.0), registers each view/view-model pair once (`MainMenuScreen`/`MainMenuViewModel`, `GameScreen`/`GameViewModel`), and starts navigation on `MainMenuViewModel`. `VovachkaMonogameGame` initializes Gum, drains pending navigation work before updating the active `GameScreen`, routes cues and input, and tears down the host/screens/DI/Gum in order. `Sanet.MVVM.Views.Gum` and `Sanet.MVVM.Navigation.Gum` are renderer-neutral packages; they do not reference MonoGame or Avalonia. The platform heads remain thin entry points (`Vovachka.Monogame.Desktop` starts the shared game); the optional `Vovachka.Avalonia` renderer and its heads are still composition-root/bootstrap stubs. The benchmark projects below are infrastructure for the desktop UI heads.
 
 ### Architecture tests
 
@@ -86,7 +86,7 @@ The architecture test project references only the shared libraries, never the pl
 
 Both benchmarks are local, Release-only developer tooling. They reference only the desktop heads (never the Android, iOS, or Browser heads), so they build without the Android, iOS, or WebAssembly workloads. They are not xUnit test projects and do not inherit the test stack from `tests/Directory.Build.props`: projects whose name ends in `.Benchmarks` get `IsTestProject=false` and skip the xUnit/Shouldly/NSubstitute/coverlet package and using references. `dotnet test Vovachka.slnx` therefore ignores them.
 
-Each project has a suite dispatcher in `Program.cs`: no BenchmarkDotNet arguments runs the default suite with `BenchmarkRunner`, while remaining arguments go through `BenchmarkSwitcher` so normal BenchmarkDotNet options pass through. The default and `--render` suite run the head's smoke benchmark (`AvaloniaHeadlessRenderBenchmarks` renders a deterministic control tree into an offscreen bitmap on the headless Skia surface; `MonogameDesktopRenderBenchmarks` runs an offscreen `Game` update/draw/present tick). Additional suite flags can be added as real UI suites and bootstrap code land; when the shared renderers get their real `App`/DI graph, point the Avalonia benchmark helper at it and replace the minimal MonoGame test game with the shared renderer bootstrap. Benchmarks must stay deterministic with no network, external file assets, sleeps, or clock dependence.
+Each project has a suite dispatcher in `Program.cs`: no BenchmarkDotNet arguments runs the default suite with `BenchmarkRunner`, while remaining arguments go through `BenchmarkSwitcher` so normal BenchmarkDotNet options pass through. The default and `--render` suite run the head's smoke benchmark (`AvaloniaHeadlessRenderBenchmarks` renders a deterministic control tree into an offscreen bitmap on the headless Skia surface; `MonogameDesktopRenderBenchmarks` runs an offscreen `Game` update/draw/present tick). Additional suite flags can be added as real UI suites and bootstrap code land; when the Avalonia renderer gets its real `App`/DI graph, point the Avalonia benchmark helper at it. The MonoGame smoke benchmark remains a deterministic offscreen harness. Benchmarks must stay deterministic with no network, external file assets, sleeps, or clock dependence.
 
 ## Shared build settings
 
@@ -113,7 +113,7 @@ mise run build            # dotnet build Vovachka.slnx
 mise run test             # dotnet test Vovachka.slnx
 mise run format           # dotnet format Vovachka.slnx
 mise run analyzer-gate    # diff-scoped analyzer + style gate (vs origin/main)
-mise run run              # MonoGame desktop head (stub until renderer bootstrap)
+mise run run              # MonoGame desktop head (Act I Stage 1 slice, starts at main menu)
 mise run run-avalonia     # Avalonia desktop head (stub until renderer bootstrap)
 mise run benchmarks-avalonia  # Avalonia desktop-head benchmarks (Release, local only)
 mise run benchmarks-monogame  # MonoGame desktop-head benchmarks (Release, local only)
@@ -131,7 +131,7 @@ dotnet test tests/Vovachka.Presentation.Tests/Vovachka.Presentation.Tests.csproj
 
 ## Continuous integration
 
-Every library and every platform head has its own workflow under `.github/workflows/`. Library workflows and the architecture test workflow run on pull requests that touch the project, its tests, its dependencies, or the shared build files, on pushes to `main`, and on manual dispatch. Platform head workflows run on pushes to `main` and on manual dispatch only; they do not run on pull requests for now because the platform heads are still composition-root stubs, and they will return to pull requests once those heads are wired. No package is published yet.
+Every library and every platform head has its own workflow under `.github/workflows/`. Library workflows and the architecture test workflow run on pull requests that touch the project, its tests, its dependencies, or the shared build files, on pushes to `main`, and on manual dispatch. Platform head workflows run on pushes to `main` and on manual dispatch only; they do not run on pull requests for now because the platform heads remain thin entry points and the Avalonia/mobile heads are still stubs, and they will return to pull requests once those heads are wired. No package is published yet.
 
 | Workflow | Builds and tests |
 | --- | --- |
@@ -168,7 +168,7 @@ Platform heads are never built together: each one has its own workflow, runner, 
 
 ## Not yet in the build
 
-- MonoGame/Avalonia renderer packages, `IGumNavigationHost`/`GumNavigationService` wiring, and renderer bootstrap code in the shared renderer projects; issue #44 delivers the MonoGame Gum/MVVM navigation host bootstrap, and the Avalonia host remains optional (the benchmark projects only carry their headless benchmark harness packages and desktop-head references).
-- Recovered legacy assets; game content code and localization resources have landed, while original art/audio extraction is still incremental.
+- Avalonia renderer packages, `IGumNavigationHost`/`GumNavigationService` wiring, and renderer bootstrap code for the optional Avalonia host (the shared `Vovachka.Avalonia` project and its heads remain stubs; the benchmark projects only carry their headless benchmark harness packages and desktop-head references); Android and iOS platform bootstrap for the MonoGame heads.
+- Recovered legacy assets; game content code and localization resources have landed, while original art/audio extraction is still incremental and the MonoGame renderer falls back to generated placeholder textures and silent missing audio cues.
 - A MonoGame web head; MonoGame 3.8.6 has no supported web target.
 - NuGet packing and publishing.
