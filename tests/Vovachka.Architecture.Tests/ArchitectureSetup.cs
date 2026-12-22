@@ -81,6 +81,10 @@ internal static class ArchitectureSetup
         .ResideInAssemblyMatching("^Sanet\\.MVVM\\.(?!Core(?:,|$))")
         .As("Sanet.MVVM non-core packages");
 
+    public static readonly IObjectProvider<IType> MvvmNavigationLayer = Types().That()
+        .ResideInAssemblyMatching("^Sanet\\.MVVM\\.Navigation\\.")
+        .As("Sanet.MVVM navigation packages");
+
     public static readonly IObjectProvider<IType> AvaloniaLayer = Types().That()
         .ResideInAssemblyMatching("^Avalonia")
         .As("Avalonia");

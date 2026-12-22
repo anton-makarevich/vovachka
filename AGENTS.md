@@ -10,7 +10,7 @@ Read `README.md` first. Its architecture section is normative.
 
 ## Current state
 
-- `src/` contains the scaffolded, empty layers plus the `Vovachka.Monogame` and `Vovachka.Avalonia` renderer folders with one executable per platform; `tests/` contains one test project per testable project plus `Vovachka.Architecture.Tests` and the two desktop-head benchmark projects under `tests/Vovachka.Avalonia.Benchmarks` and `tests/Vovachka.Monogame.Benchmarks`. See [project layout](docs/development/project-layout.md).
+- `src/` contains the implemented engine (`Sanet.Quest`), game content and rules (`Vovachka.Game`), localization leaf (`Vovachka.Localization`), presentation view models/navigation (`Vovachka.Presentation`, `Sanet.MVVM.Core` 1.8.0), and Gum UI (`Vovachka.UI`, `FlatRedBall.GumCommon` 2026.12.2.1 + `Sanet.MVVM.Views.Gum` 1.8.12210). The `Vovachka.Monogame` and `Vovachka.Avalonia` renderer folders contain the shared composition-root projects plus one executable per platform; their renderer bootstrap/adapters are still stubs on this stack (MonoGame `IGumNavigationHost`/`GumNavigationService` wiring lands with #44). `tests/` contains one test project per testable project plus `Vovachka.Architecture.Tests` and the two desktop-head benchmark projects under `tests/Vovachka.Avalonia.Benchmarks` and `tests/Vovachka.Monogame.Benchmarks`. See [project layout](docs/development/project-layout.md).
 - `references/` contains the old VB6 game and the 2015 XNA/MonoGame prototype. Treat it as read-only.
 - `mise run build` and `mise run test` cover the whole solution.
 
@@ -19,9 +19,9 @@ Read `README.md` first. Its architecture section is normative.
 1. Dependencies point inward only: `Hosts -> UI -> Presentation -> Game -> Engine`. Never add a reference in the other direction.
 2. `Sanet.Quest` must not know about Vovachka, MonoGame, Gum, Avalonia, or MVVM.
 3. `Vovachka.Game` must not reference UI, Gum, MonoGame, or Avalonia.
-4. `Vovachka.Presentation` uses `Sanet.MVVM.Core`. Do not add Avalonia-specific packages there.
-5. `Vovachka.UI` (Gum) contains layout and bindings only. No game rules, no direct engine mutation.
-6. Hosts are composition roots and platform adapters only. No business logic.
+4. `Vovachka.Presentation` uses `Sanet.MVVM.Core` only. Do not add Gum, MonoGame, or Avalonia-specific/non-core `Sanet.MVVM` packages there; screen navigation uses `INavigationService` from `Sanet.MVVM.Core`.
+5. `Vovachka.UI` (Gum) contains layout and bindings only, using Gum Forms `BaseView<TViewModel>` from `Sanet.MVVM.Views.Gum` and explicit `IGumViewLifecycle` attach/detach. No game rules, no direct engine mutation, and no `Sanet.MVVM.Navigation.Gum` or renderer packages.
+6. Hosts are composition roots and platform adapters only. No business logic. Shared renderers own the DI composition root, `IGumNavigationHost` adapter, and `GumNavigationService` from `Sanet.MVVM.Navigation.Gum`; platform heads stay thin.
 7. Never modify, build, or add projects from `references/` to the solution. Extract content into new locations instead.
 8. Do not add a project without updating `Vovachka.slnx`, the architecture description in `README.md` if the layout changes, and the architecture tests when the layer layout changes.
 9. Keep changes focused. Do not reformat or refactor unrelated files.
@@ -34,9 +34,11 @@ Read `README.md` first. Its architecture section is normative.
 - Keep comments rare; use XML documentation for public contracts.
 - Inject collaborators and wire the object graph in the host/composition root.
 - Each renderer has a shared `Vovachka.<Renderer>` project; executable heads target one platform and are named `Vovachka.<Renderer>.<Platform>` (`Vovachka.Monogame.Desktop`, `Vovachka.Avalonia.Browser`).
+- Gum screens derive from `Sanet.MVVM.Views.Gum` `BaseView<TViewModel>` with a public parameterless constructor, override `OnViewModelSet` for bindings, and implement/forward `IGumViewLifecycle` `Attach`/`Detach` when they coordinate binder subscriptions. Renderer navigation/host owns lifecycle calls; binders own only their own subscriptions and never call view-model `AttachHandlers`/`DetachHandlers`.
+- Screen navigation lives in presentation view models through `INavigationService` (`BaseViewModel.NavigationService` is lazily supplied by navigation). Shared renderers implement `IGumNavigationHost` and construct `GumNavigationService(serviceProvider, host)`; game overlays (inventory, message log, dialogue, save/load, pause menu) are state-bound components, not navigation entries.
 - Tests use xUnit.net v3 + Shouldly + NSubstitute. The stack and conventions are enforced in [`tests/AGENTS.md`](tests/AGENTS.md) and `tests/Directory.Build.props`; do not add other frameworks.
-- Test engine, game, and presentation logic. Keep hosts thin; do not put testable logic there.
-- Consult the Sanet.MVVM source and docs at `../Sanet.Mvvm` before adding view models or navigation.
+- Test engine, game, presentation, and UI logic. Keep hosts thin; do not put testable logic there.
+- Consult the Sanet.MVVM source and docs at `../Sanet.Mvvm` before adding view models, Gum views, or navigation.
 
 ## Commands
 
