@@ -59,13 +59,24 @@ public class ToolbarBinderTests
         sut.Attach();
 
         visual.InventoryClicked += Raise.Event<Action>();
-        visual.SaveClicked += Raise.Event<Action>();
-        visual.MenuClicked += Raise.Event<Action>();
-
         game.Inventory.IsOpen.ShouldBeTrue();
+        visual.Received().SetOverlayState(true, false, false);
+
+        visual.SaveClicked += Raise.Event<Action>();
+        game.SaveLoad.IsOpen.ShouldBeFalse();
+
+        game.Inventory.Close();
+        visual.SaveClicked += Raise.Event<Action>();
         game.SaveLoad.IsOpen.ShouldBeTrue();
+        visual.Received().SetOverlayState(false, true, false);
+
+        visual.MenuClicked += Raise.Event<Action>();
         game.IsMenuOpen.ShouldBeFalse();
-        visual.Received().SetOverlayState(true, true, false);
+
+        game.SaveLoad.Close();
+        visual.MenuClicked += Raise.Event<Action>();
+        game.IsMenuOpen.ShouldBeTrue();
+        visual.Received().SetOverlayState(false, false, true);
     }
 
     [Fact]

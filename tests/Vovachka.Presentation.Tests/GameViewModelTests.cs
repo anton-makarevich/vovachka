@@ -158,6 +158,51 @@ public class GameViewModelTests
     }
 
     [Fact]
+    public void SaveLoadOpenAndClose_NotifiesMenuCommandAvailability()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.OpenMenuCommand.CanExecute(null).ShouldBeTrue();
+        var propertyChanges = new List<string?>();
+        game.PropertyChanged += (_, args) => propertyChanges.Add(args.PropertyName);
+
+        game.SaveLoad.Open();
+        game.OpenMenuCommand.CanExecute(null).ShouldBeFalse();
+        propertyChanges.Count(name => name == nameof(GameViewModel.CanOpenMenu)).ShouldBe(1);
+        game.SaveLoad.Open();
+        propertyChanges.Count(name => name == nameof(GameViewModel.CanOpenMenu)).ShouldBe(1);
+
+        var observations = new List<(bool SaveLoadOpen, bool CanExecute)>();
+        game.OpenMenuCommand.CanExecuteChanged += (_, _) =>
+            observations.Add((game.SaveLoad.IsOpen, game.OpenMenuCommand.CanExecute(null)));
+
+        game.SaveLoad.Close();
+        game.OpenMenuCommand.CanExecute(null).ShouldBeTrue();
+        observations.ShouldContain(observation => !observation.SaveLoadOpen && observation.CanExecute);
+    }
+
+    [Fact]
+    public void CanOpenSaveLoad_WhenInventoryMenuOrDialogueOpen_IsFalse()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.CanOpenSaveLoad.ShouldBeTrue();
+
+        game.Inventory.Open();
+        game.CanOpenSaveLoad.ShouldBeFalse();
+        game.SaveLoad.Open();
+        game.SaveLoad.IsOpen.ShouldBeFalse();
+        game.Inventory.Close();
+        game.CanOpenSaveLoad.ShouldBeTrue();
+
+        game.OpenMenu();
+        game.CanOpenSaveLoad.ShouldBeFalse();
+        game.CloseMenu();
+        game.CanOpenSaveLoad.ShouldBeTrue();
+
+        game.StartLetterDialogue();
+        game.CanOpenSaveLoad.ShouldBeFalse();
+    }
+
+    [Fact]
     public void HostCues_FromOutcomeEvents_AreRaisedForHost()
     {
         var game = TestGameFactory.CreateCustomGame();

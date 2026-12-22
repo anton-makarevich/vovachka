@@ -154,13 +154,17 @@ public class GameScreenBindingTests
         fixture.Binding.OverlayState.MenuVisible.ShouldBeFalse();
 
         game.Inventory.OpenCommand.Execute(null);
-        game.SaveLoad.OpenCommand.Execute(null);
-        game.OpenMenuCommand.Execute(null);
-
         fixture.Binding.OverlayState.InventoryVisible.ShouldBeTrue();
-        fixture.Binding.OverlayState.SaveLoadVisible.ShouldBeTrue();
-        fixture.Binding.OverlayState.MenuVisible.ShouldBeFalse();
         fixture.Binding.OverlayState.AnyOverlayVisible.ShouldBeTrue();
+        game.Inventory.CloseCommand.Execute(null);
+        fixture.Binding.OverlayState.InventoryVisible.ShouldBeFalse();
+
+        game.SaveLoad.OpenCommand.Execute(null);
+        fixture.Binding.OverlayState.SaveLoadVisible.ShouldBeTrue();
+        fixture.Binding.OverlayState.AnyOverlayVisible.ShouldBeTrue();
+        game.SaveLoad.CloseCommand.Execute(null);
+        fixture.Binding.OverlayState.SaveLoadVisible.ShouldBeFalse();
+        fixture.Binding.OverlayState.AnyOverlayVisible.ShouldBeFalse();
     }
 
     private static Fixture CreateFixture(

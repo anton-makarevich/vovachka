@@ -12,7 +12,7 @@ public sealed class MessageLogOverlay : IMessageLogVisual
     private readonly Panel _root;
     private readonly Label _speakerLabel;
     private readonly Label _textLabel;
-    private readonly StackPanel _historyPanel;
+    private readonly ScrollViewer _historyViewport;
     private readonly Button _advanceButton;
     private readonly Button _continueButton;
     private readonly Button _skipButton;
@@ -51,7 +51,7 @@ public sealed class MessageLogOverlay : IMessageLogVisual
             Height = 80
         };
         _root.AddChild(_textLabel);
-        _historyPanel = new StackPanel
+        _historyViewport = new ScrollViewer
         {
             X = UiStyles.OverlayPadding,
             Y = UiStyles.OverlayPadding + UiStyles.LabelHeight + 88,
@@ -59,10 +59,10 @@ public sealed class MessageLogOverlay : IMessageLogVisual
             Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
             HeightUnits = DimensionUnitType.Absolute,
             Height = 220,
-            Orientation = Orientation.Vertical,
-            Spacing = UiStyles.Spacing
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden
         };
-        _root.AddChild(_historyPanel);
+        _historyViewport.InnerPanel.StackSpacing = UiStyles.Spacing;
+        _root.AddChild(_historyViewport);
         _advanceButton = CreateButton(UiStyles.OverlayPadding);
         _continueButton = CreateButton(UiStyles.OverlayPadding + 120);
         _skipButton = CreateButton(UiStyles.OverlayPadding + 240);
@@ -102,7 +102,7 @@ public sealed class MessageLogOverlay : IMessageLogVisual
     {
         foreach (var row in _historyRows)
         {
-            _historyPanel.RemoveChild(row);
+            _historyViewport.RemoveChild(row);
         }
 
         _historyRows.Clear();
@@ -110,7 +110,7 @@ public sealed class MessageLogOverlay : IMessageLogVisual
         {
             var row = BuildHistoryRow(entry);
             _historyRows.Add(row);
-            _historyPanel.AddChild(row);
+            _historyViewport.AddChild(row);
         }
     }
 
@@ -146,6 +146,8 @@ public sealed class MessageLogOverlay : IMessageLogVisual
     {
         var row = new StackPanel
         {
+            WidthUnits = DimensionUnitType.RelativeToParent,
+            Width = 0,
             Orientation = Orientation.Vertical,
             Spacing = 2
         };
@@ -153,8 +155,8 @@ public sealed class MessageLogOverlay : IMessageLogVisual
         {
             row.AddChild(new Label
             {
-                WidthUnits = DimensionUnitType.Absolute,
-                Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
+                WidthUnits = DimensionUnitType.RelativeToParent,
+                Width = 0,
                 HeightUnits = DimensionUnitType.Absolute,
                 Height = 20,
                 Text = entry.Speaker
@@ -163,8 +165,8 @@ public sealed class MessageLogOverlay : IMessageLogVisual
 
         row.AddChild(new Label
         {
-            WidthUnits = DimensionUnitType.Absolute,
-            Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
+            WidthUnits = DimensionUnitType.RelativeToParent,
+            Width = 0,
             HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.LabelHeight,
             Text = entry.Text

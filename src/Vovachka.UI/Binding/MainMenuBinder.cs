@@ -11,6 +11,7 @@ public sealed class MainMenuBinder : IDisposable
     private readonly BindingScope _scope = new();
     private bool _isAttached;
     private bool _isContinuing;
+    private int _attachmentId;
 
     /// <summary>Creates a main menu binder for the supplied game view model and visual target.</summary>
     public MainMenuBinder(GameViewModel game, IMainMenuVisual visual)
@@ -39,6 +40,7 @@ public sealed class MainMenuBinder : IDisposable
         }
 
         _isAttached = true;
+        _attachmentId++;
         _scope.AddPropertyChanged(_game, OnGamePropertyChanged);
         _visual.NewGameClicked += NewGame;
         _visual.ContinueClicked += Continue;
@@ -54,6 +56,7 @@ public sealed class MainMenuBinder : IDisposable
         }
 
         _isAttached = false;
+        _attachmentId++;
         _visual.NewGameClicked -= NewGame;
         _visual.ContinueClicked -= Continue;
         _scope.Clear();
@@ -81,10 +84,11 @@ public sealed class MainMenuBinder : IDisposable
         }
 
         _isContinuing = true;
+        var attachment = _attachmentId;
         try
         {
             var succeeded = await _game.SaveLoad.ContinueLatestAsync(cancellationToken);
-            if (!succeeded)
+            if (!succeeded || attachment != _attachmentId || !_isAttached)
             {
                 return false;
             }

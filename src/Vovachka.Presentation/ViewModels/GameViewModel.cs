@@ -275,6 +275,20 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         }
     }
 
+    /// <inheritdoc />
+    public bool CanOpenSaveLoad
+    {
+        get
+        {
+            var session = Quest.Session;
+            return session.Status == QuestStatus.Running &&
+                   !Inventory.IsOpen &&
+                   !Dialogue.IsActive &&
+                   !IsMenuOpen &&
+                   !session.IsPaused;
+        }
+    }
+
     /// <summary>Starts a new game at the Act I start.</summary>
     public ICommand NewGameCommand { get; }
 
@@ -378,8 +392,10 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         NotifyPropertyChanged(nameof(CanInteractWithInventory));
         NotifyPropertyChanged(nameof(CanOpenInventory));
         NotifyPropertyChanged(nameof(CanOpenMenu));
+        NotifyPropertyChanged(nameof(CanOpenSaveLoad));
         Inventory.RaiseCommandStates();
         Menu.RaiseCommandStates();
+        SaveLoad.RaiseCommandStates();
     }
 
     /// <inheritdoc />
@@ -470,6 +486,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         Inventory.RaiseCommandStates();
         Dialogue.RaiseCommandStates();
         Menu.RaiseCommandStates();
+        SaveLoad.RaiseCommandStates();
     }
 
     internal void RefreshFrameState()
@@ -494,6 +511,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
             Inventory.RaiseCommandStates();
             Dialogue.RaiseCommandStates();
             Menu.RaiseCommandStates();
+            SaveLoad.RaiseCommandStates();
         }
     }
 

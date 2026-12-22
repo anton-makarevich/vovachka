@@ -160,4 +160,33 @@ public class MainMenuBinderTests
         started.ShouldBe(0);
         sut.IsContinuing.ShouldBeFalse();
     }
+
+    [Fact]
+    public async Task ContinueAsync_WhenAttachmentChangesBeforeCompletion_DoesNotRaiseGameStarted()
+    {
+        var store = new DeferredLoadStore();
+        var writer = TestUiFactory.CreateGame(store: store.Store);
+        TestUiFactory.TakeHallBag(writer);
+        await writer.SaveLoad.SaveAsync("slot-1");
+        var snapshot = store.Saves["slot-1"];
+        var reader = TestUiFactory.CreateGame(store: store.Store);
+        var visual = Substitute.For<IMainMenuVisual>();
+        using var sut = new MainMenuBinder(reader, visual);
+        var started = 0;
+        sut.GameStarted += (_, _) => started++;
+        sut.Attach();
+
+        var continueTask = sut.ContinueAsync();
+        await store.LoadStarted("slot-1");
+        sut.Detach();
+        sut.Attach();
+        store.CompleteLoad("slot-1", snapshot);
+
+        var succeeded = await continueTask;
+
+        succeeded.ShouldBeFalse();
+        started.ShouldBe(0);
+        sut.IsAttached.ShouldBeTrue();
+        reader.Session.State.Flags.ShouldContain(Flags.BagAcquired);
+    }
 }

@@ -12,6 +12,8 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
 {
     private readonly IGameSessionHost _host;
     private readonly ILocalizationService _localization;
+    private readonly RelayCommand _openCommand;
+    private readonly RelayCommand _closeCommand;
     private readonly AsyncCommand _confirmDeleteCommand;
     private readonly List<SaveSlotViewModel> _slotMutationHistory = [];
     private bool _isAttached;
@@ -52,10 +54,16 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
         _confirmDeleteLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadConfirmDelete);
         _cancelDeleteLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadCancelDelete);
         _closeLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadClose);
-        OpenCommand = new RelayCommand(Open);
-        CloseCommand = new RelayCommand(Close);
+        _openCommand = new RelayCommand(Open, () => !IsOpen && _host.CanOpenSaveLoad);
+        _closeCommand = new RelayCommand(Close, () => IsOpen);
+        OpenCommand = _openCommand;
+        CloseCommand = _closeCommand;
         SaveCommand = new AsyncCommand<string>(
             slotId => SaveSlotAsync(slotId),
+            _ => true,
+            exception => HandleCommandException(PresentationTexts.SaveFailed, exception));
+        SaveNewCommand = new AsyncCommand(
+            () => SaveNewAsync(CancellationToken.None),
             _ => true,
             exception => HandleCommandException(PresentationTexts.SaveFailed, exception));
         LoadCommand = new AsyncCommand<string>(
@@ -84,7 +92,17 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
     public bool IsOpen
     {
         get => _isOpen;
-        private set => SetProperty(ref _isOpen, value);
+        private set
+        {
+            if (_isOpen == value)
+            {
+                return;
+            }
+
+            SetProperty(ref _isOpen, value, nameof(IsOpen));
+            RaiseCommandStates();
+            _host.OnOverlayStateChanged();
+        }
     }
 
     /// <summary>Save slots listed by the game facade.</summary>
@@ -229,6 +247,9 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
     /// <summary>Async command saving the active session to a slot identifier.</summary>
     public IAsyncCommand<string> SaveCommand { get; }
 
+    /// <summary>Async command saving the active session to a newly allocated slot.</summary>
+    public IAsyncCommand SaveNewCommand { get; }
+
     /// <summary>Async command loading a slot identifier into the session.</summary>
     public IAsyncCommand<string> LoadCommand { get; }
 
@@ -286,7 +307,15 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
     }
 
     /// <summary>Opens the save/load overlay.</summary>
-    public void Open() => IsOpen = true;
+    public void Open()
+    {
+        if (IsOpen || !_host.CanOpenSaveLoad)
+        {
+            return;
+        }
+
+        IsOpen = true;
+    }
 
     /// <summary>Closes the save/load overlay and dismisses any pending delete confirmation.</summary>
     public void Close()
@@ -315,11 +344,26 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
     public Task SaveAsync(string slotId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(slotId);
-        return RunOperationAsync(
+        return SaveOperationAsync(
+            token => _host.Quest.SaveAsync(slotId, token),
+            cancellationToken);
+    }
+
+    /// <summary>Saves the active session to a newly allocated slot.</summary>
+    public Task SaveNewAsync(CancellationToken cancellationToken = default) =>
+        SaveOperationAsync(
+            token => _host.Quest.SaveNewAsync(token),
+            cancellationToken);
+
+    private Task SaveOperationAsync(
+        Func<CancellationToken, Task<SaveSlotInfo>> save,
+        CancellationToken cancellationToken) =>
+        RunOperationAsync(
             PresentationTexts.SaveFailed,
             async (operationId, token) =>
             {
-                var info = await _host.Quest.SaveAsync(slotId, token);
+                var info = await save(token);
+                var slotId = info.SlotId;
                 if (!IsStaleSlotMutation(slotId, operationId))
                 {
                     ReplaceOrAddSlot(info);
@@ -335,7 +379,6 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
                 SetStatus(PresentationTexts.SaveCompleted);
             },
             cancellationToken);
-    }
 
     /// <summary>Loads <paramref name="slotId"/> into a fresh session without touching the current one on failure.</summary>
     public Task LoadAsync(string slotId, CancellationToken cancellationToken = default)
@@ -377,7 +420,7 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
 
                 var result = await _host.Quest.LoadGameAsync(latest.SlotId, token);
                 HandleLoadResult(operationId, result, isContinue: true);
-                succeeded = result == QuestLoadResult.Loaded;
+                succeeded = result == QuestLoadResult.Loaded && IsCurrentOperation(operationId);
             },
             cancellationToken,
             () => _host.ReportStatus(PresentationTexts.LoadFailed));
@@ -478,6 +521,12 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
         }
 
         SetBusy(false);
+    }
+
+    internal void RaiseCommandStates()
+    {
+        _openCommand.RaiseCanExecuteChanged();
+        _closeCommand.RaiseCanExecuteChanged();
     }
 
     private Task DeleteConditionalAsync(

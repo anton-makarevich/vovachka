@@ -103,4 +103,24 @@ public class GameHotkeysTests
 
         game.Dialogue.Options.Count.ShouldBeGreaterThan(0);
     }
+
+    [Fact]
+    public void Handle_SaveLoadWhenInventoryOrDialogueOpen_IsIgnored()
+    {
+        var game = TestUiFactory.CreateGame();
+        var sut = new GameHotkeys(game);
+
+        sut.Handle(GameHotkey.Inventory).ShouldBeTrue();
+        sut.Handle(GameHotkey.SaveLoad).ShouldBeFalse();
+        game.SaveLoad.IsOpen.ShouldBeFalse();
+        game.Inventory.Close();
+
+        TestUiFactory.TakeHallLetterAndCloseWardrobe(game);
+        game.Toolbar.SelectVerb(Verbs.Look);
+        game.Inventory.InteractWithItem(Items.Letter);
+        game.Dialogue.IsActive.ShouldBeTrue();
+
+        sut.Handle(GameHotkey.SaveLoad).ShouldBeFalse();
+        game.SaveLoad.IsOpen.ShouldBeFalse();
+    }
 }

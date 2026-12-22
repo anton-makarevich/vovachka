@@ -45,6 +45,11 @@ public sealed class GameHotkeys
     private bool OpenSaveLoad()
     {
         _game.CloseMenuCommand.Execute(null);
+        if (!_game.CanOpenSaveLoad)
+        {
+            return false;
+        }
+
         return Execute(_game.SaveLoad.OpenCommand);
     }
 

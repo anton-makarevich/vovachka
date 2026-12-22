@@ -106,8 +106,9 @@ public sealed class GameScreen : IDisposable
         _root.IsVisible = false;
     }
 
-    /// <summary>Routes a logical hotkey to the bound view-model command.</summary>
-    public bool HandleHotkey(GameHotkey hotkey) => _hotkeys.Handle(hotkey);
+    /// <summary>Routes a logical hotkey to the bound view-model command while the screen is shown.</summary>
+    public bool HandleHotkey(GameHotkey hotkey) =>
+        _isShown && !_isDisposed && _hotkeys.Handle(hotkey);
 
     /// <inheritdoc />
     public void Dispose()

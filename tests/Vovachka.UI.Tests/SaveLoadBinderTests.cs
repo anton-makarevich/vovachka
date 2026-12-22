@@ -1,3 +1,4 @@
+using Sanet.Vovachka.Game.Persistence;
 using Sanet.Vovachka.UI.Binding;
 using Sanet.Vovachka.UI.Tests.Fixtures;
 
@@ -91,19 +92,66 @@ public class SaveLoadBinderTests
     }
 
     [Fact]
-    public void VisualNewSlotClick_AllocatesNextFreeSlotAndSaves()
+    public async Task NewSlotClicked_SavesNewSlotThroughPresentationCommand()
     {
         var game = TestUiFactory.CreateGame();
         var visual = Substitute.For<ISaveLoadVisual>();
+        var savedNewSlot = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        visual.When(target => target.SetSlots(Arg.Any<IReadOnlyList<SaveSlotVisualState>>()))
+            .Do(call =>
+            {
+                if (call.Arg<IReadOnlyList<SaveSlotVisualState>>().Count >= 2)
+                {
+                    savedNewSlot.TrySetResult();
+                }
+            });
+        using var sut = new SaveLoadBinder(game.SaveLoad, visual);
+        sut.Attach();
+        await game.SaveLoad.SaveAsync("slot-1");
+
+        visual.NewSlotClicked += Raise.Event<Action>();
+        await savedNewSlot.Task;
+
+        game.SaveLoad.Slots.Count.ShouldBe(2);
+        game.SaveLoad.Slots[1].SlotId.ShouldBe("slot-2");
+    }
+
+    [Fact]
+    public async Task NewSlotClicked_WhenStorageHasHiddenSlot_DoesNotReplaceIt()
+    {
+        var store = new InMemorySaveStore();
+        var game = TestUiFactory.CreateGame(store: store.Store);
+        var snapshot = game.Session.CreateSave();
+        var hiddenMetadata = SaveSlotMetadata.FromSaveGame(
+            "slot-1",
+            snapshot,
+            TestUiFactory.FixedNow,
+            "hidden-save") with
+        {
+            WorldVersion = 999
+        };
+        await store.Store.SaveAsync(hiddenMetadata, snapshot);
+        await game.SaveLoad.RefreshAsync();
+        game.SaveLoad.Slots.ShouldBeEmpty();
+        var visual = Substitute.For<ISaveLoadVisual>();
+        var savedNewSlot = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        visual.When(target => target.SetSlots(Arg.Any<IReadOnlyList<SaveSlotVisualState>>()))
+            .Do(call =>
+            {
+                if (call.Arg<IReadOnlyList<SaveSlotVisualState>>()
+                    .Any(slot => slot.SlotId == "slot-2"))
+                {
+                    savedNewSlot.TrySetResult();
+                }
+            });
         using var sut = new SaveLoadBinder(game.SaveLoad, visual);
         sut.Attach();
 
         visual.NewSlotClicked += Raise.Event<Action>();
-        visual.NewSlotClicked += Raise.Event<Action>();
+        await savedNewSlot.Task;
 
-        game.SaveLoad.Slots.Count.ShouldBe(2);
-        game.SaveLoad.Slots.ShouldContain(slot => slot.SlotId == "slot-1");
-        game.SaveLoad.Slots.ShouldContain(slot => slot.SlotId == "slot-2");
+        store.GetMetadata("slot-1")!.SaveId.ShouldBe("hidden-save");
+        store.Saves.ShouldContainKey("slot-2");
     }
 
     [Fact]
@@ -116,8 +164,8 @@ public class SaveLoadBinderTests
         sut.Detach();
         visual.ClearReceivedCalls();
 
-        visual.CloseClicked += Raise.Event<Action>();
         game.SaveLoad.Open();
+        visual.CloseClicked += Raise.Event<Action>();
 
         visual.DidNotReceive().SetVisible(Arg.Any<bool>());
         game.SaveLoad.IsOpen.ShouldBeTrue();

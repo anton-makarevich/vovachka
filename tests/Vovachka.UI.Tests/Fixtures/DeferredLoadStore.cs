@@ -18,6 +18,11 @@ internal sealed class DeferredLoadStore
                 call.ArgAt<SaveSlotMetadata>(0),
                 call.ArgAt<SaveGame>(1),
                 call.ArgAt<CancellationToken>(2)));
+        store.SaveNewAsync(Arg.Any<SaveSlotMetadata>(), Arg.Any<SaveGame>(), Arg.Any<CancellationToken>())
+            .Returns(call => _inner.Store.SaveNewAsync(
+                call.ArgAt<SaveSlotMetadata>(0),
+                call.ArgAt<SaveGame>(1),
+                call.ArgAt<CancellationToken>(2)));
         store.DeleteAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(call => _inner.Store.DeleteAsync(
                 call.ArgAt<string>(0),

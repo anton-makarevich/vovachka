@@ -17,7 +17,7 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
     private readonly Label _emptyLabel;
     private readonly Label _statusLabel;
     private readonly Label _errorLabel;
-    private readonly StackPanel _slotsPanel;
+    private readonly ScrollViewer _slotsViewport;
     private readonly Panel _confirmationPanel;
     private readonly Label _confirmationLabel;
     private readonly Button _confirmButton;
@@ -94,7 +94,7 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
             IsVisible = false
         };
         _root.AddChild(_errorLabel);
-        _slotsPanel = new StackPanel
+        _slotsViewport = new ScrollViewer
         {
             X = UiStyles.OverlayPadding,
             Y = UiStyles.OverlayPadding + UiStyles.ControlHeight + (UiStyles.LabelHeight * 2),
@@ -102,10 +102,10 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
             Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
             HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.OverlayHeight - 130,
-            Orientation = Orientation.Vertical,
-            Spacing = UiStyles.Spacing
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden
         };
-        _root.AddChild(_slotsPanel);
+        _slotsViewport.InnerPanel.StackSpacing = UiStyles.Spacing;
+        _root.AddChild(_slotsViewport);
         _confirmationPanel = BuildConfirmationPanel(out _confirmationLabel, out _confirmButton, out _cancelButton);
         _root.AddChild(_confirmationPanel);
     }
@@ -145,7 +145,7 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
     {
         foreach (var row in _slotRows)
         {
-            _slotsPanel.RemoveChild(row);
+            _slotsViewport.RemoveChild(row);
         }
 
         _slotRows.Clear();
@@ -154,7 +154,7 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
         {
             var row = BuildSlotRow(slot);
             _slotRows.Add(row);
-            _slotsPanel.AddChild(row);
+            _slotsViewport.AddChild(row);
         }
     }
 
@@ -191,6 +191,7 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
     {
         _isBusy = isBusy;
         _refreshButton.IsEnabled = !isBusy;
+        _newSlotButton.IsEnabled = !isBusy;
         foreach (var button in _slotActionButtons)
         {
             button.IsEnabled = !isBusy;
@@ -257,8 +258,8 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
             HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.ControlHeight
         };
-        row.AddChild(CreateSlotLabel(slot.Title, 120));
-        row.AddChild(CreateSlotLabel(slot.ChapterName, 100));
+        row.AddChild(CreateSlotLabel(slot.Title, 110));
+        row.AddChild(CreateSlotLabel(slot.ChapterName, 90));
         row.AddChild(CreateSlotLabel(slot.SceneName, 80));
         row.AddChild(CreateSlotLabel(slot.SavedAtDisplay, 100));
         var saveButton = AddSlotButton(row, _labels.Save, slot.SlotId, () => SaveClicked);

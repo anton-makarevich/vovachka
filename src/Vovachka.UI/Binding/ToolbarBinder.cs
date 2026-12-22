@@ -87,6 +87,11 @@ public sealed class ToolbarBinder : IDisposable
     public void OpenSaveLoad()
     {
         _game.CloseMenuCommand.Execute(null);
+        if (!_game.CanOpenSaveLoad || !_game.SaveLoad.OpenCommand.CanExecute(null))
+        {
+            return;
+        }
+
         _game.SaveLoad.OpenCommand.Execute(null);
     }
 

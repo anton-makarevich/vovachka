@@ -164,6 +164,91 @@ public class PersistenceTests
     }
 
     [Fact]
+    public async Task Facade_SaveNewAsync_AllocatesNewSlotWithoutReplacingExisting()
+    {
+        var store = new InMemorySaveStore();
+        var time = new ManualTimeProvider(WrittenNow);
+        var quest = new VovachkaQuest(store, Act1TestDriver.FixedNow, time);
+        var first = await quest.SaveAsync("slot-1");
+        var firstMetadata = store.GetMetadata("slot-1")!;
+        var firstSave = store.Saves["slot-1"];
+        Act1TestDriver.AcquireBagAndCloseWardrobe(quest.Session);
+        time.Advance(TimeSpan.FromMinutes(1));
+
+        var created = await quest.SaveNewAsync();
+
+        created.SlotId.ShouldBe("slot-2");
+        created.WrittenAtUtc.ShouldBe(WrittenNow.AddMinutes(1));
+        created.SaveId.ShouldNotBeNullOrWhiteSpace();
+        created.SaveId.ShouldNotBe(first.SaveId);
+        store.GetMetadata("slot-1").ShouldBe(firstMetadata);
+        store.Saves["slot-1"].ShouldBe(firstSave);
+        store.Saves.ShouldContainKey("slot-2");
+    }
+
+    [Fact]
+    public async Task Facade_SaveNewAsync_WhenStoreContainsHiddenSlot_SkipsItsIdentifier()
+    {
+        var store = new InMemorySaveStore();
+        var time = new ManualTimeProvider(WrittenNow);
+        var quest = new VovachkaQuest(store, Act1TestDriver.FixedNow, time);
+        var snapshot = quest.Session.CreateSave();
+        var hidden = SaveSlotMetadata.FromSaveGame("slot-1", snapshot, WrittenNow, "hidden-save") with
+        {
+            WorldVersion = 999
+        };
+        await store.SaveAsync(hidden, snapshot);
+        (await quest.ListSavesAsync()).ShouldBeEmpty();
+
+        var created = await quest.SaveNewAsync();
+
+        created.SlotId.ShouldBe("slot-2");
+        store.GetMetadata("slot-1")!.SaveId.ShouldBe("hidden-save");
+        store.Saves.ShouldContainKey("slot-2");
+    }
+
+    [Fact]
+    public async Task Facade_SaveNewAsync_RetriesWhenStoreRejectsCandidateCollision()
+    {
+        var store = Substitute.For<ISaveStore>();
+        SaveSlotMetadata? storedMetadata = null;
+        store.ListAsync(Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IReadOnlyList<SaveSlotMetadata>>([]));
+        store.SaveNewAsync(
+                Arg.Is<SaveSlotMetadata>(item => item.SlotId == "slot-1"),
+                Arg.Any<SaveGame>(),
+                Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(false));
+        store.SaveNewAsync(
+                Arg.Is<SaveSlotMetadata>(item => item.SlotId == "slot-2"),
+                Arg.Any<SaveGame>(),
+                Arg.Any<CancellationToken>())
+            .Returns(call =>
+            {
+                storedMetadata = call.ArgAt<SaveSlotMetadata>(0);
+                return Task.FromResult(true);
+            });
+        var quest = new VovachkaQuest(
+            store,
+            Act1TestDriver.FixedNow,
+            new ManualTimeProvider(WrittenNow));
+
+        var created = await quest.SaveNewAsync();
+
+        created.SlotId.ShouldBe("slot-2");
+        storedMetadata.ShouldNotBeNull();
+        storedMetadata!.SlotId.ShouldBe("slot-2");
+        await store.Received(1).SaveNewAsync(
+            Arg.Is<SaveSlotMetadata>(item => item.SlotId == "slot-1"),
+            Arg.Any<SaveGame>(),
+            Arg.Any<CancellationToken>());
+        await store.Received(1).SaveNewAsync(
+            Arg.Is<SaveSlotMetadata>(item => item.SlotId == "slot-2"),
+            Arg.Any<SaveGame>(),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task Facade_DefaultStartTime_UsesInjectedTimeProvider()
     {
         var store = new InMemorySaveStore();

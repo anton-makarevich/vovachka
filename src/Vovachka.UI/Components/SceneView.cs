@@ -158,6 +158,7 @@ public sealed class SceneView : ISceneVisual
                 IsVisible = hotspot.IsVisible,
                 IsEnabled = hotspot.IsEnabled
             };
+            button.Visual.IsInputBlocked = !hotspot.IsEnabled;
             var hotspotId = hotspot.Id;
             button.Click += (_, _) => HotspotClicked?.Invoke(hotspotId);
             _hotspotButtons.Add(button);

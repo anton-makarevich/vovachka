@@ -32,6 +32,9 @@ public interface IGameSessionHost
     /// <summary>Whether the menu overlay may open right now.</summary>
     bool CanOpenMenu { get; }
 
+    /// <summary>Whether the save/load overlay may open right now.</summary>
+    bool CanOpenSaveLoad { get; }
+
     /// <summary>Reports session-level status feedback owned by the root view model.</summary>
     void ReportStatus(TextKey? key);
 
