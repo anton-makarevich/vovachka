@@ -11,6 +11,9 @@
         <MonoGameVersion>3.8.6</MonoGameVersion>
         <!-- Single source of truth for the Gum UI package versions (GumCommon, Gum.MonoGame, etc.). -->
         <GumVersion>2026.12.2.1</GumVersion>
+        <!-- Single source of truth for the Sanet.MVVM package versions (Core and Gum views). -->
+        <SanetMvvmCoreVersion>1.8.0</SanetMvvmCoreVersion>
+        <SanetMvvmGumVersion>1.8.12210</SanetMvvmGumVersion>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <LangVersion>latest</LangVersion>

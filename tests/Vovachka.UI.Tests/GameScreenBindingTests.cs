@@ -7,8 +7,11 @@ namespace Sanet.Vovachka.UI.Tests;
 
 public class GameScreenBindingTests
 {
+    // Gum Forms controls require an initialized GumService, so screens cannot be constructed
+    // headlessly. These tests verify binder lifecycle and simulate BaseView-driven view-model
+    // AttachHandlers/DetachHandlers explicitly.
     [Fact]
-    public void Attach_AttachesAllBindersAndViewModelHandlers()
+    public void Attach_AttachesAllBindersWithoutAttachingViewModelHandlers()
     {
         var game = TestUiFactory.CreateGame();
         using var fixture = CreateFixture(game);
@@ -26,6 +29,29 @@ public class GameScreenBindingTests
     }
 
     [Fact]
+    public void Attach_DoesNotAttachViewModelHandlers()
+    {
+        var translations = new Dictionary<string, string>
+        {
+            ["scene.home.hall.name"] = "Hall-1"
+        };
+        var localization = TestUiFactory.CreateLocalization(translations);
+        var game = TestUiFactory.CreateGame(localization);
+        using var fixture = CreateFixture(game);
+
+        fixture.Binding.Attach();
+        fixture.Visuals.Scene.ClearReceivedCalls();
+        translations["scene.home.hall.name"] = "Hall-2";
+        TestUiFactory.RaiseLanguageChanged(localization);
+
+        fixture.Visuals.Scene.DidNotReceive().SetSceneHeader(
+            Arg.Any<string>(),
+            Arg.Any<string>(),
+            Arg.Any<string?>());
+        game.Scene.SceneName.ShouldBe("Hall-1");
+    }
+
+    [Fact]
     public void LanguageChanged_WhenAttached_UpdatesBoundTexts()
     {
         var translations = new Dictionary<string, string>
@@ -38,6 +64,7 @@ public class GameScreenBindingTests
         var localization = TestUiFactory.CreateLocalization(translations);
         var game = TestUiFactory.CreateGame(localization);
         using var fixture = CreateFixture(game);
+        game.AttachHandlers();
         fixture.Binding.Attach();
 
         translations["scene.home.hall.name"] = "Hall-2";
@@ -52,6 +79,7 @@ public class GameScreenBindingTests
             "Inventory-2",
             "Menu-1",
             "Save-1"));
+        game.DetachHandlers();
     }
 
     [Fact]
@@ -68,6 +96,7 @@ public class GameScreenBindingTests
         var localization = TestUiFactory.CreateLocalization(translations);
         var game = TestUiFactory.CreateGame(localization);
         using var fixture = CreateFixture(game);
+        game.AttachHandlers();
         fixture.Binding.Attach();
         TestUiFactory.TakeHallLetterAndCloseWardrobe(game);
         game.Toolbar.SelectVerb(Verbs.Look);
@@ -108,10 +137,11 @@ public class GameScreenBindingTests
         slots.ShouldContain(slot => slot.Title == "Hall-2");
         options.ShouldNotBeNull();
         options.ShouldContain(option => option.Text == "Close-2");
+        game.DetachHandlers();
     }
 
     [Fact]
-    public void Detach_CleansUpViewModelAndBinderSubscriptions()
+    public void Detach_CleansUpBinderSubscriptionsWithoutDetachingViewModelHandlers()
     {
         var translations = new Dictionary<string, string>
         {
@@ -120,6 +150,7 @@ public class GameScreenBindingTests
         var localization = TestUiFactory.CreateLocalization(translations);
         var game = TestUiFactory.CreateGame(localization);
         using var fixture = CreateFixture(game);
+        game.AttachHandlers();
         fixture.Binding.Attach();
         fixture.Binding.Detach();
         fixture.Visuals.Scene.ClearReceivedCalls();
@@ -131,11 +162,13 @@ public class GameScreenBindingTests
 
         fixture.Binding.IsAttached.ShouldBeFalse();
         fixture.Binding.Scene.IsAttached.ShouldBeFalse();
+        game.Scene.SceneName.ShouldBe("Hall-2");
         fixture.Visuals.Scene.DidNotReceive().SetSceneHeader(
             Arg.Any<string>(),
             Arg.Any<string>(),
             Arg.Any<string?>());
         game.Scene.HeroIsMoving.ShouldBeFalse();
+        game.DetachHandlers();
     }
 
     [Fact]
