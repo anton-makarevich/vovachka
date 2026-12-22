@@ -1,0 +1,339 @@
+using Sanet.Quest;
+using Sanet.Vovachka.Presentation.Tests.Fixtures;
+using Sanet.Vovachka.Presentation.ViewModels;
+
+namespace Sanet.Vovachka.Presentation.Tests;
+
+public class InventoryViewModelTests
+{
+    [Fact]
+    public void RefreshFromState_ProjectsItemsCountsIconsAndLocalizedText()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+
+        var coin = game.Inventory.Items.ShouldHaveSingleItem();
+
+        coin.Id.ShouldBe(PresentationTestWorld.Coin);
+        coin.Count.ShouldBe(3);
+        coin.IconKey.ShouldBe("icon.test.coin");
+        coin.Name.ShouldBe("loc:text.test.coin.name");
+        coin.Description.ShouldBe("loc:text.test.coin.description");
+        coin.LookText.ShouldBe("loc:text.test.coin.look");
+        game.Inventory.HasItems.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void RefreshFromState_GiveCountRemoveTransformEffects_UpdateInventoryItems()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Scene.ClickHotspot(PresentationTestWorld.CountChest);
+        game.Inventory.Items.Single().Count.ShouldBe(5);
+        game.Scene.ClickHotspot(PresentationTestWorld.RemoveChest);
+        game.Inventory.Items.Single().Count.ShouldBe(4);
+
+        game.Scene.ClickHotspot(PresentationTestWorld.Workbench);
+
+        game.Inventory.Items.ShouldNotContain(item => item.Id == PresentationTestWorld.Sausage);
+        var pills = game.Inventory.Items.Single(item => item.Id == PresentationTestWorld.Pills);
+        pills.Count.ShouldBe(2);
+        pills.Name.ShouldBe("loc:text.test.pills.name");
+        game.Inventory.Items.Single(item => item.Id == PresentationTestWorld.Coin).Count.ShouldBe(4);
+    }
+
+    [Fact]
+    public void Open_WhenClosed_PausesWithInventoryReason()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+
+        var outcome = game.Inventory.Open();
+
+        outcome.Accepted.ShouldBeTrue();
+        game.Inventory.IsOpen.ShouldBeTrue();
+        game.Session.IsPaused.ShouldBeTrue();
+        game.IsPaused.ShouldBeTrue();
+        game.InputLocked.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Close_WhenOpen_ResumesInventoryPause()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Inventory.Open();
+
+        var outcome = game.Inventory.Close();
+
+        outcome.Accepted.ShouldBeTrue();
+        game.Inventory.IsOpen.ShouldBeFalse();
+        game.Session.IsPaused.ShouldBeFalse();
+        game.IsPaused.ShouldBeFalse();
+        game.InputLocked.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Open_WhenAlreadyOpen_DoesNotStackPauseReason()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Inventory.Open();
+
+        var secondOpen = game.Inventory.Open();
+        game.Inventory.Close();
+
+        secondOpen.Accepted.ShouldBeFalse();
+        game.Session.IsPaused.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void OpenCloseCommands_WhenExecuted_ToggleInventoryAndPauseState()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+
+        game.Inventory.OpenCommand.Execute(null);
+        game.Inventory.IsOpen.ShouldBeTrue();
+        game.Session.IsPaused.ShouldBeTrue();
+        game.Inventory.CloseCommand.Execute(null);
+        game.Inventory.IsOpen.ShouldBeFalse();
+        game.Session.IsPaused.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void SelectItem_WhenOwned_SetsToolAndMarksItemActive()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+
+        game.Inventory.SelectItem(PresentationTestWorld.Coin);
+
+        game.Toolbar.ActiveToolId.ShouldBe(PresentationTestWorld.Coin);
+        game.Inventory.ActiveToolId.ShouldBe(PresentationTestWorld.Coin);
+        game.Inventory.Items.Single().IsActiveTool.ShouldBeTrue();
+        game.Inventory.ClearTool();
+        game.Toolbar.ActiveToolId.ShouldBeNull();
+        game.Toolbar.ActiveVerbId.ShouldBe(PresentationTestWorld.Walk);
+    }
+
+    [Fact]
+    public void CombineItems_WhenInventoryOpen_ExecutesInteractionAndKeepsInventoryOpen()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Scene.ClickHotspot(PresentationTestWorld.Workbench);
+        game.Inventory.Open();
+
+        var outcome = game.Inventory.CombineItems(PresentationTestWorld.Coin, PresentationTestWorld.Pills);
+
+        outcome.Accepted.ShouldBeTrue();
+        game.Inventory.IsOpen.ShouldBeTrue();
+        game.Session.IsPaused.ShouldBeTrue();
+        game.Inventory.Items.ShouldNotContain(item => item.Id == PresentationTestWorld.Coin);
+        game.Inventory.Items.Single().Id.ShouldBe(PresentationTestWorld.Pills);
+        game.Inventory.Items.Single().Count.ShouldBe(2);
+        game.Toolbar.ActiveToolId.ShouldBeNull();
+        game.MessageLog.CurrentText.ShouldBe("loc:text.test.combined");
+    }
+
+    [Fact]
+    public void CombineItems_WhenInventoryClosed_ExecutesInteraction()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Scene.ClickHotspot(PresentationTestWorld.Workbench);
+
+        var outcome = game.Inventory.CombineItems(PresentationTestWorld.Coin, PresentationTestWorld.Pills);
+
+        outcome.Accepted.ShouldBeTrue();
+        game.Inventory.IsOpen.ShouldBeFalse();
+        game.Session.IsPaused.ShouldBeFalse();
+        game.Inventory.Items.ShouldNotContain(item => item.Id == PresentationTestWorld.Coin);
+        game.MessageLog.CurrentText.ShouldBe("loc:text.test.combined");
+    }
+
+    [Fact]
+    public void InteractWithItem_WithActiveLookVerbWhileOpen_ShowsMessageAndReopensInventory()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Toolbar.SelectVerb(PresentationTestWorld.Look);
+        game.Inventory.Open();
+
+        var outcome = game.Inventory.InteractWithItem(PresentationTestWorld.Coin);
+
+        outcome.Accepted.ShouldBeTrue();
+        game.MessageLog.CurrentText.ShouldBe("loc:text.test.coin.look");
+        game.Inventory.IsOpen.ShouldBeTrue();
+        game.Session.IsPaused.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void InteractWithItem_WhenToolSelected_CombinesItems()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Scene.ClickHotspot(PresentationTestWorld.Workbench);
+        game.Inventory.SelectItem(PresentationTestWorld.Coin);
+
+        var outcome = game.Inventory.InteractWithItem(PresentationTestWorld.Pills);
+
+        outcome.Accepted.ShouldBeTrue();
+        game.Inventory.Items.ShouldNotContain(item => item.Id == PresentationTestWorld.Coin);
+        game.Toolbar.ActiveToolId.ShouldBeNull();
+        game.Toolbar.ActiveVerbId.ShouldBe(PresentationTestWorld.Walk);
+        game.MessageLog.CurrentText.ShouldBe("loc:text.test.combined");
+    }
+
+    [Fact]
+    public void StateChanges_SelectToolOpenCloseAndCombine_OnlyMutateThroughSessionCommands()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        var snapshotBefore = game.Session.CreateSave();
+
+        game.Inventory.Open();
+        game.Inventory.SelectItem(PresentationTestWorld.Coin);
+        game.Inventory.ClearTool();
+        game.Inventory.Close();
+
+        game.Session.State.Inventory.Count(PresentationTestWorld.Coin).ShouldBe(3);
+        game.Session.State.CurrentScene.ShouldBe(snapshotBefore.Scene);
+        game.Session.State.Chapter.ShouldBe(snapshotBefore.Chapter);
+        game.Session.Clock.UtcNow.ShouldBe(TestGameFactory.FixedNow);
+        game.IsPaused.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Open_WhenMenuOpen_IsRejectedAndCommandDisabled()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.OpenMenu();
+
+        var outcome = game.Inventory.Open();
+
+        outcome.Accepted.ShouldBeFalse();
+        game.Inventory.IsOpen.ShouldBeFalse();
+        game.Inventory.OpenCommand.CanExecute(null).ShouldBeFalse();
+        game.CloseMenu();
+        game.Inventory.OpenCommand.CanExecute(null).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Open_WhenDialogueActive_IsRejectedAndCommandDisabled()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.StartLetterDialogue();
+
+        var outcome = game.Inventory.Open();
+
+        outcome.Accepted.ShouldBeFalse();
+        game.Inventory.IsOpen.ShouldBeFalse();
+        game.Inventory.OpenCommand.CanExecute(null).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Open_WhenInventoryOpens_NotifiesCommandAvailabilityAfterIsOpenChanges()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        var observations = new List<(bool IsOpen, bool CanExecute)>();
+        game.Inventory.InteractItemCommand.CanExecuteChanged += (_, _) =>
+            observations.Add((
+                game.Inventory.IsOpen,
+                game.Inventory.InteractItemCommand.CanExecute(PresentationTestWorld.Coin)));
+
+        game.Inventory.Open();
+
+        observations.ShouldContain(observation => observation.IsOpen && observation.CanExecute);
+    }
+
+    [Fact]
+    public void CombineItems_WhenInventoryOpen_ReopenNotifiesCommandAvailability()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Scene.ClickHotspot(PresentationTestWorld.Workbench);
+        game.Inventory.Open();
+        var observations = new List<(bool IsOpen, bool CanExecute)>();
+        game.Inventory.InteractItemCommand.CanExecuteChanged += (_, _) =>
+            observations.Add((
+                game.Inventory.IsOpen,
+                game.Inventory.InteractItemCommand.CanExecute(PresentationTestWorld.Pills)));
+
+        game.Inventory.CombineItems(PresentationTestWorld.Coin, PresentationTestWorld.Pills);
+
+        observations.ShouldContain(observation => observation.IsOpen && observation.CanExecute);
+        game.Inventory.IsOpen.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void InteractWithItem_WhenInteractionStartsDialogue_NotifiesRootAvailabilityAfterDialogueStarts()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.Workbench);
+        game.Toolbar.SelectVerb(PresentationTestWorld.Look);
+        game.Inventory.Open();
+        var observations = new List<(string? PropertyName, bool CanInteract, bool CanOpenInventory, bool CanOpenMenu)>();
+        game.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(GameViewModel.CanInteractWithInventory) ||
+                args.PropertyName == nameof(GameViewModel.CanOpenInventory) ||
+                args.PropertyName == nameof(GameViewModel.CanOpenMenu))
+            {
+                observations.Add((
+                    args.PropertyName,
+                    game.CanInteractWithInventory,
+                    game.CanOpenInventory,
+                    game.CanOpenMenu));
+            }
+        };
+
+        game.Inventory.InteractWithItem(PresentationTestWorld.Pills);
+
+        game.Inventory.IsOpen.ShouldBeFalse();
+        game.Dialogue.IsActive.ShouldBeTrue();
+        game.CanInteractWithInventory.ShouldBeFalse();
+        game.CanOpenInventory.ShouldBeFalse();
+        game.CanOpenMenu.ShouldBeFalse();
+        observations.Where(observation => observation.PropertyName == nameof(GameViewModel.CanInteractWithInventory))
+            .Last().CanInteract.ShouldBeFalse();
+        observations.Where(observation => observation.PropertyName == nameof(GameViewModel.CanOpenInventory))
+            .Last().CanOpenInventory.ShouldBeFalse();
+        observations.Where(observation => observation.PropertyName == nameof(GameViewModel.CanOpenMenu))
+            .Last().CanOpenMenu.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void AttachHandlers_WhenLanguageChangedWhileDetached_RefreshesItemText()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["text.test.coin.name"] = "Coin-1",
+            ["text.test.coin.description"] = "Desc-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var game = TestGameFactory.CreateCustomGame(localization);
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        translations["text.test.coin.name"] = "Coin-2";
+        translations["text.test.coin.description"] = "Desc-2";
+        TestGameFactory.RaiseLanguageChanged(localization);
+        game.Inventory.Items.Single().Name.ShouldBe("Coin-1");
+
+        game.Inventory.AttachHandlers();
+
+        game.Inventory.Items.Single().Name.ShouldBe("Coin-2");
+        game.Inventory.Items.Single().Description.ShouldBe("Desc-2");
+        game.Inventory.DetachHandlers();
+        translations["text.test.coin.name"] = "Coin-3";
+        TestGameFactory.RaiseLanguageChanged(localization);
+        game.Inventory.Items.Single().Name.ShouldBe("Coin-2");
+    }
+}

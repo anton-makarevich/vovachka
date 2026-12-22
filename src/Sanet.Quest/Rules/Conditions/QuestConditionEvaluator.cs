@@ -1,9 +1,10 @@
 namespace Sanet.Quest;
 
 /// <summary>Evaluates content conditions against state.</summary>
-internal static class QuestConditionEvaluator
+public static class QuestConditionEvaluator
 {
-    internal static bool Evaluate(QuestDefinition definition, QuestState state, IQuestCondition? condition)
+    /// <summary>Evaluates a single condition, returning false when it is missing.</summary>
+    public static bool Evaluate(QuestDefinition definition, QuestState state, IQuestCondition? condition)
     {
         if (condition is null)
         {
@@ -13,7 +14,8 @@ internal static class QuestConditionEvaluator
         return condition.Evaluate(new QuestConditionContext(definition, state));
     }
 
-    internal static bool EvaluateAll(
+    /// <summary>Evaluates all conditions, treating a missing list as satisfied.</summary>
+    public static bool EvaluateAll(
         QuestDefinition definition,
         QuestState state,
         IReadOnlyList<IQuestCondition>? conditions)

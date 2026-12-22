@@ -75,6 +75,8 @@ public class AssemblyReferenceArchitectureTests
             allowedExact:
             [
                 "Sanet.MVVM.Core",
+                "AsyncAwaitBestPractices.MVVM",
+                "Sanet.Localization",
                 "Sanet.Quest",
                 "Vovachka.Game",
                 "Vovachka.Localization"
@@ -82,8 +84,9 @@ public class AssemblyReferenceArchitectureTests
             allowedPrefixes: []);
 
         unexpected.ShouldBeEmpty(
-            "Vovachka.Presentation may reference only Sanet.MVVM.Core, the lower layers, and the BCL; " +
-            "Gum, MonoGame, Avalonia, and Avalonia-specific Sanet.MVVM packages are forbidden. " +
+            "Vovachka.Presentation may reference only Sanet.MVVM.Core (and its AsyncAwaitBestPractices.MVVM " +
+            "dependency), the lower layers (including Sanet.Localization through the localization contract), " +
+            "and the BCL; Gum, MonoGame, Avalonia, and Avalonia-specific Sanet.MVVM packages are forbidden. " +
             $"Unexpected references: {string.Join(", ", unexpected)}");
     }
 

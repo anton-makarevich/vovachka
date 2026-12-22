@@ -1,0 +1,743 @@
+using System.Windows.Input;
+using AsyncAwaitBestPractices.MVVM;
+using Sanet.Localization;
+using Sanet.Localization.Providers;
+using Sanet.Quest;
+using Sanet.Vovachka.Game;
+using Sanet.Vovachka.Game.Ids;
+using Sanet.Vovachka.Localization;
+using Sanet.Vovachka.Presentation.Tests.Fixtures;
+using Sanet.Vovachka.Presentation.ViewModels;
+
+namespace Sanet.Vovachka.Presentation.Tests;
+
+public class GameViewModelTests
+{
+    [Fact]
+    public void Constructor_ProjectsSessionAndChildren()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+
+        game.Status.ShouldBe(QuestStatus.Running);
+        game.InputLocked.ShouldBeFalse();
+        game.IsPaused.ShouldBeFalse();
+        game.IsEnded.ShouldBeFalse();
+        game.EndingId.ShouldBeNull();
+        game.IsMenuOpen.ShouldBeFalse();
+        game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
+        game.Toolbar.ActiveVerbId.ShouldBe(PresentationTestWorld.Walk);
+        game.Inventory.Items.ShouldBeEmpty();
+        game.MessageLog.HasMessage.ShouldBeFalse();
+        game.Dialogue.IsActive.ShouldBeFalse();
+        game.SaveLoad.Slots.ShouldBeEmpty();
+        game.Menu.IsOpen.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void GameViewModelFactory_WithInjectedChildFactory_UsesSuppliedChildrenAndCommand()
+    {
+        var localization = TestGameFactory.CreateLocalization();
+        var quest = new VovachkaQuest(
+            PresentationTestWorld.CreateDefinition(),
+            new InMemorySaveStore().Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        var childFactory = new TestGameViewModelChildFactory();
+
+        var game = new GameViewModelFactory(childFactory).Create(quest, localization);
+
+        childFactory.CreatedToolbar.ShouldBeSameAs(game.Toolbar);
+        childFactory.CreatedScene.ShouldBeSameAs(game.Scene);
+        childFactory.CreatedInventory.ShouldBeSameAs(game.Inventory);
+        childFactory.CreatedMessageLog.ShouldBeSameAs(game.MessageLog);
+        childFactory.CreatedDialogue.ShouldBeSameAs(game.Dialogue);
+        childFactory.CreatedSaveLoad.ShouldBeSameAs(game.SaveLoad);
+        childFactory.CreatedMenu.ShouldBeSameAs(game.Menu);
+        childFactory.Host.ShouldNotBeNull();
+        childFactory.Localization.ShouldBeSameAs(localization);
+        game.NewGameCommand.ShouldBeSameAs(childFactory.CreatedNewGameCommand);
+        game.Status.ShouldBe(QuestStatus.Running);
+    }
+
+    [Fact]
+    public void CloseMenu_WhenMenuCloses_InvalidatesInventoryCommands()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.OpenMenu();
+        game.Inventory.OpenCommand.CanExecute(null).ShouldBeFalse();
+        var observations = new List<(bool IsMenuOpen, bool CanExecute)>();
+        game.Inventory.OpenCommand.CanExecuteChanged += (_, _) =>
+            observations.Add((game.IsMenuOpen, game.Inventory.OpenCommand.CanExecute(null)));
+
+        game.CloseMenu();
+
+        game.IsMenuOpen.ShouldBeFalse();
+        game.Inventory.OpenCommand.CanExecute(null).ShouldBeTrue();
+        observations.ShouldContain(observation => !observation.IsMenuOpen && observation.CanExecute);
+    }
+
+    [Fact]
+    public void CloseInventory_WhenInventoryCloses_InvalidatesMenuCommands()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Inventory.Open();
+        game.OpenMenuCommand.CanExecute(null).ShouldBeFalse();
+        var observations = new List<(bool IsInventoryOpen, bool CanExecute)>();
+        game.OpenMenuCommand.CanExecuteChanged += (_, _) =>
+            observations.Add((game.Inventory.IsOpen, game.OpenMenuCommand.CanExecute(null)));
+
+        game.Inventory.Close();
+
+        game.Inventory.IsOpen.ShouldBeFalse();
+        game.OpenMenuCommand.CanExecute(null).ShouldBeTrue();
+        observations.ShouldContain(observation => !observation.IsInventoryOpen && observation.CanExecute);
+    }
+
+    [Fact]
+    public void MenuCommands_WhenExecuted_PauseAndResumeWithMenuReason()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+
+        game.OpenMenuCommand.Execute(null);
+        game.IsMenuOpen.ShouldBeTrue();
+        game.Session.IsPaused.ShouldBeTrue();
+        game.IsPaused.ShouldBeTrue();
+        game.InputLocked.ShouldBeTrue();
+        game.OpenMenuCommand.CanExecute(null).ShouldBeFalse();
+        game.CloseMenuCommand.CanExecute(null).ShouldBeTrue();
+        game.CloseMenuCommand.Execute(null);
+        game.IsMenuOpen.ShouldBeFalse();
+        game.Session.IsPaused.ShouldBeFalse();
+        game.IsPaused.ShouldBeFalse();
+        game.InputLocked.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void OpenMenu_WhenInventoryOpen_IsRejectedAndDoesNotStackPauseReasons()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Inventory.Open();
+
+        var outcome = game.OpenMenu();
+
+        outcome.Accepted.ShouldBeFalse();
+        game.IsMenuOpen.ShouldBeFalse();
+        game.OpenMenuCommand.CanExecute(null).ShouldBeFalse();
+        game.Inventory.Close();
+        game.Session.IsPaused.ShouldBeFalse();
+        game.OpenMenuCommand.CanExecute(null).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void OpenMenu_WhenDialogueActive_IsRejectedAndDoesNotStackPauseReasons()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.StartLetterDialogue();
+
+        var outcome = game.OpenMenu();
+
+        outcome.Accepted.ShouldBeFalse();
+        game.IsMenuOpen.ShouldBeFalse();
+        game.OpenMenuCommand.CanExecute(null).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void HostCues_FromOutcomeEvents_AreRaisedForHost()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        var cues = new List<HostCue>();
+        game.HostCueRequested += (_, cue) => cues.Add(cue);
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+
+        game.Scene.ClickHotspot(PresentationTestWorld.Lever);
+
+        cues.OfType<SoundHostCue>().ShouldContain(cue => cue.Cue == PresentationTestWorld.SoundCue && !cue.Loop);
+        cues.OfType<MusicHostCue>().ShouldContain(cue => cue.Cue == PresentationTestWorld.MusicCue);
+        cues.OfType<AnimationHostCue>().ShouldContain(cue =>
+            cue.Cue == PresentationTestWorld.AnimationCue && cue.Actor == PresentationTestWorld.Hero);
+        cues.OfType<ShakeScreenHostCue>().ShouldContain(cue => Math.Abs(cue.DurationSeconds - 0.5) < 0.001);
+        cues.OfType<SceneTransitionHostCue>().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void HostCue_FromSceneChanged_RaisesSceneTransitionCue()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        var cues = new List<HostCue>();
+        game.HostCueRequested += (_, cue) => cues.Add(cue);
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+
+        game.Scene.ClickHotspot(PresentationTestWorld.Door);
+
+        var transition = cues.OfType<SceneTransitionHostCue>().ShouldHaveSingleItem();
+        transition.From.ShouldBe(PresentationTestWorld.Hall);
+        transition.To.ShouldBe(PresentationTestWorld.Yard);
+        transition.Spawn.ShouldBe(PresentationTestWorld.YardGate);
+        transition.Style.ShouldBe(SceneTransitionStyle.Fade);
+        transition.Cause.ShouldBe(SceneNavigationCause.PlayerExit);
+    }
+
+    [Fact]
+    public void EndGameEvent_WhenRaised_UpdatesStatusEndingAndMessageLog()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+
+        game.Scene.ClickHotspot(PresentationTestWorld.EndingChest);
+
+        game.Status.ShouldBe(QuestStatus.Ended);
+        game.IsEnded.ShouldBeTrue();
+        game.EndingId.ShouldBe(PresentationTestWorld.EndingWin);
+        game.MessageLog.History.ShouldContain(entry => entry.Text == "loc:text.test.ending");
+        game.Dialogue.IsActive.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void NewGameCommand_WhenExecuted_ResetsSessionAndPresentationState()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Toolbar.SelectVerb(PresentationTestWorld.Look);
+        game.Scene.ClickHotspot(PresentationTestWorld.Lever);
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.Door);
+        game.Inventory.SelectItem(PresentationTestWorld.Coin);
+        game.Inventory.Open();
+        game.MessageLog.History.ShouldNotBeEmpty();
+
+        game.NewGameCommand.Execute(null);
+
+        game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
+        game.Inventory.Items.ShouldBeEmpty();
+        game.Inventory.IsOpen.ShouldBeFalse();
+        game.Toolbar.ActiveVerbId.ShouldBe(PresentationTestWorld.Walk);
+        game.Toolbar.ActiveToolId.ShouldBeNull();
+        game.MessageLog.History.ShouldBeEmpty();
+        game.Dialogue.IsActive.ShouldBeFalse();
+        game.Session.IsPaused.ShouldBeFalse();
+        game.IsPaused.ShouldBeFalse();
+        game.IsEnded.ShouldBeFalse();
+        game.EndingId.ShouldBeNull();
+        game.IsMenuOpen.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void NewGameCommand_WhenChapterHasStartEffects_RoutesStartupEvents()
+    {
+        var definition = PresentationTestWorld.CreateDefinition(
+        [
+            new PlayMusic(PresentationTestWorld.MusicCue),
+            new ShowMessage(PresentationTestWorld.TextWorldDefault)
+        ]);
+        var quest = new VovachkaQuest(
+            definition,
+            new InMemorySaveStore().Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        var game = new GameViewModel(quest, TestGameFactory.CreateLocalization());
+        var cues = new List<HostCue>();
+        game.HostCueRequested += (_, cue) => cues.Add(cue);
+
+        game.NewGameCommand.Execute(null);
+
+        cues.OfType<MusicHostCue>().ShouldContain(cue => cue.Cue == PresentationTestWorld.MusicCue);
+        game.MessageLog.History.ShouldContain(entry => entry.Text == "loc:text.test.default");
+    }
+
+    [Fact]
+    public async Task ContinueCommand_WhenSavesExist_LoadsMostRecentlyWrittenSlot()
+    {
+        var time = new ManualTimeProvider(TestGameFactory.FixedNow);
+        var store = new InMemorySaveStore();
+        var game = TestGameFactory.CreateCustomGame(store: store.Store, timeProvider: time);
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.Door);
+        game.Update(TimeSpan.FromMinutes(10));
+        await game.SaveLoad.SaveAsync("slot-old");
+        game.NewGameCommand.Execute(null);
+        time.Advance(TimeSpan.FromMinutes(1));
+        await game.SaveLoad.SaveAsync("slot-new");
+        store.GetMetadata("slot-new")!.WrittenAtUtc
+            .ShouldBeGreaterThan(store.GetMetadata("slot-old")!.WrittenAtUtc);
+        store.GetMetadata("slot-new")!.SavedAtUtc
+            .ShouldBeLessThan(store.GetMetadata("slot-old")!.SavedAtUtc);
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.Door);
+        game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Yard);
+
+        await ((IAsyncCommand)game.ContinueCommand).ExecuteAsync();
+
+        game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
+        game.SaveLoad.HasError.ShouldBeFalse();
+        game.IsMenuOpen.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task ContinueCommand_WhenSavesHaveSameWriteTimestamp_LoadsLastWrittenSlot()
+    {
+        var time = new ManualTimeProvider(TestGameFactory.FixedNow);
+        var store = new InMemorySaveStore();
+        var game = TestGameFactory.CreateCustomGame(store: store.Store, timeProvider: time);
+        await game.SaveLoad.SaveAsync("slot-a");
+        game.NewGameCommand.Execute(null);
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.Door);
+        game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Yard);
+        await game.SaveLoad.SaveAsync("slot-b");
+        store.GetMetadata("slot-b")!.WrittenAtUtc
+            .ShouldBeGreaterThan(store.GetMetadata("slot-a")!.WrittenAtUtc);
+        game.NewGameCommand.Execute(null);
+        game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
+
+        await ((IAsyncCommand)game.ContinueCommand).ExecuteAsync();
+
+        game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Yard);
+        game.SaveLoad.HasError.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task ContinueCommand_WhenNoSaves_SetsContinueNoSaveStatus()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+
+        await ((IAsyncCommand)game.ContinueCommand).ExecuteAsync();
+
+        game.StatusMessageKey.ShouldBe(PresentationTexts.ContinueNoSave);
+        game.StatusMessage.ShouldBe("loc:ui.continue.no-save");
+        game.HasStatus.ShouldBeTrue();
+        game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
+    }
+
+    [Fact]
+    public async Task ContinueCommand_WhenLoadPending_KeepsBusyAcrossUpdateAndSettles()
+    {
+        var store = new DeferredLoadStore();
+        var writer = TestGameFactory.CreateCustomGame(store: store.Store);
+        writer.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        writer.Scene.ClickHotspot(PresentationTestWorld.Door);
+        await writer.SaveLoad.SaveAsync("slot-1");
+        var snapshot = store.Saves["slot-1"];
+        var reader = TestGameFactory.CreateCustomGame(store: store.Store);
+
+        var continueTask = ((IAsyncCommand)reader.ContinueCommand).ExecuteAsync();
+        await store.LoadStarted("slot-1");
+        reader.IsBusy.ShouldBeTrue();
+        reader.SaveLoad.IsBusy.ShouldBeTrue();
+        reader.Update(TimeSpan.FromMilliseconds(16));
+        reader.IsBusy.ShouldBeTrue();
+        store.CompleteLoad("slot-1", snapshot);
+        await continueTask;
+
+        reader.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Yard);
+        reader.IsBusy.ShouldBeFalse();
+        reader.SaveLoad.IsBusy.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task ContinueCommand_WhenNewGameStartsWhileLoadPending_DoesNotReplaceNewerSession()
+    {
+        var store = new DeferredLoadStore();
+        var writer = TestGameFactory.CreateCustomGame(store: store.Store);
+        writer.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        writer.Scene.ClickHotspot(PresentationTestWorld.Door);
+        await writer.SaveLoad.SaveAsync("slot-1");
+        var snapshot = store.Saves["slot-1"];
+        var reader = TestGameFactory.CreateCustomGame(store: store.Store);
+
+        var continueTask = ((IAsyncCommand)reader.ContinueCommand).ExecuteAsync();
+        await store.LoadStarted("slot-1");
+        reader.NewGameCommand.Execute(null);
+        store.CompleteLoad("slot-1", snapshot);
+        await continueTask;
+
+        reader.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
+        reader.Session.State.CurrentScene.ShouldBe(PresentationTestWorld.Hall);
+        reader.IsBusy.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task ContinueCommand_WhenDetached_CancelsPendingLoad()
+    {
+        var store = new DeferredLoadStore();
+        var writer = TestGameFactory.CreateCustomGame(store: store.Store);
+        writer.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        writer.Scene.ClickHotspot(PresentationTestWorld.Door);
+        await writer.SaveLoad.SaveAsync("slot-1");
+        var snapshot = store.Saves["slot-1"];
+        var reader = TestGameFactory.CreateCustomGame(store: store.Store);
+        reader.AttachHandlers();
+
+        var continueTask = ((IAsyncCommand)reader.ContinueCommand).ExecuteAsync();
+        await store.LoadStarted("slot-1");
+        reader.DetachHandlers();
+        store.CompleteLoad("slot-1", snapshot);
+        await continueTask;
+
+        reader.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
+        reader.IsBusy.ShouldBeFalse();
+        reader.SaveLoad.IsBusy.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task ContinueCommand_WhenLoadedSessionHasStartupEvents_RoutesStartupEvents()
+    {
+        var definition = PresentationTestWorld.CreateDefinition(
+        [
+            new PlayMusic(PresentationTestWorld.MusicCue),
+            new ShowMessage(PresentationTestWorld.TextWorldDefault)
+        ]);
+        var store = new InMemorySaveStore();
+        var writer = new GameViewModel(
+            new VovachkaQuest(
+                definition,
+                store.Store,
+                TestGameFactory.FixedNow,
+                new ManualTimeProvider(TestGameFactory.FixedNow)),
+            TestGameFactory.CreateLocalization());
+        await writer.SaveLoad.SaveAsync("slot-1");
+        var reader = new GameViewModel(
+            new VovachkaQuest(
+                definition,
+                store.Store,
+                TestGameFactory.FixedNow,
+                new ManualTimeProvider(TestGameFactory.FixedNow)),
+            TestGameFactory.CreateLocalization());
+        var cues = new List<HostCue>();
+        reader.HostCueRequested += (_, cue) => cues.Add(cue);
+
+        await ((IAsyncCommand)reader.ContinueCommand).ExecuteAsync();
+
+        cues.OfType<MusicHostCue>().ShouldContain(cue => cue.Cue == PresentationTestWorld.MusicCue);
+        reader.MessageLog.History.ShouldContain(entry => entry.Text == "loc:text.test.default");
+    }
+
+    [Fact]
+    public void AttachHandlers_WhenInjectedSessionIsMidDialogue_ActivatesDialogueAndCommands()
+    {
+        var quest = new VovachkaQuest(
+            PresentationTestWorld.CreateDefinition(),
+            new InMemorySaveStore().Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        quest.Session.Interact(new InteractionRequest(
+            PresentationTestWorld.Use,
+            null,
+            new InteractionTarget.Hotspot(PresentationTestWorld.DialogueChest)));
+        var game = new GameViewModel(quest, TestGameFactory.CreateLocalization());
+        game.Dialogue.IsActive.ShouldBeFalse();
+
+        game.AttachHandlers();
+
+        game.Dialogue.IsActive.ShouldBeTrue();
+        game.Dialogue.DialogueId.ShouldBe(PresentationTestWorld.LetterDialogue);
+        game.Dialogue.Text.ShouldBe("loc:text.test.dialogue.line");
+        game.Dialogue.ContinueCommand.CanExecute(null).ShouldBeTrue();
+        game.Session.IsPaused.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void AttachHandlers_WhenInitialSessionHasStartupEffects_RoutesStartupEventsOnce()
+    {
+        var definition = PresentationTestWorld.CreateDefinition(
+        [
+            new PlaySound(PresentationTestWorld.SoundCue),
+            new ShowMessage(PresentationTestWorld.TextWorldDefault)
+        ]);
+        var quest = new VovachkaQuest(
+            definition,
+            new InMemorySaveStore().Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        var game = new GameViewModel(quest, TestGameFactory.CreateLocalization());
+        var cues = new List<HostCue>();
+        game.HostCueRequested += (_, cue) => cues.Add(cue);
+        game.MessageLog.History.ShouldBeEmpty();
+
+        game.AttachHandlers();
+
+        cues.OfType<SoundHostCue>().ShouldContain(cue => cue.Cue == PresentationTestWorld.SoundCue);
+        game.MessageLog.History.ShouldContain(entry => entry.Text == "loc:text.test.default");
+        game.DetachHandlers();
+        game.AttachHandlers();
+        cues.OfType<SoundHostCue>().Count(cue => cue.Cue == PresentationTestWorld.SoundCue).ShouldBe(1);
+    }
+
+    [Fact]
+    public void Update_WhileHeroMoves_RefreshesHeroWithoutRebuildingHotspots()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.MoveHeroChest);
+        var hotspots = game.Scene.Hotspots;
+
+        game.Update(TimeSpan.FromMilliseconds(100));
+
+        game.Scene.HeroPosition.ShouldNotBe(new ScenePoint(100, 100));
+        game.Scene.Hotspots.ShouldBeSameAs(hotspots);
+        game.Update(TimeSpan.FromSeconds(5));
+        game.Scene.HeroPosition.ShouldBe(new ScenePoint(300, 300));
+        game.Scene.HeroIsMoving.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Update_WhileTimedSequenceAdvances_AppliesEffectsAndShowsMessage()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.TimedChest);
+        var hotspots = game.Scene.Hotspots;
+
+        game.Update(TimeSpan.FromMilliseconds(500));
+        game.Inventory.Items.ShouldBeEmpty();
+        game.Scene.Hotspots.ShouldBeSameAs(hotspots);
+
+        game.Update(TimeSpan.FromSeconds(1));
+        game.Inventory.Items.ShouldContain(item => item.Id == PresentationTestWorld.Key);
+        game.MessageLog.History.ShouldContain(entry => entry.Text == "loc:text.test.key.look");
+    }
+
+    [Fact]
+    public async Task AttachDetachHandlers_WhenLanguageChanges_SubscribeAndUnsubscribe()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["text.test.scene.hall"] = "Hall-1",
+            ["ui.continue.no-save"] = "None-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var game = TestGameFactory.CreateCustomGame(localization);
+        await ((IAsyncCommand)game.ContinueCommand).ExecuteAsync();
+        game.AttachHandlers();
+
+        translations["text.test.scene.hall"] = "Hall-2";
+        translations["ui.continue.no-save"] = "None-2";
+        TestGameFactory.RaiseLanguageChanged(localization);
+
+        game.Scene.SceneName.ShouldBe("Hall-2");
+        game.StatusMessage.ShouldBe("None-2");
+        game.DetachHandlers();
+        translations["text.test.scene.hall"] = "Hall-3";
+        translations["ui.continue.no-save"] = "None-3";
+        TestGameFactory.RaiseLanguageChanged(localization);
+        game.Scene.SceneName.ShouldBe("Hall-2");
+        game.StatusMessage.ShouldBe("None-2");
+    }
+
+    [Fact]
+    public void PresentationOnlyActions_DoNotMutateEngineState()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Look);
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Inventory.Open();
+        game.Inventory.Close();
+        game.OpenMenu();
+        game.CloseMenu();
+        game.MessageLog.Advance();
+
+        game.Session.State.CurrentScene.ShouldBe(PresentationTestWorld.Hall);
+        game.Session.State.Flags.ShouldBeEmpty();
+        game.Session.State.Inventory.Items.ShouldBeEmpty();
+        game.Session.State.HeroState.Position.ShouldBe(new ScenePoint(100, 100));
+        game.Session.Clock.UtcNow.ShouldBe(TestGameFactory.FixedNow);
+        game.Session.IsPaused.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Act1HeadlessFlow_WithRealLocalization_DrivesSliceThroughViewModels()
+    {
+        var provider = new EmbeddedResourcesProvider(
+            typeof(LocalizationResourcesAnchor).Assembly,
+            LocalizationResourcesAnchor.ResourceBaseName);
+        var localization = new LocalizationService(provider);
+        var store = new InMemorySaveStore();
+        var game = new GameViewModel(
+            new VovachkaQuest(
+                store.Store,
+                TestGameFactory.FixedNow,
+                new ManualTimeProvider(TestGameFactory.FixedNow)),
+            localization);
+        var cues = new List<HostCue>();
+        game.HostCueRequested += (_, cue) => cues.Add(cue);
+        game.Scene.SceneName.ShouldBe("Hallway");
+        game.Scene.BackgroundKey.ShouldBe(Assets.HallwayBackground);
+        game.Scene.HeroPosition.ShouldBe(new ScenePoint(400, 300));
+        game.Toolbar.Verbs.Select(verb => verb.Name).ShouldBe(["Walk", "Use", "Look"]);
+
+        game.Toolbar.SelectVerb(Verbs.Use);
+        game.Scene.ClickHotspot(Hotspots.HallWardrobe);
+        game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
+        cues.OfType<SoundHostCue>().ShouldContain(cue => cue.Cue == AudioCues.Door);
+        game.Scene.ClickHotspot(Hotspots.HallWardrobeInterior);
+        game.Session.State.Flags.ShouldContain(Flags.BagAcquired);
+        game.MessageLog.History.ShouldContain(entry => entry.Text == "I took the bag.");
+        game.Scene.ClickHotspot(Hotspots.HallWardrobeDoor);
+        game.Session.State.Flags.ShouldNotContain(Flags.HallWardrobeOpen);
+
+        game.Scene.ClickHotspot(Hotspots.HallExitBedroom);
+        game.Scene.HeroIsMoving.ShouldBeTrue();
+        game.InputLocked.ShouldBeTrue();
+        game.Update(TimeSpan.FromSeconds(5));
+        game.Scene.CurrentSceneId.ShouldBe(Scenes.HomeBedroom);
+        game.Scene.SceneName.ShouldBe("Bedroom");
+        game.Scene.BackgroundKey.ShouldBe(Assets.BedroomBackground);
+        cues.OfType<SceneTransitionHostCue>().ShouldContain(cue =>
+            cue.From == Scenes.HomeHall && cue.To == Scenes.HomeBedroom);
+
+        game.Toolbar.SelectVerb(Verbs.Use);
+        game.Scene.ClickHotspot(Hotspots.BedroomHammer);
+        game.Update(TimeSpan.FromSeconds(5));
+        game.Inventory.Items.ShouldContain(item => item.Id == Items.Hammer);
+        game.MessageLog.History.ShouldContain(entry => entry.Text == "A hammer. It might come in handy.");
+
+        game.Toolbar.SelectVerb(Verbs.Use);
+        game.Scene.ClickHotspot(Hotspots.BedroomExitHall);
+        game.Update(TimeSpan.FromSeconds(5));
+        game.Scene.CurrentSceneId.ShouldBe(Scenes.HomeHall);
+        game.Toolbar.SelectVerb(Verbs.Use);
+        game.Scene.ClickHotspot(Hotspots.HallLetter);
+        game.Update(TimeSpan.FromSeconds(5));
+        game.Inventory.Items.ShouldContain(item => item.Id == Items.Letter);
+        game.MessageLog.History.ShouldContain(entry => entry.Text == "I picked up the letter.");
+
+        game.Inventory.Open();
+        game.Toolbar.SelectVerb(Verbs.Look);
+        game.Inventory.InteractWithItem(Items.Letter);
+        game.Inventory.IsOpen.ShouldBeFalse();
+        game.Dialogue.IsActive.ShouldBeTrue();
+        game.Dialogue.DialogueId.ShouldBe(Dialogues.GrandfatherLetter);
+        game.Dialogue.Text.ShouldBe(localization.GetString(Texts.DocumentGrandfatherLetter.Value));
+        game.Session.IsPaused.ShouldBeTrue();
+        game.Dialogue.ContinueCommand.Execute(null);
+        game.Dialogue.Options.ShouldHaveSingleItem().Text.ShouldBe("Close");
+        game.Dialogue.ChooseOption("close");
+        game.Dialogue.IsActive.ShouldBeFalse();
+        game.Session.IsPaused.ShouldBeFalse();
+
+        game.Update(TimeSpan.FromMinutes(1));
+        await game.SaveLoad.SaveCommand.ExecuteAsync("slot-1");
+        game.SaveLoad.Slots.Count.ShouldBe(1);
+        var slot = game.SaveLoad.Slots[0];
+        slot.Title.ShouldBe("Hallway");
+        slot.ChapterName.ShouldBe("Act I: Unpleasant News");
+        game.SaveLoad.StatusMessage.ShouldBe("The game was saved.");
+        game.NewGameCommand.Execute(null);
+        game.Inventory.Items.ShouldBeEmpty();
+        game.Scene.CurrentSceneId.ShouldBe(Scenes.HomeHall);
+
+        await game.SaveLoad.LoadCommand.ExecuteAsync("slot-1");
+
+        game.Scene.CurrentSceneId.ShouldBe(Scenes.HomeHall);
+        game.Inventory.Items.ShouldContain(item => item.Id == Items.Hammer);
+        game.Inventory.Items.ShouldContain(item => item.Id == Items.Letter);
+        game.SaveLoad.StatusMessage.ShouldBe("The saved game was loaded.");
+    }
+
+    [Fact]
+    public async Task Act1ContinueCommand_WithRealLocalization_LoadsLatestSave()
+    {
+        var provider = new EmbeddedResourcesProvider(
+            typeof(LocalizationResourcesAnchor).Assembly,
+            LocalizationResourcesAnchor.ResourceBaseName);
+        var localization = new LocalizationService(provider);
+        var store = new InMemorySaveStore();
+        var game = new GameViewModel(
+            new VovachkaQuest(
+                store.Store,
+                TestGameFactory.FixedNow,
+                new ManualTimeProvider(TestGameFactory.FixedNow)),
+            localization);
+        game.Toolbar.SelectVerb(Verbs.Use);
+        game.Scene.ClickHotspot(Hotspots.HallWardrobe);
+        await game.SaveLoad.SaveAsync("slot-1");
+        game.NewGameCommand.Execute(null);
+
+        await ((IAsyncCommand)game.ContinueCommand).ExecuteAsync();
+
+        game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
+    }
+
+    private sealed class TestGameViewModelChildFactory : IGameViewModelChildFactory
+    {
+        internal IGameSessionHost? Host { get; private set; }
+
+        internal ILocalizationService? Localization { get; private set; }
+
+        internal ToolbarViewModel? CreatedToolbar { get; private set; }
+
+        internal SceneViewModel? CreatedScene { get; private set; }
+
+        internal InventoryViewModel? CreatedInventory { get; private set; }
+
+        internal MessageLogViewModel? CreatedMessageLog { get; private set; }
+
+        internal DialogueViewModel? CreatedDialogue { get; private set; }
+
+        internal SaveLoadViewModel? CreatedSaveLoad { get; private set; }
+
+        internal MenuViewModel? CreatedMenu { get; private set; }
+
+        internal ICommand? CreatedNewGameCommand { get; private set; }
+
+        public ToolbarViewModel CreateToolbar(IGameSessionHost host, ILocalizationService localization)
+        {
+            CaptureHost(host, localization);
+            CreatedToolbar = new ToolbarViewModel(host, localization);
+            return CreatedToolbar;
+        }
+
+        public SceneViewModel CreateScene(IGameSessionHost host, ILocalizationService localization)
+        {
+            CaptureHost(host, localization);
+            CreatedScene = new SceneViewModel(host, localization);
+            return CreatedScene;
+        }
+
+        public InventoryViewModel CreateInventory(IGameSessionHost host, ILocalizationService localization)
+        {
+            CaptureHost(host, localization);
+            CreatedInventory = new InventoryViewModel(host, localization);
+            return CreatedInventory;
+        }
+
+        public MessageLogViewModel CreateMessageLog(ILocalizationService localization)
+        {
+            CreatedMessageLog = new MessageLogViewModel(localization);
+            return CreatedMessageLog;
+        }
+
+        public DialogueViewModel CreateDialogue(IGameSessionHost host, ILocalizationService localization)
+        {
+            CaptureHost(host, localization);
+            CreatedDialogue = new DialogueViewModel(host, localization);
+            return CreatedDialogue;
+        }
+
+        public SaveLoadViewModel CreateSaveLoad(IGameSessionHost host, ILocalizationService localization)
+        {
+            CaptureHost(host, localization);
+            CreatedSaveLoad = new SaveLoadViewModel(host, localization);
+            return CreatedSaveLoad;
+        }
+
+        public MenuViewModel CreateMenu(IGameSessionHost host)
+        {
+            Host ??= host;
+            CreatedMenu = new MenuViewModel(host);
+            return CreatedMenu;
+        }
+
+        public ICommand CreateNewGameCommand(GameViewModel game)
+        {
+            CreatedNewGameCommand = new RelayCommand(game.NewGame);
+            return CreatedNewGameCommand;
+        }
+
+        private void CaptureHost(IGameSessionHost host, ILocalizationService localization)
+        {
+            Host ??= host;
+            Localization ??= localization;
+        }
+    }
+}

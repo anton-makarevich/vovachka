@@ -174,6 +174,25 @@ public class ResolverTests
     }
 
     [Fact]
+    public void QuestConditionEvaluator_EvaluateAll_HandlesMissingEmptyAndConditions()
+    {
+        var session = ToyWorld.CreateSession();
+        session.State.Flags.Add(ToyWorld.Secret);
+
+        QuestConditionEvaluator.Evaluate(session.Definition, session.State, null).ShouldBeFalse();
+        QuestConditionEvaluator.EvaluateAll(session.Definition, session.State, null).ShouldBeTrue();
+        QuestConditionEvaluator.EvaluateAll(session.Definition, session.State, []).ShouldBeTrue();
+        QuestConditionEvaluator.EvaluateAll(
+            session.Definition,
+            session.State,
+            [new FlagSet(ToyWorld.Secret), new FlagClear(ToyWorld.Power)]).ShouldBeTrue();
+        QuestConditionEvaluator.EvaluateAll(
+            session.Definition,
+            session.State,
+            [new FlagSet(ToyWorld.Secret), new FlagSet(ToyWorld.Power)]).ShouldBeFalse();
+    }
+
+    [Fact]
     public void Conditions_ItemSceneChapterAndVisitedConditions_EvaluateAgainstState()
     {
         var session = ToyWorld.CreateSession();

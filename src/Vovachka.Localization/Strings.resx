@@ -94,4 +94,18 @@
   <data name="self.hammer.hit2" xml:space="preserve"><value>Ouch!!! I feel really bad.</value></data>
   <data name="self.hammer.death" xml:space="preserve"><value>Vovachka committed suicide.</value></data>
   <data name="inventory.letter.key-joke" xml:space="preserve"><value>Interesting, what did I unlock there?</value></data>
+  <data name="ui.action.failed" xml:space="preserve"><value>The action could not be completed.</value></data>
+  <data name="ui.continue.no-save" xml:space="preserve"><value>There is no saved game to continue.</value></data>
+  <data name="ui.delete.confirm" xml:space="preserve"><value>Delete this saved game?</value></data>
+  <data name="ui.delete.completed" xml:space="preserve"><value>The saved game was deleted.</value></data>
+  <data name="ui.delete.failed" xml:space="preserve"><value>The saved game could not be deleted.</value></data>
+  <data name="ui.delete.stale" xml:space="preserve"><value>This saved game changed and was not deleted.</value></data>
+  <data name="ui.load.completed" xml:space="preserve"><value>The saved game was loaded.</value></data>
+  <data name="ui.load.failed" xml:space="preserve"><value>The saved game could not be loaded.</value></data>
+  <data name="ui.load.missing" xml:space="preserve"><value>No saved game was found in this slot.</value></data>
+  <data name="ui.operation.cancelled" xml:space="preserve"><value>The operation was cancelled.</value></data>
+  <data name="ui.save.completed" xml:space="preserve"><value>The game was saved.</value></data>
+  <data name="ui.save.failed" xml:space="preserve"><value>The game could not be saved.</value></data>
+  <data name="ui.saves.empty" xml:space="preserve"><value>No saved games yet.</value></data>
+  <data name="ui.saves.load-failed" xml:space="preserve"><value>Saved games could not be read.</value></data>
 </root>

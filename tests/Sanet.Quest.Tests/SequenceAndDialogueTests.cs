@@ -264,6 +264,23 @@ public class SequenceAndDialogueTests
     }
 
     [Fact]
+    public void Dialogue_GetAvailableChoices_ProjectsActiveChoiceNodeConditions()
+    {
+        var session = ToyWorld.CreateSession();
+        session.State.Variables[ToyWorld.Money] = 5;
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.Actor(ToyWorld.Merchant)));
+        session.Dialogues.GetAvailableChoices().ShouldBeEmpty();
+        session.ContinueDialogue();
+
+        var unaffordable = session.Dialogues.GetAvailableChoices();
+        session.State.Variables[ToyWorld.Money] = 20;
+        var affordable = session.Dialogues.GetAvailableChoices();
+
+        unaffordable.Select(option => option.Id).ShouldBe(["leave"]);
+        affordable.Select(option => option.Id).ShouldBe(["buy", "leave"]);
+    }
+
+    [Fact]
     public void Dialogue_ConditionAndEffectsNodes_BranchAndApplyEffects()
     {
         var guestSession = ToyWorld.CreateSessionWithEffects([new StartDialogue(ToyWorld.GateDialogue)]);
