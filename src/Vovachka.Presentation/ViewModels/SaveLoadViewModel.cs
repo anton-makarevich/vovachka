@@ -74,10 +74,6 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
             () => RefreshAsync(CancellationToken.None),
             _ => true,
             exception => HandleCommandException(PresentationTexts.SavesLoadFailed, exception));
-        ContinueCommand = new AsyncCommand(
-            () => ContinueLatestAsync(CancellationToken.None),
-            _ => true,
-            exception => HandleCommandException(PresentationTexts.LoadFailed, exception));
         _confirmDeleteCommand = new AsyncCommand(
             () => ConfirmDeleteAsync(CancellationToken.None),
             _ => IsDeleteConfirmationOpen,
@@ -256,9 +252,6 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
     /// <summary>Async command listing save slots from the facade.</summary>
     public IAsyncCommand RefreshCommand { get; }
 
-    /// <summary>Async command loading the most recently written save slot.</summary>
-    public IAsyncCommand ContinueCommand { get; }
-
     /// <summary>Requests delete confirmation for a slot identifier.</summary>
     public ICommand RequestDeleteCommand { get; }
 
@@ -389,42 +382,9 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
             async (operationId, token) =>
             {
                 var result = await _host.Quest.LoadGameAsync(slotId, token);
-                HandleLoadResult(operationId, result, isContinue: false);
+                HandleLoadResult(operationId, result);
             },
             cancellationToken);
-    }
-
-    /// <summary>
-    /// Loads the most recently written save slot into a fresh session and reports whether a saved
-    /// session became active.
-    /// </summary>
-    public async Task<bool> ContinueLatestAsync(CancellationToken cancellationToken = default)
-    {
-        var succeeded = false;
-        await RunOperationAsync(
-            PresentationTexts.LoadFailed,
-            async (operationId, token) =>
-            {
-                var slots = await _host.Quest.ListSavesAsync(token);
-                if (!IsCurrentOperation(operationId))
-                {
-                    return;
-                }
-
-                var latest = LatestSaveLoader.FindLatestSlot(slots);
-                if (latest is null)
-                {
-                    _host.ReportStatus(PresentationTexts.ContinueNoSave);
-                    return;
-                }
-
-                var result = await _host.Quest.LoadGameAsync(latest.SlotId, token);
-                HandleLoadResult(operationId, result, isContinue: true);
-                succeeded = result == QuestLoadResult.Loaded && IsCurrentOperation(operationId);
-            },
-            cancellationToken,
-            () => _host.ReportStatus(PresentationTexts.LoadFailed));
-        return succeeded;
     }
 
     /// <summary>Deletes <paramref name="slotId"/> using its currently listed or stored save identity.</summary>
@@ -602,7 +562,7 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
         SetStatus(PresentationTexts.DeleteCompleted);
     }
 
-    private void HandleLoadResult(int operationId, QuestLoadResult result, bool isContinue)
+    private void HandleLoadResult(int operationId, QuestLoadResult result)
     {
         if (result == QuestLoadResult.Loaded)
         {
@@ -617,34 +577,13 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
         switch (result)
         {
             case QuestLoadResult.Loaded:
-                _host.ReportStatus(null);
-                if (!isContinue)
-                {
-                    SetStatus(PresentationTexts.LoadCompleted);
-                }
-
+                SetStatus(PresentationTexts.LoadCompleted);
                 break;
             case QuestLoadResult.Missing:
-                if (isContinue)
-                {
-                    _host.ReportStatus(PresentationTexts.LoadFailed);
-                }
-                else
-                {
-                    SetError(PresentationTexts.LoadMissing);
-                }
-
+                SetError(PresentationTexts.LoadMissing);
                 break;
             case QuestLoadResult.Failed:
-                if (isContinue)
-                {
-                    _host.ReportStatus(PresentationTexts.LoadFailed);
-                }
-                else
-                {
-                    SetError(PresentationTexts.LoadFailed);
-                }
-
+                SetError(PresentationTexts.LoadFailed);
                 break;
             case QuestLoadResult.Superseded:
                 break;
@@ -676,8 +615,7 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
     private async Task RunOperationAsync(
         TextKey failureKey,
         Func<int, CancellationToken, Task> operation,
-        CancellationToken cancellationToken,
-        Action? onFailure = null)
+        CancellationToken cancellationToken)
     {
         var lifetimeToken = _lifetimeCts?.Token ?? CancellationToken.None;
         var operationCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, lifetimeToken);
@@ -708,7 +646,6 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
             {
                 LastException = exception;
                 SetError(failureKey);
-                onFailure?.Invoke();
             }
         }
         finally

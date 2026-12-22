@@ -18,9 +18,10 @@ public sealed class UiShell : IDisposable
     private bool _isDisposed;
 
     /// <summary>Creates the shell screens. Construct after the Gum renderer has been initialized.</summary>
-    public UiShell(GameViewModel viewModel)
+    public UiShell(MainMenuViewModel mainMenuViewModel, GameViewModel gameViewModel)
     {
-        ArgumentNullException.ThrowIfNull(viewModel);
+        ArgumentNullException.ThrowIfNull(mainMenuViewModel);
+        ArgumentNullException.ThrowIfNull(gameViewModel);
         _root = new Panel
         {
             WidthUnits = DimensionUnitType.Absolute,
@@ -29,11 +30,10 @@ public sealed class UiShell : IDisposable
             Height = UiStyles.ShellHeight,
             IsVisible = false
         };
-        _mainMenu = new MainMenuScreen(viewModel);
-        _game = new GameScreen(viewModel);
+        _mainMenu = new MainMenuScreen(mainMenuViewModel);
+        _game = new GameScreen(gameViewModel);
         _root.AddChild(_mainMenu.Root);
         _root.AddChild(_game.Root);
-        _mainMenu.GameStarted += OnGameStarted;
     }
 
     /// <summary>Root Gum element for the host to add to its Gum root layer.</summary>
@@ -90,12 +90,9 @@ public sealed class UiShell : IDisposable
         }
 
         _isDisposed = true;
-        _mainMenu.GameStarted -= OnGameStarted;
         _mainMenu.Dispose();
         _game.Dispose();
         _root.Visual.RemoveFromRoot();
         GC.SuppressFinalize(this);
     }
-
-    private void OnGameStarted(object? sender, EventArgs e) => ShowGame();
 }

@@ -35,8 +35,6 @@ internal sealed class GameSessionHost : IGameSessionHost
 
     public bool CanOpenSaveLoad => Game.CanOpenSaveLoad;
 
-    public void ReportStatus(TextKey? key) => Game.ReportStatus(key);
-
     public void OnOperationStateChanged() => Game.OnOperationStateChanged();
 
     public InteractionOutcome Execute(Func<QuestSession, InteractionOutcome> command) =>

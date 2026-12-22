@@ -1,4 +1,3 @@
-using System.Windows.Input;
 using Sanet.Localization;
 using Sanet.Vovachka.Presentation.ViewModels;
 
@@ -41,7 +40,4 @@ internal sealed class DefaultGameViewModelChildFactory : IGameViewModelChildFact
         new(host, localization);
 
     public MenuViewModel CreateMenu(IGameSessionHost host) => new(host);
-
-    public ICommand CreateNewGameCommand(GameViewModel game) =>
-        GameCommandFactory.CreateNewGameCommand(game);
 }

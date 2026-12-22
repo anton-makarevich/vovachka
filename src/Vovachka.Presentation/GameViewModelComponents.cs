@@ -10,5 +10,4 @@ internal sealed record GameViewModelComponents(
     MessageLogViewModel MessageLog,
     DialogueViewModel Dialogue,
     SaveLoadViewModel SaveLoad,
-    MenuViewModel Menu,
-    IGameViewModelChildFactory ChildFactory);
+    MenuViewModel Menu);

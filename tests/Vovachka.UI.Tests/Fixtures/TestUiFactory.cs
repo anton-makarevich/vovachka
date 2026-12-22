@@ -1,4 +1,5 @@
 using Sanet.Localization;
+using Sanet.MVVM.Core.Services;
 using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Game.Persistence;
@@ -38,6 +39,24 @@ internal static class TestUiFactory
             FixedNow,
             timeProvider ?? new ManualTimeProvider(FixedNow));
         return new GameViewModel(quest, localization ?? CreateLocalization());
+    }
+
+    internal static MainMenuViewModel CreateMainMenu(
+        ILocalizationService? localization = null,
+        ISaveStore? store = null,
+        INavigationService? navigation = null)
+    {
+        var quest = new VovachkaQuest(
+            store ?? new InMemorySaveStore().Store,
+            FixedNow,
+            new ManualTimeProvider(FixedNow));
+        var menu = new MainMenuViewModel(quest, localization ?? CreateLocalization());
+        if (navigation is not null)
+        {
+            menu.SetNavigationService(navigation);
+        }
+
+        return menu;
     }
 
     internal static void RaiseLanguageChanged(ILocalizationService localization) =>

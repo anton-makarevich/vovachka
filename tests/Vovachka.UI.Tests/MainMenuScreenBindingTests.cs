@@ -1,3 +1,5 @@
+using Sanet.MVVM.Core.Services;
+using Sanet.Vovachka.Presentation.ViewModels;
 using Sanet.Vovachka.UI.Binding;
 using Sanet.Vovachka.UI.Tests.Fixtures;
 
@@ -13,9 +15,9 @@ public class MainMenuScreenBindingTests
             ["ui.mainmenu.new-game"] = "New-1"
         };
         var localization = TestUiFactory.CreateLocalization(translations);
-        var game = TestUiFactory.CreateGame(localization);
+        var menu = TestUiFactory.CreateMainMenu(localization);
         var visual = Substitute.For<IMainMenuVisual>();
-        using var sut = new MainMenuScreenBinding(game, visual);
+        using var sut = new MainMenuScreenBinding(menu, visual);
 
         sut.Attach();
         translations["ui.mainmenu.new-game"] = "New-2";
@@ -35,49 +37,60 @@ public class MainMenuScreenBindingTests
     }
 
     [Fact]
-    public async Task NewGameAndContinue_RaiseGameStartedAfterSuccess()
+    public async Task NewGameAndContinue_NavigateThroughViewModel()
     {
         var store = new InMemorySaveStore();
-        var game = TestUiFactory.CreateGame(store: store.Store);
-        await game.SaveLoad.SaveAsync("slot-1");
+        var writer = TestUiFactory.CreateGame(store: store.Store);
+        await writer.SaveLoad.SaveAsync("slot-1");
+        var navigation = Substitute.For<INavigationService>();
+        var created = new List<GameViewModel>();
+        navigation.GetNewViewModelAsync<GameViewModel>()
+            .Returns(_ =>
+            {
+                var game = TestUiFactory.CreateGame(store: store.Store);
+                created.Add(game);
+                return Task.FromResult<GameViewModel?>(game);
+            });
+        navigation.NavigateToViewModelAsync(Arg.Any<GameViewModel>())
+            .Returns(Task.CompletedTask);
+        var menu = TestUiFactory.CreateMainMenu(store: store.Store, navigation: navigation);
         var visual = Substitute.For<IMainMenuVisual>();
-        using var sut = new MainMenuScreenBinding(game, visual);
-        var started = 0;
-        sut.GameStarted += (_, _) => started++;
+        using var sut = new MainMenuScreenBinding(menu, visual);
         sut.Attach();
 
-        visual.NewGameClicked += Raise.Event<Action>();
+        var newGameSucceeded = await sut.NewGameAsync();
         var continued = await sut.ContinueAsync();
 
+        newGameSucceeded.ShouldBeTrue();
         continued.ShouldBeTrue();
-        started.ShouldBe(2);
+        created.Count.ShouldBe(2);
+        await navigation.Received(1).NavigateToViewModelAsync(created[0]);
+        await navigation.Received(1).NavigateToViewModelAsync(created[1]);
     }
 
     [Fact]
-    public async Task VisualContinueClick_WhenNoSave_DoesNotRaiseGameStarted()
+    public async Task ContinueAsync_WhenNoSave_ReportsStatusWithoutNavigating()
     {
-        var game = TestUiFactory.CreateGame();
+        var navigation = Substitute.For<INavigationService>();
+        var menu = TestUiFactory.CreateMainMenu(navigation: navigation);
         var visual = Substitute.For<IMainMenuVisual>();
-        using var sut = new MainMenuScreenBinding(game, visual);
-        var started = 0;
-        sut.GameStarted += (_, _) => started++;
+        using var sut = new MainMenuScreenBinding(menu, visual);
         sut.Attach();
 
-        visual.ContinueClicked += Raise.Event<Action>();
         var continued = await sut.ContinueAsync();
 
         continued.ShouldBeFalse();
-        started.ShouldBe(0);
         sut.IsAttached.ShouldBeTrue();
-        game.StatusMessage.ShouldBe("loc:ui.continue.no-save");
+        menu.StatusMessage.ShouldBe("loc:ui.continue.no-save");
+        await navigation.DidNotReceive().NavigateToViewModelAsync(Arg.Any<GameViewModel>());
     }
 
     [Fact]
     public void Dispose_DetachesSubscriptions()
     {
-        var game = TestUiFactory.CreateGame();
+        var menu = TestUiFactory.CreateMainMenu();
         var visual = Substitute.For<IMainMenuVisual>();
-        var sut = new MainMenuScreenBinding(game, visual);
+        var sut = new MainMenuScreenBinding(menu, visual);
         sut.Attach();
 
         sut.Dispose();

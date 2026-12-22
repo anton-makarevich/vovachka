@@ -18,11 +18,6 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     private bool _isPaused;
     private bool _isEnded;
     private EndingId? _endingId;
-    private TextKey? _statusMessageKey;
-    private string? _statusMessage;
-    private string _mainMenuTitle;
-    private string _newGameLabel;
-    private string _continueLabel;
     private string _menuTitle;
     private string _resumeLabel;
     private string _saveLoadLabel;
@@ -43,9 +38,6 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         var host = components.Host;
         Quest = host.Quest;
         _localization = host.Localization;
-        _mainMenuTitle = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuTitle);
-        _newGameLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuNewGame);
-        _continueLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuContinue);
         _menuTitle = LocalizationHelper.Resolve(_localization, PresentationTexts.MenuTitle);
         _resumeLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MenuResume);
         _saveLoadLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MenuSaveLoad);
@@ -62,8 +54,6 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         Menu = components.Menu;
         host.AttachGame(this);
         _projectedSession = Quest.Session;
-        NewGameCommand = components.ChildFactory.CreateNewGameCommand(this);
-        ContinueCommand = SaveLoad.ContinueCommand;
         RefreshFromSession();
     }
 
@@ -145,44 +135,6 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     {
         get => _endingId;
         private set => SetProperty(ref _endingId, value);
-    }
-
-    /// <summary>Localization key for the latest root status message.</summary>
-    public TextKey? StatusMessageKey => _statusMessageKey;
-
-    /// <summary>Localized latest root status message.</summary>
-    public string? StatusMessage
-    {
-        get => _statusMessage;
-        private set
-        {
-            SetProperty(ref _statusMessage, value, nameof(StatusMessage));
-            NotifyPropertyChanged(nameof(HasStatus));
-        }
-    }
-
-    /// <summary>Whether a root status message is present.</summary>
-    public bool HasStatus => StatusMessage is not null;
-
-    /// <summary>Localized main menu title.</summary>
-    public string MainMenuTitle
-    {
-        get => _mainMenuTitle;
-        private set => SetProperty(ref _mainMenuTitle, value);
-    }
-
-    /// <summary>Localized main menu new game label.</summary>
-    public string NewGameLabel
-    {
-        get => _newGameLabel;
-        private set => SetProperty(ref _newGameLabel, value);
-    }
-
-    /// <summary>Localized main menu continue label.</summary>
-    public string ContinueLabel
-    {
-        get => _continueLabel;
-        private set => SetProperty(ref _continueLabel, value);
     }
 
     /// <summary>Localized pause menu title.</summary>
@@ -294,12 +246,6 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         }
     }
 
-    /// <summary>Starts a new game at the Act I start.</summary>
-    public ICommand NewGameCommand { get; }
-
-    /// <summary>Loads the most recently saved game.</summary>
-    public ICommand ContinueCommand { get; }
-
     /// <summary>Opens the pause/menu overlay and pauses with <see cref="PauseReason.Menu"/>.</summary>
     public ICommand OpenMenuCommand => Menu.OpenMenuCommand;
 
@@ -385,9 +331,6 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     }
 
     /// <inheritdoc />
-    public void ReportStatus(TextKey? key) => SetStatus(key);
-
-    /// <inheritdoc />
     public void OnOperationStateChanged() => RefreshBusyState();
 
     /// <inheritdoc />
@@ -425,16 +368,6 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         RefreshFromSession();
     }
 
-    /// <summary>Starts a new game and reprojects all presentation state.</summary>
-    public void NewGame()
-    {
-        SaveLoad.InvalidatePendingOperation();
-        Quest.NewGame();
-        SaveLoad.ClearMessages();
-        SetStatus(null);
-        OnSessionReplaced();
-    }
-
     /// <summary>Opens the menu overlay and pauses the session.</summary>
     public InteractionOutcome OpenMenu() => Menu.Open();
 
@@ -446,9 +379,6 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
 
     /// <summary>Advances the session clock and routes timed events into presentation state.</summary>
     public void Update(TimeSpan delta) => GameEventRouter.Update(this, delta);
-
-    /// <summary>Clears root status feedback.</summary>
-    public void ClearStatus() => SetStatus(null);
 
     internal void RaiseHostCue(HostCue cue) => HostCueRequested?.Invoke(this, cue);
 
@@ -462,13 +392,6 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
 
         _startupEventsSession = session;
         GameEventRouter.ProcessStartupEvents(this);
-    }
-
-    internal void SetStatus(TextKey? key)
-    {
-        _statusMessageKey = key;
-        StatusMessage = key is null ? null : LocalizationHelper.Resolve(_localization, key.Value);
-        NotifyPropertyChanged(nameof(StatusMessageKey));
     }
 
     internal void RefreshFromSession()
@@ -526,14 +449,6 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
 
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
-        if (_statusMessageKey is not null)
-        {
-            StatusMessage = LocalizationHelper.Resolve(_localization, _statusMessageKey.Value);
-        }
-
-        MainMenuTitle = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuTitle);
-        NewGameLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuNewGame);
-        ContinueLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuContinue);
         MenuTitle = LocalizationHelper.Resolve(_localization, PresentationTexts.MenuTitle);
         ResumeLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MenuResume);
         SaveLoadLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MenuSaveLoad);
