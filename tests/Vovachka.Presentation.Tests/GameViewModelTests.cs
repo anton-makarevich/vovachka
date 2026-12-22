@@ -203,6 +203,30 @@ public class GameViewModelTests
     }
 
     [Fact]
+    public void SaveLoadOpen_DisablesGameplayInputAndSceneCommands()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.CanAcceptGameplayInput.ShouldBeTrue();
+        game.Scene.ClickHotspotCommand.CanExecute(PresentationTestWorld.Door).ShouldBeTrue();
+
+        game.SaveLoad.Open();
+
+        game.CanAcceptGameplayInput.ShouldBeFalse();
+        game.Scene.ClickHotspotCommand.CanExecute(PresentationTestWorld.Door).ShouldBeFalse();
+        var outcome = game.Scene.ClickHotspot(PresentationTestWorld.Door);
+        outcome.Accepted.ShouldBeFalse();
+        game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
+
+        game.SaveLoad.Close();
+
+        game.CanAcceptGameplayInput.ShouldBeTrue();
+        game.Scene.ClickHotspotCommand.CanExecute(PresentationTestWorld.Door).ShouldBeTrue();
+        game.Scene.ClickHotspot(PresentationTestWorld.Door).Accepted.ShouldBeTrue();
+        game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Yard);
+    }
+
+    [Fact]
     public void HostCues_FromOutcomeEvents_AreRaisedForHost()
     {
         var game = TestGameFactory.CreateCustomGame();

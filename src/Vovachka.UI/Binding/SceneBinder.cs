@@ -190,6 +190,7 @@ public sealed class SceneBinder : IDisposable
     private void OnGamePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(GameViewModel.InputLocked)
+            or nameof(GameViewModel.CanAcceptGameplayInput)
             or nameof(GameViewModel.IsMenuOpen)
             or nameof(GameViewModel.IsBusy)
             or nameof(GameViewModel.IsEnded))

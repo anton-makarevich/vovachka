@@ -116,7 +116,12 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
 
     /// <inheritdoc />
     public bool CanAcceptGameplayInput =>
-        Quest.Session.Status == QuestStatus.Running && !InputLocked;
+        Quest.Session.Status == QuestStatus.Running &&
+        !InputLocked &&
+        !IsMenuOpen &&
+        !Inventory.IsOpen &&
+        !Dialogue.IsActive &&
+        !SaveLoad.IsOpen;
 
     /// <summary>Whether the session has at least one active pause reason.</summary>
     public bool IsPaused
@@ -389,10 +394,12 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     public void OnOverlayStateChanged()
     {
         NotifyPropertyChanged(nameof(IsMenuOpen));
+        NotifyPropertyChanged(nameof(CanAcceptGameplayInput));
         NotifyPropertyChanged(nameof(CanInteractWithInventory));
         NotifyPropertyChanged(nameof(CanOpenInventory));
         NotifyPropertyChanged(nameof(CanOpenMenu));
         NotifyPropertyChanged(nameof(CanOpenSaveLoad));
+        Scene.RaiseCommandStates();
         Inventory.RaiseCommandStates();
         Menu.RaiseCommandStates();
         SaveLoad.RaiseCommandStates();

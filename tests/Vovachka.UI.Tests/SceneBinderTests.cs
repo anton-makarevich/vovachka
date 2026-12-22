@@ -146,4 +146,20 @@ public class SceneBinderTests
         visual.DidNotReceive().SetCursorFeedback(Arg.Any<CursorFeedback>());
         game.Session.State.Flags.ShouldNotContain(Flags.HallWardrobeOpen);
     }
+
+    [Fact]
+    public void SaveLoadOpen_DisablesSceneInputUntilClosed()
+    {
+        var game = TestUiFactory.CreateGame();
+        var visual = Substitute.For<ISceneVisual>();
+        using var sut = new SceneBinder(game, visual);
+        sut.Attach();
+        visual.ClearReceivedCalls();
+
+        game.SaveLoad.Open();
+        visual.Received().SetInputEnabled(false);
+
+        game.SaveLoad.Close();
+        visual.Received().SetInputEnabled(true);
+    }
 }

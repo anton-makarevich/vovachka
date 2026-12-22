@@ -301,7 +301,7 @@ public sealed class SceneViewModel : BaseViewModel
             return null;
         }
 
-        var reason = session.IsPaused || session.IsBusy ? "input locked" : "game ended";
+        var reason = session.Status == QuestStatus.Ended ? "game ended" : "input locked";
         return InteractionOutcome.Rejected(session.Status, session.InputLocked, reason);
     }
 
