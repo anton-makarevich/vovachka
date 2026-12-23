@@ -69,6 +69,7 @@ Rules that keep the boundaries honest:
 - [Sanet.Quest engine design](docs/architecture/sanet-quest-engine-design.md)
 - [Vovachka game content model](docs/architecture/vovachka-game-content-model.md)
 - [Engine / game responsibility split](docs/architecture/engine-game-responsibility-split.md)
+- [Asset recovery and provenance](docs/development/assets.md)
 - [Project layout and CI](docs/development/project-layout.md)
 
 ## Repository layout
@@ -76,6 +77,7 @@ Rules that keep the boundaries honest:
 ```text
 Vovachka/
 ├── .github/workflows/             # per-library and per-platform build workflows
+├── assets/                        # recovered runtime content (manifest, Textures, Audio)
 ├── references/
 │   ├── Old/                       # 1998 VB6 original (read-only)
 │   └── MG/                        # 2015 XNA/MonoGame prototype (read-only)
@@ -135,6 +137,8 @@ Localization follows the same approach as MakaMek: the platform-neutral **Sanet.
 `references/Old` contains VB6 forms, modules, image/audio assets, and data. `references/MG` contains the 2015 XNA/MonoGame solution, scene XML, and content. Both are kept for behaviour and asset recovery.
 
 Do not add them to the solution, build them, or refactor them. Extract what is useful into new locations.
+
+Recovered Act I and street-start runtime content lives in [`assets/`](assets/), versioned by [`assets/manifest.json`](assets/manifest.json). It includes room backgrounds, the 21 hero frames, item and verb/cursor icons, Act I scene overlays, SFX, and loopable music tracks; `.ico` files were converted to `.png` and MIDI tracks to loopable WAV. `src/Vovachka.Monogame/Vovachka.Monogame/Vovachka.Monogame.csproj` copies the content to `Content/` in build output, and the runtime/build never reads `references/`. See [Asset recovery and provenance](docs/development/assets.md) and [`assets/README.md`](assets/README.md) for the stable key mapping, conversion provenance, validation tests, and remaining unrecovered material.
 
 `MG` may be dropped later if its recovered content is no longer useful. For now it stays as a reference.
 

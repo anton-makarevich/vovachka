@@ -24,4 +24,10 @@
     <ProjectReference Include="..\..\Vovachka.UI\Vovachka.UI.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="..\..\..\assets\Textures\**\*.*" Link="Content\Textures\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\..\assets\Audio\**\*.*" Link="Content\Audio\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\..\assets\manifest.json" Link="Content\manifest.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
