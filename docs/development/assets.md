@@ -103,6 +103,8 @@ the legacy form `FRX` payloads match the `GRAF` files byte-for-byte.
 | `scene.home.bedroom.lamp-on` | `Textures/scene.home.bedroom.lamp-on.jpg` | `GRAF/LAMP.JPG` | `FORM2.FRX:92C1` (`Form2.Image2`) | `42x49` |
 | `scene.home.living.cabinet-open` | `Textures/scene.home.living.cabinet-open.jpg` | `GRAF/PORT.JPG` | `FORM3.FRX:6BF8` (`Form3.Picture1`) | `158x232` |
 
+The scene-space placement of these overlays and of the in-room pickup sprites comes from the same legacy form controls. Using `15` twips per pixel and clamping to the `550x400` background extent: `Form1.Picture1` maps to `(192, 104, 297, 153)` at the hallway wardrobe, `Form2.Image2` to `(31, 94, 42, 49)` at the bedroom lamp, and `Form3.Picture1` to `(373, 22, 158, 232)` at the living-room cabinet/door. The in-room sprites use the converted pickup control rectangles: bag `Form1.Picture1.Image1` `(328, 224, 32, 32)`, letter `Form1.Image2` `(336, 288, 32, 32)`, hammer `Form2.Image1` `(160, 248, 32, 32)`, wallet `Form3.Image2` `(200, 296, 32, 32)` and key `Form3.Picture1.Image1` `(485, 222, 32, 32)`. They reuse the `item.*.icon` keys, so no additional texture keys are needed for the Act I slice. The hotspot/spawn/approach table lives in [`docs/architecture/vovachka-game-content-model.md`](../architecture/vovachka-game-content-model.md#scene-geometry-and-legacy-coordinate-mapping).
+
 ### Audio
 
 | Audio cue | File | Legacy source | Conversion | Loopable |

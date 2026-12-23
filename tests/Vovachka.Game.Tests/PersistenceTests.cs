@@ -547,7 +547,7 @@ public class PersistenceTests
             Spawns.HomeBedroomFromHall,
             SceneTransitionStyle.Instant,
             SceneNavigationCause.Scripted);
-        session.WalkTo(new ScenePoint(200, 270));
+        session.WalkTo(new ScenePoint(73, 300));
         session.Update(TimeSpan.FromSeconds(5));
 
         var outcome = session.Interact(new InteractionRequest(

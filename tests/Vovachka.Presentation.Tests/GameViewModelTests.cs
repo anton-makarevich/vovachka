@@ -507,7 +507,7 @@ public class GameViewModelTests
         game.HostCueRequested += (_, cue) => cues.Add(cue);
         game.Scene.SceneName.ShouldBe("Hallway");
         game.Scene.BackgroundKey.ShouldBe(Assets.HallwayBackground);
-        game.Scene.HeroPosition.ShouldBe(new ScenePoint(400, 300));
+        game.Scene.HeroPosition.ShouldBe(new ScenePoint(294, 323));
         game.Toolbar.Verbs.Select(verb => verb.Name).ShouldBe(["Walk", "Use", "Look"]);
 
         game.Toolbar.SelectVerb(Verbs.Use);

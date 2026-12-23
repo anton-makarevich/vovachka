@@ -8,20 +8,25 @@ internal static class HomeHallHotspots
 {
     internal static IReadOnlyList<HotspotDefinition> Create() =>
     [
-        SceneGeometry.NewHotspot(Hotspots.HallWardrobe, Scenes.HomeHall, 60, 80, 120, 200, 220, 320),
-        SceneGeometry.NewHotspot(Hotspots.HallWardrobeDoor, Scenes.HomeHall, 80, 80, 80, 60, 200, 260),
+        SceneGeometry.NewHotspot(Hotspots.HallWardrobe, Scenes.HomeHall, 256, 104, 153, 153, 300, 256),
+        new HotspotDefinition(
+            Hotspots.HallWardrobeDoor,
+            Scenes.HomeHall,
+            SceneGeometry.RectWithHole(192, 104, 297, 153, 265, 104, 151, 153),
+            new ScenePoint(300, 256),
+            20),
         new HotspotDefinition(
             Hotspots.HallWardrobeInterior,
             Scenes.HomeHall,
-            SceneGeometry.Rect(75, 140, 90, 130),
-            new ScenePoint(220, 340),
+            SceneGeometry.Rect(328, 224, 32, 32),
+            new ScenePoint(300, 256),
             20,
             VisibleWhen: [new FlagClear(Flags.BagAcquired)],
             EnabledWhen: [new FlagSet(Flags.HallWardrobeOpen)]),
-        SceneGeometry.NewHotspot(Hotspots.HallLetter, Scenes.HomeHall, 520, 100, 60, 40, 540, 200),
-        SceneGeometry.NewHotspot(Hotspots.HallExitBedroom, Scenes.HomeHall, 0, 240, 60, 120, 130, 300),
-        SceneGeometry.NewHotspot(Hotspots.HallExitLiving, Scenes.HomeHall, 340, 540, 120, 50, 400, 520),
-        SceneGeometry.NewHotspot(Hotspots.HallExitCorridor, Scenes.HomeHall, 740, 240, 60, 120, 670, 300),
-        SceneGeometry.NewHotspot(Hotspots.HallExitStreet, Scenes.HomeHall, 600, 520, 120, 60, 650, 500)
+        SceneGeometry.NewHotspot(Hotspots.HallLetter, Scenes.HomeHall, 336, 288, 32, 32, 327, 313),
+        SceneGeometry.NewHotspot(Hotspots.HallExitBedroom, Scenes.HomeHall, 0, 104, 49, 265, 63, 367),
+        SceneGeometry.NewHotspot(Hotspots.HallExitLiving, Scenes.HomeHall, 0, 384, 145, 16, 87, 384),
+        SceneGeometry.NewHotspot(Hotspots.HallExitCorridor, Scenes.HomeHall, 88, 104, 169, 153, 167, 256),
+        SceneGeometry.NewHotspot(Hotspots.HallExitStreet, Scenes.HomeHall, 496, 80, 49, 193, 489, 333)
     ];
 }

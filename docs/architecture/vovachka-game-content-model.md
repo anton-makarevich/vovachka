@@ -159,6 +159,50 @@ Navigation notes:
 - `scene.bus-stop`: bus ticket choice and departure sequence.
 - `scene.village` / `scene.bekish.yard`: dog hazard; `scene.grandfather.yard` ends the game when the dog is dead.
 
+### Scene geometry and legacy coordinate mapping
+
+Act I home scenes and the street scene use the original `550x400` background pixel space as their content extent. The widescreen shell renders that space at 2x (`1100x800`), but scene content stays in `550x400` units. The legacy VB6 forms use twips at 96 dpi (`15` twips = `1` pixel); their client width is `8265` twips (`~551` pixels), while the recovered backgrounds are `550x400`. Control rectangles therefore map as `round(twips / 15)` and are clamped to `[0, 550] x [0, 400]` (for example, the hallway living-room strip and bedroom hallway door extend one or two pixels past the form edge).
+
+Hotspot polygons come from the clickable form controls; approach points are the legacy walk targets (`VovX`/`VovY`), rounded to whole pixels. Legacy `VovX`/`VovY` is the hero anchor compared against `Image3.Left + 0.5 * Width` and `Image3.Top + 0.9 * Height`, so hero spawn/standing points are expressed as that same anchor: horizontal center and 90% height. Default entry spawns use the target form's initial `Image3` control converted to that anchor; returning to the hallway uses the doorway walk target where the hallway hero was left. When a legacy control only implements an immediate action (no walk target), the approach point is the floor point in front of the control, or the wardrobe front for the bag/interior and close-door controls.
+
+| Scene | Hotspot | Legacy control(s) | Shape `(x, y, w, h)` | Approach `(x, y)` |
+| --- | --- | --- | --- | --- |
+| `scene.home.hall` | `hotspot.hall.wardrobe` | `Form1.Label8` | `(256, 104, 153, 153)` | `(300, 256)` from `VovX=4500, VovY=3840` |
+| `scene.home.hall` | `hotspot.hall.wardrobe.door` | `Form1.Picture1` with the `Form1.Label9`/`Label10` door leaves; `Form1.Picture1`/`Label9`/`Label10` interior is excluded | `(192, 104, 297, 153)` with interior hole `(265, 104, 151, 153)` | `(300, 256)` wardrobe front |
+| `scene.home.hall` | `hotspot.hall.wardrobe.interior` | `Form1.Picture1.Image1` (bag) | `(328, 224, 32, 32)` | `(300, 256)` wardrobe front |
+| `scene.home.hall` | `hotspot.hall.letter` | `Form1.Image2` | `(336, 288, 32, 32)` | `(327, 313)` from `VovX=4900, VovY=4700` |
+| `scene.home.hall` | `hotspot.hall.exit.bedroom` | `Form1.Label7` | `(0, 104, 49, 265)` | `(63, 367)` from `VovX=940, VovY=5500` |
+| `scene.home.hall` | `hotspot.hall.exit.living` | `Form1.Label6` | `(0, 384, 145, 16)` | `(87, 384)` from `VovX=1300, VovY=5760` |
+| `scene.home.hall` | `hotspot.hall.exit.corridor` | `Form1.Label5` | `(88, 104, 169, 153)` | `(167, 256)` from `VovX=2500, VovY=3840` |
+| `scene.home.hall` | `hotspot.hall.exit.street` | `Form1.Label4` | `(496, 80, 49, 193)` | `(489, 333)` from `VovX=7340, VovY=5000` |
+| `scene.home.bedroom` | `hotspot.bedroom.hammer` | `Form2.Image1` | `(160, 248, 32, 32)` | `(193, 288)` from `VovX=2900, VovY=4320` |
+| `scene.home.bedroom` | `hotspot.bedroom.lamp` | `Form2.Label3` (lamp) + `Form2.Label6` (switch); overlay `scene.home.bedroom.lamp-on` | `(32, 96, 49, 65)` | `(73, 288)` from `VovX=1100, VovY=4320` |
+| `scene.home.bedroom` | `hotspot.bedroom.exit.hall` | `Form2.Label5` | `(504, 104, 46, 217)` clamped from `7560+735` twips | `(502, 367)` from `VovX=7535, VovY=5500` |
+| `scene.home.living` | `hotspot.living.cabinet` | `Form3.Label8` | `(480, 24, 49, 225)` | `(428, 249)` from `VovX=6420, VovY=3740` |
+| `scene.home.living` | `hotspot.living.cabinet.close` | `Form3.Picture1.Label9`; overlay `scene.home.living.cabinet-open` | `(373, 38, 113, 193)` | `(428, 249)` from `VovX=6420, VovY=3740` |
+| `scene.home.living` | `hotspot.living.key` | `Form3.Picture1.Image1` | `(485, 222, 32, 32)` | `(475, 249)` from `VovX=7120, VovY=3740` |
+| `scene.home.living` | `hotspot.living.wallet` | `Form3.Image2` | `(200, 296, 32, 32)` | `(228, 300)` from `VovX=3420, VovY=4500` |
+| `scene.home.living` | `hotspot.living.exit.hall` | `Form3.Label1` | `(384, 48, 89, 201)` | `(428, 247)` from `VovX=6420, VovY=3700` |
+| `scene.home.corridor` | `hotspot.corridor.toilet` | `FORM4.Label3` | `(80, 80, 105, 201)` | `(176, 288)` from `VovX=2640, VovY=4320` |
+| `scene.home.corridor` | `hotspot.corridor.bath` | `FORM4.Label2` | `(288, 80, 105, 201)` | `(340, 300)` floor in front of the bath door |
+| `scene.home.corridor` | `hotspot.corridor.kitchen` | `FORM4.Label4` | `(0, 72, 57, 225)` | `(29, 300)` floor in front of the kitchen doorway |
+| `scene.home.corridor` | `hotspot.corridor.exit.hall` | `FORM4.Label1` | `(352, 384, 185, 16)` | `(447, 383)` from `VovX=6700, VovY=5740` |
+
+Walk areas keep the legacy room-level click-to-walk behaviour: each Act I and street scene has a single full-extent walk polygon `(0, 0, 550, 400)`. The original forms have no collision polygons; their floor/hotspot controls simply receive clicks.
+
+| Spawn | Legacy source | Scene position `(x, y)` |
+| --- | --- | --- |
+| `spawn.home.hall.start` | `Form1.Image3` anchor `(4080 + 645/2, 3720 + 0.9*1245)` twips | `(294, 323)` |
+| `spawn.home.hall.from-bedroom` | `Form1.Label7` walk target `VovX=940, VovY=5500` | `(63, 367)` |
+| `spawn.home.hall.from-living` | `Form1.Label6` walk target `VovX=1300, VovY=5760` | `(87, 384)` |
+| `spawn.home.hall.from-corridor` | `Form1.Label5` walk target `VovX=2500, VovY=3840` | `(167, 256)` |
+| `spawn.home.bedroom.from-hall` | `Form2.Image3` anchor `(7200 + 645/2, 4320 + 0.9*1245)` twips | `(502, 363)` |
+| `spawn.home.living.from-hall` | `Form3.Image3` anchor `(6105 + 645/2, 2595 + 0.9*1245)` twips | `(429, 248)` |
+| `spawn.home.corridor.from-hall` | `FORM4.Image3` anchor `(6240 + 645/2, 4560 + 0.9*1245)` twips | `(438, 379)` |
+| `spawn.street.from-hall` | `FORM5.Image3` anchor `(5640 + 645/2, 2880 + 0.9*1245)` twips | `(398, 267)` |
+
+The recovered overlay and in-room pickup asset keys from the asset recovery pass stay unchanged and align with these rectangles: `scene.home.hall.wardrobe-open` covers the hallway open-wardrobe polygon, `scene.home.bedroom.lamp-on` covers the lamp control, `scene.home.living.cabinet-open` covers the living-room overlay control, and the `item.*.icon` keys double as the in-room pickup sprites for the bag, letter, hammer, wallet and key controls.
+
 ## 5. Items
 
 Legacy inventory images map to stable item ids.

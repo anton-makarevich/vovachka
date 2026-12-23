@@ -29,4 +29,27 @@ internal static class SceneGeometry
             new ScenePoint(x + width, y + height),
             new ScenePoint(x, y + height)
         ]);
+
+    internal static ScenePolygon RectWithHole(
+        double x,
+        double y,
+        double width,
+        double height,
+        double holeX,
+        double holeY,
+        double holeWidth,
+        double holeHeight) =>
+        new(
+        [
+            new ScenePoint(x, y),
+            new ScenePoint(x + width, y),
+            new ScenePoint(x + width, y + height),
+            new ScenePoint(x, y + height),
+            new ScenePoint(x, y),
+            new ScenePoint(holeX, holeY),
+            new ScenePoint(holeX, holeY + holeHeight),
+            new ScenePoint(holeX + holeWidth, holeY + holeHeight),
+            new ScenePoint(holeX + holeWidth, holeY),
+            new ScenePoint(holeX, holeY)
+        ]);
 }

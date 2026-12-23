@@ -9,10 +9,10 @@ internal static class StreetScene
     internal static SceneDefinition Create() => new(
         Scenes.Street,
         Texts.SceneStreetName,
-        new SceneExtent(1000, 600),
-        [new SpawnPointDefinition(Spawns.StreetFromHall, new ScenePoint(100, 300), Facing.Right)],
+        new SceneExtent(550, 400),
+        [new SpawnPointDefinition(Spawns.StreetFromHall, new ScenePoint(398, 267), Facing.Right)],
         [],
-        [new WalkAreaDefinition(SceneGeometry.Rect(0, 0, 1000, 600))],
+        [new WalkAreaDefinition(SceneGeometry.Rect(0, 0, 550, 400))],
         [],
         [
             new SceneEventDefinition(

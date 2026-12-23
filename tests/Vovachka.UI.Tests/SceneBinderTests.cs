@@ -27,11 +27,11 @@ public class SceneBinderTests
             Scenes.HomeHall.Value,
             "loc:scene.home.hall.name",
             Assets.HallwayBackground);
-        visual.Received(1).SetSceneExtent(800, 600);
+        visual.Received(1).SetSceneExtent(550, 400);
         hotspots.ShouldNotBeNull();
         hotspots.ShouldContain(item => item.Id == Hotspots.HallWardrobe.Value);
         hero.ShouldNotBeNull();
-        hero.Position.ShouldBe(new SceneCoordinate(400, 300));
+        hero.Position.ShouldBe(new SceneCoordinate(294, 323));
         hero.FacingKey.ShouldBe("up");
         hero.AnimationKey.ShouldBe("actor.hero.idle.up");
         hero.IsVisible.ShouldBeTrue();
@@ -76,13 +76,13 @@ public class SceneBinderTests
         using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
         sut.Attach();
 
-        sut.WalkTo(new SceneCoordinate(600, 320));
+        sut.WalkTo(new SceneCoordinate(500, 320));
 
         hero.ShouldNotBeNull();
         hero.IsMoving.ShouldBeTrue();
         hero.AnimationKey.ShouldBe("actor.hero.walk.right");
         game.Update(TimeSpan.FromSeconds(5));
-        hero.Position.ShouldBe(new SceneCoordinate(600, 320));
+        hero.Position.ShouldBe(new SceneCoordinate(500, 320));
         hero.IsMoving.ShouldBeFalse();
         hero.AnimationKey.ShouldBe("actor.hero.idle.right");
     }
@@ -111,7 +111,7 @@ public class SceneBinderTests
         game.Toolbar.SelectVerb(Verbs.Use);
 
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
-            new ScenePointer(120, 220, 800, 600));
+            new ScenePointer(300, 180, 550, 400));
 
         game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
     }
@@ -124,10 +124,10 @@ public class SceneBinderTests
         using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
         sut.Attach();
 
-        sut.WalkTo(new SceneCoordinate(600, 320));
+        sut.WalkTo(new SceneCoordinate(500, 320));
         game.Update(TimeSpan.FromSeconds(5));
 
-        game.Scene.HeroPosition.ShouldBe(new ScenePoint(600, 320));
+        game.Scene.HeroPosition.ShouldBe(new ScenePoint(500, 320));
     }
 
     [Fact]

@@ -9,15 +9,15 @@ internal static class HomeCorridorScene
     internal static SceneDefinition Create() => new(
         Scenes.HomeCorridor,
         Texts.SceneHomeCorridorName,
-        new SceneExtent(800, 600),
-        [new SpawnPointDefinition(Spawns.HomeCorridorFromHall, new ScenePoint(400, 300), Facing.Down)],
+        new SceneExtent(550, 400),
+        [new SpawnPointDefinition(Spawns.HomeCorridorFromHall, new ScenePoint(438, 379), Facing.Down)],
         [
-            SceneGeometry.NewHotspot(Hotspots.CorridorToilet, Scenes.HomeCorridor, 560, 100, 100, 160, 540, 320),
-            SceneGeometry.NewHotspot(Hotspots.CorridorBath, Scenes.HomeCorridor, 140, 100, 120, 160, 220, 320),
-            SceneGeometry.NewHotspot(Hotspots.CorridorKitchen, Scenes.HomeCorridor, 340, 100, 120, 100, 400, 260),
-            SceneGeometry.NewHotspot(Hotspots.CorridorExitHall, Scenes.HomeCorridor, 340, 560, 120, 40, 400, 500)
+            SceneGeometry.NewHotspot(Hotspots.CorridorToilet, Scenes.HomeCorridor, 80, 80, 105, 201, 176, 288),
+            SceneGeometry.NewHotspot(Hotspots.CorridorBath, Scenes.HomeCorridor, 288, 80, 105, 201, 340, 300),
+            SceneGeometry.NewHotspot(Hotspots.CorridorKitchen, Scenes.HomeCorridor, 0, 72, 57, 225, 29, 300),
+            SceneGeometry.NewHotspot(Hotspots.CorridorExitHall, Scenes.HomeCorridor, 352, 384, 185, 16, 447, 383)
         ],
-        [new WalkAreaDefinition(SceneGeometry.Rect(0, 0, 800, 600))],
+        [new WalkAreaDefinition(SceneGeometry.Rect(0, 0, 550, 400))],
         [
             new SceneConnectionDefinition(
                 Connections.CorridorToHall,
