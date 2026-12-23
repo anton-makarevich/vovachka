@@ -14,17 +14,13 @@ public sealed class MainMenuScreen : IDisposable
     private bool _isDisposed;
 
     /// <summary>Creates the main menu screen. Construct after the Gum renderer has been initialized.</summary>
-    public MainMenuScreen(GameViewModel viewModel)
+    public MainMenuScreen(MainMenuViewModel viewModel)
     {
         ArgumentNullException.ThrowIfNull(viewModel);
         _view = new MainMenuView();
         _view.Root.IsVisible = false;
         _binding = new MainMenuScreenBinding(viewModel, _view);
-        _binding.GameStarted += OnGameStarted;
     }
-
-    /// <summary>Raised after new game or continue has been invoked.</summary>
-    public event EventHandler? GameStarted;
 
     /// <summary>Root Gum element for host composition.</summary>
     public FrameworkElement Root => _view.Root;
@@ -72,11 +68,8 @@ public sealed class MainMenuScreen : IDisposable
 
         _isDisposed = true;
         Hide();
-        _binding.GameStarted -= OnGameStarted;
         _binding.Dispose();
         _view.Root.Visual.RemoveFromRoot();
         GC.SuppressFinalize(this);
     }
-
-    private void OnGameStarted(object? sender, EventArgs e) => GameStarted?.Invoke(this, EventArgs.Empty);
 }

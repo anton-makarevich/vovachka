@@ -60,7 +60,6 @@ public sealed class GameViewModelFactory
             messageLog,
             dialogue,
             saveLoad,
-            menu,
-            childFactory);
+            menu);
     }
 }

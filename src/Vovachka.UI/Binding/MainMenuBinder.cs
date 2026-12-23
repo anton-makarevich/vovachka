@@ -6,30 +6,25 @@ namespace Sanet.Vovachka.UI.Binding;
 /// <summary>Binds the minimal main menu state and actions to an <see cref="IMainMenuVisual"/>.</summary>
 public sealed class MainMenuBinder : IDisposable
 {
-    private readonly GameViewModel _game;
+    private readonly MainMenuViewModel _viewModel;
     private readonly IMainMenuVisual _visual;
     private readonly BindingScope _scope = new();
     private bool _isAttached;
-    private bool _isContinuing;
-    private int _attachmentId;
 
-    /// <summary>Creates a main menu binder for the supplied game view model and visual target.</summary>
-    public MainMenuBinder(GameViewModel game, IMainMenuVisual visual)
+    /// <summary>Creates a main menu binder for the supplied view model and visual target.</summary>
+    public MainMenuBinder(MainMenuViewModel viewModel, IMainMenuVisual visual)
     {
-        ArgumentNullException.ThrowIfNull(game);
+        ArgumentNullException.ThrowIfNull(viewModel);
         ArgumentNullException.ThrowIfNull(visual);
-        _game = game;
+        _viewModel = viewModel;
         _visual = visual;
     }
-
-    /// <summary>Raised after a new game action or a successful continue action.</summary>
-    public event EventHandler? GameStarted;
 
     /// <summary>Whether this binder is attached to the view model and visual target.</summary>
     public bool IsAttached => _isAttached;
 
     /// <summary>Whether a continue operation is currently pending.</summary>
-    public bool IsContinuing => _isContinuing;
+    public bool IsContinuing => _viewModel.IsBusy;
 
     /// <summary>Subscribes to view-model and visual input events and applies the current state.</summary>
     public void Attach()
@@ -40,8 +35,7 @@ public sealed class MainMenuBinder : IDisposable
         }
 
         _isAttached = true;
-        _attachmentId++;
-        _scope.AddPropertyChanged(_game, OnGamePropertyChanged);
+        _scope.AddPropertyChanged(_viewModel, OnPropertyChanged);
         _visual.NewGameClicked += NewGame;
         _visual.ContinueClicked += Continue;
         ApplyAll();
@@ -56,51 +50,24 @@ public sealed class MainMenuBinder : IDisposable
         }
 
         _isAttached = false;
-        _attachmentId++;
         _visual.NewGameClicked -= NewGame;
         _visual.ContinueClicked -= Continue;
         _scope.Clear();
     }
 
-    /// <summary>Invokes the new game command and signals that the game screen should be shown.</summary>
-    public void NewGame()
-    {
-        _game.NewGameCommand.Execute(null);
-        GameStarted?.Invoke(this, EventArgs.Empty);
-    }
+    /// <summary>Invokes the new game command.</summary>
+    public void NewGame() => _viewModel.NewGameCommand.Execute(null);
 
-    /// <summary>Starts a continue operation and raises <see cref="GameStarted"/> only on success.</summary>
-    public void Continue() => _ = ContinueAsync();
+    /// <summary>Starts a new game through the view model.</summary>
+    public Task<bool> NewGameAsync(CancellationToken cancellationToken = default) =>
+        _viewModel.NewGameAsync(cancellationToken);
 
-    /// <summary>
-    /// Loads the latest save and raises <see cref="GameStarted"/> only when a saved session became
-    /// active; failure, cancellation, and superseded loads leave the menu in place.
-    /// </summary>
-    public async Task<bool> ContinueAsync(CancellationToken cancellationToken = default)
-    {
-        if (_isContinuing)
-        {
-            return false;
-        }
+    /// <summary>Invokes the continue command.</summary>
+    public void Continue() => _viewModel.ContinueCommand.Execute(null);
 
-        _isContinuing = true;
-        var attachment = _attachmentId;
-        try
-        {
-            var succeeded = await _game.SaveLoad.ContinueLatestAsync(cancellationToken);
-            if (!succeeded || attachment != _attachmentId || !_isAttached)
-            {
-                return false;
-            }
-
-            GameStarted?.Invoke(this, EventArgs.Empty);
-            return true;
-        }
-        finally
-        {
-            _isContinuing = false;
-        }
-    }
+    /// <summary>Continues the latest save through the view model.</summary>
+    public Task<bool> ContinueAsync(CancellationToken cancellationToken = default) =>
+        _viewModel.ContinueLatestAsync(cancellationToken);
 
     /// <inheritdoc />
     public void Dispose()
@@ -112,19 +79,19 @@ public sealed class MainMenuBinder : IDisposable
     private void ApplyAll()
     {
         _visual.SetLabels(new MainMenuLabels(
-            _game.MainMenuTitle,
-            _game.NewGameLabel,
-            _game.ContinueLabel));
-        _visual.SetStatus(_game.StatusMessage, _game.HasStatus);
+            _viewModel.MainMenuTitle,
+            _viewModel.NewGameLabel,
+            _viewModel.ContinueLabel));
+        _visual.SetStatus(_viewModel.StatusMessage, _viewModel.HasStatus);
     }
 
-    private void OnGamePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    private void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(GameViewModel.MainMenuTitle)
-            or nameof(GameViewModel.NewGameLabel)
-            or nameof(GameViewModel.ContinueLabel)
-            or nameof(GameViewModel.StatusMessage)
-            or nameof(GameViewModel.HasStatus))
+        if (e.PropertyName is nameof(MainMenuViewModel.MainMenuTitle)
+            or nameof(MainMenuViewModel.NewGameLabel)
+            or nameof(MainMenuViewModel.ContinueLabel)
+            or nameof(MainMenuViewModel.StatusMessage)
+            or nameof(MainMenuViewModel.HasStatus))
         {
             ApplyAll();
         }

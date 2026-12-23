@@ -1,4 +1,5 @@
-using Sanet.Vovachka.Game.Ids;
+using Sanet.MVVM.Core.Services;
+using Sanet.Vovachka.Presentation.ViewModels;
 using Sanet.Vovachka.UI.Binding;
 using Sanet.Vovachka.UI.Tests.Fixtures;
 
@@ -9,9 +10,9 @@ public class MainMenuBinderTests
     [Fact]
     public void Attach_ProjectsLabelsAndStatus()
     {
-        var game = TestUiFactory.CreateGame();
+        var menu = TestUiFactory.CreateMainMenu();
         var visual = Substitute.For<IMainMenuVisual>();
-        using var sut = new MainMenuBinder(game, visual);
+        using var sut = new MainMenuBinder(menu, visual);
 
         sut.Attach();
 
@@ -23,170 +24,69 @@ public class MainMenuBinderTests
     }
 
     [Fact]
-    public void VisualNewGameClick_InvokesCommandAndRaisesGameStarted()
+    public async Task VisualNewGameClick_InvokesCommandAndNavigates()
     {
-        var game = TestUiFactory.CreateGame();
-        TestUiFactory.TakeHallBag(game);
+        var navigation = Substitute.For<INavigationService>();
+        var created = TestUiFactory.CreateGame();
+        var navigated = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        navigation.GetNewViewModelAsync<GameViewModel>()
+            .Returns(Task.FromResult<GameViewModel?>(created));
+        navigation.NavigateToViewModelAsync(Arg.Any<GameViewModel>())
+            .Returns(call =>
+            {
+                navigated.TrySetResult();
+                return Task.CompletedTask;
+            });
+        var menu = TestUiFactory.CreateMainMenu(navigation: navigation);
         var visual = Substitute.For<IMainMenuVisual>();
-        using var sut = new MainMenuBinder(game, visual);
-        var started = 0;
-        sut.GameStarted += (_, _) => started++;
+        using var sut = new MainMenuBinder(menu, visual);
         sut.Attach();
 
         visual.NewGameClicked += Raise.Event<Action>();
+        await navigated.Task;
 
-        started.ShouldBe(1);
-        game.Session.State.Flags.ShouldNotContain(Flags.BagAcquired);
+        await navigation.Received(1).NavigateToViewModelAsync(created);
     }
 
     [Fact]
-    public async Task ContinueAsync_WhenNoSave_DoesNotRaiseGameStartedAndReportsStatus()
+    public async Task ContinueAsync_WhenNoSave_ReportsStatusWithoutNavigating()
     {
-        var game = TestUiFactory.CreateGame();
+        var navigation = Substitute.For<INavigationService>();
+        var menu = TestUiFactory.CreateMainMenu(navigation: navigation);
         var visual = Substitute.For<IMainMenuVisual>();
-        using var sut = new MainMenuBinder(game, visual);
-        var started = 0;
-        sut.GameStarted += (_, _) => started++;
+        using var sut = new MainMenuBinder(menu, visual);
         sut.Attach();
 
         var succeeded = await sut.ContinueAsync();
 
         succeeded.ShouldBeFalse();
-        started.ShouldBe(0);
         sut.IsContinuing.ShouldBeFalse();
-        sut.IsAttached.ShouldBeTrue();
-        game.StatusMessage.ShouldBe("loc:ui.continue.no-save");
+        menu.StatusMessage.ShouldBe("loc:ui.continue.no-save");
         visual.Received().SetStatus("loc:ui.continue.no-save", true);
+        await navigation.DidNotReceive().NavigateToViewModelAsync(Arg.Any<GameViewModel>());
     }
 
     [Fact]
-    public async Task VisualContinueClick_WhenSavedGameExists_RaisesGameStartedAfterLoad()
+    public async Task ContinueAsync_WhenSavedGameExists_NavigatesThroughViewModel()
     {
         var store = new InMemorySaveStore();
-        var game = TestUiFactory.CreateGame(store: store.Store);
-        TestUiFactory.TakeHallBag(game);
-        await game.SaveLoad.SaveAsync("slot-1");
-        game.NewGameCommand.Execute(null);
-        game.Session.State.Flags.ShouldNotContain(Flags.BagAcquired);
-        var visual = Substitute.For<IMainMenuVisual>();
-        using var sut = new MainMenuBinder(game, visual);
-        var started = 0;
-        sut.GameStarted += (_, _) => started++;
-        sut.Attach();
-
-        visual.ContinueClicked += Raise.Event<Action>();
-
-        started.ShouldBe(1);
-        game.Session.State.Flags.ShouldContain(Flags.BagAcquired);
-    }
-
-    [Fact]
-    public async Task ContinueAsync_WhileLoadIsPending_KeepsMenuAttachedUntilSuccess()
-    {
-        var store = new DeferredLoadStore();
         var writer = TestUiFactory.CreateGame(store: store.Store);
-        TestUiFactory.TakeHallBag(writer);
         await writer.SaveLoad.SaveAsync("slot-1");
-        var snapshot = store.Saves["slot-1"];
-        var reader = TestUiFactory.CreateGame(store: store.Store);
+        var navigation = Substitute.For<INavigationService>();
+        var created = TestUiFactory.CreateGame(store: store.Store);
+        navigation.GetNewViewModelAsync<GameViewModel>()
+            .Returns(Task.FromResult<GameViewModel?>(created));
+        navigation.NavigateToViewModelAsync(Arg.Any<GameViewModel>())
+            .Returns(Task.CompletedTask);
+        var menu = TestUiFactory.CreateMainMenu(store: store.Store, navigation: navigation);
         var visual = Substitute.For<IMainMenuVisual>();
-        using var sut = new MainMenuBinder(reader, visual);
-        var started = 0;
-        sut.GameStarted += (_, _) => started++;
+        using var sut = new MainMenuBinder(menu, visual);
         sut.Attach();
 
-        var continueTask = sut.ContinueAsync();
-        await store.LoadStarted("slot-1");
-
-        started.ShouldBe(0);
-        sut.IsAttached.ShouldBeTrue();
-        sut.IsContinuing.ShouldBeTrue();
-        reader.SaveLoad.IsBusy.ShouldBeTrue();
-
-        store.CompleteLoad("slot-1", snapshot);
-        var succeeded = await continueTask;
+        var succeeded = await sut.ContinueAsync();
 
         succeeded.ShouldBeTrue();
-        started.ShouldBe(1);
-        sut.IsContinuing.ShouldBeFalse();
-        reader.Session.State.Flags.ShouldContain(Flags.BagAcquired);
-    }
-
-    [Fact]
-    public async Task ContinueAsync_WhenLoadFails_DoesNotRaiseGameStarted()
-    {
-        var store = new DeferredLoadStore();
-        var writer = TestUiFactory.CreateGame(store: store.Store);
-        TestUiFactory.TakeHallBag(writer);
-        await writer.SaveLoad.SaveAsync("slot-1");
-        var reader = TestUiFactory.CreateGame(store: store.Store);
-        var visual = Substitute.For<IMainMenuVisual>();
-        using var sut = new MainMenuBinder(reader, visual);
-        var started = 0;
-        sut.GameStarted += (_, _) => started++;
-        sut.Attach();
-
-        var continueTask = sut.ContinueAsync();
-        await store.LoadStarted("slot-1");
-        store.CompleteLoad("slot-1", null);
-        var succeeded = await continueTask;
-
-        succeeded.ShouldBeFalse();
-        started.ShouldBe(0);
-        sut.IsAttached.ShouldBeTrue();
-        reader.StatusMessage.ShouldBe("loc:ui.load.failed");
-    }
-
-    [Fact]
-    public async Task ContinueAsync_WhenCancelled_DoesNotRaiseGameStarted()
-    {
-        var store = new DeferredLoadStore();
-        var writer = TestUiFactory.CreateGame(store: store.Store);
-        TestUiFactory.TakeHallBag(writer);
-        await writer.SaveLoad.SaveAsync("slot-1");
-        var reader = TestUiFactory.CreateGame(store: store.Store);
-        var visual = Substitute.For<IMainMenuVisual>();
-        using var sut = new MainMenuBinder(reader, visual);
-        var started = 0;
-        sut.GameStarted += (_, _) => started++;
-        sut.Attach();
-
-        var continueTask = sut.ContinueAsync();
-        await store.LoadStarted("slot-1");
-        reader.SaveLoad.CancelPendingOperation();
-        var succeeded = await continueTask;
-
-        succeeded.ShouldBeFalse();
-        started.ShouldBe(0);
-        sut.IsContinuing.ShouldBeFalse();
-    }
-
-    [Fact]
-    public async Task ContinueAsync_WhenAttachmentChangesBeforeCompletion_DoesNotRaiseGameStarted()
-    {
-        var store = new DeferredLoadStore();
-        var writer = TestUiFactory.CreateGame(store: store.Store);
-        TestUiFactory.TakeHallBag(writer);
-        await writer.SaveLoad.SaveAsync("slot-1");
-        var snapshot = store.Saves["slot-1"];
-        var reader = TestUiFactory.CreateGame(store: store.Store);
-        var visual = Substitute.For<IMainMenuVisual>();
-        using var sut = new MainMenuBinder(reader, visual);
-        var started = 0;
-        sut.GameStarted += (_, _) => started++;
-        sut.Attach();
-
-        var continueTask = sut.ContinueAsync();
-        await store.LoadStarted("slot-1");
-        sut.Detach();
-        sut.Attach();
-        store.CompleteLoad("slot-1", snapshot);
-
-        var succeeded = await continueTask;
-
-        succeeded.ShouldBeFalse();
-        started.ShouldBe(0);
-        sut.IsAttached.ShouldBeTrue();
-        reader.Session.State.Flags.ShouldContain(Flags.BagAcquired);
+        menu.StatusMessage.ShouldBeNull();
+        await navigation.Received(1).NavigateToViewModelAsync(created);
     }
 }
