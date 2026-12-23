@@ -9,6 +9,8 @@ namespace Sanet.Vovachka.UI.Tests;
 
 public class SceneBinderTests
 {
+    private static readonly SceneViewportLayout Viewport = SceneViewportProjection.Fit(800, 600, 1100, 800);
+
     [Fact]
     public void Attach_ProjectsSceneBackgroundHotspotsHeroAndCursor()
     {
@@ -103,6 +105,21 @@ public class SceneBinderTests
     }
 
     [Fact]
+    public void VisualSceneClick_OnWardrobeTopRail_OpensWardrobeOverDoor()
+    {
+        var game = TestUiFactory.CreateGame();
+        var visual = Substitute.For<ISceneVisual>();
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+        sut.Attach();
+        game.Toolbar.SelectVerb(Verbs.Use);
+
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            FitPointer(600, 209));
+
+        game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
+    }
+
+    [Fact]
     public void VisualSceneClick_OnWardrobeCenter_HitTestsCutoutAndOpensWardrobe()
     {
         var game = TestUiFactory.CreateGame();
@@ -112,7 +129,7 @@ public class SceneBinderTests
         game.Toolbar.SelectVerb(Verbs.Use);
 
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
-            new ScenePointer(600, 300, 1100, 800));
+            FitPointer(600, 300));
 
         game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
     }
@@ -122,6 +139,7 @@ public class SceneBinderTests
     {
         var game = TestUiFactory.CreateGame();
 
+        game.Scene.HitTestHotspot(new ScenePoint(600, 209)).ShouldBe(Hotspots.HallWardrobe);
         game.Scene.HitTestHotspot(new ScenePoint(600, 300)).ShouldBe(Hotspots.HallWardrobe);
         game.Scene.HitTestHotspot(new ScenePoint(400, 300)).ShouldBe(Hotspots.HallWardrobeDoor);
         game.Scene.HitTestHotspot(new ScenePoint(900, 300)).ShouldBe(Hotspots.HallWardrobeDoor);
@@ -129,7 +147,7 @@ public class SceneBinderTests
     }
 
     [Fact]
-    public void VisualSceneClick_OnOpenWardrobeDoorSide_ClosesWardrobe()
+    public void VisualSceneClick_OnOpenWardrobeDoorSides_ClosesWardrobe()
     {
         var game = TestUiFactory.CreateGame();
         var visual = Substitute.For<ISceneVisual>();
@@ -138,12 +156,19 @@ public class SceneBinderTests
         game.Toolbar.SelectVerb(Verbs.Use);
 
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
-            new ScenePointer(600, 300, 1100, 800));
+            FitPointer(600, 300));
         game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
 
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
-            new ScenePointer(400, 300, 1100, 800));
+            FitPointer(400, 300));
+        game.Session.State.Flags.ShouldNotContain(Flags.HallWardrobeOpen);
 
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            FitPointer(600, 300));
+        game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
+
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            FitPointer(900, 300));
         game.Session.State.Flags.ShouldNotContain(Flags.HallWardrobeOpen);
     }
 
@@ -157,16 +182,46 @@ public class SceneBinderTests
         game.Toolbar.SelectVerb(Verbs.Use);
 
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
-            new ScenePointer(600, 300, 1100, 800));
+            FitPointer(600, 300));
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
-            new ScenePointer(688, 480, 1100, 800));
+            FitPointer(688, 480));
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
-            new ScenePointer(900, 300, 1100, 800));
+            FitPointer(900, 300));
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
-            new ScenePointer(700, 600, 1100, 800));
+            FitPointer(700, 600));
         game.Update(TimeSpan.FromSeconds(5));
 
         game.Session.State.Inventory.Contains(Items.Letter).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void VisualSceneClick_FittedViewportRightEdge_HitsStreetExit()
+    {
+        var game = TestUiFactory.CreateGame();
+        var visual = Substitute.For<ISceneVisual>();
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+        sut.Attach();
+        game.Toolbar.SelectVerb(Verbs.Look);
+
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            FitPointer(1000, 300));
+
+        game.MessageLog.CurrentText.ShouldBe("loc:hall.exit.street.look");
+    }
+
+    [Fact]
+    public void VisualSceneClick_FittedViewportBottomEdge_HitsLivingExit()
+    {
+        var game = TestUiFactory.CreateGame();
+        var visual = Substitute.For<ISceneVisual>();
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+        sut.Attach();
+        game.Toolbar.SelectVerb(Verbs.Look);
+
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            FitPointer(150, 780));
+
+        game.MessageLog.CurrentText.ShouldBe("loc:hall.exit.living.look");
     }
 
     [Fact]
@@ -197,7 +252,7 @@ public class SceneBinderTests
         game.Toolbar.SelectVerb(Verbs.Use);
 
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
-            new ScenePointer(856, 280, 1100, 800));
+            FitPointer(856, 280));
 
         game.Session.State.Flags.ShouldNotContain(Flags.LivingCabinetOpen);
         game.Scene.CurrentSceneId.ShouldBe(Scenes.HomeLiving);
@@ -229,7 +284,7 @@ public class SceneBinderTests
 
         game.Toolbar.SelectVerb(Verbs.Use);
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
-            new ScenePointer(600, 300, 1100, 800));
+            FitPointer(600, 300));
 
         visual.DidNotReceive().SetCursorFeedback(Arg.Any<CursorFeedback>());
         game.Session.State.Flags.ShouldNotContain(Flags.HallWardrobeOpen);
@@ -250,6 +305,9 @@ public class SceneBinderTests
         game.SaveLoad.Close();
         visual.Received().SetInputEnabled(true);
     }
+
+    private static ScenePointer FitPointer(double sceneX, double sceneY) =>
+        new(sceneX * Viewport.Scale, sceneY * Viewport.Scale, Viewport.Width, Viewport.Height);
 
     private static GameViewModel EnterLivingWithCabinet(bool openCabinet)
     {

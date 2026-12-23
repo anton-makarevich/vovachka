@@ -20,7 +20,7 @@ internal static class HomeHallHotspots
         SceneGeometry.NewHotspot(Hotspots.HallLetter, Scenes.HomeHall, 672, 576, 64, 64, 654, 626),
         SceneGeometry.NewHotspot(Hotspots.HallExitBedroom, Scenes.HomeHall, 0, 208, 98, 530, 126, 734),
         SceneGeometry.NewHotspot(Hotspots.HallExitLiving, Scenes.HomeHall, 0, 768, 290, 32, 174, 768),
-        SceneGeometry.NewHotspot(Hotspots.HallExitCorridor, Scenes.HomeHall, 176, 208, 338, 306, 334, 512),
+        SceneGeometry.NewHotspot(Hotspots.HallExitCorridor, Scenes.HomeHall, 176, 208, 338, 306, 334, 512, priority: -2),
         SceneGeometry.NewHotspot(Hotspots.HallExitStreet, Scenes.HomeHall, 992, 160, 98, 386, 978, 666),
         new HotspotDefinition(
             Hotspots.HallWardrobeDoor,
@@ -37,6 +37,7 @@ internal static class HomeHallHotspots
                 new ScenePoint(384, 514)
             ]),
             new ScenePoint(600, 512),
-            40)
+            40,
+            Priority: -1)
     ];
 }

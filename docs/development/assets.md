@@ -36,7 +36,8 @@ sources and `.png` for icons converted from `.ico`.
 All scene backgrounds keep the original `550x400` source resolution (aspect `1.375`);
 they are not cropped, resized, or upscaled as source assets. The renderer stretches/fits
 the source art into the logical `1100x800` scene coordinate space independently of its
-source pixel dimensions.
+source pixel dimensions; the current shell fits that logical scene into its `800x600`
+scene area. Scene overlays and in-room pickup placements remain in logical scene-space units.
 
 | Asset key | File | Legacy source | Embedded form copy |
 | --- | --- | --- | --- |

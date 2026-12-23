@@ -14,30 +14,35 @@ public class HeroSpriteLayoutTests
     }
 
     [Fact]
-    public void MapTopLeft_WithFootAnchor_SubtractsHalfWidthAndNinetyPercentHeight()
+    public void MapTopLeft_WithFittedViewport_SubtractsScaledHalfWidthAndNinetyPercentHeight()
     {
+        var viewport = SceneViewportProjection.Fit(800, 600, 1100, 800);
         var topLeft = HeroSpriteLayout.MapTopLeft(
             new SceneCoordinate(588, 646),
             1100,
             800,
-            1100,
-            800);
+            viewport.Width,
+            viewport.Height);
 
-        topLeft.ShouldBe(new SceneCoordinate(545, 493));
+        topLeft.X.ShouldBe(545d * viewport.Scale, 0.0001);
+        topLeft.Y.ShouldBe(493d * viewport.Scale, 0.0001);
     }
 
     [Fact]
-    public void MapTopLeft_WithBottomEdgeSpawn_KeepsHeroFrameInsideScene()
+    public void MapTopLeft_WithBottomEdgeSpawn_InFittedViewport_KeepsHeroFrameInsideScene()
     {
+        var viewport = SceneViewportProjection.Fit(800, 600, 1100, 800);
         var topLeft = HeroSpriteLayout.MapTopLeft(
             new SceneCoordinate(174, 768),
             1100,
             800,
-            1100,
-            800);
+            viewport.Width,
+            viewport.Height);
 
-        topLeft.ShouldBe(new SceneCoordinate(131, 615));
-        (topLeft.Y + HeroSpriteLayout.FrameHeight).ShouldBeLessThanOrEqualTo(800);
+        topLeft.X.ShouldBe(131d * viewport.Scale, 0.0001);
+        topLeft.Y.ShouldBe(615d * viewport.Scale, 0.0001);
+        (topLeft.Y + (HeroSpriteLayout.FrameHeight * viewport.Scale))
+            .ShouldBeLessThanOrEqualTo(viewport.Height + 0.0001);
     }
 
     [Fact]

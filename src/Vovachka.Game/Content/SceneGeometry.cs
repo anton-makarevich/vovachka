@@ -19,13 +19,15 @@ internal static class SceneGeometry
         double width,
         double height,
         double approachX,
-        double approachY) =>
+        double approachY,
+        int priority = 0) =>
         new(
             id,
             scene,
             Rect(x, y, width, height),
             new ScenePoint(approachX, approachY),
-            40);
+            40,
+            Priority: priority);
 
     internal static ScenePolygon Rect(double x, double y, double width, double height) =>
         new(
