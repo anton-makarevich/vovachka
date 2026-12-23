@@ -18,6 +18,7 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
     private CancellationTokenSource? _lifetimeCts;
     private CancellationTokenSource? _operationCts;
     private int _operationVersion;
+    private int? _navigatingOperationId;
     private TextKey? _statusMessageKey;
     private string? _statusMessage;
     private string _mainMenuTitle;
@@ -116,8 +117,14 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
 
         var lifetime = _lifetimeCts;
         _lifetimeCts = null;
-        lifetime?.Cancel();
-        InvalidatePendingOperation();
+        var isNavigating = _navigatingOperationId is { } navigatingOperationId &&
+            IsCurrentOperation(navigatingOperationId);
+        if (!isNavigating)
+        {
+            lifetime?.Cancel();
+            InvalidatePendingOperation();
+        }
+
         lifetime?.Dispose();
         base.DetachHandlers();
     }
@@ -179,33 +186,37 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
                 return false;
             }
 
-            var latest = LatestSaveLoader.FindLatestSlot(slots);
-            if (latest is null)
+            var candidates = LatestSaveLoader.OrderByRecency(slots);
+            if (candidates.Count == 0)
             {
                 SetStatus(PresentationTexts.ContinueNoSave);
                 return false;
             }
 
-            var result = await _quest.LoadGameAsync(latest.SlotId, operationCts.Token);
-            if (!IsCurrentOperation(operationId))
+            foreach (var candidate in candidates)
             {
-                return false;
+                var result = await _quest.LoadGameAsync(candidate.SlotId, operationCts.Token);
+                if (!IsCurrentOperation(operationId))
+                {
+                    return false;
+                }
+
+                if (result == QuestLoadResult.Loaded)
+                {
+                    SetStatus(null);
+                    return await NavigateToGameAsync(
+                        PresentationTexts.ActionFailed,
+                        operationId,
+                        operationCts.Token);
+                }
+
+                if (result == QuestLoadResult.Superseded)
+                {
+                    return false;
+                }
             }
 
-            if (result == QuestLoadResult.Loaded)
-            {
-                SetStatus(null);
-                return await NavigateToGameAsync(
-                    PresentationTexts.ActionFailed,
-                    operationId,
-                    operationCts.Token);
-            }
-
-            if (result is QuestLoadResult.Missing or QuestLoadResult.Failed)
-            {
-                SetStatus(PresentationTexts.LoadFailed);
-            }
-
+            SetStatus(PresentationTexts.LoadFailed);
             return false;
         }
         catch (OperationCanceledException) when (operationCts.IsCancellationRequested)
@@ -298,6 +309,7 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
                 return false;
             }
 
+            _navigatingOperationId = operationId;
             await navigation.NavigateToViewModelAsync(game);
             cancellationToken.ThrowIfCancellationRequested();
             if (!IsCurrentOperation(operationId))
@@ -316,6 +328,13 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
             }
 
             return false;
+        }
+        finally
+        {
+            if (_navigatingOperationId == operationId)
+            {
+                _navigatingOperationId = null;
+            }
         }
     }
 

@@ -143,7 +143,7 @@ public sealed class InventoryOverlay : IInventoryVisual
         var interactButton = new Button
         {
             WidthUnits = DimensionUnitType.Absolute,
-            Width = 140,
+            Width = 180,
             HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.ControlHeight,
             Text = item.Name
@@ -170,7 +170,7 @@ public sealed class InventoryOverlay : IInventoryVisual
         var description = new Label
         {
             WidthUnits = DimensionUnitType.Absolute,
-            Width = 240,
+            Width = 258,
             HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.ControlHeight,
             Text = item.Description

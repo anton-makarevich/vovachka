@@ -68,7 +68,7 @@ description = "Runs the BenchmarkDotNet MonoGame desktop-head benchmarks (Releas
 run = "dotnet run -c Release --project tests/Vovachka.Monogame.Benchmarks --"
 
 [tasks.run]
-description = "Run the MonoGame desktop executable (once scaffolded)"
+description = "Run the MonoGame desktop executable (Act I Stage 1 slice)"
 run = "dotnet run --project src/Vovachka.Monogame/Vovachka.Monogame.Desktop/Vovachka.Monogame.Desktop.csproj"
 
 [tasks.run-avalonia]
