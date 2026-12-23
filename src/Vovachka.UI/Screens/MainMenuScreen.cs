@@ -30,7 +30,10 @@ public sealed class MainMenuScreen : BaseView<MainMenuViewModel>, IGumViewLifecy
     /// <summary>Screen binding and input adapter, or <c>null</c> when no view model is set.</summary>
     public MainMenuScreenBinding? Binding => _binding;
 
-    /// <summary>Whether the screen is currently attached to its view model and binder.</summary>
+    /// <summary>
+    /// Whether the screen is currently attached to its view model and binder. A failed
+    /// in-place view-model replacement rolls the screen back to a detached state.
+    /// </summary>
     public bool IsAttached => _isAttached;
 
     /// <summary>
@@ -44,6 +47,7 @@ public sealed class MainMenuScreen : BaseView<MainMenuViewModel>, IGumViewLifecy
             return;
         }
 
+        EnsureBinding();
         _isAttached = true;
         try
         {
@@ -59,6 +63,7 @@ public sealed class MainMenuScreen : BaseView<MainMenuViewModel>, IGumViewLifecy
             finally
             {
                 _isAttached = false;
+                ViewModel?.DetachHandlers();
                 base.Detach();
             }
 
@@ -112,27 +117,45 @@ public sealed class MainMenuScreen : BaseView<MainMenuViewModel>, IGumViewLifecy
             return;
         }
 
-        DisposeBinding();
         if (viewModel is null)
+        {
+            DisposeBinding();
+            return;
+        }
+
+        try
+        {
+            EnsureBinding();
+            if (_isAttached)
+            {
+                _binding?.Attach();
+            }
+        }
+        catch
+        {
+            DisposeBinding();
+            if (_isAttached)
+            {
+                _isAttached = false;
+                base.Detach();
+            }
+
+            throw;
+        }
+    }
+
+    private void EnsureBinding()
+    {
+        var viewModel = ViewModel;
+        if (viewModel is null || ReferenceEquals(_boundViewModel, viewModel))
         {
             return;
         }
 
+        DisposeBinding();
+        var binding = new MainMenuScreenBinding(viewModel, _view);
         _boundViewModel = viewModel;
-        _binding = new MainMenuScreenBinding(viewModel, _view);
-
-        if (_isAttached)
-        {
-            try
-            {
-                _binding.Attach();
-            }
-            catch
-            {
-                DisposeBinding();
-                throw;
-            }
-        }
+        _binding = binding;
     }
 
     void IGumViewLifecycle.Attach() => Attach();

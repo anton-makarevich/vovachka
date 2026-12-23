@@ -55,7 +55,10 @@ public sealed class GameScreen : BaseView<GameViewModel>, IGumViewLifecycle, IDi
     /// <summary>Hotkey router for the bound view model, or <c>null</c> when no view model is set.</summary>
     public GameHotkeys? Hotkeys => _hotkeys;
 
-    /// <summary>Whether the screen is currently attached to its view model and binders.</summary>
+    /// <summary>
+    /// Whether the screen is currently attached to its view model and binders. A failed
+    /// in-place view-model replacement rolls the screen back to a detached state.
+    /// </summary>
     public bool IsAttached => _isAttached;
 
     /// <summary>Snapshot of active overlays and gameplay input state.</summary>
@@ -76,6 +79,7 @@ public sealed class GameScreen : BaseView<GameViewModel>, IGumViewLifecycle, IDi
             return;
         }
 
+        EnsureBinding();
         _isAttached = true;
         try
         {
@@ -91,6 +95,7 @@ public sealed class GameScreen : BaseView<GameViewModel>, IGumViewLifecycle, IDi
             finally
             {
                 _isAttached = false;
+                ViewModel?.DetachHandlers();
                 base.Detach();
             }
 
@@ -151,14 +156,44 @@ public sealed class GameScreen : BaseView<GameViewModel>, IGumViewLifecycle, IDi
             return;
         }
 
-        DisposeBinding();
         if (viewModel is null)
+        {
+            DisposeBinding();
+            return;
+        }
+
+        try
+        {
+            EnsureBinding();
+            if (_isAttached)
+            {
+                _binding?.Attach();
+            }
+        }
+        catch
+        {
+            DisposeBinding();
+            if (_isAttached)
+            {
+                _isAttached = false;
+                base.Detach();
+            }
+
+            throw;
+        }
+    }
+
+    private void EnsureBinding()
+    {
+        var viewModel = ViewModel;
+        if (viewModel is null || ReferenceEquals(_boundViewModel, viewModel))
         {
             return;
         }
 
-        _boundViewModel = viewModel;
-        _binding = new GameScreenBinding(
+        DisposeBinding();
+        var hotkeys = new GameHotkeys(viewModel);
+        var binding = new GameScreenBinding(
             viewModel,
             _scene,
             _toolbar,
@@ -167,20 +202,9 @@ public sealed class GameScreen : BaseView<GameViewModel>, IGumViewLifecycle, IDi
             _dialogue,
             _saveLoad,
             _menu);
-        _hotkeys = new GameHotkeys(viewModel);
-
-        if (_isAttached)
-        {
-            try
-            {
-                _binding.Attach();
-            }
-            catch
-            {
-                DisposeBinding();
-                throw;
-            }
-        }
+        _boundViewModel = viewModel;
+        _binding = binding;
+        _hotkeys = hotkeys;
     }
 
     void IGumViewLifecycle.Attach() => Attach();
