@@ -66,8 +66,7 @@ public class LayerArchitectureTests
             .AndShould().NotDependOnAny(ArchitectureSetup.AvaloniaLayer)
             .AndShould().NotDependOnAny(ArchitectureSetup.MonoGameLayer)
             .AndShould().NotDependOnAny(ArchitectureSetup.GumLayer)
-            .Because("Vovachka.Localization is a leaf support project that wraps Sanet.Localization only")
-            .WithoutRequiringPositiveResults();
+            .Because("Vovachka.Localization is a leaf support project that wraps Sanet.Localization only");
 
         rule.Check(Architecture);
     }
@@ -83,7 +82,8 @@ public class LayerArchitectureTests
             .AndShould().NotDependOnAny(ArchitectureSetup.MonoGameLayer)
             .AndShould().NotDependOnAny(ArchitectureSetup.GumLayer)
             .AndShould().NotDependOnAny(ArchitectureSetup.MvvmNonCoreLayer)
-            .Because("Presentation must stay platform-neutral and use Sanet.MVVM.Core only");
+            .AndShould().NotDependOnAny(ArchitectureSetup.MvvmNavigationLayer)
+            .Because("Presentation must stay platform-neutral and use Sanet.MVVM.Core only; non-core Sanet.MVVM packages, including Gum views/navigation and Avalonia integrations, are forbidden");
 
         rule.Check(Architecture);
     }
@@ -98,7 +98,8 @@ public class LayerArchitectureTests
             .AndShould().NotDependOnAny(ArchitectureSetup.RendererLayer)
             .AndShould().NotDependOnAny(ArchitectureSetup.AvaloniaLayer)
             .AndShould().NotDependOnAny(ArchitectureSetup.MonoGameLayer)
-            .Because("Vovachka.UI is Gum layout and view-model bindings only and must not depend on the renderers");
+            .AndShould().NotDependOnAny(ArchitectureSetup.MvvmNavigationLayer)
+            .Because("Vovachka.UI is Gum layout and view-model bindings only (GumCommon and Sanet.MVVM.Views.Gum); it must not depend on the renderers, renderer navigation packages, MonoGame, Avalonia, the engine, or the game");
 
         rule.Check(Architecture);
     }

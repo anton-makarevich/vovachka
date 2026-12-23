@@ -3,7 +3,7 @@ name: sanet-mvvm
 description: "Use this skill whenever working in Vovachka on Sanet.MVVM code: creating or editing view models, commands, presentation state, navigation, modal/action dialogs, DI registration, or lifecycle handling (AttachHandlers / DetachHandlers). Triggers include touching src/Vovachka.Presentation, wiring view models into a MonoGame/Gum or Avalonia host, binding Gum UI to view models, passing data between screens, composing child view models, managing reactive subscriptions, or opening URLs/emails through IExternalNavigationService. Consult this skill even for seemingly small ViewModel or command changes — the framework and Vovachka's layer boundaries have specific patterns that must be followed."
 metadata:
   author: Anton Makarevich
-  version: "1.2"
+  version: "1.3"
   framework: Sanet.MVVM
   platform: Vovachka (Gum/MonoGame primary, Avalonia optional)
 ---
@@ -12,40 +12,50 @@ metadata:
 Lightweight MVVM framework used by Vovachka's platform-neutral presentation layer. The
 framework's packages include:
 
-`Sanet.MVVM.Core` · `Sanet.MVVM.Navigation.Avalonia` ·
-`Sanet.MVVM.Views.Avalonia` · `Sanet.MVVM.DI.Avalonia` ·
+`Sanet.MVVM.Core` · `Sanet.MVVM.Views.Gum` · `Sanet.MVVM.Navigation.Gum` ·
+`Sanet.MVVM.Navigation.Avalonia` · `Sanet.MVVM.Views.Avalonia` · `Sanet.MVVM.DI.Avalonia` ·
 `Sanet.MVVM.ExternalNavigation.Desktop` · `Sanet.MVVM.ExternalNavigation.Android` ·
 `Sanet.MVVM.ExternalNavigation.iOS` · `Sanet.MVVM.ExternalNavigation.Browser`
 
 ## Vovachka constraints (read first)
 
-- `Vovachka.Presentation` references **only `Sanet.MVVM.Core`** (currently 1.7.3) and must
-  stay platform-neutral. Do not add Avalonia, Gum, or MonoGame packages there, including
-  Avalonia-specific Sanet.MVVM packages (`Sanet.MVVM.Navigation.Avalonia`,
-  `Sanet.MVVM.Views.Avalonia`, `Sanet.MVVM.DI.Avalonia`, `Sanet.MVVM.ExternalNavigation.*`).
+- `Vovachka.Presentation` references **only `Sanet.MVVM.Core`** (currently 1.8.0) and must
+  stay platform-neutral. Do not add Avalonia, Gum, or MonoGame packages there, including any
+  non-core `Sanet.MVVM` package (`Sanet.MVVM.Views.Gum`, `Sanet.MVVM.Navigation.Gum`,
+  `Sanet.MVVM.Navigation.Avalonia`, `Sanet.MVVM.Views.Avalonia`, `Sanet.MVVM.DI.Avalonia`,
+  `Sanet.MVVM.ExternalNavigation.*`).
+- `Vovachka.UI` (Gum) references `FlatRedBall.GumCommon` (2026.12.2.1) and
+  `Sanet.MVVM.Views.Gum` (1.8.12210, pulling `Sanet.MVVM.Core` 1.8.0 transitively). It holds
+  layout and bindings only: Gum screens derive from `BaseView<TViewModel>` and use explicit
+  `IGumViewLifecycle` attach/detach. It must not contain game rules, mutate engine state
+  directly, or reference `Sanet.MVVM.Navigation.Gum` or renderer packages.
 - ViewModels, commands, and UI state live in `src/Vovachka.Presentation/` under the
   `Sanet.Vovachka.Presentation` namespace. Follow `AGENTS.md`: one public type per file
   named after the type, file-scoped namespaces, nullable reference types enabled, inject
   collaborators, avoid work in constructors, and keep public contracts documented with XML
-  documentation.
-- `Vovachka.UI` (Gum) holds layout and bindings only. It binds to view model properties and
-  commands, must not contain game rules, and never mutates engine state directly.
-- Hosts (`src/Vovachka.Monogame/*`, `src/Vovachka.Avalonia/*`) are composition roots and
-  platform adapters only. Wire DI, navigation services, and platform-specific services in
-  the shared renderer/host projects; keep business logic out. The shared
-  `Vovachka.<Renderer>` projects are bootstrap/composition projects and are not unit-tested.
+  documentation. Screen navigation lives in presentation via `INavigationService`.
+- Shared renderers (`src/Vovachka.Monogame/Vovachka.Monogame`, and the optional
+  `src/Vovachka.Avalonia/Vovachka.Avalonia`) are composition roots and platform adapters only.
+  A Gum renderer implements `IGumNavigationHost` (owning the root container, current screen,
+  modal overlay + dimmed hit-test-blocking backdrop, and game-loop marshalling), then
+  constructs `GumNavigationService(serviceProvider, gumHost)` from
+  `Sanet.MVVM.Navigation.Gum` (1.8.12210). Platform heads stay thin. Shared
+  `Vovachka.<Renderer>` projects are not unit-tested.
 - `Sanet.Quest` must not know about MVVM. `Vovachka.Game` must not reference UI, Gum,
   MonoGame, or Avalonia. Dependencies point inward only:
   `Hosts -> UI -> Presentation -> Game -> Engine`.
-- `Sanet.MVVM.Core` provides base classes and contracts, but no DI container and no
-  navigation implementation. The MonoGame/Gum host is primary; the Avalonia host is optional
-  and secondary. Only the Avalonia projects may use Avalonia-specific Sanet.MVVM packages.
-- Before adding view models or navigation, consult the Sanet.MVVM source and docs in the
-  sibling checkout `../Sanet.Mvvm` when it is present (upstream:
-  https://github.com/anton-makarevich/Sanet.MVVM) and the installed `Sanet.MVVM.Core` README.
-- Test presentation logic in `tests/Vovachka.Presentation.Tests` with xUnit.net v3 +
-  Shouldly + NSubstitute (see `tests/AGENTS.md` and the `generate-unit-tests` skill). Do not
-  test framework or third-party behaviour.
+- The MonoGame/Gum host is primary; the Avalonia host is optional and secondary. Only the
+  Avalonia projects may use Avalonia-specific Sanet.MVVM packages. Gum navigation is provided
+  by the renderer-neutral `Sanet.MVVM.Navigation.Gum` package; do not add an ad-hoc
+  `INavigationService` implementation or new framework code for Gum screens.
+- Before adding view models, Gum views, or navigation, consult the Sanet.MVVM source and docs
+  in the sibling checkout `../Sanet.Mvvm` when it is present (upstream:
+  https://github.com/anton-makarevich/Sanet.MVVM) and the installed package READMEs
+  (`Sanet.MVVM.Core`, `Sanet.MVVM.Views.Gum`, `Sanet.MVVM.Navigation.Gum`).
+- Test presentation logic in `tests/Vovachka.Presentation.Tests` and UI binding/lifecycle
+  behavior in `tests/Vovachka.UI.Tests` with xUnit.net v3 + Shouldly + NSubstitute (see
+  `tests/AGENTS.md` and the `generate-unit-tests` skill). Do not test framework or
+  third-party behaviour.
 
 ---
 
@@ -73,11 +83,11 @@ Before writing any code, pick the right path:
 
 - **MonoGame/Gum hosts (primary):** the shared `Vovachka.Monogame` project is the
   composition/bootstrap layer. Build the service provider there, register view models and
-  services, provide an `INavigationService` implementation suitable for Gum screens, and
-  pass view models to `Vovachka.UI`. Keep Gum/MonoGame types out of Presentation.
-  `Sanet.MVVM` currently ships navigation implementations only for Avalonia, so the Gum host
-  needs its own `INavigationService` adapter (and may require framework-level additions
-  upstream for Gum overlays/screens).
+  services, implement `IGumNavigationHost` in the renderer/host, and construct
+  `GumNavigationService(serviceProvider, gumHost)` from `Sanet.MVVM.Navigation.Gum`. Register
+  each view/view-model pair and navigate to the initial `MainMenuViewModel` (`MainMenuScreen`).
+  Keep Gum/MonoGame types out of Presentation. `Sanet.MVVM.Navigation.Gum` ships the Gum
+  navigation implementation; only the host adapter is custom.
 - **Avalonia host (optional, when adopted):** the shared `Vovachka.Avalonia` project may use
   the Avalonia integration packages. Keep this code in the Avalonia renderer/head projects.
   Mirror MakaMek's setup: build the provider in `App.axaml.cs`, construct the navigation
@@ -85,7 +95,29 @@ Before writing any code, pick the right path:
   `MainWindow.Content` (or the single-view `ContentControl.Content`) before any navigation.
 
 ```csharp
-// Desktop head — Program.cs
+// Shared MonoGame/Gum renderer — composition root (initialize Gum/renderer first)
+var services = new ServiceCollection();
+services.RegisterAppServices();          // domain services: singleton
+services.RegisterViewModels();           // view models: transient
+var serviceProvider = services.BuildServiceProvider();
+
+// Implement IGumNavigationHost in the renderer/host:
+//   CurrentScreen (shows/replaces the current screen in the root container),
+//   ShowOverlay (content + dimmed hit-test-blocking backdrop), RemoveOverlay,
+//   and InvokeAsync (marshal to the Gum/game-loop thread).
+var gumHost = new MyGumNavigationHost(gumRoot);
+var navigation = new GumNavigationService(serviceProvider, gumHost);
+
+navigation.RegisterViews(typeof(MainMenuScreen), typeof(MainMenuViewModel));
+navigation.RegisterViews(typeof(GameScreen), typeof(GameViewModel)); // each VM type once
+
+await navigation.NavigateToViewModelAsync<MainMenuViewModel>();
+// Alternatively a host may already show and attach an initial IGumViewLifecycle screen
+// before handing it to navigation; see §6.
+```
+
+```csharp
+// Optional Avalonia desktop head — Program.cs
 AppBuilder.Configure<App>()
     .UsePlatformDetect()
     .UseDependencyInjection(services =>
@@ -133,32 +165,45 @@ base.OnFrameworkInitializationCompleted();
 
 > On Android, `IActivityApplicationLifetime` derives from `ISingleViewApplicationLifetime`;
 > also set `activityLifetime.MainViewFactory = () => wrapper` (see MakaMek's `App.axaml.cs`).
+>
+> `IGumNavigationHost` expectations: `CurrentScreen`, `ShowOverlay`, and `RemoveOverlay` are
+> called only from the Gum/game-loop thread inside `InvokeAsync`; `ShowOverlay` adds content
+> above the screen with a dimmed hit-test-blocking backdrop and rolls back on failure;
+> `RemoveOverlay` removes both content and backdrop; never assume `SynchronizationContext`
+> is set. See `Sanet.MVVM.Navigation.Gum`'s README for a minimal adapter.
 
 ---
 
 ## §2 — Dependency Injection
 
 **Rules:**
-- `INavigationService` → **created by the host** (Avalonia), not resolved from DI: construct
-  `NavigationService(desktopLifetime, sp)` or `SingleViewNavigationService(singleViewLifetime,
-  contentControl, sp)` in `App` after building the service provider. Avalonia's
-  `ApplicationLifetime` is not registered in the DI container, so a factory calling
-  `sp.GetRequiredService<IClassicDesktopStyleApplicationLifetime>()` will throw. If you do
-  register the navigation service in DI, register the lifetime instance too or pass the
-  lifetime directly. The MonoGame/Gum host supplies its own adapter in its composition root.
-- ViewModels → **transient** (fresh state on every `GetNewViewModel<T>()` call).
+- `INavigationService` → **created by the host/composition root**, not resolved from DI:
+  - Gum/MonoGame: construct `new GumNavigationService(serviceProvider, gumHost)` after
+    building the provider and implementing `IGumNavigationHost` in the renderer/host.
+  - Avalonia (optional): construct `new NavigationService(desktopLifetime, sp)` or
+    `new SingleViewNavigationService(singleViewLifetime, contentControl, sp)` in `App` after
+    building the service provider. Avalonia's `ApplicationLifetime` is not registered in the
+    DI container, so a factory calling `sp.GetRequiredService<IClassicDesktopStyleApplicationLifetime>()`
+    will throw. If you register the navigation service in DI, register the lifetime instance
+    too or pass the lifetime directly.
+- ViewModels → **transient** (fresh state on every `GetNewViewModel<T>()` /
+  `GetNewViewModelAsync<T>()` call).
 - Shared services (repositories, settings, etc.) → **singleton**.
 - `IExternalNavigationService` → **singleton**, registered in a platform head with the
   matching platform-specific extension method when that package is referenced.
 
 ```csharp
-// App.axaml.cs — construct navigation from the lifetime after building serviceProvider (see §1)
-var navigationService = new NavigationService(desktopLifetime, serviceProvider);
+// Gum/MonoGame renderer composition root (see §1)
+var navigation = new GumNavigationService(serviceProvider, gumHost);
+
+// Optional Avalonia App.axaml.cs — construct navigation from the lifetime (see §1)
+// var navigationService = new NavigationService(desktopLifetime, serviceProvider);
 // Single-view heads:
 // var navigationService = new SingleViewNavigationService(singleViewLifetime, contentControl, serviceProvider);
 
 // Service registrations
-services.AddTransient<MainViewModel>();
+services.AddTransient<MainMenuViewModel>();
+services.AddTransient<GameViewModel>();
 services.AddTransient<DetailViewModel>();
 services.AddTransient<FilterViewModel>();
 
@@ -261,7 +306,7 @@ public sealed class RoomViewModel : BaseViewModel
 | `IsBusy` | Bindable busy flag |
 | `ExpectsResult` | Set by framework for modal VMs |
 | `BackCommand` | Calls `NavigateBackAsync` |
-| `CloseAsync(result)` | Protected; calls `NavigationService.CloseAsync()`, then raises `OnResult` when `ExpectsResult` is set. Avalonia's navigation service does not implement `CloseAsync()` and throws; complete modal results through `IResultProvider` instead (see §7). |
+| `CloseAsync(result)` | Protected; calls `NavigationService.CloseAsync()`, then raises `OnResult` when `ExpectsResult` is set. On Gum, `CloseAsync()` clears the current screen (not a back-stack pop); on Avalonia it throws `NotImplementedException`. Complete modal results through `IResultProvider<TResult>` instead (see §7). |
 | `SetProperty(ref field, value)` | Property + change notification |
 | `NotifyPropertyChanged(nameof(X))` | Manual single-prop notification |
 | `NotifyAllPropertiesChanged()` | Refresh all bindings |
@@ -272,19 +317,61 @@ public sealed class RoomViewModel : BaseViewModel
 
 ### Gum UI (primary)
 
-`Vovachka.UI` uses Gum and contains layout and bindings only. Bind Gum controls to view model
-properties and commands; do not put game rules or direct engine mutation in the UI layer.
+`Vovachka.UI` references `FlatRedBall.GumCommon` and `Sanet.MVVM.Views.Gum` and contains
+layout and bindings only. Screen classes derive from `BaseView<TViewModel>` (a Gum Forms
+`Panel`) and must have a public parameterless constructor so navigation can create them with
+`Activator.CreateInstance`. `BaseView<TViewModel>` assigns `ViewModel` to Gum's
+`BindingContext` and then calls `OnViewModelSet()`; bind child Gum controls via
+`SetBinding`/`BindingContext` or through testable binder classes over visual interfaces.
 
-- Call `AttachHandlers()` when a screen/component is shown and `DetachHandlers()` when it is
-  hidden or released, so subscriptions and cancellations are cleaned up.
-- Keep Gum/MonoGame types and APIs out of `Vovachka.Presentation`; consume view models
-  through their platform-neutral properties and `ICommand`s.
-- Gum UI must never bypass view models to change engine state.
+**Lifecycle is explicit for Gum.** Gum Forms has no reliable visual-tree attached/detached
+events, so `BaseView<TViewModel>` implements `IGumViewLifecycle`:
+
+- `Attach()` calls the current view model's `AttachHandlers()` at most once; `Detach()` calls
+  `DetachHandlers()` at most once. Both are idempotent, and handlers are never called from the
+  constructor.
+- The navigation service/host is responsible for calling `Attach()` when a view is shown and
+  `Detach()` when it is hidden. Navigation owns switching screens and lifecycle; UI screens
+  and binders must not attach/detach view-model handlers themselves.
+- If a screen coordinates extra binder subscriptions (like Vovachka's `MainMenuScreen` and
+  `GameScreen`), it implements/forwards `IGumViewLifecycle.Attach`/`Detach`, attaches only its
+  own binders there, and calls `base.Attach()`/`base.Detach()` so `BaseView` remains the sole
+  caller of the view model's `AttachHandlers()`/`DetachHandlers()`.
+- Bind each binder's own subscriptions in its `Attach()` and clean them in `Detach()`; do not
+  duplicate view-model subscription or invoke `AttachHandlers()`/`DetachHandlers()` from a
+  binder, `OnViewModelSet()`, or a UI component constructor.
+- Gum/MonoGame types and APIs stay out of `Vovachka.Presentation`; consume view models through
+  their platform-neutral properties and `ICommand`s. Gum UI must never bypass view models to
+  change engine state.
+- Game overlays (inventory, message log, dialogue, save/load, pause menu) are state-bound
+  components of `GameScreen`, not navigation entries; navigate only between screens such as
+  `MainMenuScreen` and `GameScreen`.
+
+```csharp
+// MainMenuScreen.cs — Gum view with explicit lifecycle coordination
+public sealed class MainMenuScreen : BaseView<MainMenuViewModel>, IGumViewLifecycle, IDisposable
+{
+    public MainMenuScreen() { /* build/add Gum child controls */ }
+
+    public new void Attach()
+    {
+        // Detach/attach only this screen's binder subscriptions; call base.Attach() once.
+    }
+
+    protected override void OnViewModelSet()
+    {
+        // Rebind the newly assigned ViewModel; BaseView owns BindingContext and VM lifecycle.
+    }
+
+    void IGumViewLifecycle.Attach() => Attach();
+    void IGumViewLifecycle.Detach() => Detach();
+}
+```
 
 ### Avalonia views (optional host)
 
 The `BaseView<TViewModel>` integration lives in `Sanet.MVVM.Views.Avalonia`, which belongs in
-the Avalonia projects only — never in `Vovachka.Presentation`.
+the Avalonia projects only — never in `Vovachka.Presentation` or `Vovachka.UI`.
 
 ```csharp
 // MyView.axaml.cs
@@ -309,14 +396,19 @@ visual-tree events — no manual wiring needed there.
 
 Every ViewModel–View pair **must** be registered with the navigation implementation. Do this
 after building the service provider, before the first navigation, in the host composition
-root. (For a Gum/MonoGame host, register with the host's `INavigationService` implementation.)
+root.
 
 ```csharp
 void RegisterViews(INavigationService nav)
 {
-    nav.RegisterViews(typeof(MainView),     typeof(MainViewModel));
-    nav.RegisterViews(typeof(FilterView),   typeof(FilterViewModel));
-    nav.RegisterViews(typeof(SettingsView), typeof(SettingsViewModel));
+    // Gum host (GumNavigationService): Gum Forms BaseView<TViewModel> views with a public
+    // parameterless constructor, and view models resolvable from the service provider.
+    nav.RegisterViews(typeof(MainMenuScreen), typeof(MainMenuViewModel));
+    nav.RegisterViews(typeof(GameScreen), typeof(GameViewModel));
+
+    // Optional Avalonia host:
+    // nav.RegisterViews(typeof(MainView),     typeof(MainViewModel));
+    // nav.RegisterViews(typeof(FilterView),   typeof(FilterViewModel));
 
     // Responsive / platform variants — register each VM type exactly once
     if (IsMobile())
@@ -327,8 +419,14 @@ void RegisterViews(INavigationService nav)
 ```
 
 > ⚠️ Missing registration → runtime exception on first navigation to that VM.
-> Registering the same ViewModel type twice → `ArgumentException` because the Avalonia
-> implementation stores mappings with `Dictionary.Add`.
+> Registering the same ViewModel type twice → `ArgumentException` because navigation
+> implementations store mappings with `Dictionary.Add`. Register `MainMenuViewModel` and
+> `GameViewModel` once each in the Gum renderer composition root.
+>
+> Views must implement `IBaseView` and, for Gum, derive from Gum's `FrameworkElement` (for
+> example `BaseView<TViewModel>` from `Sanet.MVVM.Views.Gum`) with a public parameterless
+> constructor. View models must be resolvable from the supplied `IServiceProvider` for the
+> parameterless navigation overloads.
 
 ---
 
@@ -336,10 +434,14 @@ void RegisterViews(INavigationService nav)
 
 ```csharp
 // ── Forward (fresh state) ──────────────────────────────────────────────
-var vm = NavigationService.GetNewViewModel<DetailViewModel>()
-    ?? throw new InvalidOperationException("DetailViewModel not registered");
+var vm = await NavigationService.GetNewViewModelAsync<GameViewModel>()
+    ?? throw new InvalidOperationException("GameViewModel not registered");
 vm.ItemId = selectedId;          // pass data via properties before navigating
 await NavigationService.NavigateToViewModelAsync(vm);
+
+// Or the synchronous overload when waiting for async teardown is unnecessary:
+// var vm = NavigationService.GetNewViewModel<GameViewModel>()
+//     ?? throw new InvalidOperationException("GameViewModel not registered");
 
 // ── Forward (reuse existing state) ────────────────────────────────────
 var vm = NavigationService.GetViewModel<SharedViewModel>();
@@ -351,9 +453,32 @@ await NavigationService.NavigateBackAsync();
 // ── Root ───────────────────────────────────────────────────────────────
 await NavigationService.NavigateToRootAsync();
 
+// ── Close the current Gum screen ───────────────────────────────────────
+await NavigationService.CloseAsync();   // clears current screen; does not pop/restore
+
 // ── Check registration ─────────────────────────────────────────────────
 bool ok = NavigationService.HasViewModel<SomeViewModel>();
 ```
+
+**Gum host behavior:**
+- `NavigateToViewModelAsync` / `ShowViewModelAsync` push the current screen onto the back
+  stack and replace the host's current screen; `NavigateBackAsync` detaches the current view,
+  pops/restores the previous view, and attaches it (no-op when the back stack is empty).
+  `NavigateToRootAsync` restores the bottom back-stack view and clears the stack (no-op when
+  empty).
+- If the host starts with an initial screen already shown, the host owns attaching that
+  initial `IGumViewLifecycle` view (or calling `AttachHandlers()` for a plain `IBaseView`)
+  before handing it to `GumNavigationService`; the navigation service then pushes it onto the
+  back stack on the first forward navigation and owns detaching/re-attaching it afterward.
+- `CloseAsync()` clears the current screen (detaches it and sets
+  `IGumNavigationHost.CurrentScreen` to `null`). It does **not** pop or restore views from the
+  back stack — use `NavigateBackAsync()` for that. With no current screen it is a no-op, and
+  the back stack is left untouched.
+- All screen/overlay UI work is marshalled through `IGumNavigationHost.InvokeAsync` to the
+  Gum/game-loop thread. Do not assume a `SynchronizationContext` is set.
+- Navigation service is injected lazily: access the inherited `NavigationService` property
+  inside view-model methods, not constructors (the navigation service calls
+  `SetNavigationService` when creating/navigating a view model).
 
 **Data-passing patterns:**
 
@@ -372,9 +497,11 @@ await NavigationService.NavigateToViewModelAsync(vm);
 ## §7 — Modal Dialogs (Overlay / Popup Style)
 
 Use `ShowViewModelForResultAsync` whenever you need a **modal overlay** — whether or not the
-dialog returns a value. The overlay is rendered via OverlayLayer with a semi-transparent
-backdrop and is **not** pushed onto the back stack. It is removed when the dialog's
-`GetResultAsync()` completes.
+dialog returns a value. On Gum, the registered view is shown through
+`IGumNavigationHost.ShowOverlay` above the current screen with a dimmed, hit-test-blocking
+backdrop; it is **not** pushed onto the back stack. The navigation service detaches and
+removes the overlay in a `finally` block when the result task completes, faults, or is
+cancelled, and marshals all overlay work through `IGumNavigationHost.InvokeAsync`.
 
 ### 7a — Modal without a return value
 
@@ -396,9 +523,8 @@ public class InfoDialogViewModel : BaseViewModel, IResultProvider<bool>
 
 // ── Caller — create a fresh VM for each opening ───────────────────────
 var dialogVm = new InfoDialogViewModel();
-dialogVm.SetNavigationService(NavigationService);
 await NavigationService.ShowViewModelForResultAsync<InfoDialogViewModel, bool>(dialogVm);
-// execution continues here after the user closes the dialog
+// execution continues here after the user completes the result task
 ```
 
 ### 7b — Modal with a typed return value
@@ -427,7 +553,6 @@ public class FilterViewModel : BaseViewModel, IResultProvider<FilterCriteria?>
 
 // ── Caller — create a fresh VM for each opening ───────────────────────
 var filterVm = new FilterViewModel(...);
-filterVm.SetNavigationService(NavigationService);
 var criteria = await NavigationService
     .ShowViewModelForResultAsync<FilterViewModel, FilterCriteria?>(filterVm);
 
@@ -437,30 +562,40 @@ if (criteria != null)
 
 **Rules for all modal dialogs:**
 - Always complete `_tcs` with `TrySetResult(...)` when the user confirms or cancels — never leave it hanging.
-- Do **not** call `CloseAsync()` (or `NavigationService.CloseAsync()`) for Avalonia modals: the
-  Avalonia navigation service is not implemented for closing and throws `NotImplementedException`.
-  Completing the result task is what removes the overlay. A custom Gum/mobile navigation
-  implementation may implement `CloseAsync()`, but modal results still flow through
-  `IResultProvider<TResult>`.
+- Result view models **complete their own `IResultProvider<TResult>` task directly**. Do **not**
+  call the inherited `BaseViewModel.CloseAsync(result)` (or `NavigationService.CloseAsync()`)
+  from a result overlay:
+  - Gum's `CloseAsync()` clears the underlying current screen rather than dismissing the
+    overlay, so it can close the wrong screen.
+  - Avalonia's `CloseAsync()` is not implemented and throws `NotImplementedException`.
+  Completing the result task is what removes the Gum overlay (detach + `RemoveOverlay` in the
+  service's `finally`).
 - Do **not** use `BackCommand` or `NavigateBackAsync` inside modal VMs; complete the result instead.
 - Create a **fresh ViewModel instance for every opening**. `GetViewModel<T>()` returns the cached
   instance, so reusing it reuses an already-completed `_tcs` (and `SetResult` would throw). Use
-  `new`/a factory plus `SetNavigationService`, or `GetNewViewModel<T>()` when the VM is
-  parameterless and DI-registered.
-- The caller's `await` unblocks as soon as `GetResultAsync()` completes.
+  `new`/a factory, or `GetNewViewModel<T>()` when the VM is parameterless and DI-registered.
+- Register the overlay's view/view-model pair with the navigation service like any screen; the
+  view must be a Gum `FrameworkElement` (`BaseView<TViewModel>`) with a public parameterless
+  constructor.
+- The caller's `await` unblocks as soon as `GetResultAsync()` completes, after cleanup runs.
 
 ### 7c — Sub-navigation from a modal VM
 
-`ShowViewModelForResultAsync` does **not** inject `NavigationService` into the target VM. If a modal VM needs to show its own sub-dialogs (e.g. an info popup triggered from within the modal), the parent must call `SetNavigationService` before showing the modal:
+Gum's `ShowViewModelForResultAsync` assigns the navigation service to the overlay view model
+via `SetNavigationService`, so a Gum modal can use the inherited `NavigationService` for
+sub-dialogs (for example an info popup triggered from within the modal). Avalonia's
+implementation does not inject the navigation service; if the modal VM must navigate on
+both hosts, call `SetNavigationService` explicitly in the parent before showing it:
 
 ```csharp
 // Parent VM (has NavigationService from navigation framework)
 var modalVm = new MyModalViewModel(data, service);
-modalVm.SetNavigationService(NavigationService);    // required for sub-navigation
+modalVm.SetNavigationService(NavigationService);    // portable for Avalonia; Gum also sets it
 await NavigationService.ShowViewModelForResultAsync<MyModalViewModel, ResultType>(modalVm);
 ```
 
-> ⚠️ **Missing `SetNavigationService`** → the modal VM's `NavigationService` property will throw `ArgumentNullException` on first access.
+> ⚠️ On Avalonia, missing `SetNavigationService` → the modal VM's `NavigationService`
+> property throws `ArgumentNullException` on first access.
 
 ---
 
@@ -481,11 +616,33 @@ if (chosen == yes)
     await DeleteAsync();
 ```
 
-`UiAction` also supports `Command` / `CommandParameter` for button-specific logic.
+On Gum, `AskForActionAsync` creates a Gum Forms modal dialog overlay (marshalled through
+`IGumNavigationHost.InvokeAsync` and shown via `ShowOverlay` with a dimmed hit-test-blocking
+backdrop). It returns the selected `UiAction`, or `null` when the dialog is canceled (for
+example with Escape) or closed. **It does not execute `UiAction.Command`** — the caller decides
+what to do with the returned action. It requires no view registration, and Gum must already be
+initialized so the dialog's Forms controls can create their visuals. `UiAction` also carries
+optional `Command`/`CommandParameter` data; inspect or execute them in the caller if needed.
 
 ---
 
 ## §9 — Lifecycle Patterns
+
+### Lifecycle ownership (Gum)
+
+- `BaseViewModel.AttachHandlers()` subscribes and `DetachHandlers()` unsubscribes. Gum has no
+  reliable visual-tree events, so `BaseView<TViewModel>` implements `IGumViewLifecycle`:
+  the navigation service/host calls `Attach()` when the screen is shown and `Detach()` when it
+  is hidden; those calls invoke the view model's handlers at most once per attach/detach.
+- Do not call `AttachHandlers()`/`DetachHandlers()` from a screen constructor, binder,
+  `OnViewModelSet`, or in addition to `BaseView` — duplicate calls double-subscribe or
+  unsubscribe. A screen that owns binder subscriptions coordinates them in its own
+  `IGumViewLifecycle` `Attach`/`Detach` and calls `base.Attach()`/`base.Detach()` once.
+- If a host starts with an initial screen already shown, the host attaches that initial
+  `IGumViewLifecycle` view (or calls `AttachHandlers()` for a plain `IBaseView`) before handing
+  it to the navigation service; after that the navigation service owns attach/detach.
+- `Vovachka.Presentation` view models keep async work cancellable and idempotent across
+  Attach/Detach cycles (see `MainMenuViewModel` and `GameViewModel` in the repo).
 
 ### Reactive subscriptions
 
@@ -545,15 +702,18 @@ When adding a screen, do **all** of these steps:
 
 - [ ] Create `XyzViewModel : BaseViewModel` in `src/Vovachka.Presentation/` with a platform-neutral namespace
 - [ ] Register `services.AddTransient<XyzViewModel>()` in the host composition root's DI setup
-- [ ] Create/bind the Gum screen or component in `Vovachka.UI` (no game rules, no direct engine mutation)
+- [ ] Create the Gum screen in `Vovachka.UI` deriving from `Sanet.MVVM.Views.Gum` `BaseView<XyzViewModel>` with a public parameterless constructor and `OnViewModelSet` bindings (no game rules, no direct engine mutation, no navigation)
+- [ ] Coordinate only screen-owned binder subscriptions in `IGumViewLifecycle.Attach`/`Detach` and call `base.Attach()`/`base.Detach()`; never call the VM's `AttachHandlers`/`DetachHandlers` from binders or constructors
+- [ ] Register the Gum view/VM pair once in the renderer composition root (`RegisterViews(typeof(XyzScreen), typeof(XyzViewModel))` with `GumNavigationService`)
 - [ ] For the optional Avalonia host, create `XyzView : BaseView<XyzViewModel>` in the Avalonia project
-- [ ] Register the view/VM pair in `RegisterViews` for the host's navigation implementation
-- [ ] Navigate using `GetNewViewModel<XyzViewModel>()` (not `new XyzViewModel(...)`)
+- [ ] Navigate using `GetNewViewModel<XyzViewModel>()` / `GetNewViewModelAsync<XyzViewModel>()` (not `new XyzViewModel(...)`)
 - [ ] Put startup logic in `AttachHandlers`, not the constructor
 - [ ] Clean up subscriptions/resources in `DetachHandlers`
+- [ ] Keep HUD/game overlays as state-bound components of the game screen, not navigation entries
 - [ ] Use `AsyncCommand` for any async `ICommand`
-- [ ] Create modal dialog VMs fresh per opening, complete results via `IResultProvider` (do not call `CloseAsync` on Avalonia)
-- [ ] Add deterministic unit tests in `tests/Vovachka.Presentation.Tests` (see `generate-unit-tests`)
+- [ ] Create modal dialog VMs fresh per opening and complete results via `IResultProvider<TResult>` directly (do not call `CloseAsync` on result overlays)
+- [ ] Implement `IGumNavigationHost` only in the renderer/host and construct `GumNavigationService(serviceProvider, host)` there
+- [ ] Add deterministic unit tests in `tests/Vovachka.Presentation.Tests` / `tests/Vovachka.UI.Tests` (see `generate-unit-tests`)
 
 ---
 
@@ -561,18 +721,26 @@ When adding a screen, do **all** of these steps:
 
 | ❌ Don't | ✅ Do instead |
 |---|---|
-| Reference Avalonia/Gum/MonoGame packages from `Vovachka.Presentation` | Keep Presentation on `Sanet.MVVM.Core` only |
+| Reference Avalonia/Gum/MonoGame/non-core `Sanet.MVVM` packages from `Vovachka.Presentation` | Keep Presentation on `Sanet.MVVM.Core` only |
 | Add game rules or direct engine mutation in `Vovachka.UI` | Expose actions as view model commands/properties |
+| Reference `Sanet.MVVM.Navigation.Gum` or renderer packages from `Vovachka.UI` | Keep Gum navigation and `IGumNavigationHost` in the renderer/host; UI uses `Sanet.MVVM.Views.Gum` only |
 | Put business logic or VM/subscription logic in hosts | Keep hosts to composition roots and platform adapters |
-| `new MyViewModel(...)` directly for navigated screens | `NavigationService.GetNewViewModel<MyViewModel>()` |
+| Implement an ad-hoc Gum `INavigationService` or framework extension | Implement `IGumNavigationHost` in the renderer and use `GumNavigationService` from `Sanet.MVVM.Navigation.Gum` |
+| `new MyViewModel(...)` directly for navigated screens | `NavigationService.GetNewViewModel<MyViewModel>()` / `GetNewViewModelAsync<MyViewModel>()` |
+| Manually switch screens or put `UiShell` state switching in UI | Navigate through `INavigationService`; overlays are state-bound components |
 | Start async work in constructor | Use `AttachHandlers` |
 | Subscribe in constructor | Subscribe in `AttachHandlers`, unsubscribe in `DetachHandlers` |
-| Forget to register view/VM pair | Always add to `RegisterViews` |
+| Call VM `AttachHandlers`/`DetachHandlers` from a binder, `OnViewModelSet`, or in addition to `BaseView` | Let `BaseView<TViewModel>`/`IGumViewLifecycle` own VM lifecycle; binders own only their own subscriptions |
+| Create Gum controls before Gum/renderer initialization | Initialize Gum in the renderer/host first; construct screens only after that |
+| Forget to register view/VM pair | Always add to `RegisterViews` (each VM type once) |
 | Register the same VM type twice (including responsive variants) | Register each VM type exactly once |
 | Use `NavigateToViewModelAsync` for modal/popup dialogs | Use `ShowViewModelForResultAsync` |
-| Reuse a cached dialog VM via `GetViewModel<T>()` or call `CloseAsync()` on Avalonia | Create a fresh VM per opening and complete its `IResultProvider` result |
+| Reuse a cached dialog VM via `GetViewModel<T>()` | Create a fresh VM per opening |
+| Call `CloseAsync()` from a result overlay | Complete the overlay's own `IResultProvider<TResult>` task; on Gum `CloseAsync` clears the underlying current screen and on Avalonia it throws |
 | Resolve `NavigationService` in constructor | Access it lazily via the `NavigationService` property |
-| Use `NavigationService` in a modal VM without calling `SetNavigationService` first | Parent calls `modalVm.SetNavigationService(NavigationService)` before `ShowViewModelForResultAsync` |
+| Use `NavigationService` in a modal VM without `SetNavigationService` on Avalonia (Gum sets it for result overlays) | Parent calls `modalVm.SetNavigationService(NavigationService)` before `ShowViewModelForResultAsync` when portability is needed |
+| Assume `SynchronizationContext.Current` is set in a Gum host | Marshal UI work through `IGumNavigationHost.InvokeAsync` to the Gum/game-loop thread |
+| Expect `AskForActionAsync` to execute `UiAction.Command` | Check the returned action and decide in the caller |
 
 ---
 

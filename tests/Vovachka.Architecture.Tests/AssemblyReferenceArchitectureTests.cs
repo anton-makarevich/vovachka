@@ -5,7 +5,7 @@ namespace Sanet.Vovachka.Architecture.Tests;
 
 /// <summary>
 /// Assembly-metadata rules for the allowed reference graph. These complement the type-level
-/// ArchUnitNET rules and remain meaningful while the scaffolded production assemblies are empty.
+/// ArchUnitNET rules at the compiled dependency boundary.
 /// </summary>
 public class AssemblyReferenceArchitectureTests
 {
@@ -26,6 +26,13 @@ public class AssemblyReferenceArchitectureTests
         "Vovachka.Localization",
         "Vovachka.Presentation",
         "Vovachka.UI"
+    ];
+
+    private static readonly string[] GumMvvmAssemblies =
+    [
+        "Sanet.MVVM.Core",
+        "Sanet.MVVM.Views.Gum",
+        "Sanet.MVVM.Navigation.Gum"
     ];
 
     [Fact]
@@ -86,12 +93,13 @@ public class AssemblyReferenceArchitectureTests
         unexpected.ShouldBeEmpty(
             "Vovachka.Presentation may reference only Sanet.MVVM.Core (and its AsyncAwaitBestPractices.MVVM " +
             "dependency), the lower layers (including Sanet.Localization through the localization contract), " +
-            "and the BCL; Gum, MonoGame, Avalonia, and Avalonia-specific Sanet.MVVM packages are forbidden. " +
+            "and the BCL; Gum views/navigation, Avalonia/Gum/MonoGame, and all non-core Sanet.MVVM packages " +
+            "(including Avalonia-specific Sanet.MVVM packages) are forbidden. " +
             $"Unexpected references: {string.Join(", ", unexpected)}");
     }
 
     [Fact]
-    public void VovachkaUi_ShouldReferenceOnlyPresentationLocalizationMvvmCoreGumAndBcl()
+    public void VovachkaUi_ShouldReferenceOnlyPresentationLocalizationMvvmCoreAndViewsGumGumCommonAndBcl()
     {
         var unexpected = GetUnexpectedReferences(
             ArchitectureSetup.UiAssembly,
@@ -101,33 +109,39 @@ public class AssemblyReferenceArchitectureTests
                 "Vovachka.Localization",
                 "Sanet.MVVM.Core",
                 "Sanet.MVVM.Views.Gum",
-                "AsyncAwaitBestPractices.MVVM"
+                "AsyncAwaitBestPractices.MVVM",
+                "GumCommon"
             ],
-            allowedPrefixes: ["Gum"]);
+            allowedPrefixes: []);
 
         unexpected.ShouldBeEmpty(
             "Vovachka.UI may reference only Vovachka.Presentation, Vovachka.Localization, Sanet.MVVM.Core, " +
-            "Sanet.MVVM.Views.Gum, Gum, and the BCL; MonoGame, XNA, Avalonia, Game, Engine, and " +
-            "Sanet.MVVM.Navigation.Gum are forbidden. " +
+            "Sanet.MVVM.Views.Gum, GumCommon, and the BCL; MonoGame, XNA, Avalonia, Game, Engine, " +
+            "Gum renderer packages, and Sanet.MVVM.Navigation.* are forbidden. " +
             $"Unexpected references: {string.Join(", ", unexpected)}");
     }
 
     [Fact]
-    public void VovachkaMonogame_ShouldReferenceOnlyDownwardLayersMonogameStackGumMvvmAndBcl()
+    public void VovachkaMonogame_ShouldReferenceOnlyDownwardLayersMonogameGumMvvmAndBcl()
     {
         var unexpected = GetUnexpectedReferences(
             ArchitectureSetup.MonogameAssembly,
-            allowedExact: SharedLayerNames,
-            allowedPrefixes: ["MonoGame", "Microsoft.Xna", "Gum", "Sanet.MVVM"]);
+            allowedExact:
+            [
+                .. SharedLayerNames,
+                .. GumMvvmAssemblies
+            ],
+            allowedPrefixes: ["MonoGame", "Microsoft.Xna", "Gum"]);
 
         unexpected.ShouldBeEmpty(
-            "The shared MonoGame renderer may reference only the lower layers, the MonoGame/Gum/Sanet.MVVM stacks, " +
-            "and the BCL; it must not reference Avalonia or platform heads. " +
+            "The shared MonoGame renderer may reference only the lower layers, MonoGame/XNA/Gum packages, " +
+            "the Gum MVVM stack (Sanet.MVVM.Core, Sanet.MVVM.Views.Gum, Sanet.MVVM.Navigation.Gum), and the BCL; " +
+            "Avalonia, Avalonia-specific Sanet.MVVM packages, and platform heads are forbidden. " +
             $"Unexpected references: {string.Join(", ", unexpected)}");
     }
 
     [Fact]
-    public void VovachkaAvalonia_ShouldReferenceOnlyDownwardLayersAvaloniaStackGumMvvmAndBcl()
+    public void VovachkaAvalonia_ShouldReferenceOnlyDownwardLayersAvaloniaGumMvvmAndBcl()
     {
         var unexpected = GetUnexpectedReferences(
             ArchitectureSetup.AvaloniaRendererAssembly,
@@ -135,8 +149,9 @@ public class AssemblyReferenceArchitectureTests
             allowedPrefixes: ["Avalonia", "Gum", "Sanet.MVVM"]);
 
         unexpected.ShouldBeEmpty(
-            "The shared Avalonia renderer may reference only the lower layers, the Avalonia/Gum/Sanet.MVVM stacks, " +
-            "and the BCL; it must not reference MonoGame or platform heads. " +
+            "The shared Avalonia renderer may reference only the lower layers, the Avalonia/Gum stacks, " +
+            "the Sanet.MVVM views/navigation packages, and the BCL; it must not reference MonoGame, XNA, " +
+            "or platform heads. " +
             $"Unexpected references: {string.Join(", ", unexpected)}");
     }
 

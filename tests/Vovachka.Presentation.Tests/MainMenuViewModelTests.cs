@@ -140,6 +140,26 @@ public class MainMenuViewModelTests
     }
 
     [Fact]
+    public async Task NewGameAsync_WhenNavigationThrowsInvalidOperation_ReportsActionFailed()
+    {
+        var localization = TestGameFactory.CreateLocalization();
+        var quest = CreateQuest();
+        var navigation = Substitute.For<INavigationService>();
+        navigation.GetNewViewModelAsync<GameViewModel>()
+            .Returns(_ => Task.FromResult<GameViewModel?>(new GameViewModel(quest, localization)));
+        navigation.NavigateToViewModelAsync(Arg.Any<GameViewModel>())
+            .Returns(Task.FromException(new InvalidOperationException("View is not registered")));
+        var menu = new MainMenuViewModel(quest, localization);
+        menu.SetNavigationService(navigation);
+
+        var succeeded = await menu.NewGameAsync();
+
+        succeeded.ShouldBeFalse();
+        menu.StatusMessageKey.ShouldBe(PresentationTexts.ActionFailed);
+        menu.IsBusy.ShouldBeFalse();
+    }
+
+    [Fact]
     public async Task ContinueLatestAsync_WhenSavesExist_LoadsLatestSaveAndNavigatesToGame()
     {
         var time = new ManualTimeProvider(TestGameFactory.FixedNow);

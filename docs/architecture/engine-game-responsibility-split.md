@@ -14,9 +14,9 @@ Hosts -> UI -> Presentation -> Vovachka.Game -> Sanet.Quest
 
 - `Sanet.Quest` references no Vovachka project and no platform/UI framework.
 - `Vovachka.Game` references `Sanet.Quest` and approved leaf projects (localization, etc); it does not reference UI, Gum, MonoGame, Avalonia or MVVM.
-- `Vovachka.Presentation` calls the game facade/session and turns engine outcomes into view-model state.
-- `Vovachka.UI` binds Gum screens to view models.
-- Hosts implement platform ports (save store, audio, input, content location) and compose the graph.
+- `Vovachka.Presentation` calls the game facade/session and turns engine outcomes into view-model state; screen navigation uses `INavigationService` (`Sanet.MVVM.Core`).
+- `Vovachka.UI` binds Gum screens (`BaseView<TViewModel>` from `Sanet.MVVM.Views.Gum` with explicit lifecycle) to view models; game overlays remain state-bound components.
+- Hosts implement platform ports (save store, audio, input, content location) and Gum navigation hosting (`IGumNavigationHost` + `GumNavigationService` from `Sanet.MVVM.Navigation.Gum`), and compose the graph.
 
 ## 2. Decision matrix
 
