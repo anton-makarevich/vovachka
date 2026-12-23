@@ -9,14 +9,14 @@ internal static class HomeBedroomScene
     internal static SceneDefinition Create() => new(
         Scenes.HomeBedroom,
         Texts.SceneHomeBedroomName,
-        new SceneExtent(800, 600),
-        [new SpawnPointDefinition(Spawns.HomeBedroomFromHall, new ScenePoint(400, 300), Facing.Down)],
+        SceneGeometry.DefaultExtent,
+        [new SpawnPointDefinition(Spawns.HomeBedroomFromHall, new ScenePoint(1004, 726), Facing.Down)],
         [
-            SceneGeometry.NewHotspot(Hotspots.BedroomHammer, Scenes.HomeBedroom, 500, 120, 80, 80, 540, 280),
-            SceneGeometry.NewHotspot(Hotspots.BedroomLamp, Scenes.HomeBedroom, 120, 120, 80, 100, 200, 280),
-            SceneGeometry.NewHotspot(Hotspots.BedroomExitHall, Scenes.HomeBedroom, 340, 560, 120, 40, 400, 500)
+            SceneGeometry.NewHotspot(Hotspots.BedroomHammer, Scenes.HomeBedroom, 320, 496, 64, 64, 386, 576),
+            SceneGeometry.NewHotspot(Hotspots.BedroomLamp, Scenes.HomeBedroom, 64, 192, 98, 130, 146, 576),
+            SceneGeometry.NewHotspot(Hotspots.BedroomExitHall, Scenes.HomeBedroom, 1008, 208, 92, 434, 1004, 734)
         ],
-        [new WalkAreaDefinition(SceneGeometry.Rect(0, 0, 800, 600))],
+        [new WalkAreaDefinition(SceneGeometry.FullBounds)],
         [
             new SceneConnectionDefinition(
                 Connections.BedroomToHall,

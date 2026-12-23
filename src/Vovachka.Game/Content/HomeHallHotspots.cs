@@ -8,20 +8,36 @@ internal static class HomeHallHotspots
 {
     internal static IReadOnlyList<HotspotDefinition> Create() =>
     [
-        SceneGeometry.NewHotspot(Hotspots.HallWardrobe, Scenes.HomeHall, 60, 80, 120, 200, 220, 320),
-        SceneGeometry.NewHotspot(Hotspots.HallWardrobeDoor, Scenes.HomeHall, 80, 80, 80, 60, 200, 260),
+        SceneGeometry.NewHotspot(Hotspots.HallWardrobe, Scenes.HomeHall, 512, 208, 306, 306, 600, 512),
         new HotspotDefinition(
             Hotspots.HallWardrobeInterior,
             Scenes.HomeHall,
-            SceneGeometry.Rect(75, 140, 90, 130),
-            new ScenePoint(220, 340),
-            20,
+            SceneGeometry.Rect(656, 448, 64, 64),
+            new ScenePoint(600, 512),
+            40,
             VisibleWhen: [new FlagClear(Flags.BagAcquired)],
             EnabledWhen: [new FlagSet(Flags.HallWardrobeOpen)]),
-        SceneGeometry.NewHotspot(Hotspots.HallLetter, Scenes.HomeHall, 520, 100, 60, 40, 540, 200),
-        SceneGeometry.NewHotspot(Hotspots.HallExitBedroom, Scenes.HomeHall, 0, 240, 60, 120, 130, 300),
-        SceneGeometry.NewHotspot(Hotspots.HallExitLiving, Scenes.HomeHall, 340, 540, 120, 50, 400, 520),
-        SceneGeometry.NewHotspot(Hotspots.HallExitCorridor, Scenes.HomeHall, 740, 240, 60, 120, 670, 300),
-        SceneGeometry.NewHotspot(Hotspots.HallExitStreet, Scenes.HomeHall, 600, 520, 120, 60, 650, 500)
+        SceneGeometry.NewHotspot(Hotspots.HallLetter, Scenes.HomeHall, 672, 576, 64, 64, 654, 626),
+        SceneGeometry.NewHotspot(Hotspots.HallExitBedroom, Scenes.HomeHall, 0, 208, 98, 530, 126, 734),
+        SceneGeometry.NewHotspot(Hotspots.HallExitLiving, Scenes.HomeHall, 0, 768, 290, 32, 174, 768),
+        SceneGeometry.NewHotspot(Hotspots.HallExitCorridor, Scenes.HomeHall, 176, 208, 338, 306, 334, 512, priority: -2),
+        SceneGeometry.NewHotspot(Hotspots.HallExitStreet, Scenes.HomeHall, 992, 160, 98, 386, 978, 666),
+        new HotspotDefinition(
+            Hotspots.HallWardrobeDoor,
+            Scenes.HomeHall,
+            new ScenePolygon(
+            [
+                new ScenePoint(384, 208),
+                new ScenePoint(978, 208),
+                new ScenePoint(978, 514),
+                new ScenePoint(832, 514),
+                new ScenePoint(832, 210),
+                new ScenePoint(530, 210),
+                new ScenePoint(530, 514),
+                new ScenePoint(384, 514)
+            ]),
+            new ScenePoint(600, 512),
+            40,
+            Priority: -1)
     ];
 }

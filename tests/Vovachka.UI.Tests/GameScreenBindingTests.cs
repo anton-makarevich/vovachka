@@ -157,8 +157,9 @@ public class GameScreenBindingTests
 
         translations["scene.home.hall.name"] = "Hall-2";
         TestUiFactory.RaiseLanguageChanged(localization);
+        var viewport = SceneViewportProjection.Fit(800, 600, 1100, 800);
         fixture.Visuals.Scene.SceneClicked += Raise.Event<Action<ScenePointer>>(
-            new ScenePointer(400, 300, 800, 600));
+            new ScenePointer(viewport.Width / 2, viewport.Height / 2, viewport.Width, viewport.Height));
 
         fixture.Binding.IsAttached.ShouldBeFalse();
         fixture.Binding.Scene.IsAttached.ShouldBeFalse();

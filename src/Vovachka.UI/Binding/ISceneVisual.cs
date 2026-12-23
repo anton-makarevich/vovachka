@@ -6,9 +6,6 @@ public interface ISceneVisual
     /// <summary>Raised when the scene background is clicked with viewport-relative coordinates.</summary>
     event Action<ScenePointer>? SceneClicked;
 
-    /// <summary>Raised when a hotspot region is clicked.</summary>
-    event Action<string>? HotspotClicked;
-
     /// <summary>Applies the current scene key, localized name, and background asset key.</summary>
     void SetSceneHeader(string sceneKey, string sceneName, string? backgroundKey);
 

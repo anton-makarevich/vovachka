@@ -9,10 +9,10 @@ internal static class HomeLivingScene
     internal static SceneDefinition Create() => new(
         Scenes.HomeLiving,
         Texts.SceneHomeLivingName,
-        new SceneExtent(800, 600),
-        [new SpawnPointDefinition(Spawns.HomeLivingFromHall, new ScenePoint(400, 300), Facing.Down)],
+        SceneGeometry.DefaultExtent,
+        [new SpawnPointDefinition(Spawns.HomeLivingFromHall, new ScenePoint(858, 496), Facing.Down)],
         CreateHotspots(),
-        [new WalkAreaDefinition(SceneGeometry.Rect(0, 0, 800, 600))],
+        [new WalkAreaDefinition(SceneGeometry.FullBounds)],
         [
             new SceneConnectionDefinition(
                 Connections.LivingToHall,
@@ -31,25 +31,25 @@ internal static class HomeLivingScene
         new HotspotDefinition(
             Hotspots.LivingCabinet,
             Scenes.HomeLiving,
-            SceneGeometry.Rect(560, 80, 140, 220),
-            new ScenePoint(520, 360),
-            20,
+            SceneGeometry.Rect(960, 48, 98, 450),
+            new ScenePoint(856, 498),
+            40,
             VisibleWhen: [new FlagClear(Flags.LivingCabinetOpen)]),
+        SceneGeometry.NewHotspot(Hotspots.LivingExitHall, Scenes.HomeLiving, 768, 96, 178, 402, 856, 494),
         new HotspotDefinition(
             Hotspots.LivingCabinetClose,
             Scenes.HomeLiving,
-            SceneGeometry.Rect(580, 100, 100, 160),
-            new ScenePoint(520, 360),
-            20,
+            SceneGeometry.Rect(746, 76, 226, 386),
+            new ScenePoint(856, 498),
+            40,
             VisibleWhen: [new FlagSet(Flags.LivingCabinetOpen)]),
         new HotspotDefinition(
             Hotspots.LivingKey,
             Scenes.HomeLiving,
-            SceneGeometry.Rect(600, 140, 40, 40),
-            new ScenePoint(520, 360),
-            20,
+            SceneGeometry.Rect(970, 444, 64, 64),
+            new ScenePoint(950, 498),
+            40,
             VisibleWhen: [new FlagSet(Flags.LivingCabinetOpen)]),
-        SceneGeometry.NewHotspot(Hotspots.LivingWallet, Scenes.HomeLiving, 200, 120, 60, 60, 260, 260),
-        SceneGeometry.NewHotspot(Hotspots.LivingExitHall, Scenes.HomeLiving, 340, 560, 120, 40, 400, 500)
+        SceneGeometry.NewHotspot(Hotspots.LivingWallet, Scenes.HomeLiving, 400, 592, 64, 64, 456, 600)
     ];
 }

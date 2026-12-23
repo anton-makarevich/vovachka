@@ -8,25 +8,25 @@ public class SceneCoordinateMapperTests
     [Fact]
     public void MapToScene_ViewportPoint_MapsProportionallyToSceneSpace()
     {
-        var point = SceneCoordinateMapper.MapToScene(200, 150, 800, 600, 800, 600);
+        var point = SceneCoordinateMapper.MapToScene(400, 300, 1100, 800, 1100, 800);
 
-        point.ShouldBe(new SceneCoordinate(200, 150));
+        point.ShouldBe(new SceneCoordinate(400, 300));
     }
 
     [Fact]
     public void MapToScene_OutOfBoundsPoint_IsClampedToSceneBounds()
     {
-        var low = SceneCoordinateMapper.MapToScene(-100, -100, 800, 600, 800, 600);
-        var high = SceneCoordinateMapper.MapToScene(1000, 900, 800, 600, 800, 600);
+        var low = SceneCoordinateMapper.MapToScene(-100, -100, 1100, 800, 1100, 800);
+        var high = SceneCoordinateMapper.MapToScene(2000, 1800, 1100, 800, 1100, 800);
 
         low.ShouldBe(new SceneCoordinate(0, 0));
-        high.ShouldBe(new SceneCoordinate(800, 600));
+        high.ShouldBe(new SceneCoordinate(1100, 800));
     }
 
     [Fact]
     public void MapToScene_NonPositiveViewportOrSceneSize_ReturnsOrigin()
     {
-        var point = SceneCoordinateMapper.MapToScene(100, 100, 0, 600, 800, 600);
+        var point = SceneCoordinateMapper.MapToScene(100, 100, 0, 800, 1100, 800);
 
         point.ShouldBe(new SceneCoordinate(0, 0));
     }

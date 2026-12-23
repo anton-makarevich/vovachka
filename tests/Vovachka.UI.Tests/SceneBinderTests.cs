@@ -1,6 +1,7 @@
 using Sanet.Quest;
 using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Presentation;
+using Sanet.Vovachka.Presentation.ViewModels;
 using Sanet.Vovachka.UI.Binding;
 using Sanet.Vovachka.UI.Tests.Fixtures;
 
@@ -8,6 +9,8 @@ namespace Sanet.Vovachka.UI.Tests;
 
 public class SceneBinderTests
 {
+    private static readonly SceneViewportLayout Viewport = SceneViewportProjection.Fit(800, 600, 1100, 800);
+
     [Fact]
     public void Attach_ProjectsSceneBackgroundHotspotsHeroAndCursor()
     {
@@ -27,11 +30,11 @@ public class SceneBinderTests
             Scenes.HomeHall.Value,
             "loc:scene.home.hall.name",
             Assets.HallwayBackground);
-        visual.Received(1).SetSceneExtent(800, 600);
+        visual.Received(1).SetSceneExtent(1100, 800);
         hotspots.ShouldNotBeNull();
         hotspots.ShouldContain(item => item.Id == Hotspots.HallWardrobe.Value);
         hero.ShouldNotBeNull();
-        hero.Position.ShouldBe(new SceneCoordinate(400, 300));
+        hero.Position.ShouldBe(new SceneCoordinate(588, 646));
         hero.FacingKey.ShouldBe("up");
         hero.AnimationKey.ShouldBe("actor.hero.idle.up");
         hero.IsVisible.ShouldBeTrue();
@@ -76,19 +79,19 @@ public class SceneBinderTests
         using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
         sut.Attach();
 
-        sut.WalkTo(new SceneCoordinate(600, 320));
+        sut.WalkTo(new SceneCoordinate(1000, 640));
 
         hero.ShouldNotBeNull();
         hero.IsMoving.ShouldBeTrue();
         hero.AnimationKey.ShouldBe("actor.hero.walk.right");
         game.Update(TimeSpan.FromSeconds(5));
-        hero.Position.ShouldBe(new SceneCoordinate(600, 320));
+        hero.Position.ShouldBe(new SceneCoordinate(1000, 640));
         hero.IsMoving.ShouldBeFalse();
         hero.AnimationKey.ShouldBe("actor.hero.idle.right");
     }
 
     [Fact]
-    public void VisualHotspotClick_WithUseVerb_InvokesHotspotCommand()
+    public void ProgrammaticHotspotClick_WithUseVerb_InvokesHotspotCommand()
     {
         var game = TestUiFactory.CreateGame();
         var visual = Substitute.For<ISceneVisual>();
@@ -96,13 +99,13 @@ public class SceneBinderTests
         sut.Attach();
         game.Toolbar.SelectVerb(Verbs.Use);
 
-        visual.HotspotClicked += Raise.Event<Action<string>>(Hotspots.HallWardrobe.Value);
+        sut.ClickHotspot(Hotspots.HallWardrobe.Value);
 
         game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
     }
 
     [Fact]
-    public void VisualSceneClick_MapsViewportCoordinatesAndInvokesSceneHitTestCommand()
+    public void VisualSceneClick_OnWardrobeTopRail_OpensWardrobeOverDoor()
     {
         var game = TestUiFactory.CreateGame();
         var visual = Substitute.For<ISceneVisual>();
@@ -111,9 +114,148 @@ public class SceneBinderTests
         game.Toolbar.SelectVerb(Verbs.Use);
 
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
-            new ScenePointer(120, 220, 800, 600));
+            FitPointer(600, 209));
 
         game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
+    }
+
+    [Fact]
+    public void VisualSceneClick_OnWardrobeCenter_HitTestsCutoutAndOpensWardrobe()
+    {
+        var game = TestUiFactory.CreateGame();
+        var visual = Substitute.For<ISceneVisual>();
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+        sut.Attach();
+        game.Toolbar.SelectVerb(Verbs.Use);
+
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            FitPointer(600, 300));
+
+        game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
+    }
+
+    [Fact]
+    public void HitTest_WardrobeCenterAndDoorSides_SeparateCutoutAndDoorHotspots()
+    {
+        var game = TestUiFactory.CreateGame();
+
+        game.Scene.HitTestHotspot(new ScenePoint(600, 209)).ShouldBe(Hotspots.HallWardrobe);
+        game.Scene.HitTestHotspot(new ScenePoint(600, 300)).ShouldBe(Hotspots.HallWardrobe);
+        game.Scene.HitTestHotspot(new ScenePoint(400, 300)).ShouldBe(Hotspots.HallWardrobeDoor);
+        game.Scene.HitTestHotspot(new ScenePoint(900, 300)).ShouldBe(Hotspots.HallWardrobeDoor);
+        game.Scene.HitTestHotspot(new ScenePoint(700, 600)).ShouldBe(Hotspots.HallLetter);
+    }
+
+    [Fact]
+    public void VisualSceneClick_OnOpenWardrobeDoorSides_ClosesWardrobe()
+    {
+        var game = TestUiFactory.CreateGame();
+        var visual = Substitute.For<ISceneVisual>();
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+        sut.Attach();
+        game.Toolbar.SelectVerb(Verbs.Use);
+
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            FitPointer(600, 300));
+        game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
+
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            FitPointer(400, 300));
+        game.Session.State.Flags.ShouldNotContain(Flags.HallWardrobeOpen);
+
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            FitPointer(600, 300));
+        game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
+
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            FitPointer(900, 300));
+        game.Session.State.Flags.ShouldNotContain(Flags.HallWardrobeOpen);
+    }
+
+    [Fact]
+    public void VisualSceneClick_OnLetterAfterWardrobeWorkflow_UsesHitTestingForOtherHotspots()
+    {
+        var game = TestUiFactory.CreateGame();
+        var visual = Substitute.For<ISceneVisual>();
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+        sut.Attach();
+        game.Toolbar.SelectVerb(Verbs.Use);
+
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            FitPointer(600, 300));
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            FitPointer(688, 480));
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            FitPointer(900, 300));
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            FitPointer(700, 600));
+        game.Update(TimeSpan.FromSeconds(5));
+
+        game.Session.State.Inventory.Contains(Items.Letter).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void VisualSceneClick_FittedViewportRightEdge_HitsStreetExit()
+    {
+        var game = TestUiFactory.CreateGame();
+        var visual = Substitute.For<ISceneVisual>();
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+        sut.Attach();
+        game.Toolbar.SelectVerb(Verbs.Look);
+
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            FitPointer(1000, 300));
+
+        game.MessageLog.CurrentText.ShouldBe("loc:hall.exit.street.look");
+    }
+
+    [Fact]
+    public void VisualSceneClick_FittedViewportBottomEdge_HitsLivingExit()
+    {
+        var game = TestUiFactory.CreateGame();
+        var visual = Substitute.For<ISceneVisual>();
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+        sut.Attach();
+        game.Toolbar.SelectVerb(Verbs.Look);
+
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            FitPointer(150, 780));
+
+        game.MessageLog.CurrentText.ShouldBe("loc:hall.exit.living.look");
+    }
+
+    [Fact]
+    public void HitTest_OpenLivingCabinetOverlap_SelectsCabinetCloseOverExit()
+    {
+        var game = EnterLivingWithCabinet(openCabinet: true);
+
+        game.Scene.HitTestHotspot(new ScenePoint(856, 280)).ShouldBe(Hotspots.LivingCabinetClose);
+        game.Scene.HitTestHotspot(new ScenePoint(1000, 480)).ShouldBe(Hotspots.LivingKey);
+    }
+
+    [Fact]
+    public void HitTest_ClosedLivingCabinetOverlap_SelectsExitHall()
+    {
+        var game = EnterLivingWithCabinet(openCabinet: false);
+
+        game.Scene.HitTestHotspot(new ScenePoint(856, 280)).ShouldBe(Hotspots.LivingExitHall);
+        game.Scene.HitTestHotspot(new ScenePoint(1000, 280)).ShouldBe(Hotspots.LivingCabinet);
+    }
+
+    [Fact]
+    public void VisualSceneClick_OnOpenLivingCabinetOverlap_ClosesCabinetInsteadOfExiting()
+    {
+        var game = EnterLivingWithCabinet(openCabinet: true);
+        var visual = Substitute.For<ISceneVisual>();
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+        sut.Attach();
+        game.Toolbar.SelectVerb(Verbs.Use);
+
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            FitPointer(856, 280));
+
+        game.Session.State.Flags.ShouldNotContain(Flags.LivingCabinetOpen);
+        game.Scene.CurrentSceneId.ShouldBe(Scenes.HomeLiving);
     }
 
     [Fact]
@@ -124,10 +266,10 @@ public class SceneBinderTests
         using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
         sut.Attach();
 
-        sut.WalkTo(new SceneCoordinate(600, 320));
+        sut.WalkTo(new SceneCoordinate(1000, 640));
         game.Update(TimeSpan.FromSeconds(5));
 
-        game.Scene.HeroPosition.ShouldBe(new ScenePoint(600, 320));
+        game.Scene.HeroPosition.ShouldBe(new ScenePoint(1000, 640));
     }
 
     [Fact]
@@ -141,7 +283,8 @@ public class SceneBinderTests
         visual.ClearReceivedCalls();
 
         game.Toolbar.SelectVerb(Verbs.Use);
-        visual.HotspotClicked += Raise.Event<Action<string>>(Hotspots.HallWardrobe.Value);
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            FitPointer(600, 300));
 
         visual.DidNotReceive().SetCursorFeedback(Arg.Any<CursorFeedback>());
         game.Session.State.Flags.ShouldNotContain(Flags.HallWardrobeOpen);
@@ -161,5 +304,25 @@ public class SceneBinderTests
 
         game.SaveLoad.Close();
         visual.Received().SetInputEnabled(true);
+    }
+
+    private static ScenePointer FitPointer(double sceneX, double sceneY) =>
+        new(sceneX * Viewport.Scale, sceneY * Viewport.Scale, Viewport.Width, Viewport.Height);
+
+    private static GameViewModel EnterLivingWithCabinet(bool openCabinet)
+    {
+        var game = TestUiFactory.CreateGame();
+        game.Toolbar.SelectVerb(Verbs.Use);
+        game.Scene.ClickHotspot(Hotspots.HallWardrobe);
+        game.Scene.ClickHotspot(Hotspots.HallWardrobeInterior);
+        game.Scene.ClickHotspot(Hotspots.HallWardrobeDoor);
+        game.Scene.ClickHotspot(Hotspots.HallExitLiving);
+        game.Update(TimeSpan.FromSeconds(5));
+        if (openCabinet)
+        {
+            game.Scene.ClickHotspot(Hotspots.LivingCabinet);
+        }
+
+        return game;
     }
 }

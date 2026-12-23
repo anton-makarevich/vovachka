@@ -10,14 +10,18 @@ namespace Sanet.Vovachka.UI.Components;
 public sealed class SceneView : ISceneVisual
 {
     private readonly Panel _root;
+    private readonly Panel _sceneCanvas;
     private readonly Image _background;
     private readonly Panel _hotspotLayer;
     private readonly Image _hero;
     private readonly Label _sceneName;
     private readonly Label _cursorLabel;
-    private readonly List<Button> _hotspotButtons = [];
+    private readonly List<Panel> _hotspotRegions = [];
+    private IReadOnlyList<HotspotVisualState> _hotspots = [];
+    private HeroVisualState? _heroState;
     private double _sceneWidth = UiStyles.DesignWidth;
     private double _sceneHeight = UiStyles.DesignHeight;
+    private double _sceneScale = 1;
 
     /// <summary>Creates the Gum scene visuals.</summary>
     public SceneView()
@@ -29,6 +33,16 @@ public sealed class SceneView : ISceneVisual
             HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.DesignHeight
         };
+        _sceneCanvas = new Panel
+        {
+            X = 0,
+            Y = 0,
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = UiStyles.DesignWidth,
+            HeightUnits = DimensionUnitType.Absolute,
+            Height = UiStyles.DesignHeight
+        };
+        _root.AddChild(_sceneCanvas);
 
         _background = new Image
         {
@@ -41,7 +55,20 @@ public sealed class SceneView : ISceneVisual
         };
         _background.Visual.HasEvents = true;
         _background.Visual.Click += OnBackgroundClicked;
-        _root.AddChild(_background);
+        _sceneCanvas.AddChild(_background);
+
+        _hero = new Image
+        {
+            X = 0,
+            Y = 0,
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = (float)HeroSpriteLayout.FrameWidth,
+            HeightUnits = DimensionUnitType.Absolute,
+            Height = (float)HeroSpriteLayout.FrameHeight,
+            IsVisible = false
+        };
+        _hero.Visual.HasEvents = false;
+        _sceneCanvas.AddChild(_hero);
 
         _hotspotLayer = new Panel
         {
@@ -53,17 +80,8 @@ public sealed class SceneView : ISceneVisual
             Height = UiStyles.DesignHeight
         };
         _hotspotLayer.Visual.HasEvents = false;
-        _root.AddChild(_hotspotLayer);
-
-        _hero = new Image
-        {
-            WidthUnits = DimensionUnitType.Absolute,
-            Width = 48,
-            HeightUnits = DimensionUnitType.Absolute,
-            Height = 64,
-            IsVisible = false
-        };
-        _root.AddChild(_hero);
+        _hotspotLayer.Visual.IsInputBlocked = true;
+        _sceneCanvas.AddChild(_hotspotLayer);
 
         _sceneName = new Label
         {
@@ -86,6 +104,7 @@ public sealed class SceneView : ISceneVisual
             Height = UiStyles.LabelHeight
         };
         _root.AddChild(_cursorLabel);
+        ApplyProjection();
     }
 
     /// <summary>Root Gum element for host composition.</summary>
@@ -97,11 +116,11 @@ public sealed class SceneView : ISceneVisual
     /// <summary>Current cursor asset key for host-side cursor rendering.</summary>
     public string? CursorKey { get; private set; }
 
-    /// <inheritdoc />
-    public event Action<ScenePointer>? SceneClicked;
+    /// <summary>Scale from scene-space content units to UI design units.</summary>
+    public double SceneScale => _sceneScale;
 
     /// <inheritdoc />
-    public event Action<string>? HotspotClicked;
+    public event Action<ScenePointer>? SceneClicked;
 
     /// <inheritdoc />
     public void SetSceneHeader(string sceneKey, string sceneName, string? backgroundKey)
@@ -121,60 +140,21 @@ public sealed class SceneView : ISceneVisual
 
         _sceneWidth = width;
         _sceneHeight = height;
-        var rootWidth = (float)width;
-        var rootHeight = (float)height;
-        _root.WidthUnits = DimensionUnitType.Absolute;
-        _root.HeightUnits = DimensionUnitType.Absolute;
-        _root.Width = rootWidth;
-        _root.Height = rootHeight;
-        _background.Width = rootWidth;
-        _background.Height = rootHeight;
-        _hotspotLayer.Width = rootWidth;
-        _hotspotLayer.Height = rootHeight;
-        _cursorLabel.Y = rootHeight - UiStyles.LabelHeight - UiStyles.OverlayPadding;
+        ApplyProjection();
     }
 
     /// <inheritdoc />
     public void SetHotspots(IReadOnlyList<HotspotVisualState> hotspots)
     {
-        foreach (var button in _hotspotButtons)
-        {
-            _hotspotLayer.RemoveChild(button);
-        }
-
-        _hotspotButtons.Clear();
-        foreach (var hotspot in hotspots.OrderBy(item => item.Priority))
-        {
-            var bounds = GetBounds(hotspot.ShapePoints);
-            var button = new Button
-            {
-                X = bounds.X,
-                Y = bounds.Y,
-                WidthUnits = DimensionUnitType.Absolute,
-                Width = Math.Max(1f, bounds.Width),
-                HeightUnits = DimensionUnitType.Absolute,
-                Height = Math.Max(1f, bounds.Height),
-                Text = hotspot.Name ?? string.Empty,
-                IsVisible = hotspot.IsVisible,
-                IsEnabled = hotspot.IsEnabled
-            };
-            button.Visual.IsInputBlocked = !hotspot.IsEnabled;
-            var hotspotId = hotspot.Id;
-            button.Click += (_, _) => HotspotClicked?.Invoke(hotspotId);
-            _hotspotButtons.Add(button);
-            _hotspotLayer.AddChild(button);
-        }
+        _hotspots = hotspots;
+        RebuildHotspots();
     }
 
     /// <inheritdoc />
     public void SetHero(HeroVisualState hero)
     {
-        _hero.Source = hero.AnimationKey;
-        _hero.IsVisible = hero.IsVisible;
-        var width = _sceneWidth > 0 ? _sceneWidth : UiStyles.DesignWidth;
-        var height = _sceneHeight > 0 ? _sceneHeight : UiStyles.DesignHeight;
-        _hero.X = (float)(hero.Position.X / width * _root.Width);
-        _hero.Y = (float)(hero.Position.Y / height * _root.Height);
+        _heroState = hero;
+        ApplyHeroLayout();
     }
 
     /// <inheritdoc />
@@ -189,6 +169,83 @@ public sealed class SceneView : ISceneVisual
     /// <inheritdoc />
     public void SetInputEnabled(bool isEnabled) => _root.IsEnabled = isEnabled;
 
+    private void ApplyProjection()
+    {
+        var layout = SceneViewportProjection.Fit(
+            UiStyles.DesignWidth,
+            UiStyles.DesignHeight,
+            _sceneWidth,
+            _sceneHeight);
+        _sceneScale = layout.Scale;
+        var width = (float)layout.Width;
+        var height = (float)layout.Height;
+        _sceneCanvas.X = (float)layout.X;
+        _sceneCanvas.Y = (float)layout.Y;
+        _sceneCanvas.WidthUnits = DimensionUnitType.Absolute;
+        _sceneCanvas.HeightUnits = DimensionUnitType.Absolute;
+        _sceneCanvas.Width = width;
+        _sceneCanvas.Height = height;
+        _background.Width = width;
+        _background.Height = height;
+        _hotspotLayer.Width = width;
+        _hotspotLayer.Height = height;
+        _cursorLabel.Y = UiStyles.DesignHeight - UiStyles.LabelHeight - UiStyles.OverlayPadding;
+        RebuildHotspots();
+        ApplyHeroLayout();
+    }
+
+    private void RebuildHotspots()
+    {
+        foreach (var region in _hotspotRegions)
+        {
+            _hotspotLayer.RemoveChild(region);
+        }
+
+        _hotspotRegions.Clear();
+        foreach (var hotspot in _hotspots.OrderBy(item => item.Priority))
+        {
+            var bounds = GetBounds(hotspot.ShapePoints);
+            var region = new Panel
+            {
+                X = (float)(bounds.X * _sceneScale),
+                Y = (float)(bounds.Y * _sceneScale),
+                WidthUnits = DimensionUnitType.Absolute,
+                Width = Math.Max(1f, (float)(bounds.Width * _sceneScale)),
+                HeightUnits = DimensionUnitType.Absolute,
+                Height = Math.Max(1f, (float)(bounds.Height * _sceneScale)),
+                IsVisible = hotspot.IsVisible,
+                IsEnabled = hotspot.IsEnabled
+            };
+            region.Visual.HasEvents = false;
+            region.Visual.IsInputBlocked = true;
+            _hotspotRegions.Add(region);
+            _hotspotLayer.AddChild(region);
+        }
+    }
+
+    private void ApplyHeroLayout()
+    {
+        if (_heroState is not { } hero)
+        {
+            _hero.IsVisible = false;
+            return;
+        }
+
+        _hero.Source = hero.AnimationKey;
+        _hero.IsVisible = hero.IsVisible;
+        var viewport = GetViewportSize();
+        _hero.Width = (float)(HeroSpriteLayout.FrameWidth / _sceneWidth * viewport.Width);
+        _hero.Height = (float)(HeroSpriteLayout.FrameHeight / _sceneHeight * viewport.Height);
+        var topLeft = HeroSpriteLayout.MapTopLeft(
+            hero.Position,
+            _sceneWidth,
+            _sceneHeight,
+            viewport.Width,
+            viewport.Height);
+        _hero.X = (float)topLeft.X;
+        _hero.Y = (float)topLeft.Y;
+    }
+
     private void OnBackgroundClicked(object? sender, EventArgs e)
     {
         var cursor = FrameworkElement.MainCursor;
@@ -197,14 +254,20 @@ public sealed class SceneView : ISceneVisual
             return;
         }
 
-        var x = cursor.XRespectingGumZoomAndBounds() - _root.AbsoluteLeft;
-        var y = cursor.YRespectingGumZoomAndBounds() - _root.AbsoluteTop;
-        var width = _root.ActualWidth > 0 ? _root.ActualWidth : _root.Width;
-        var height = _root.ActualHeight > 0 ? _root.ActualHeight : _root.Height;
-        SceneClicked?.Invoke(new ScenePointer(x, y, width, height));
+        var x = cursor.XRespectingGumZoomAndBounds() - _sceneCanvas.AbsoluteLeft;
+        var y = cursor.YRespectingGumZoomAndBounds() - _sceneCanvas.AbsoluteTop;
+        var viewport = GetViewportSize();
+        SceneClicked?.Invoke(new ScenePointer(x, y, viewport.Width, viewport.Height));
     }
 
-    private static (float X, float Y, float Width, float Height) GetBounds(
+    private (double Width, double Height) GetViewportSize()
+    {
+        var width = _sceneCanvas.ActualWidth > 0 ? _sceneCanvas.ActualWidth : _sceneCanvas.Width;
+        var height = _sceneCanvas.ActualHeight > 0 ? _sceneCanvas.ActualHeight : _sceneCanvas.Height;
+        return (width, height);
+    }
+
+    private static (double X, double Y, double Width, double Height) GetBounds(
         IReadOnlyList<SceneCoordinate> points)
     {
         if (points.Count == 0)
@@ -224,6 +287,6 @@ public sealed class SceneView : ISceneVisual
             maxY = Math.Max(maxY, point.Y);
         }
 
-        return ((float)minX, (float)minY, (float)(maxX - minX), (float)(maxY - minY));
+        return (minX, minY, maxX - minX, maxY - minY);
     }
 }
