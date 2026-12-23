@@ -48,6 +48,8 @@ public class SceneGeometryTests
         hallWardrobeDoor.Shape.Contains(new ScenePoint(200, 150)).ShouldBeTrue();
         hallWardrobeDoor.Shape.Contains(new ScenePoint(450, 150)).ShouldBeTrue();
         hallWardrobeDoor.Shape.Contains(new ScenePoint(300, 150)).ShouldBeFalse();
+        hallWardrobeDoor.Shape.Contains(new ScenePoint(300, 104.5)).ShouldBeTrue();
+        hallWardrobeDoor.Shape.Contains(new ScenePoint(300, 105.5)).ShouldBeFalse();
         AssertRect(world, Hotspots.HallWardrobeInterior, 328, 224, 32, 32);
         AssertRect(world, Hotspots.HallLetter, 336, 288, 32, 32);
         AssertRect(world, Hotspots.HallExitBedroom, 0, 104, 49, 265);

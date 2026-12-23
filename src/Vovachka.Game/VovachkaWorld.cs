@@ -11,7 +11,7 @@ public static class VovachkaWorld
     public const string WorldId = "vovachka";
 
     /// <summary>Current world content version.</summary>
-    public const int WorldVersion = 1;
+    public const int WorldVersion = 2;
 
     /// <summary>Builds the code-authored Vovachka world definition.</summary>
     public static QuestDefinition Create() => new()

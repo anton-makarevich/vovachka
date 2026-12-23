@@ -40,7 +40,6 @@ public sealed class SceneBinder : IDisposable
         _scope.AddPropertyChanged(_game.Scene, OnScenePropertyChanged);
         _scope.AddPropertyChanged(_game.Toolbar, OnToolbarPropertyChanged);
         _visual.SceneClicked += OnSceneClicked;
-        _visual.HotspotClicked += OnHotspotClicked;
         ApplyAll();
     }
 
@@ -54,7 +53,6 @@ public sealed class SceneBinder : IDisposable
 
         _isAttached = false;
         _visual.SceneClicked -= OnSceneClicked;
-        _visual.HotspotClicked -= OnHotspotClicked;
         _scope.Clear();
     }
 
@@ -202,6 +200,4 @@ public sealed class SceneBinder : IDisposable
 
     private void OnSceneClicked(ScenePointer pointer) =>
         ClickViewport(pointer.X, pointer.Y, pointer.ViewportWidth, pointer.ViewportHeight);
-
-    private void OnHotspotClicked(string hotspotId) => ClickHotspot(hotspotId);
 }

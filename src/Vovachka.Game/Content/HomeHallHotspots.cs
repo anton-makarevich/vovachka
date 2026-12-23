@@ -10,12 +10,6 @@ internal static class HomeHallHotspots
     [
         SceneGeometry.NewHotspot(Hotspots.HallWardrobe, Scenes.HomeHall, 256, 104, 153, 153, 300, 256),
         new HotspotDefinition(
-            Hotspots.HallWardrobeDoor,
-            Scenes.HomeHall,
-            SceneGeometry.RectWithHole(192, 104, 297, 153, 265, 104, 151, 153),
-            new ScenePoint(300, 256),
-            20),
-        new HotspotDefinition(
             Hotspots.HallWardrobeInterior,
             Scenes.HomeHall,
             SceneGeometry.Rect(328, 224, 32, 32),
@@ -27,6 +21,22 @@ internal static class HomeHallHotspots
         SceneGeometry.NewHotspot(Hotspots.HallExitBedroom, Scenes.HomeHall, 0, 104, 49, 265, 63, 367),
         SceneGeometry.NewHotspot(Hotspots.HallExitLiving, Scenes.HomeHall, 0, 384, 145, 16, 87, 384),
         SceneGeometry.NewHotspot(Hotspots.HallExitCorridor, Scenes.HomeHall, 88, 104, 169, 153, 167, 256),
-        SceneGeometry.NewHotspot(Hotspots.HallExitStreet, Scenes.HomeHall, 496, 80, 49, 193, 489, 333)
+        SceneGeometry.NewHotspot(Hotspots.HallExitStreet, Scenes.HomeHall, 496, 80, 49, 193, 489, 333),
+        new HotspotDefinition(
+            Hotspots.HallWardrobeDoor,
+            Scenes.HomeHall,
+            new ScenePolygon(
+            [
+                new ScenePoint(192, 104),
+                new ScenePoint(489, 104),
+                new ScenePoint(489, 257),
+                new ScenePoint(416, 257),
+                new ScenePoint(416, 105),
+                new ScenePoint(265, 105),
+                new ScenePoint(265, 257),
+                new ScenePoint(192, 257)
+            ]),
+            new ScenePoint(300, 256),
+            20)
     ];
 }

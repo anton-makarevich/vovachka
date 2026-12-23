@@ -88,7 +88,7 @@ public class SceneBinderTests
     }
 
     [Fact]
-    public void VisualHotspotClick_WithUseVerb_InvokesHotspotCommand()
+    public void ProgrammaticHotspotClick_WithUseVerb_InvokesHotspotCommand()
     {
         var game = TestUiFactory.CreateGame();
         var visual = Substitute.For<ISceneVisual>();
@@ -96,13 +96,13 @@ public class SceneBinderTests
         sut.Attach();
         game.Toolbar.SelectVerb(Verbs.Use);
 
-        visual.HotspotClicked += Raise.Event<Action<string>>(Hotspots.HallWardrobe.Value);
+        sut.ClickHotspot(Hotspots.HallWardrobe.Value);
 
         game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
     }
 
     [Fact]
-    public void VisualSceneClick_MapsViewportCoordinatesAndInvokesSceneHitTestCommand()
+    public void VisualSceneClick_OnWardrobeCenter_HitTestsCutoutAndOpensWardrobe()
     {
         var game = TestUiFactory.CreateGame();
         var visual = Substitute.For<ISceneVisual>();
@@ -111,9 +111,61 @@ public class SceneBinderTests
         game.Toolbar.SelectVerb(Verbs.Use);
 
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
-            new ScenePointer(300, 180, 550, 400));
+            new ScenePointer(300, 150, 550, 400));
 
         game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
+    }
+
+    [Fact]
+    public void HitTest_WardrobeCenterAndDoorSides_SeparateCutoutAndDoorHotspots()
+    {
+        var game = TestUiFactory.CreateGame();
+
+        game.Scene.HitTestHotspot(new ScenePoint(300, 150)).ShouldBe(Hotspots.HallWardrobe);
+        game.Scene.HitTestHotspot(new ScenePoint(200, 150)).ShouldBe(Hotspots.HallWardrobeDoor);
+        game.Scene.HitTestHotspot(new ScenePoint(450, 150)).ShouldBe(Hotspots.HallWardrobeDoor);
+        game.Scene.HitTestHotspot(new ScenePoint(350, 300)).ShouldBe(Hotspots.HallLetter);
+    }
+
+    [Fact]
+    public void VisualSceneClick_OnOpenWardrobeDoorSide_ClosesWardrobe()
+    {
+        var game = TestUiFactory.CreateGame();
+        var visual = Substitute.For<ISceneVisual>();
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+        sut.Attach();
+        game.Toolbar.SelectVerb(Verbs.Use);
+
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            new ScenePointer(300, 150, 550, 400));
+        game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
+
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            new ScenePointer(200, 150, 550, 400));
+
+        game.Session.State.Flags.ShouldNotContain(Flags.HallWardrobeOpen);
+    }
+
+    [Fact]
+    public void VisualSceneClick_OnLetterAfterWardrobeWorkflow_UsesHitTestingForOtherHotspots()
+    {
+        var game = TestUiFactory.CreateGame();
+        var visual = Substitute.For<ISceneVisual>();
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+        sut.Attach();
+        game.Toolbar.SelectVerb(Verbs.Use);
+
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            new ScenePointer(300, 150, 550, 400));
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            new ScenePointer(344, 240, 550, 400));
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            new ScenePointer(450, 150, 550, 400));
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            new ScenePointer(350, 300, 550, 400));
+        game.Update(TimeSpan.FromSeconds(5));
+
+        game.Session.State.Inventory.Contains(Items.Letter).ShouldBeTrue();
     }
 
     [Fact]
@@ -141,7 +193,8 @@ public class SceneBinderTests
         visual.ClearReceivedCalls();
 
         game.Toolbar.SelectVerb(Verbs.Use);
-        visual.HotspotClicked += Raise.Event<Action<string>>(Hotspots.HallWardrobe.Value);
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            new ScenePointer(300, 150, 550, 400));
 
         visual.DidNotReceive().SetCursorFeedback(Arg.Any<CursorFeedback>());
         game.Session.State.Flags.ShouldNotContain(Flags.HallWardrobeOpen);

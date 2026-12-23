@@ -53,14 +53,15 @@ public sealed class SceneView : ISceneVisual
             Height = UiStyles.DesignHeight
         };
         _hotspotLayer.Visual.HasEvents = false;
+        _hotspotLayer.Visual.IsInputBlocked = true;
         _root.AddChild(_hotspotLayer);
 
         _hero = new Image
         {
             WidthUnits = DimensionUnitType.Absolute,
-            Width = 48,
+            Width = (float)HeroSpriteLayout.FrameWidth,
             HeightUnits = DimensionUnitType.Absolute,
-            Height = 64,
+            Height = (float)HeroSpriteLayout.FrameHeight,
             IsVisible = false
         };
         _root.AddChild(_hero);
@@ -99,9 +100,6 @@ public sealed class SceneView : ISceneVisual
 
     /// <inheritdoc />
     public event Action<ScenePointer>? SceneClicked;
-
-    /// <inheritdoc />
-    public event Action<string>? HotspotClicked;
 
     /// <inheritdoc />
     public void SetSceneHeader(string sceneKey, string sceneName, string? backgroundKey)
@@ -158,9 +156,7 @@ public sealed class SceneView : ISceneVisual
                 IsVisible = hotspot.IsVisible,
                 IsEnabled = hotspot.IsEnabled
             };
-            button.Visual.IsInputBlocked = !hotspot.IsEnabled;
-            var hotspotId = hotspot.Id;
-            button.Click += (_, _) => HotspotClicked?.Invoke(hotspotId);
+            button.Visual.IsInputBlocked = true;
             _hotspotButtons.Add(button);
             _hotspotLayer.AddChild(button);
         }
@@ -173,8 +169,20 @@ public sealed class SceneView : ISceneVisual
         _hero.IsVisible = hero.IsVisible;
         var width = _sceneWidth > 0 ? _sceneWidth : UiStyles.DesignWidth;
         var height = _sceneHeight > 0 ? _sceneHeight : UiStyles.DesignHeight;
-        _hero.X = (float)(hero.Position.X / width * _root.Width);
-        _hero.Y = (float)(hero.Position.Y / height * _root.Height);
+        var viewportWidth = _root.Width > 0 ? _root.Width : width;
+        var viewportHeight = _root.Height > 0 ? _root.Height : height;
+        var scaleX = viewportWidth / width;
+        var scaleY = viewportHeight / height;
+        _hero.Width = (float)(HeroSpriteLayout.FrameWidth * scaleX);
+        _hero.Height = (float)(HeroSpriteLayout.FrameHeight * scaleY);
+        var topLeft = HeroSpriteLayout.MapTopLeft(
+            hero.Position,
+            width,
+            height,
+            viewportWidth,
+            viewportHeight);
+        _hero.X = (float)topLeft.X;
+        _hero.Y = (float)topLeft.Y;
     }
 
     /// <inheritdoc />
