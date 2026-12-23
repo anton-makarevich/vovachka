@@ -45,6 +45,8 @@ public class AssetContentTests
             asset.Key.ShouldNotBeNullOrWhiteSpace();
             asset.Kind.ShouldNotBeNullOrWhiteSpace();
             asset.File.ShouldNotBeNullOrWhiteSpace();
+            asset.File.ShouldNotContain("..");
+            Path.IsPathRooted(asset.File).ShouldBeFalse();
             asset.Width.ShouldBeGreaterThan(0);
             asset.Height.ShouldBeGreaterThan(0);
             AssertProvenance(asset.Source, asset.Conversion, asset.LegacyCopies, ["copy", "ico-to-png"]);
@@ -54,12 +56,25 @@ public class AssetContentTests
         {
             asset.Cue.ShouldNotBeNullOrWhiteSpace();
             asset.File.ShouldNotBeNullOrWhiteSpace();
+            asset.File.ShouldNotContain("..");
+            Path.IsPathRooted(asset.File).ShouldBeFalse();
             AssertProvenance(
                 asset.Source,
                 asset.Conversion,
                 asset.AdditionalSources,
                 ["copy", "mid-to-wav"]);
         }
+    }
+
+    [Fact]
+    public void AssetsDirectory_ContainsOnlyManifestDeclaredFiles()
+    {
+        EnumerateAssetFiles(Path.Combine(AssetsRoot, "Textures"), "Textures").ShouldBe(
+            Manifest.Textures.Select(asset => asset.File).OrderBy(file => file, StringComparer.Ordinal).ToList(),
+            "Undeclared or conflicting files must not live in assets/Textures.");
+        EnumerateAssetFiles(Path.Combine(AssetsRoot, "Audio"), "Audio").ShouldBe(
+            Manifest.Audio.Select(asset => asset.File).OrderBy(file => file, StringComparer.Ordinal).ToList(),
+            "Undeclared or conflicting files must not live in assets/Audio.");
     }
 
     [Fact]
@@ -122,19 +137,7 @@ public class AssetContentTests
             var path = ResolveAssetFile(asset.File);
             File.Exists(path).ShouldBeTrue($"Texture '{asset.Key}' is missing '{asset.File}'.");
             Path.GetFullPath(path).ShouldStartWith(Path.GetFullPath(AssetsRoot) + Path.DirectorySeparatorChar);
-            var extension = Path.GetExtension(asset.File);
-            if (asset.Conversion == "ico-to-png")
-            {
-                extension.ShouldBe(".png");
-            }
-            else
-            {
-                extension.ShouldBe(".jpg");
-            }
-
-            var (width, height) = ReadImageSize(path);
-            width.ShouldBe(asset.Width, $"Texture '{asset.Key}' width does not match the manifest.");
-            height.ShouldBe(asset.Height, $"Texture '{asset.Key}' height does not match the manifest.");
+            ValidateTextureAsset(asset, path);
         }
     }
 
@@ -241,22 +244,7 @@ public class AssetContentTests
             var path = ResolveAssetFile(asset.File);
             File.Exists(path).ShouldBeTrue($"Audio '{asset.Cue}' is missing '{asset.File}'.");
             Path.GetFullPath(path).ShouldStartWith(Path.GetFullPath(AssetsRoot) + Path.DirectorySeparatorChar);
-            Path.GetExtension(asset.File).ShouldBe(".wav");
-            var format = ReadWavFormat(path);
-            format.Channels.ShouldBe(1, $"Audio '{asset.Cue}' must be mono.");
-            format.FormatTag.ShouldBe(1, $"Audio '{asset.Cue}' must be PCM.");
-            format.BitsPerSample.ShouldBeOneOf(8, 16);
-            format.DataBytes.ShouldBeGreaterThan(0);
-            if (asset.Loopable)
-            {
-                asset.Conversion.ShouldBe("mid-to-wav");
-                format.BitsPerSample.ShouldBe(16);
-                format.SampleRate.ShouldBe(11025);
-            }
-            else
-            {
-                asset.Conversion.ShouldBe("copy");
-            }
+            ValidateAudioAsset(asset, path);
         }
 
         var musicCues = Manifest.Audio.Where(asset => asset.Loopable).Select(asset => asset.Cue);
@@ -264,20 +252,107 @@ public class AssetContentTests
     }
 
     [Fact]
-    public void RendererOutput_ContainsShippedContentCopies()
+    public void RendererOutput_ContainsOnlyDeclaredContentAndValidCopies()
     {
         var contentRoot = Path.Combine(AppContext.BaseDirectory, "Content");
-        File.Exists(Path.Combine(contentRoot, "manifest.json")).ShouldBeTrue(
+        var outputManifest = Path.Combine(contentRoot, "manifest.json");
+        File.Exists(outputManifest).ShouldBeTrue(
             "The shared renderer must copy the asset manifest to output.");
-        foreach (var file in Manifest.Textures.Select(asset => asset.File)
-                     .Concat(Manifest.Audio.Select(asset => asset.File)))
+        File.ReadAllBytes(outputManifest)
+            .SequenceEqual(File.ReadAllBytes(Path.Combine(AssetsRoot, "manifest.json")))
+            .ShouldBeTrue("Renderer output manifest differs from the repository manifest.");
+
+        EnumerateAssetFiles(Path.Combine(contentRoot, "Textures"), "Textures").ShouldBe(
+            Manifest.Textures.Select(asset => asset.File).OrderBy(file => file, StringComparer.Ordinal).ToList(),
+            "Undeclared or conflicting files must not be shipped in output Textures.");
+        EnumerateAssetFiles(Path.Combine(contentRoot, "Audio"), "Audio").ShouldBe(
+            Manifest.Audio.Select(asset => asset.File).OrderBy(file => file, StringComparer.Ordinal).ToList(),
+            "Undeclared or conflicting files must not be shipped in output Audio.");
+
+        foreach (var asset in Manifest.Textures)
         {
-            var sourcePath = ResolveAssetFile(file);
-            var outputPath = Path.Combine(contentRoot, file.Replace('/', Path.DirectorySeparatorChar));
-            File.Exists(outputPath).ShouldBeTrue($"Renderer output is missing '{file}'.");
+            var sourcePath = ResolveAssetFile(asset.File);
+            var outputPath = Path.Combine(contentRoot, asset.File.Replace('/', Path.DirectorySeparatorChar));
+            File.Exists(outputPath).ShouldBeTrue($"Renderer output is missing '{asset.File}'.");
             File.ReadAllBytes(outputPath).SequenceEqual(File.ReadAllBytes(sourcePath))
-                .ShouldBeTrue($"Renderer output '{file}' differs from the repository asset.");
+                .ShouldBeTrue($"Renderer output '{asset.File}' differs from the repository asset.");
+            ValidateTextureAsset(asset, outputPath);
         }
+
+        foreach (var asset in Manifest.Audio)
+        {
+            var sourcePath = ResolveAssetFile(asset.File);
+            var outputPath = Path.Combine(contentRoot, asset.File.Replace('/', Path.DirectorySeparatorChar));
+            File.Exists(outputPath).ShouldBeTrue($"Renderer output is missing '{asset.File}'.");
+            File.ReadAllBytes(outputPath).SequenceEqual(File.ReadAllBytes(sourcePath))
+                .ShouldBeTrue($"Renderer output '{asset.File}' differs from the repository asset.");
+            ValidateAudioAsset(asset, outputPath);
+        }
+    }
+
+    [Fact]
+    public void WavValidation_AcceptsSyntheticValidPcmWav()
+    {
+        var bytes = BuildTestWav(data: [0, 0, 0, 0]);
+
+        var format = ParseWavFormat(bytes, "synthetic.wav");
+
+        format.FormatTag.ShouldBe(1);
+        format.Channels.ShouldBe(1);
+        format.BitsPerSample.ShouldBe(16);
+        format.SampleRate.ShouldBe(11025);
+        format.DataBytes.ShouldBe(4);
+    }
+
+    [Fact]
+    public void WavValidation_RejectsTruncatedChunkOrRiffLength()
+    {
+        var bytes = BuildTestWav(data: [0, 0, 0, 0]);
+        var rawTruncated = bytes[..^2];
+        Should.Throw<InvalidOperationException>(() => ParseWavFormat(rawTruncated, "raw-truncated.wav"));
+
+        var consistentLengthTruncated = bytes[..^2];
+        BinaryPrimitives.WriteUInt32LittleEndian(
+            consistentLengthTruncated.AsSpan(4, 4),
+            (uint)(consistentLengthTruncated.Length - 8));
+        Should.Throw<InvalidOperationException>(
+            () => ParseWavFormat(consistentLengthTruncated, "chunk-truncated.wav"));
+    }
+
+    [Fact]
+    public void WavValidation_RejectsNegativeChunkSize()
+    {
+        var bytes = BuildTestWav(data: [0, 0, 0, 0]);
+        var dataHeader = FindChunkHeaderOffset(bytes, "data");
+        BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(dataHeader + 4, 4), -1);
+
+        Should.Throw<InvalidOperationException>(() => ParseWavFormat(bytes, "negative-chunk.wav"));
+    }
+
+    [Fact]
+    public void WavValidation_RejectsMissingOrEmptyDataChunk()
+    {
+        var emptyData = BuildTestWav(data: []);
+        Should.Throw<InvalidOperationException>(() => ParseWavFormat(emptyData, "empty-data.wav"));
+
+        var missingData = BuildTestWav(includeDataChunk: false);
+        Should.Throw<InvalidOperationException>(() => ParseWavFormat(missingData, "missing-data.wav"));
+    }
+
+    [Fact]
+    public void WavValidation_RejectsMisalignedPcmData()
+    {
+        var misaligned = BuildTestWav(data: [0, 0, 0]);
+
+        Should.Throw<InvalidOperationException>(() => ParseWavFormat(misaligned, "misaligned.wav"));
+    }
+
+    [Fact]
+    public void WavValidation_RejectsNonPcmFormatTag()
+    {
+        var nonPcm = BuildTestWav(data: [0, 0, 0, 0], formatTag: 3);
+
+        Should.Throw<InvalidOperationException>(() => ParseWavFormat(nonPcm, "non-pcm.wav"));
     }
 
     private static void AssertProvenance(
@@ -307,6 +382,58 @@ public class AssetContentTests
 
     private static string ResolveAssetFile(string relativeFile) =>
         Path.Combine(AssetsRoot, relativeFile.Replace('/', Path.DirectorySeparatorChar));
+
+    private static List<string> EnumerateAssetFiles(string directory, string prefix)
+    {
+        if (!Directory.Exists(directory))
+        {
+            return [];
+        }
+
+        return Directory
+            .EnumerateFiles(directory, "*", SearchOption.AllDirectories)
+            .Select(path =>
+                prefix + "/" + Path.GetRelativePath(directory, path).Replace('\\', '/'))
+            .OrderBy(path => path, StringComparer.Ordinal)
+            .ToList();
+    }
+
+    private static void ValidateTextureAsset(TextureAsset asset, string path)
+    {
+        var extension = Path.GetExtension(asset.File);
+        if (asset.Conversion == "ico-to-png")
+        {
+            extension.ShouldBe(".png");
+        }
+        else
+        {
+            extension.ShouldBe(".jpg");
+        }
+
+        var (width, height) = ReadImageSize(path);
+        width.ShouldBe(asset.Width, $"Texture '{asset.Key}' width does not match the manifest.");
+        height.ShouldBe(asset.Height, $"Texture '{asset.Key}' height does not match the manifest.");
+    }
+
+    private static void ValidateAudioAsset(AudioAsset asset, string path)
+    {
+        Path.GetExtension(asset.File).ShouldBe(".wav");
+        var format = ReadWavFormat(path);
+        format.Channels.ShouldBe(1, $"Audio '{asset.Cue}' must be mono.");
+        format.FormatTag.ShouldBe(1, $"Audio '{asset.Cue}' must be PCM.");
+        format.BitsPerSample.ShouldBeOneOf(8, 16);
+        format.DataBytes.ShouldBeGreaterThan(0);
+        if (asset.Loopable)
+        {
+            asset.Conversion.ShouldBe("mid-to-wav");
+            format.BitsPerSample.ShouldBe(16);
+            format.SampleRate.ShouldBe(11025);
+        }
+        else
+        {
+            asset.Conversion.ShouldBe("copy");
+        }
+    }
 
     private static (int Width, int Height) ReadImageSize(string path)
     {
@@ -365,42 +492,194 @@ public class AssetContentTests
         throw new InvalidOperationException($"Unsupported or corrupt image file '{path}'.");
     }
 
-    private static WavFormat ReadWavFormat(string path)
+    private static WavFormat ReadWavFormat(string path) =>
+        ParseWavFormat(File.ReadAllBytes(path), path);
+
+    private static WavFormat ParseWavFormat(byte[] bytes, string description)
     {
-        var bytes = File.ReadAllBytes(path);
         if (bytes.Length < 12 ||
             Encoding.ASCII.GetString(bytes, 0, 4) != "RIFF" ||
             Encoding.ASCII.GetString(bytes, 8, 4) != "WAVE")
         {
-            throw new InvalidOperationException($"'{path}' is not a RIFF/WAVE file.");
+            throw new InvalidOperationException($"'{description}' is not a RIFF/WAVE file.");
+        }
+
+        var riffSize = BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(4, 4));
+        if ((long)riffSize + 8 != bytes.Length)
+        {
+            throw new InvalidOperationException($"'{description}' has an invalid RIFF size.");
         }
 
         var formatTag = 0;
         var channels = 0;
         var bitsPerSample = 0;
         var sampleRate = 0;
+        var frameSize = 0;
         var dataBytes = 0;
+        var hasFormat = false;
+        var hasData = false;
         var offset = 12;
-        while (offset + 8 <= bytes.Length)
+        while (offset < bytes.Length)
         {
+            if (offset + 8 > bytes.Length)
+            {
+                throw new InvalidOperationException($"'{description}' has a truncated chunk header.");
+            }
+
             var chunkId = Encoding.ASCII.GetString(bytes, offset, 4);
             var chunkSize = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(offset + 4, 4));
-            if (chunkId == "fmt " && offset + 24 <= bytes.Length)
+            if (chunkSize < 0)
             {
-                formatTag = BinaryPrimitives.ReadInt16LittleEndian(bytes.AsSpan(offset + 8, 2));
-                channels = BinaryPrimitives.ReadInt16LittleEndian(bytes.AsSpan(offset + 10, 2));
-                sampleRate = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(offset + 12, 4));
-                bitsPerSample = BinaryPrimitives.ReadInt16LittleEndian(bytes.AsSpan(offset + 22, 2));
+                throw new InvalidOperationException($"'{description}' has a negative chunk size.");
+            }
+
+            var dataStart = offset + 8;
+            var chunkEnd = (long)dataStart + chunkSize;
+            if (chunkEnd > bytes.Length)
+            {
+                throw new InvalidOperationException($"'{description}' has a chunk extending past end of file.");
+            }
+
+            if (chunkId == "fmt ")
+            {
+                if (hasFormat)
+                {
+                    throw new InvalidOperationException($"'{description}' has more than one fmt chunk.");
+                }
+
+                if (chunkSize < 16)
+                {
+                    throw new InvalidOperationException($"'{description}' has a fmt chunk shorter than 16 bytes.");
+                }
+
+                formatTag = BinaryPrimitives.ReadInt16LittleEndian(bytes.AsSpan(dataStart, 2));
+                channels = BinaryPrimitives.ReadInt16LittleEndian(bytes.AsSpan(dataStart + 2, 2));
+                sampleRate = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(dataStart + 4, 4));
+                var blockAlign = BinaryPrimitives.ReadInt16LittleEndian(bytes.AsSpan(dataStart + 12, 2));
+                bitsPerSample = BinaryPrimitives.ReadInt16LittleEndian(bytes.AsSpan(dataStart + 14, 2));
+                if (formatTag != 1)
+                {
+                    throw new InvalidOperationException($"'{description}' must be PCM (format tag 1).");
+                }
+
+                if (channels <= 0 || bitsPerSample <= 0 || bitsPerSample % 8 != 0 || sampleRate <= 0)
+                {
+                    throw new InvalidOperationException($"'{description}' has an invalid fmt chunk.");
+                }
+
+                frameSize = channels * (bitsPerSample / 8);
+                if (blockAlign <= 0 || blockAlign != frameSize)
+                {
+                    throw new InvalidOperationException($"'{description}' has an invalid block alignment.");
+                }
+
+                hasFormat = true;
             }
             else if (chunkId == "data")
             {
+                if (hasData)
+                {
+                    throw new InvalidOperationException($"'{description}' has more than one data chunk.");
+                }
+
+                if (chunkSize <= 0)
+                {
+                    throw new InvalidOperationException($"'{description}' has an empty data chunk.");
+                }
+
                 dataBytes = chunkSize;
+                hasData = true;
             }
 
-            offset += 8 + chunkSize + (chunkSize & 1);
+            var nextOffset = chunkEnd + (chunkSize & 1);
+            if (nextOffset > bytes.Length)
+            {
+                throw new InvalidOperationException($"'{description}' has a truncated chunk padding.");
+            }
+
+            offset = (int)nextOffset;
+        }
+
+        if (!hasFormat)
+        {
+            throw new InvalidOperationException($"'{description}' is missing a fmt chunk.");
+        }
+
+        if (!hasData)
+        {
+            throw new InvalidOperationException($"'{description}' is missing a data chunk.");
+        }
+
+        if (frameSize <= 0 || dataBytes % frameSize != 0)
+        {
+            throw new InvalidOperationException(
+                $"'{description}' data length is not aligned to the PCM sample-frame size.");
         }
 
         return new WavFormat(formatTag, channels, bitsPerSample, sampleRate, dataBytes);
+    }
+
+    private static byte[] BuildTestWav(
+        byte[]? data = null,
+        short formatTag = 1,
+        short channels = 1,
+        int sampleRate = 11025,
+        short bitsPerSample = 16,
+        bool includeFormatChunk = true,
+        bool includeDataChunk = true)
+    {
+        var chunks = new List<byte>();
+        if (includeFormatChunk)
+        {
+            var format = new byte[16];
+            BinaryPrimitives.WriteInt16LittleEndian(format.AsSpan(0, 2), formatTag);
+            BinaryPrimitives.WriteInt16LittleEndian(format.AsSpan(2, 2), channels);
+            BinaryPrimitives.WriteInt32LittleEndian(format.AsSpan(4, 4), sampleRate);
+            var frameSize = channels * (bitsPerSample / 8);
+            BinaryPrimitives.WriteInt32LittleEndian(format.AsSpan(8, 4), sampleRate * frameSize);
+            BinaryPrimitives.WriteInt16LittleEndian(format.AsSpan(12, 2), (short)frameSize);
+            BinaryPrimitives.WriteInt16LittleEndian(format.AsSpan(14, 2), bitsPerSample);
+            AppendWavChunk(chunks, "fmt ", format);
+        }
+
+        if (includeDataChunk)
+        {
+            AppendWavChunk(chunks, "data", data ?? [0, 0, 0, 0]);
+        }
+
+        var bytes = new byte[12 + chunks.Count];
+        Encoding.ASCII.GetBytes("RIFF").CopyTo(bytes, 0);
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(4, 4), (uint)(bytes.Length - 8));
+        Encoding.ASCII.GetBytes("WAVE").CopyTo(bytes, 8);
+        chunks.CopyTo(bytes, 12);
+        return bytes;
+    }
+
+    private static void AppendWavChunk(List<byte> output, string chunkId, byte[] payload)
+    {
+        output.AddRange(Encoding.ASCII.GetBytes(chunkId));
+        var size = new byte[4];
+        BinaryPrimitives.WriteInt32LittleEndian(size, payload.Length);
+        output.AddRange(size);
+        output.AddRange(payload);
+        if ((payload.Length & 1) != 0)
+        {
+            output.Add(0);
+        }
+    }
+
+    private static int FindChunkHeaderOffset(byte[] bytes, string chunkId)
+    {
+        var marker = Encoding.ASCII.GetBytes(chunkId);
+        for (var index = 12; index + marker.Length <= bytes.Length; index++)
+        {
+            if (bytes.AsSpan(index, marker.Length).SequenceEqual(marker))
+            {
+                return index;
+            }
+        }
+
+        throw new InvalidOperationException($"Chunk '{chunkId}' was not found.");
     }
 
     private sealed record AssetManifest(

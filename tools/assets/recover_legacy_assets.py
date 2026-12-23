@@ -17,15 +17,19 @@ import argparse
 import bisect
 import json
 import math
+import os
 import shutil
 import struct
+import tempfile
 import wave
 from array import array
+from contextlib import contextmanager
 from pathlib import Path
 
 from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+REFERENCES_ROOT = (REPO_ROOT / "references").resolve()
 LEGACY_PREFIX = "references/Old/Vovachka/"
 DEFAULT_SOURCE = "references/Old/Vovachka"
 DEFAULT_OUTPUT = "assets"
@@ -51,22 +55,91 @@ def resolve_repo_path(value: str) -> Path:
     return path if path.is_absolute() else (REPO_ROOT / path)
 
 
+def validate_boundaries(source_root: Path, output_root: Path, manifest_path: Path) -> None:
+    """Validate the source/output/manifest boundaries before any file I/O."""
+    source = source_root.resolve()
+    output = output_root.resolve()
+    manifest = manifest_path.resolve()
+    if not source.is_relative_to(REFERENCES_ROOT):
+        raise ValueError(
+            f"Legacy source root '{source_root}' must stay inside the read-only references tree."
+        )
+    if output.is_relative_to(REFERENCES_ROOT) or REFERENCES_ROOT.is_relative_to(output):
+        raise ValueError(
+            f"Output root '{output_root}' must not overlap the read-only references tree."
+        )
+    if output == source or output.is_relative_to(source) or source.is_relative_to(output):
+        raise ValueError(
+            f"Output root '{output_root}' must not overlap the legacy source root '{source_root}'."
+        )
+    if manifest.is_relative_to(REFERENCES_ROOT):
+        raise ValueError(
+            f"Manifest path '{manifest_path}' must not be inside the read-only references tree."
+        )
+    if not source.is_dir():
+        raise ValueError(f"Legacy source root '{source_root}' does not exist or is not a directory.")
+    if not manifest.is_file():
+        raise ValueError(f"Manifest '{manifest_path}' does not exist or is not a file.")
+
+
 def resolve_legacy_source(source_root: Path, manifest_source: str) -> Path:
-    if manifest_source.startswith(LEGACY_PREFIX):
-        return source_root / manifest_source[len(LEGACY_PREFIX) :]
-    return REPO_ROOT / manifest_source
+    if not isinstance(manifest_source, str) or not manifest_source.startswith(LEGACY_PREFIX):
+        raise ValueError(
+            f"Manifest source '{manifest_source}' must stay under '{LEGACY_PREFIX}'."
+        )
+    relative = manifest_source[len(LEGACY_PREFIX) :]
+    if not relative or Path(relative).is_absolute():
+        raise ValueError(f"Manifest source '{manifest_source}' is not a relative legacy path.")
+    resolved = (source_root / relative).resolve()
+    if not resolved.is_relative_to(source_root.resolve()):
+        raise ValueError(
+            f"Manifest source '{manifest_source}' escapes the legacy source root '{source_root}'."
+        )
+    if not resolved.is_relative_to(REFERENCES_ROOT):
+        raise ValueError(
+            f"Manifest source '{manifest_source}' escapes the read-only references tree."
+        )
+    if not resolved.is_file():
+        raise ValueError(f"Legacy source file '{resolved}' does not exist.")
+    return resolved
 
 
-def copy_asset(source: Path, destination: Path) -> None:
+def resolve_destination(output_root: Path, relative_file: str) -> Path:
+    if not isinstance(relative_file, str) or not relative_file:
+        raise ValueError("Manifest output file must be a non-empty relative path.")
+    relative = Path(relative_file)
+    if relative.is_absolute() or ".." in relative.parts:
+        raise ValueError(f"Manifest output '{relative_file}' must stay inside the output root.")
+    output = output_root.resolve()
+    destination = (output / relative).resolve()
+    if destination == output or not destination.is_relative_to(output):
+        raise ValueError(
+            f"Manifest output '{relative_file}' escapes the output root '{output_root}'."
+        )
+    if destination.is_relative_to(REFERENCES_ROOT):
+        raise ValueError(
+            f"Manifest output '{relative_file}' must not write into the read-only references tree."
+        )
+    return destination
+
+
+@contextmanager
+def staged_destination(destination: Path):
+    """Write to a sibling temporary file and atomically replace on success."""
     destination.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(source, destination)
-
-
-def convert_ico_to_png(source: Path, destination: Path) -> None:
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    with Image.open(source) as image:
-        converted = image.convert("RGBA")
-        converted.save(destination, format="PNG")
+    file_descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{destination.name}.",
+        suffix=".tmp",
+        dir=destination.parent,
+    )
+    os.close(file_descriptor)
+    temporary_path = Path(temporary_name)
+    try:
+        yield temporary_path
+        os.replace(temporary_path, destination)
+    except BaseException:
+        temporary_path.unlink(missing_ok=True)
+        raise
 
 
 def read_vlq(data: bytes, index: int) -> tuple[int, int]:
@@ -79,7 +152,7 @@ def read_vlq(data: bytes, index: int) -> tuple[int, int]:
             return value, index
 
 
-def parse_midi(path: Path) -> tuple[list[dict], list[tuple[int, int]], int]:
+def parse_midi(path: Path) -> tuple[list[dict], list[tuple[int, int]], int, int]:
     data = path.read_bytes()
     if data[:4] != b"MThd":
         raise ValueError(f"{path} is not a Standard MIDI File")
@@ -89,6 +162,7 @@ def parse_midi(path: Path) -> tuple[list[dict], list[tuple[int, int]], int]:
     offset = 8 + header_length
     raw_events: list[tuple[int, int, str, tuple]] = []
     order = 0
+    track_end_tick = 0
     for track_index in range(track_count):
         if data[offset : offset + 4] != b"MTrk":
             raise ValueError(f"{path} track {track_index} has no MTrk header")
@@ -122,7 +196,7 @@ def parse_midi(path: Path) -> tuple[list[dict], list[tuple[int, int]], int]:
                     tempo = int.from_bytes(payload, "big")
                     raw_events.append((tick, order, "tempo", (tempo,)))
                 elif meta_type == 0x2F:
-                    pass
+                    track_end_tick = max(track_end_tick, tick)
             elif status in (0xF0, 0xF7):
                 length_value, index = read_vlq(track, index)
                 index += length_value
@@ -183,7 +257,7 @@ def parse_midi(path: Path) -> tuple[list[dict], list[tuple[int, int]], int]:
                     }
                 )
 
-    end_tick = max((event[0] for event in raw_events), default=0)
+    end_tick = max(track_end_tick, max((event[0] for event in raw_events), default=0))
     for (channel, pitch), stack in active_notes.items():
         for start_tick, program, velocity in stack:
             if end_tick > start_tick:
@@ -198,7 +272,7 @@ def parse_midi(path: Path) -> tuple[list[dict], list[tuple[int, int]], int]:
                     }
                 )
 
-    return notes, tempos, division
+    return notes, tempos, division, end_tick
 
 
 def build_tempo_segments(tempos: list[tuple[int, int]], division: int) -> tuple[list[int], list[float]]:
@@ -273,13 +347,16 @@ def instrument_voice(program: int) -> tuple[str, float, float, float, float]:
 
 
 def render_midi_to_wav(midi_path: Path, wav_path: Path) -> None:
-    notes, tempos, division = parse_midi(midi_path)
+    notes, tempos, division, end_tick = parse_midi(midi_path)
     if not notes:
         raise ValueError(f"{midi_path} contains no notes")
     for note in notes:
         note["start_seconds"] = midi_tick_to_seconds(note["start_tick"], tempos, division)
         note["end_seconds"] = midi_tick_to_seconds(note["end_tick"], tempos, division)
-    duration = max(note["end_seconds"] for note in notes) + 0.08
+    duration = max(
+        midi_tick_to_seconds(end_tick, tempos, division),
+        max(note["end_seconds"] for note in notes),
+    )
     total_samples = max(1, int(math.ceil(duration * SAMPLE_RATE)))
     mix = array("f", [0.0]) * total_samples
 
@@ -368,35 +445,45 @@ def render_percussion(mix: array, start_sample: int, sample_count: int, pitch: i
         noise_index += noise_step
 
 
-def convert_texture(entry: dict, source_root: Path, output_root: Path) -> None:
-    source = resolve_legacy_source(source_root, entry["source"])
-    destination = output_root / entry["file"]
-    conversion = entry["conversion"]
-    if conversion == "copy":
-        copy_asset(source, destination)
-    elif conversion == "ico-to-png":
-        convert_ico_to_png(source, destination)
+def validate_texture(entry: dict, path: Path) -> None:
+    extension = Path(entry["file"]).suffix.lower()
+    if extension == ".png":
+        expected_format = "PNG"
+    elif extension == ".jpg":
+        expected_format = "JPEG"
     else:
-        raise ValueError(f"Unsupported texture conversion '{conversion}' for '{entry['key']}'")
-    with Image.open(destination) as image:
-        expected = (int(entry["width"]), int(entry["height"]))
+        raise ValueError(f"Unsupported texture extension '{extension}' for '{entry['key']}'")
+    expected = (int(entry["width"]), int(entry["height"]))
+    with Image.open(path) as image:
+        if image.format != expected_format:
+            raise ValueError(
+                f"Texture '{entry['key']}' is {image.format}, expected {expected_format}"
+            )
         if image.size != expected:
             raise ValueError(
                 f"Texture '{entry['key']}' is {image.size[0]}x{image.size[1]}, expected {expected[0]}x{expected[1]}"
             )
 
 
-def convert_audio(entry: dict, source_root: Path, output_root: Path) -> None:
-    source = resolve_legacy_source(source_root, entry["source"])
-    destination = output_root / entry["file"]
+def convert_texture(entry: dict, source: Path, destination: Path) -> None:
     conversion = entry["conversion"]
-    if conversion == "copy":
-        copy_asset(source, destination)
-    elif conversion == "mid-to-wav":
-        render_midi_to_wav(source, destination)
-    else:
-        raise ValueError(f"Unsupported audio conversion '{conversion}' for '{entry['cue']}'")
-    with wave.open(str(destination), "rb") as audio:
+    if conversion not in ("copy", "ico-to-png"):
+        raise ValueError(f"Unsupported texture conversion '{conversion}' for '{entry['key']}'")
+    with staged_destination(destination) as temporary_path:
+        if conversion == "copy":
+            shutil.copyfile(source, temporary_path)
+        else:
+            with Image.open(source) as image:
+                converted = image.convert("RGBA")
+                converted.save(temporary_path, format="PNG")
+        validate_texture(entry, temporary_path)
+
+
+def validate_audio(entry: dict, path: Path) -> None:
+    conversion = entry["conversion"]
+    with wave.open(str(path), "rb") as audio:
+        if audio.getcomptype() != "NONE":
+            raise ValueError(f"Audio '{entry['cue']}' must be uncompressed PCM")
         if audio.getnchannels() != 1 or audio.getsampwidth() not in (1, 2):
             raise ValueError(f"Audio '{entry['cue']}' must be mono 8-bit or 16-bit PCM")
         if conversion == "mid-to-wav" and (
@@ -405,6 +492,20 @@ def convert_audio(entry: dict, source_root: Path, output_root: Path) -> None:
             raise ValueError(
                 f"Audio '{entry['cue']}' must be 16-bit PCM at {SAMPLE_RATE} Hz"
             )
+        if audio.getnframes() <= 0:
+            raise ValueError(f"Audio '{entry['cue']}' contains no sample frames")
+
+
+def convert_audio(entry: dict, source: Path, destination: Path) -> None:
+    conversion = entry["conversion"]
+    if conversion not in ("copy", "mid-to-wav"):
+        raise ValueError(f"Unsupported audio conversion '{conversion}' for '{entry['cue']}'")
+    with staged_destination(destination) as temporary_path:
+        if conversion == "copy":
+            shutil.copyfile(source, temporary_path)
+        else:
+            render_midi_to_wav(source, temporary_path)
+        validate_audio(entry, temporary_path)
 
 
 def main() -> int:
@@ -412,15 +513,42 @@ def main() -> int:
     source_root = resolve_repo_path(args.source)
     output_root = resolve_repo_path(args.output)
     manifest_path = resolve_repo_path(args.manifest)
+    validate_boundaries(source_root, output_root, manifest_path)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if manifest.get("version") != 1:
         raise ValueError(f"Unsupported asset manifest version {manifest.get('version')}")
-    output_root.mkdir(parents=True, exist_ok=True)
+
+    texture_jobs = []
     for entry in manifest["textures"]:
-        convert_texture(entry, source_root, output_root)
-        print(f"texture {entry['key']} <- {entry['source']} ({entry['conversion']})")
+        conversion = entry["conversion"]
+        if conversion not in ("copy", "ico-to-png"):
+            raise ValueError(f"Unsupported texture conversion '{conversion}' for '{entry['key']}'")
+        texture_jobs.append(
+            (
+                entry,
+                resolve_legacy_source(source_root, entry["source"]),
+                resolve_destination(output_root, entry["file"]),
+            )
+        )
+    audio_jobs = []
     for entry in manifest["audio"]:
-        convert_audio(entry, source_root, output_root)
+        conversion = entry["conversion"]
+        if conversion not in ("copy", "mid-to-wav"):
+            raise ValueError(f"Unsupported audio conversion '{conversion}' for '{entry['cue']}'")
+        audio_jobs.append(
+            (
+                entry,
+                resolve_legacy_source(source_root, entry["source"]),
+                resolve_destination(output_root, entry["file"]),
+            )
+        )
+
+    output_root.mkdir(parents=True, exist_ok=True)
+    for entry, source, destination in texture_jobs:
+        convert_texture(entry, source, destination)
+        print(f"texture {entry['key']} <- {entry['source']} ({entry['conversion']})")
+    for entry, source, destination in audio_jobs:
+        convert_audio(entry, source, destination)
         print(f"audio   {entry['cue']} <- {entry['source']} ({entry['conversion']})")
     return 0
 

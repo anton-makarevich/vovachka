@@ -13,8 +13,9 @@ read-only legacy tree under `references/Old/Vovachka`.
   music rendered from the legacy MIDI tracks.
 
 The shared MonoGame renderer project
-(`src/Vovachka.Monogame/Vovachka.Monogame/Vovachka.Monogame.csproj`) copies these files
-to `Content/` in its build output. Runtime and build code never read `references/`.
+(`src/Vovachka.Monogame/Vovachka.Monogame/Vovachka.Monogame.csproj`) explicitly copies the
+manifest-declared files to `Content/` in its build output. Runtime and build code never
+read `references/`.
 
 Regenerate the derived files with:
 

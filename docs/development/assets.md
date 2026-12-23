@@ -15,10 +15,11 @@ build step depends on it, and nothing under `references/` is modified or built.
 | `assets/README.md` | Short content-location and regeneration guide |
 | `tools/assets/recover_legacy_assets.py` | Conversion-only script that rebuilds `assets/` from the manifest and legacy tree |
 
-`src/Vovachka.Monogame/Vovachka.Monogame/Vovachka.Monogame.csproj` copies
-`assets/Textures/**`, `assets/Audio/**`, and `assets/manifest.json` into
+`src/Vovachka.Monogame/Vovachka.Monogame/Vovachka.Monogame.csproj` explicitly lists the
+manifest-declared texture, audio, and manifest files and copies them into
 `Content/Textures`, `Content/Audio`, and `Content/manifest.json` in the output of the
-shared renderer and its referencing heads. `VovachkaMonogameGame` resolves the content
+shared renderer and its referencing heads; undeclared files are not copied and are
+rejected by validation. `VovachkaMonogameGame` resolves the content
 root as `AppContext.BaseDirectory/Content`; `GameAssetProvider` resolves
 `Textures/<key>.<ext>` and `Audio/<cue>.wav`. The optional Avalonia renderer can reuse
 the same `assets/` tree later.
@@ -131,20 +132,28 @@ python -c "import PIL; print(PIL.__version__)"
 python tools/assets/recover_legacy_assets.py --source references/Old/Vovachka --output assets
 ```
 
-The script reads `assets/manifest.json` and writes each entry deterministically.
+The script reads `assets/manifest.json` and writes each entry deterministically. It
+rejects source, output, and manifest paths that escape their intended roots or overlap
+the read-only `references/` tree, and each asset is written to a sibling temporary
+file, validated, and atomically replaced so a failed conversion leaves no partial or
+invalid destination.
 
-- **ICO to PNG**: `Image.open(source).convert("RGBA").save(destination, format="PNG")`
-  using Pillow 13.0.0. The 32x32 icon pixels are preserved exactly (the converted RGBA
-  images compare equal to the source icon pixels); transparency is preserved.
+- **ICO to PNG**: Pillow 13.0.0 opens the source icon, converts it to RGBA, writes a
+  temporary PNG, then the icon is validated and replaced into place. The 32x32 icon
+  pixels are preserved exactly (the converted RGBA images compare equal to the source
+  icon pixels); transparency is preserved.
 - **MIDI to WAV**: the script's built-in deterministic synthesizer reads Standard MIDI
-  File format 0/1 tracks, tempo maps, program changes, note on/off events, and
-  velocities. It renders mono 16-bit PCM WAV at 11025 Hz (`music.hall.wav` is ~528 s,
-  `music.street.wav` is ~66 s). It intentionally ignores controller changes and pitch
-  bend, and approximates the General MIDI instruments with simple deterministic
-  waveforms; note timing, melody, tempo changes, and channel/percussion roles are
-  preserved from the original MIDI. No external soundfont or audio tool is required.
-  `HostAudioService` loops music through `SoundEffectInstance.IsLooped`, so the WAV
-  files are loopable and use a PCM format accepted by `SoundEffect.FromStream`.
+  File format 0/1 tracks, tempo maps, program changes, note on/off events, velocities,
+  and each track's End-of-Track tick. Loop duration uses the End-of-Track time (so the
+  original final rest is preserved: `music.street.wav` ends at tick 75360 rather than
+  the last note-off at 73612). It renders mono 16-bit PCM WAV at 11025 Hz
+  (`music.hall.wav` is ~527.9 s, `music.street.wav` is ~67.5 s). It intentionally
+  ignores controller changes and pitch bend, and approximates the General MIDI
+  instruments with simple deterministic waveforms; note timing, melody, tempo changes,
+  and channel/percussion roles are preserved from the original MIDI. No external
+  soundfont or audio tool is required. `HostAudioService` loops music through
+  `SoundEffectInstance.IsLooped`, so the WAV files are loopable and use a PCM format
+  accepted by `SoundEffect.FromStream`.
 - **Copy**: JPEG, ICO-adjacent and WAV sources whose format MonoGame consumes directly
   are copied byte-for-byte. Backgrounds, hero frames, overlays, and SFX copies were
   verified byte-identical to their legacy sources.
@@ -159,14 +168,20 @@ exception for tests that read repository files):
 - every public `Assets` key resolves to a manifest entry and existing file, and the
   manifest contains no unexpected texture keys;
 - every public `AudioCues` cue resolves to a manifest entry and existing file;
+- `assets/Textures` and `assets/Audio` contain exactly the manifest-declared files
+  (no undeclared or conflicting-extension files) and no path traversal;
 - every texture file exists, is inside `assets/`, and has the declared dimensions;
 - scene backgrounds are `550x400` with aspect `550/400` and are not upscaled;
 - hero frames cover idle plus four five-frame walk cycles (`VOV0..VOV20`);
 - item icons and verb cursors are converted `32x32` PNGs, and the three Act I overlays
   resolve;
-- every audio file is valid mono PCM WAV (`8` or `16` bit) and music is loopable
-  `11025` Hz `16`-bit PCM;
-- the shared renderer output contains byte-identical copies under `Content/`.
+- every audio file is structurally valid mono PCM WAV (`8` or `16` bit) with validated
+  chunk boundaries, non-empty aligned data, and loopable `11025` Hz `16`-bit PCM music;
+  negative tests cover truncated/negative/zero or missing chunks, non-PCM tags, and
+  misaligned PCM data;
+- the shared renderer output contains exactly the declared files under `Content/`,
+  byte-identical to `assets/`, and each output texture/audio copy is independently
+  validated (dimensions/format and WAV structure, not just byte equality).
 
 `mise run test` runs these tests; the architecture workflow also triggers when
 `assets/**` changes.
