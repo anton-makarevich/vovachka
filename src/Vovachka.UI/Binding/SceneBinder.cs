@@ -13,13 +13,14 @@ public sealed class SceneBinder : IDisposable
     private readonly BindingScope _scope = new();
     private bool _isAttached;
 
-    /// <summary>Creates a scene binder for the supplied game view model and visual target.</summary>
-    public SceneBinder(GameViewModel game, ISceneVisual visual)
+    /// <summary>Creates a scene binder for the supplied game view model, command facade and visual target.</summary>
+    public SceneBinder(GameViewModel game, SceneUiCommands commands, ISceneVisual visual)
     {
         ArgumentNullException.ThrowIfNull(game);
+        ArgumentNullException.ThrowIfNull(commands);
         ArgumentNullException.ThrowIfNull(visual);
         _game = game;
-        _commands = new SceneUiCommands(game.Scene);
+        _commands = commands;
         _visual = visual;
     }
 

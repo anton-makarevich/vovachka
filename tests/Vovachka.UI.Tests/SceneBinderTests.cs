@@ -19,7 +19,7 @@ public class SceneBinderTests
             .Do(call => hotspots = call.Arg<IReadOnlyList<HotspotVisualState>>());
         visual.When(target => target.SetHero(Arg.Any<HeroVisualState>()))
             .Do(call => hero = call.Arg<HeroVisualState>());
-        using var sut = new SceneBinder(game, visual);
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
 
         sut.Attach();
 
@@ -50,7 +50,7 @@ public class SceneBinderTests
         IReadOnlyList<HotspotVisualState>? hotspots = null;
         visual.When(target => target.SetHotspots(Arg.Any<IReadOnlyList<HotspotVisualState>>()))
             .Do(call => hotspots = call.Arg<IReadOnlyList<HotspotVisualState>>());
-        using var sut = new SceneBinder(game, visual);
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
         sut.Attach();
 
         game.Toolbar.SelectVerb(Verbs.Use);
@@ -73,7 +73,7 @@ public class SceneBinderTests
         HeroVisualState? hero = null;
         visual.When(target => target.SetHero(Arg.Any<HeroVisualState>()))
             .Do(call => hero = call.Arg<HeroVisualState>());
-        using var sut = new SceneBinder(game, visual);
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
         sut.Attach();
 
         sut.WalkTo(new SceneCoordinate(600, 320));
@@ -92,7 +92,7 @@ public class SceneBinderTests
     {
         var game = TestUiFactory.CreateGame();
         var visual = Substitute.For<ISceneVisual>();
-        using var sut = new SceneBinder(game, visual);
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
         sut.Attach();
         game.Toolbar.SelectVerb(Verbs.Use);
 
@@ -106,7 +106,7 @@ public class SceneBinderTests
     {
         var game = TestUiFactory.CreateGame();
         var visual = Substitute.For<ISceneVisual>();
-        using var sut = new SceneBinder(game, visual);
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
         sut.Attach();
         game.Toolbar.SelectVerb(Verbs.Use);
 
@@ -121,7 +121,7 @@ public class SceneBinderTests
     {
         var game = TestUiFactory.CreateGame();
         var visual = Substitute.For<ISceneVisual>();
-        using var sut = new SceneBinder(game, visual);
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
         sut.Attach();
 
         sut.WalkTo(new SceneCoordinate(600, 320));
@@ -135,7 +135,7 @@ public class SceneBinderTests
     {
         var game = TestUiFactory.CreateGame();
         var visual = Substitute.For<ISceneVisual>();
-        using var sut = new SceneBinder(game, visual);
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
         sut.Attach();
         sut.Detach();
         visual.ClearReceivedCalls();
@@ -152,7 +152,7 @@ public class SceneBinderTests
     {
         var game = TestUiFactory.CreateGame();
         var visual = Substitute.For<ISceneVisual>();
-        using var sut = new SceneBinder(game, visual);
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
         sut.Attach();
         visual.ClearReceivedCalls();
 

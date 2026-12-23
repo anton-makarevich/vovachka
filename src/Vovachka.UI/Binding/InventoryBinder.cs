@@ -15,14 +15,15 @@ public sealed class InventoryBinder : IDisposable
     private readonly BindingScope _itemScope = new();
     private bool _isAttached;
 
-    /// <summary>Creates an inventory binder for the supplied game view model and visual target.</summary>
-    public InventoryBinder(GameViewModel game, IInventoryVisual visual)
+    /// <summary>Creates an inventory binder for the supplied game view model, command facade and visual target.</summary>
+    public InventoryBinder(GameViewModel game, InventoryUiCommands commands, IInventoryVisual visual)
     {
         ArgumentNullException.ThrowIfNull(game);
+        ArgumentNullException.ThrowIfNull(commands);
         ArgumentNullException.ThrowIfNull(visual);
         _game = game;
         _inventory = game.Inventory;
-        _commands = new InventoryUiCommands(_inventory);
+        _commands = commands;
         _visual = visual;
     }
 

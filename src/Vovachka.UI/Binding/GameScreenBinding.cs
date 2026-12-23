@@ -1,3 +1,4 @@
+using Sanet.Vovachka.Presentation;
 using Sanet.Vovachka.Presentation.ViewModels;
 
 namespace Sanet.Vovachka.UI.Binding;
@@ -21,9 +22,9 @@ public sealed class GameScreenBinding : IDisposable
     {
         ArgumentNullException.ThrowIfNull(viewModel);
         _viewModel = viewModel;
-        Scene = new SceneBinder(viewModel, sceneVisual);
+        Scene = new SceneBinder(viewModel, new SceneUiCommands(viewModel.Scene), sceneVisual);
         Toolbar = new ToolbarBinder(viewModel, toolbarVisual);
-        Inventory = new InventoryBinder(viewModel, inventoryVisual);
+        Inventory = new InventoryBinder(viewModel, new InventoryUiCommands(viewModel.Inventory), inventoryVisual);
         MessageLog = new MessageLogBinder(viewModel.MessageLog, messageLogVisual);
         Dialogue = new DialogueBinder(viewModel.Dialogue, dialogueVisual);
         SaveLoad = new SaveLoadBinder(viewModel.SaveLoad, saveLoadVisual);

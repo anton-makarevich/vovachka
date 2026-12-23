@@ -1,4 +1,5 @@
 using Sanet.Vovachka.Game.Ids;
+using Sanet.Vovachka.Presentation;
 using Sanet.Vovachka.UI.Binding;
 using Sanet.Vovachka.UI.Tests.Fixtures;
 
@@ -11,7 +12,7 @@ public class InventoryBinderTests
     {
         var game = TestUiFactory.CreateGame();
         var visual = Substitute.For<IInventoryVisual>();
-        using var sut = new InventoryBinder(game, visual);
+        using var sut = new InventoryBinder(game, new InventoryUiCommands(game.Inventory), visual);
 
         sut.Attach();
 
@@ -30,7 +31,7 @@ public class InventoryBinderTests
     {
         var game = TestUiFactory.CreateGame();
         var visual = Substitute.For<IInventoryVisual>();
-        using var sut = new InventoryBinder(game, visual);
+        using var sut = new InventoryBinder(game, new InventoryUiCommands(game.Inventory), visual);
         sut.Attach();
         visual.ClearReceivedCalls();
 
@@ -49,7 +50,7 @@ public class InventoryBinderTests
         IReadOnlyList<InventoryItemVisualState>? items = null;
         visual.When(target => target.SetItems(Arg.Any<IReadOnlyList<InventoryItemVisualState>>()))
             .Do(call => items = call.Arg<IReadOnlyList<InventoryItemVisualState>>());
-        using var sut = new InventoryBinder(game, visual);
+        using var sut = new InventoryBinder(game, new InventoryUiCommands(game.Inventory), visual);
         sut.Attach();
         TestUiFactory.TakeHallLetterAndCloseWardrobe(game);
 
@@ -76,7 +77,7 @@ public class InventoryBinderTests
         game.Toolbar.SelectVerb(Verbs.Look);
         game.Inventory.OpenCommand.Execute(null);
         var visual = Substitute.For<IInventoryVisual>();
-        using var sut = new InventoryBinder(game, visual);
+        using var sut = new InventoryBinder(game, new InventoryUiCommands(game.Inventory), visual);
         sut.Attach();
 
         visual.ItemInteracted += Raise.Event<Action<string>>(Items.Letter.Value);
@@ -94,7 +95,7 @@ public class InventoryBinderTests
         TestUiFactory.TakeHallLetterAndCloseWardrobe(game);
         game.Inventory.OpenCommand.Execute(null);
         var visual = Substitute.For<IInventoryVisual>();
-        using var sut = new InventoryBinder(game, visual);
+        using var sut = new InventoryBinder(game, new InventoryUiCommands(game.Inventory), visual);
         sut.Attach();
 
         visual.ItemClicked += Raise.Event<Action<string>>(Items.Letter.Value);
@@ -111,7 +112,7 @@ public class InventoryBinderTests
         game.Inventory.OpenCommand.Execute(null);
         game.Inventory.SelectItem(Items.Letter);
         var visual = Substitute.For<IInventoryVisual>();
-        using var sut = new InventoryBinder(game, visual);
+        using var sut = new InventoryBinder(game, new InventoryUiCommands(game.Inventory), visual);
         sut.Attach();
 
         visual.ClearToolClicked += Raise.Event<Action>();
@@ -126,7 +127,7 @@ public class InventoryBinderTests
     {
         var game = TestUiFactory.CreateGame();
         var visual = Substitute.For<IInventoryVisual>();
-        using var sut = new InventoryBinder(game, visual);
+        using var sut = new InventoryBinder(game, new InventoryUiCommands(game.Inventory), visual);
         sut.Attach();
         sut.Detach();
         visual.ClearReceivedCalls();
