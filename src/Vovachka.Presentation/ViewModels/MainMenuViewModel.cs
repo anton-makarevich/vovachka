@@ -125,11 +125,42 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
     /// <summary>Starts a new game and navigates to a fresh game view model.</summary>
     public async Task<bool> NewGameAsync(CancellationToken cancellationToken = default)
     {
-        cancellationToken.ThrowIfCancellationRequested();
-        InvalidatePendingOperation();
-        _quest.NewGame();
-        SetStatus(null);
-        return await NavigateToGameAsync(PresentationTexts.ActionFailed);
+        var operationCts = BeginOperation(cancellationToken, out var operationId);
+        try
+        {
+            operationCts.Token.ThrowIfCancellationRequested();
+            return await NavigateToGameAsync(
+                PresentationTexts.ActionFailed,
+                operationId,
+                operationCts.Token,
+                game =>
+                {
+                    _quest.NewGame();
+                    game.OnSessionReplaced();
+                });
+        }
+        catch (OperationCanceledException) when (operationCts.IsCancellationRequested)
+        {
+            if (IsCurrentOperation(operationId))
+            {
+                SetStatus(PresentationTexts.OperationCancelled);
+            }
+
+            return false;
+        }
+        catch (Exception)
+        {
+            if (IsCurrentOperation(operationId))
+            {
+                SetStatus(PresentationTexts.ActionFailed);
+            }
+
+            return false;
+        }
+        finally
+        {
+            CompleteOperation(operationId, operationCts);
+        }
     }
 
     /// <summary>
@@ -164,7 +195,10 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
             if (result == QuestLoadResult.Loaded)
             {
                 SetStatus(null);
-                return await NavigateToGameAsync(PresentationTexts.ActionFailed);
+                return await NavigateToGameAsync(
+                    PresentationTexts.ActionFailed,
+                    operationId,
+                    operationCts.Token);
             }
 
             if (result is QuestLoadResult.Missing or QuestLoadResult.Failed)
@@ -194,13 +228,7 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
         }
         finally
         {
-            if (IsCurrentOperation(operationId))
-            {
-                _operationCts = null;
-                SetBusy(false);
-            }
-
-            operationCts.Dispose();
+            CompleteOperation(operationId, operationCts);
         }
     }
 
@@ -233,8 +261,17 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
         return operationCts;
     }
 
-    private async Task<bool> NavigateToGameAsync(TextKey failureKey)
+    private async Task<bool> NavigateToGameAsync(
+        TextKey failureKey,
+        int operationId,
+        CancellationToken cancellationToken,
+        Action<GameViewModel>? onNavigated = null)
     {
+        if (!IsCurrentOperation(operationId))
+        {
+            return false;
+        }
+
         INavigationService navigation;
         try
         {
@@ -249,6 +286,12 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
         try
         {
             var game = await navigation.GetNewViewModelAsync<GameViewModel>();
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!IsCurrentOperation(operationId))
+            {
+                return false;
+            }
+
             if (game is null)
             {
                 SetStatus(failureKey);
@@ -256,13 +299,35 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
             }
 
             await navigation.NavigateToViewModelAsync(game);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!IsCurrentOperation(operationId))
+            {
+                return false;
+            }
+
+            onNavigated?.Invoke(game);
             return true;
         }
         catch (InvalidOperationException)
         {
-            SetStatus(failureKey);
+            if (IsCurrentOperation(operationId))
+            {
+                SetStatus(failureKey);
+            }
+
             return false;
         }
+    }
+
+    private void CompleteOperation(int operationId, CancellationTokenSource operationCts)
+    {
+        if (IsCurrentOperation(operationId))
+        {
+            _operationCts = null;
+            SetBusy(false);
+        }
+
+        operationCts.Dispose();
     }
 
     private void InvalidatePendingOperation()

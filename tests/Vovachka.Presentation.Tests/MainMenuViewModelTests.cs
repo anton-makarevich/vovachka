@@ -495,6 +495,181 @@ public class MainMenuViewModelTests
         menu.MainMenuTitle.ShouldNotBeNullOrWhiteSpace();
     }
 
+    [Fact]
+    public async Task NewGameAsync_WhenNavigationResolutionPending_KeepsBusyAndDisablesContinueCommand()
+    {
+        var localization = TestGameFactory.CreateLocalization();
+        var quest = CreateQuest();
+        var navigation = Substitute.For<INavigationService>();
+        var pending = new TaskCompletionSource<GameViewModel?>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        navigation.GetNewViewModelAsync<GameViewModel>()
+            .Returns(pending.Task);
+        navigation.NavigateToViewModelAsync(Arg.Any<GameViewModel>())
+            .Returns(Task.CompletedTask);
+        var menu = new MainMenuViewModel(quest, localization);
+        menu.SetNavigationService(navigation);
+
+        var newGameTask = menu.NewGameAsync();
+
+        menu.IsBusy.ShouldBeTrue();
+        menu.ContinueCommand.CanExecute(null).ShouldBeFalse();
+
+        pending.SetResult(new GameViewModel(quest, localization));
+        (await newGameTask).ShouldBeTrue();
+
+        menu.IsBusy.ShouldBeFalse();
+        menu.ContinueCommand.CanExecute(null).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task NewGameAsync_WhenDetachedWhileNavigationResolutionPending_DoesNotNavigate()
+    {
+        var localization = TestGameFactory.CreateLocalization();
+        var quest = CreateQuest();
+        var navigation = Substitute.For<INavigationService>();
+        var pending = new TaskCompletionSource<GameViewModel?>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        navigation.GetNewViewModelAsync<GameViewModel>()
+            .Returns(pending.Task);
+        navigation.NavigateToViewModelAsync(Arg.Any<GameViewModel>())
+            .Returns(Task.CompletedTask);
+        var menu = new MainMenuViewModel(quest, localization);
+        menu.SetNavigationService(navigation);
+        menu.AttachHandlers();
+
+        var newGameTask = menu.NewGameAsync();
+        menu.DetachHandlers();
+        pending.SetResult(new GameViewModel(quest, localization));
+
+        (await newGameTask).ShouldBeFalse();
+        menu.IsBusy.ShouldBeFalse();
+        menu.StatusMessage.ShouldBeNull();
+        await navigation.DidNotReceive().NavigateToViewModelAsync(Arg.Any<GameViewModel>());
+    }
+
+    [Fact]
+    public async Task NewGameAsync_WhenSupersededWhileNavigationResolutionPending_DoesNotNavigate()
+    {
+        var localization = TestGameFactory.CreateLocalization();
+        var quest = CreateQuest();
+        var firstGame = new GameViewModel(quest, localization);
+        var secondGame = new GameViewModel(quest, localization);
+        var firstPending = new TaskCompletionSource<GameViewModel?>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        var calls = 0;
+        var navigation = Substitute.For<INavigationService>();
+        navigation.GetNewViewModelAsync<GameViewModel>()
+            .Returns(_ => Interlocked.Increment(ref calls) == 1
+                ? firstPending.Task
+                : Task.FromResult<GameViewModel?>(secondGame));
+        navigation.NavigateToViewModelAsync(Arg.Any<GameViewModel>())
+            .Returns(Task.CompletedTask);
+        var menu = new MainMenuViewModel(quest, localization);
+        menu.SetNavigationService(navigation);
+
+        var firstTask = menu.NewGameAsync();
+        var secondTask = menu.NewGameAsync();
+        firstPending.SetResult(firstGame);
+
+        (await firstTask).ShouldBeFalse();
+        (await secondTask).ShouldBeTrue();
+        menu.IsBusy.ShouldBeFalse();
+        await navigation.Received(1).NavigateToViewModelAsync(secondGame);
+        await navigation.DidNotReceive().NavigateToViewModelAsync(firstGame);
+    }
+
+    [Fact]
+    public async Task NewGameAsync_WhenNavigationFails_LeavesActiveSessionUnchanged()
+    {
+        var localization = TestGameFactory.CreateLocalization();
+        var quest = CreateQuest();
+        var writer = new GameViewModel(quest, localization);
+        writer.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        writer.Scene.ClickHotspot(PresentationTestWorld.Door);
+        quest.Session.State.CurrentScene.ShouldBe(PresentationTestWorld.Yard);
+        var navigation = Substitute.For<INavigationService>();
+        navigation.GetNewViewModelAsync<GameViewModel>()
+            .Returns(_ => Task.FromResult<GameViewModel?>(new GameViewModel(quest, localization)));
+        navigation.NavigateToViewModelAsync(Arg.Any<GameViewModel>())
+            .Returns(Task.FromException(new InvalidOperationException("navigation failed")));
+        var menu = new MainMenuViewModel(quest, localization);
+        menu.SetNavigationService(navigation);
+
+        var succeeded = await menu.NewGameAsync();
+
+        succeeded.ShouldBeFalse();
+        menu.StatusMessageKey.ShouldBe(PresentationTexts.ActionFailed);
+        menu.IsBusy.ShouldBeFalse();
+        quest.Session.State.CurrentScene.ShouldBe(PresentationTestWorld.Yard);
+    }
+
+    [Fact]
+    public async Task ContinueLatestAsync_WhenDetachedWhileNavigationResolutionPending_DoesNotNavigate()
+    {
+        var store = new InMemorySaveStore();
+        var writer = TestGameFactory.CreateCustomGame(store: store.Store);
+        writer.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        writer.Scene.ClickHotspot(PresentationTestWorld.Door);
+        await writer.SaveLoad.SaveAsync("slot-1");
+        var localization = TestGameFactory.CreateLocalization();
+        var navigation = Substitute.For<INavigationService>();
+        var pending = new TaskCompletionSource<GameViewModel?>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        navigation.GetNewViewModelAsync<GameViewModel>()
+            .Returns(pending.Task);
+        navigation.NavigateToViewModelAsync(Arg.Any<GameViewModel>())
+            .Returns(Task.CompletedTask);
+        var menu = new MainMenuViewModel(writer.Quest, localization);
+        menu.SetNavigationService(navigation);
+        menu.AttachHandlers();
+
+        var continueTask = menu.ContinueLatestAsync();
+        await navigation.Received(1).GetNewViewModelAsync<GameViewModel>();
+        menu.DetachHandlers();
+        pending.SetResult(new GameViewModel(writer.Quest, localization));
+
+        (await continueTask).ShouldBeFalse();
+        menu.IsBusy.ShouldBeFalse();
+        menu.StatusMessage.ShouldBeNull();
+        await navigation.DidNotReceive().NavigateToViewModelAsync(Arg.Any<GameViewModel>());
+    }
+
+    [Fact]
+    public async Task ContinueLatestAsync_WhenSupersededWhileNavigationResolutionPending_DoesNotNavigate()
+    {
+        var store = new InMemorySaveStore();
+        var writer = TestGameFactory.CreateCustomGame(store: store.Store);
+        writer.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        writer.Scene.ClickHotspot(PresentationTestWorld.Door);
+        await writer.SaveLoad.SaveAsync("slot-1");
+        var localization = TestGameFactory.CreateLocalization();
+        var firstGame = new GameViewModel(writer.Quest, localization);
+        var secondGame = new GameViewModel(writer.Quest, localization);
+        var firstPending = new TaskCompletionSource<GameViewModel?>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        var calls = 0;
+        var navigation = Substitute.For<INavigationService>();
+        navigation.GetNewViewModelAsync<GameViewModel>()
+            .Returns(_ => Interlocked.Increment(ref calls) == 1
+                ? firstPending.Task
+                : Task.FromResult<GameViewModel?>(secondGame));
+        navigation.NavigateToViewModelAsync(Arg.Any<GameViewModel>())
+            .Returns(Task.CompletedTask);
+        var menu = new MainMenuViewModel(writer.Quest, localization);
+        menu.SetNavigationService(navigation);
+
+        var continueTask = menu.ContinueLatestAsync();
+        await navigation.Received(1).GetNewViewModelAsync<GameViewModel>();
+        var newGameTask = menu.NewGameAsync();
+        firstPending.SetResult(firstGame);
+
+        (await continueTask).ShouldBeFalse();
+        (await newGameTask).ShouldBeTrue();
+        await navigation.Received(1).NavigateToViewModelAsync(secondGame);
+        await navigation.DidNotReceive().NavigateToViewModelAsync(firstGame);
+    }
+
     private static MainMenuViewModel CreateMenu(
         ILocalizationService? localization = null,
         ISaveStore? store = null,
