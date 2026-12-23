@@ -15,7 +15,10 @@ public interface ISceneVisual
     /// <summary>Applies the hotspot regions for the current scene.</summary>
     void SetHotspots(IReadOnlyList<HotspotVisualState> hotspots);
 
-    /// <summary>Applies the hero position, facing, animation key, and visibility.</summary>
+    /// <summary>Applies the visible scene sprites and overlays for the current scene.</summary>
+    void SetSceneSprites(IReadOnlyList<SceneSpriteVisualState> sprites);
+
+    /// <summary>Applies the hero position, facing, animation state, frames, and visibility.</summary>
     void SetHero(HeroVisualState hero);
 
     /// <summary>Applies cursor and active verb/tool feedback.</summary>

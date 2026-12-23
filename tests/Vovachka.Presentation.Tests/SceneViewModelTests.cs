@@ -1,4 +1,5 @@
 using Sanet.Quest;
+using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Presentation.Tests.Fixtures;
 
 namespace Sanet.Vovachka.Presentation.Tests;
@@ -19,7 +20,8 @@ public class SceneViewModelTests
         scene.HeroFacing.ShouldBe(Facing.Down);
         scene.HeroVisible.ShouldBeTrue();
         scene.HeroIsMoving.ShouldBeFalse();
-        scene.HeroAnimationKey.ShouldBe("actor.hero.idle.down");
+        scene.HeroAnimationKey.ShouldBe("actor.hero.idle");
+        scene.HeroFrameKeys.ShouldBe([Assets.HeroIdleFrame]);
         var lever = scene.Hotspots.Single(hotspot => hotspot.Id == PresentationTestWorld.Lever);
         lever.Priority.ShouldBe(5);
         lever.Shape.Contains(new ScenePoint(210, 210)).ShouldBeTrue();
@@ -105,10 +107,19 @@ public class SceneViewModelTests
         outcome.Accepted.ShouldBeTrue();
         game.Scene.HeroIsMoving.ShouldBeTrue();
         game.Scene.HeroAnimationKey.ShouldBe("actor.hero.walk.right");
+        game.Scene.HeroFrameKeys.ShouldBe(
+        [
+            Assets.HeroWalkRightFrame1,
+            Assets.HeroWalkRightFrame2,
+            Assets.HeroWalkRightFrame3,
+            Assets.HeroWalkRightFrame4,
+            Assets.HeroWalkRightFrame5
+        ]);
         game.Update(TimeSpan.FromSeconds(5));
         game.Scene.HeroPosition.ShouldBe(new ScenePoint(700, 100));
         game.Scene.HeroIsMoving.ShouldBeFalse();
-        game.Scene.HeroAnimationKey.ShouldBe("actor.hero.idle.right");
+        game.Scene.HeroAnimationKey.ShouldBe("actor.hero.idle");
+        game.Scene.HeroFrameKeys.ShouldBe([Assets.HeroIdleFrame]);
     }
 
     [Fact]
@@ -168,7 +179,8 @@ public class SceneViewModelTests
         game.Scene.Hotspots.ShouldBeEmpty();
         game.Scene.HeroPosition.ShouldBe(new ScenePoint(100, 100));
         game.Scene.HeroFacing.ShouldBe(Facing.Right);
-        game.Scene.HeroAnimationKey.ShouldBe("actor.hero.idle.right");
+        game.Scene.HeroAnimationKey.ShouldBe("actor.hero.idle");
+        game.Scene.HeroFrameKeys.ShouldBe([Assets.HeroIdleFrame]);
     }
 
     [Fact]
@@ -208,6 +220,118 @@ public class SceneViewModelTests
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.HideHeroChest);
         game.Scene.HeroVisible.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void VisualSprites_ProjectWardrobeOverlayBagAndLetterVisibility()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+
+        game.Scene.Sprites.ShouldContain(sprite =>
+            sprite.AssetKey == Assets.LetterIcon &&
+            sprite.Position == new SceneCoordinate(672, 576) &&
+            sprite.Width == 64 &&
+            sprite.Height == 64);
+        game.Scene.Sprites.ShouldNotContain(sprite => sprite.AssetKey == Assets.HallWardrobeOpenOverlay);
+        game.Scene.Sprites.ShouldNotContain(sprite => sprite.AssetKey == Assets.BagIcon);
+
+        game.Toolbar.SelectVerb(Verbs.Use);
+        game.Scene.ClickHotspot(Hotspots.HallWardrobe);
+
+        game.Scene.Sprites.ShouldContain(sprite =>
+            sprite.AssetKey == Assets.HallWardrobeOpenOverlay &&
+            sprite.Position == new SceneCoordinate(384, 208) &&
+            sprite.Width == 594 &&
+            sprite.Height == 306);
+        game.Scene.Sprites.ShouldContain(sprite =>
+            sprite.AssetKey == Assets.BagIcon &&
+            sprite.Position == new SceneCoordinate(656, 448));
+
+        game.Scene.ClickHotspot(Hotspots.HallWardrobeInterior);
+
+        game.Scene.Sprites.ShouldNotContain(sprite => sprite.AssetKey == Assets.BagIcon);
+        game.Scene.Sprites.ShouldContain(sprite => sprite.AssetKey == Assets.HallWardrobeOpenOverlay);
+
+        game.Scene.ClickHotspot(Hotspots.HallWardrobeDoor);
+
+        game.Scene.Sprites.ShouldNotContain(sprite => sprite.AssetKey == Assets.HallWardrobeOpenOverlay);
+    }
+
+    [Fact]
+    public void VisualSprites_ProjectBedroomLampOverlayAndHammerVisibility()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        game.Toolbar.SelectVerb(Verbs.Use);
+        game.Scene.ClickHotspot(Hotspots.HallWardrobe);
+        game.Scene.ClickHotspot(Hotspots.HallWardrobeInterior);
+        game.Scene.ClickHotspot(Hotspots.HallWardrobeDoor);
+        game.Toolbar.SelectVerb(Verbs.Walk);
+        game.Scene.ClickHotspot(Hotspots.HallExitBedroom);
+        game.Update(TimeSpan.FromSeconds(5));
+
+        game.Scene.CurrentSceneId.ShouldBe(Scenes.HomeBedroom);
+        game.Scene.Sprites.ShouldContain(sprite =>
+            sprite.AssetKey == Assets.HammerIcon &&
+            sprite.Position == new SceneCoordinate(320, 496));
+        game.Scene.Sprites.ShouldNotContain(sprite => sprite.AssetKey == Assets.BedroomLampOverlay);
+
+        game.Toolbar.SelectVerb(Verbs.Use);
+        game.Scene.ClickHotspot(Hotspots.BedroomLamp);
+        game.Update(TimeSpan.FromSeconds(5));
+        game.Update(TimeSpan.FromMilliseconds(300));
+
+        game.Scene.Sprites.ShouldContain(sprite =>
+            sprite.AssetKey == Assets.BedroomLampOverlay &&
+            sprite.Position == new SceneCoordinate(62, 188) &&
+            sprite.Width == 84 &&
+            sprite.Height == 98);
+
+        game.Scene.ClickHotspot(Hotspots.BedroomHammer);
+        game.Update(TimeSpan.FromSeconds(5));
+
+        game.Scene.Sprites.ShouldNotContain(sprite => sprite.AssetKey == Assets.HammerIcon);
+    }
+
+    [Fact]
+    public void VisualSprites_ProjectLivingCabinetKeyAndWalletVisibility()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        game.Toolbar.SelectVerb(Verbs.Use);
+        game.Scene.ClickHotspot(Hotspots.HallWardrobe);
+        game.Scene.ClickHotspot(Hotspots.HallWardrobeInterior);
+        game.Scene.ClickHotspot(Hotspots.HallWardrobeDoor);
+        game.Toolbar.SelectVerb(Verbs.Walk);
+        game.Scene.ClickHotspot(Hotspots.HallExitLiving);
+        game.Update(TimeSpan.FromSeconds(5));
+
+        game.Scene.CurrentSceneId.ShouldBe(Scenes.HomeLiving);
+        game.Scene.Sprites.ShouldContain(sprite =>
+            sprite.AssetKey == Assets.WalletIcon &&
+            sprite.Position == new SceneCoordinate(400, 592));
+        game.Scene.Sprites.ShouldNotContain(sprite => sprite.AssetKey == Assets.LivingCabinetOverlay);
+        game.Scene.Sprites.ShouldNotContain(sprite => sprite.AssetKey == Assets.KeyIcon);
+
+        game.Toolbar.SelectVerb(Verbs.Use);
+        game.Scene.ClickHotspot(Hotspots.LivingCabinet);
+
+        game.Scene.Sprites.ShouldContain(sprite =>
+            sprite.AssetKey == Assets.LivingCabinetOverlay &&
+            sprite.Position == new SceneCoordinate(746, 44) &&
+            sprite.Width == 316 &&
+            sprite.Height == 464);
+        game.Scene.Sprites.ShouldContain(sprite =>
+            sprite.AssetKey == Assets.KeyIcon &&
+            sprite.Position == new SceneCoordinate(970, 444));
+
+        game.Scene.ClickHotspot(Hotspots.LivingKey);
+        game.Update(TimeSpan.FromSeconds(5));
+
+        game.Scene.Sprites.ShouldNotContain(sprite => sprite.AssetKey == Assets.KeyIcon);
+
+        game.Scene.ClickHotspot(Hotspots.LivingWallet);
+        game.Update(TimeSpan.FromSeconds(5));
+
+        game.Scene.Sprites.ShouldNotContain(sprite => sprite.AssetKey == Assets.WalletIcon);
     }
 
     [Fact]

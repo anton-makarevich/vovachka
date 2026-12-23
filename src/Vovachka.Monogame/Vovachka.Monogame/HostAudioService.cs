@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.Xna.Framework.Audio;
 using Sanet.Quest;
 
@@ -149,6 +150,7 @@ internal sealed class HostAudioService : IDisposable
             if (stream is null)
             {
                 _missingCues.Add(cue.Value);
+                Debug.WriteLine($"Recovered audio cue '{cue.Value}' was not found under Content/Audio.");
                 return null;
             }
 
@@ -156,9 +158,10 @@ internal sealed class HostAudioService : IDisposable
             _effects[cue.Value] = effect;
             return effect;
         }
-        catch (Exception)
+        catch (Exception exception)
         {
             _missingCues.Add(cue.Value);
+            Debug.WriteLine($"Audio cue '{cue.Value}' could not be loaded: {exception.Message}");
             return null;
         }
     }

@@ -409,6 +409,37 @@ public class ValidationTests
             error.Message.Contains("spawn", StringComparison.OrdinalIgnoreCase));
     }
 
+    [Fact]
+    public void Validate_SceneSpriteWithUnknownHotspot_ReturnsUnknownReference()
+    {
+        var world = ToyWorld.Create();
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var sprite = new SceneSpriteDefinition(
+            "sprite.toy.unknown-link",
+            new ScenePoint(0, 0),
+            10,
+            10,
+            LinkedHotspot: new HotspotId("hotspot.toy.missing"));
+        var invalid = ToyWorld.ReplaceScene(world, hall with { Sprites = [sprite] });
+
+        var result = invalid.Validate();
+
+        result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.UnknownReference);
+    }
+
+    [Fact]
+    public void Validate_SceneSpriteWithInvalidDimensions_ReturnsInvalidDefinition()
+    {
+        var world = ToyWorld.Create();
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var sprite = new SceneSpriteDefinition("sprite.toy.invalid", new ScenePoint(0, 0), 0, 10);
+        var invalid = ToyWorld.ReplaceScene(world, hall with { Sprites = [sprite] });
+
+        var result = invalid.Validate();
+
+        result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.InvalidDefinition);
+    }
+
     private static readonly ScenePoint BlockedPoint = new(350, 450);
 
     private static QuestDefinition CreateSpawnlessChapterStartWorld()

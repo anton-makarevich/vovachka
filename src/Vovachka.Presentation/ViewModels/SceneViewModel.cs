@@ -23,7 +23,9 @@ public sealed class SceneViewModel : BaseViewModel
     private bool _heroVisible;
     private bool _heroIsMoving;
     private string _heroAnimationKey = string.Empty;
+    private IReadOnlyList<string> _heroFrameKeys = [];
     private IReadOnlyList<HotspotViewModel> _hotspots = [];
+    private IReadOnlyList<SceneSpriteViewModel> _sprites = [];
 
     /// <summary>Creates the scene view model and projects the current session state.</summary>
     public SceneViewModel(IGameSessionHost host, ILocalizationService localization)
@@ -90,6 +92,13 @@ public sealed class SceneViewModel : BaseViewModel
         private set => SetProperty(ref _hotspots, value);
     }
 
+    /// <summary>Visible scene sprites and overlays projected from content state.</summary>
+    public IReadOnlyList<SceneSpriteViewModel> Sprites
+    {
+        get => _sprites;
+        private set => SetProperty(ref _sprites, value);
+    }
+
     /// <summary>Current hero position in scene space.</summary>
     public ScenePoint HeroPosition
     {
@@ -147,6 +156,13 @@ public sealed class SceneViewModel : BaseViewModel
     {
         get => _heroAnimationKey;
         private set => SetProperty(ref _heroAnimationKey, value);
+    }
+
+    /// <summary>Ordered frame asset keys for the current hero animation.</summary>
+    public IReadOnlyList<string> HeroFrameKeys
+    {
+        get => _heroFrameKeys;
+        private set => SetProperty(ref _heroFrameKeys, value);
     }
 
     /// <summary>Command that hit-tests and interacts at a scene-space point.</summary>
@@ -271,6 +287,7 @@ public sealed class SceneViewModel : BaseViewModel
             SceneWidth = 0;
             SceneHeight = 0;
             Hotspots = [];
+            Sprites = [];
             RefreshHeroFromSession();
             return;
         }
@@ -281,6 +298,7 @@ public sealed class SceneViewModel : BaseViewModel
         SceneWidth = scene.Extent.Width;
         SceneHeight = scene.Extent.Height;
         Hotspots = SceneHotspotBuilder.Build(session, scene, _localization);
+        Sprites = SceneHotspotBuilder.BuildSprites(session, scene, Hotspots);
         RefreshHeroFromSession();
     }
 
@@ -295,14 +313,7 @@ public sealed class SceneViewModel : BaseViewModel
 
     private InteractionOutcome? RejectInput()
     {
-        var session = _host.Quest.Session;
-        if (_host.CanAcceptGameplayInput)
-        {
-            return null;
-        }
-
-        var reason = session.Status == QuestStatus.Ended ? "game ended" : "input locked";
-        return InteractionOutcome.Rejected(session.Status, session.InputLocked, reason);
+        return _host.CanAcceptGameplayInput ? null : _host.RejectInput();
     }
 
     internal void RefreshHeroFromSession()
@@ -313,6 +324,7 @@ public sealed class SceneViewModel : BaseViewModel
             HeroVisible = false;
             HeroIsMoving = false;
             HeroAnimationKey = string.Empty;
+            HeroFrameKeys = [];
             return;
         }
 
@@ -320,7 +332,9 @@ public sealed class SceneViewModel : BaseViewModel
         HeroFacing = hero.Facing;
         HeroVisible = hero.Visible;
         HeroIsMoving = hero.MovementTarget is not null;
-        HeroAnimationKey = HeroAnimationKeyBuilder.Build(hero);
+        var animationKey = HeroAnimationKeyBuilder.Build(hero);
+        HeroAnimationKey = animationKey;
+        HeroFrameKeys = HeroAnimationKeyBuilder.BuildFrames(animationKey);
     }
 
     private void RefreshLocalization()
@@ -331,11 +345,13 @@ public sealed class SceneViewModel : BaseViewModel
         {
             SceneName = string.Empty;
             Hotspots = [];
+            Sprites = [];
             return;
         }
 
         SceneName = LocalizationHelper.Resolve(_localization, scene.Name);
         Hotspots = SceneHotspotBuilder.Build(session, scene, _localization);
+        Sprites = SceneHotspotBuilder.BuildSprites(session, scene, Hotspots);
     }
 
     private void OnLanguageChanged(object? sender, EventArgs e) => RefreshLocalization();

@@ -28,5 +28,6 @@ internal static class HomeBedroomScene
                 TriggerHotspot: Hotspots.BedroomExitHall)
         ],
         [],
-        BackgroundKey: Assets.BedroomBackground);
+        BackgroundKey: Assets.BedroomBackground,
+        Sprites: Act1SceneSprites.CreateBedroom());
 }

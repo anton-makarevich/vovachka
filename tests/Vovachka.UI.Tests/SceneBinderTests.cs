@@ -17,9 +17,12 @@ public class SceneBinderTests
         var game = TestUiFactory.CreateGame();
         var visual = Substitute.For<ISceneVisual>();
         IReadOnlyList<HotspotVisualState>? hotspots = null;
+        IReadOnlyList<SceneSpriteVisualState>? sprites = null;
         HeroVisualState? hero = null;
         visual.When(target => target.SetHotspots(Arg.Any<IReadOnlyList<HotspotVisualState>>()))
             .Do(call => hotspots = call.Arg<IReadOnlyList<HotspotVisualState>>());
+        visual.When(target => target.SetSceneSprites(Arg.Any<IReadOnlyList<SceneSpriteVisualState>>()))
+            .Do(call => sprites = call.Arg<IReadOnlyList<SceneSpriteVisualState>>());
         visual.When(target => target.SetHero(Arg.Any<HeroVisualState>()))
             .Do(call => hero = call.Arg<HeroVisualState>());
         using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
@@ -33,10 +36,18 @@ public class SceneBinderTests
         visual.Received(1).SetSceneExtent(1100, 800);
         hotspots.ShouldNotBeNull();
         hotspots.ShouldContain(item => item.Id == Hotspots.HallWardrobe.Value);
+        sprites.ShouldNotBeNull();
+        sprites.ShouldContain(sprite =>
+            sprite.AssetKey == Assets.LetterIcon &&
+            sprite.Position == new SceneCoordinate(672, 576) &&
+            sprite.Width == 64 &&
+            sprite.Height == 64);
+        sprites.ShouldNotContain(sprite => sprite.AssetKey == Assets.HallWardrobeOpenOverlay);
         hero.ShouldNotBeNull();
         hero.Position.ShouldBe(new SceneCoordinate(588, 646));
         hero.FacingKey.ShouldBe("up");
-        hero.AnimationKey.ShouldBe("actor.hero.idle.up");
+        hero.AnimationKey.ShouldBe("actor.hero.idle");
+        hero.FrameKeys.ShouldBe([Assets.HeroIdleFrame]);
         hero.IsVisible.ShouldBeTrue();
         visual.Received(1).SetCursorFeedback(Arg.Is<CursorFeedback>(feedback =>
             feedback.CursorKey == Assets.WalkCursor &&
@@ -51,8 +62,11 @@ public class SceneBinderTests
         var game = TestUiFactory.CreateGame();
         var visual = Substitute.For<ISceneVisual>();
         IReadOnlyList<HotspotVisualState>? hotspots = null;
+        IReadOnlyList<SceneSpriteVisualState>? sprites = null;
         visual.When(target => target.SetHotspots(Arg.Any<IReadOnlyList<HotspotVisualState>>()))
             .Do(call => hotspots = call.Arg<IReadOnlyList<HotspotVisualState>>());
+        visual.When(target => target.SetSceneSprites(Arg.Any<IReadOnlyList<SceneSpriteVisualState>>()))
+            .Do(call => sprites = call.Arg<IReadOnlyList<SceneSpriteVisualState>>());
         using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
         sut.Attach();
 
@@ -66,6 +80,37 @@ public class SceneBinderTests
         hotspots.ShouldContain(item =>
             item.Id == Hotspots.HallWardrobeInterior.Value &&
             item.IsClickable);
+        sprites.ShouldNotBeNull();
+        sprites.ShouldContain(sprite =>
+            sprite.AssetKey == Assets.HallWardrobeOpenOverlay &&
+            sprite.Position == new SceneCoordinate(384, 208) &&
+            sprite.Width == 594 &&
+            sprite.Height == 306);
+        sprites.ShouldContain(sprite =>
+            sprite.AssetKey == Assets.BagIcon &&
+            sprite.Position == new SceneCoordinate(656, 448));
+
+        game.Scene.ClickHotspot(Hotspots.HallWardrobeDoor);
+
+        sprites.ShouldNotBeNull();
+        sprites.ShouldNotContain(sprite => sprite.AssetKey == Assets.HallWardrobeOpenOverlay);
+        sprites.ShouldNotContain(sprite => sprite.AssetKey == Assets.BagIcon);
+    }
+
+    [Fact]
+    public void Attach_ProjectsOriginalVerbAndItemCursorKeys()
+    {
+        var game = TestUiFactory.CreateGame();
+        var visual = Substitute.For<ISceneVisual>();
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+        sut.Attach();
+
+        game.Toolbar.SelectVerb(Verbs.Look);
+
+        visual.Received().SetCursorFeedback(Arg.Is<CursorFeedback>(feedback =>
+            feedback.CursorKey == Assets.LookCursor &&
+            feedback.ActiveVerbName == "loc:verb.look" &&
+            !feedback.HasActiveTool));
     }
 
     [Fact]
@@ -84,10 +129,19 @@ public class SceneBinderTests
         hero.ShouldNotBeNull();
         hero.IsMoving.ShouldBeTrue();
         hero.AnimationKey.ShouldBe("actor.hero.walk.right");
+        hero.FrameKeys.ShouldBe(
+        [
+            Assets.HeroWalkRightFrame1,
+            Assets.HeroWalkRightFrame2,
+            Assets.HeroWalkRightFrame3,
+            Assets.HeroWalkRightFrame4,
+            Assets.HeroWalkRightFrame5
+        ]);
         game.Update(TimeSpan.FromSeconds(5));
         hero.Position.ShouldBe(new SceneCoordinate(1000, 640));
         hero.IsMoving.ShouldBeFalse();
-        hero.AnimationKey.ShouldBe("actor.hero.idle.right");
+        hero.AnimationKey.ShouldBe("actor.hero.idle");
+        hero.FrameKeys.ShouldBe([Assets.HeroIdleFrame]);
     }
 
     [Fact]
@@ -170,6 +224,50 @@ public class SceneBinderTests
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
             FitPointer(900, 300));
         game.Session.State.Flags.ShouldNotContain(Flags.HallWardrobeOpen);
+    }
+
+    [Fact]
+    public void VisualSceneClicks_OnWardrobeCutoutAndDoorSide_HitTestAndUpdateSprites()
+    {
+        var game = TestUiFactory.CreateGame();
+        var visual = Substitute.For<ISceneVisual>();
+        IReadOnlyList<SceneSpriteVisualState>? sprites = null;
+        visual.When(target => target.SetSceneSprites(Arg.Any<IReadOnlyList<SceneSpriteVisualState>>()))
+            .Do(call => sprites = call.Arg<IReadOnlyList<SceneSpriteVisualState>>());
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+        sut.Attach();
+        game.Toolbar.SelectVerb(Verbs.Use);
+
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            FitPointer(600, 300));
+
+        game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
+        sprites.ShouldNotBeNull();
+        sprites.ShouldContain(sprite => sprite.AssetKey == Assets.HallWardrobeOpenOverlay);
+        sprites.ShouldContain(sprite => sprite.AssetKey == Assets.BagIcon);
+
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            FitPointer(688, 480));
+
+        game.Session.State.Flags.ShouldContain(Flags.BagAcquired);
+        sprites.ShouldNotBeNull();
+        sprites.ShouldNotContain(sprite => sprite.AssetKey == Assets.BagIcon);
+        sprites.ShouldContain(sprite => sprite.AssetKey == Assets.HallWardrobeOpenOverlay);
+
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            FitPointer(400, 300));
+
+        game.Session.State.Flags.ShouldNotContain(Flags.HallWardrobeOpen);
+        sprites.ShouldNotBeNull();
+        sprites.ShouldNotContain(sprite => sprite.AssetKey == Assets.HallWardrobeOpenOverlay);
+
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            FitPointer(700, 600));
+        game.Update(TimeSpan.FromSeconds(5));
+
+        game.Session.State.Inventory.Contains(Items.Letter).ShouldBeTrue();
+        sprites.ShouldNotBeNull();
+        sprites.ShouldNotContain(sprite => sprite.AssetKey == Assets.LetterIcon);
     }
 
     [Fact]

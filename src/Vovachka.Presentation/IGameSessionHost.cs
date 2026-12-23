@@ -49,4 +49,7 @@ public interface IGameSessionHost
 
     /// <summary>Notifies the host that the active quest session was replaced.</summary>
     void OnSessionReplaced();
+
+    /// <summary>Builds the rejection outcome for gameplay input that cannot be accepted.</summary>
+    InteractionOutcome RejectInput();
 }

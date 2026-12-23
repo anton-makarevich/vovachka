@@ -1,7 +1,7 @@
 # Vovachka runtime assets
 
-Versioned runtime content for the Act I and street-start slice, recovered from the
-read-only legacy tree under `references/Old/Vovachka`.
+The Act I and street-start runtime content is recovered from the read-only legacy tree
+under `references/Old/Vovachka` and consumed by the MonoGame host at runtime.
 
 - `manifest.json` (version 1) is the authoritative mapping from stable asset keys and
   audio cues to runtime files, dimensions, legacy sources, legacy FRX copies, and
@@ -14,8 +14,12 @@ read-only legacy tree under `references/Old/Vovachka`.
 
 The shared MonoGame renderer project
 (`src/Vovachka.Monogame/Vovachka.Monogame/Vovachka.Monogame.csproj`) explicitly copies the
-manifest-declared files to `Content/` in its build output. Runtime and build code never
-read `references/`.
+manifest-declared files to `Content/` in its build output and consumes them at runtime
+through `GameAssetProvider` (fail-fast on missing or corrupt recovered textures) and
+`HostAudioService` (SFX plus looped music with graceful audio-device failure handling).
+Recovered source art keeps its original resolution; the renderer stretches/fits it into
+the logical `1100x800` scene space independently of source image pixel dimensions.
+Runtime and build code never read `references/`.
 
 Regenerate the derived files with:
 

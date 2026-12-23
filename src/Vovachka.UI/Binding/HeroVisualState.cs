@@ -7,5 +7,6 @@ public sealed record HeroVisualState(
     SceneCoordinate Position,
     string FacingKey,
     string AnimationKey,
+    IReadOnlyList<string> FrameKeys,
     bool IsVisible,
     bool IsMoving);

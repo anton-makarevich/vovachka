@@ -1,10 +1,13 @@
 using Sanet.Quest;
+using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Presentation.ViewModels;
 
 namespace Sanet.Vovachka.Presentation;
 
 internal static class GameEventRouter
 {
+    private const double StepIntervalSeconds = 0.25;
+
     internal static void ProcessOutcome(GameViewModel game, InteractionOutcome outcome)
     {
         ArgumentNullException.ThrowIfNull(game);
@@ -29,6 +32,51 @@ internal static class GameEventRouter
         else
         {
             game.RefreshFrameState();
+        }
+
+        UpdateSceneAmbience(game);
+        UpdateWalkingStep(game, delta);
+    }
+
+    private static void UpdateSceneAmbience(GameViewModel game)
+    {
+        var scene = game.Quest.Definition.FindScene(game.Session.State.CurrentScene);
+        var cueValue = scene?.AmbienceCue?.Value;
+        if (string.Equals(cueValue, game.ActiveAmbienceCue, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        game.ActiveAmbienceCue = cueValue;
+        if (scene?.AmbienceCue is { } cue)
+        {
+            game.RaiseHostCue(new MusicHostCue(cue));
+        }
+        else
+        {
+            game.RaiseHostCue(new StopMusicHostCue());
+        }
+    }
+
+    private static void UpdateWalkingStep(GameViewModel game, TimeSpan delta)
+    {
+        var session = game.Session;
+        var state = session.State;
+        if (session.IsPaused ||
+            session.Status != QuestStatus.Running ||
+            !state.Actors.TryGetValue(state.Hero, out var hero) ||
+            !hero.Visible ||
+            hero.MovementTarget is null)
+        {
+            game.StepElapsedSeconds = 0;
+            return;
+        }
+
+        game.StepElapsedSeconds += delta.TotalSeconds;
+        while (game.StepElapsedSeconds >= StepIntervalSeconds)
+        {
+            game.StepElapsedSeconds -= StepIntervalSeconds;
+            game.RaiseHostCue(new SoundHostCue(AudioCues.Step, false));
         }
     }
 

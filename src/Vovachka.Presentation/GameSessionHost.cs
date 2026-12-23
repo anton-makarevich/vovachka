@@ -46,6 +46,8 @@ internal sealed class GameSessionHost : IGameSessionHost
 
     public void OnOverlayStateChanged() => Game.OnOverlayStateChanged();
 
+    public InteractionOutcome RejectInput() => Game.RejectInput();
+
     internal void AttachToolbar(ToolbarViewModel toolbar) => _toolbar = toolbar;
 
     internal void AttachGame(GameViewModel game) => _game = game;
