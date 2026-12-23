@@ -2,7 +2,7 @@ using Sanet.Vovachka.Presentation.ViewModels;
 
 namespace Sanet.Vovachka.UI.Binding;
 
-/// <summary>Owns all game-screen binders and their view-model lifecycle.</summary>
+/// <summary>Owns all game-screen binders and their visual-target subscriptions.</summary>
 public sealed class GameScreenBinding : IDisposable
 {
     private readonly GameViewModel _viewModel;
@@ -66,7 +66,7 @@ public sealed class GameScreenBinding : IDisposable
     /// <summary>Whether the game session currently accepts gameplay input.</summary>
     public bool CanAcceptGameplayInput => _viewModel.CanAcceptGameplayInput;
 
-    /// <summary>Attaches view-model handlers and all child binders.</summary>
+    /// <summary>Attaches all child binders.</summary>
     public void Attach()
     {
         if (_isAttached)
@@ -75,7 +75,6 @@ public sealed class GameScreenBinding : IDisposable
         }
 
         _isAttached = true;
-        _viewModel.AttachHandlers();
         Scene.Attach();
         Toolbar.Attach();
         Inventory.Attach();
@@ -85,7 +84,7 @@ public sealed class GameScreenBinding : IDisposable
         Menu.Attach();
     }
 
-    /// <summary>Detaches all child binders and view-model handlers.</summary>
+    /// <summary>Detaches all child binders.</summary>
     public void Detach()
     {
         if (!_isAttached)
@@ -101,7 +100,6 @@ public sealed class GameScreenBinding : IDisposable
         Inventory.Detach();
         Toolbar.Detach();
         Scene.Detach();
-        _viewModel.DetachHandlers();
     }
 
     /// <inheritdoc />

@@ -7,8 +7,11 @@ namespace Sanet.Vovachka.UI.Tests;
 
 public class MainMenuScreenBindingTests
 {
+    // Gum Forms controls require an initialized GumService, so screens cannot be constructed
+    // headlessly. These tests verify binder lifecycle and simulate BaseView-driven view-model
+    // AttachHandlers/DetachHandlers explicitly.
     [Fact]
-    public void AttachAndDetach_ManageViewModelSubscriptions()
+    public void Attach_DoesNotAttachViewModelHandlers()
     {
         var translations = new Dictionary<string, string>
         {
@@ -16,6 +19,28 @@ public class MainMenuScreenBindingTests
         };
         var localization = TestUiFactory.CreateLocalization(translations);
         var menu = TestUiFactory.CreateMainMenu(localization);
+        var visual = Substitute.For<IMainMenuVisual>();
+        using var sut = new MainMenuScreenBinding(menu, visual);
+
+        sut.Attach();
+        visual.ClearReceivedCalls();
+        translations["ui.mainmenu.new-game"] = "New-2";
+        TestUiFactory.RaiseLanguageChanged(localization);
+
+        visual.DidNotReceive().SetLabels(Arg.Any<MainMenuLabels>());
+        menu.NewGameLabel.ShouldBe("New-1");
+    }
+
+    [Fact]
+    public void AttachAndDetach_ManageBinderSubscriptionsWhenViewModelAttached()
+    {
+        var translations = new Dictionary<string, string>
+        {
+            ["ui.mainmenu.new-game"] = "New-1"
+        };
+        var localization = TestUiFactory.CreateLocalization(translations);
+        var menu = TestUiFactory.CreateMainMenu(localization);
+        menu.AttachHandlers();
         var visual = Substitute.For<IMainMenuVisual>();
         using var sut = new MainMenuScreenBinding(menu, visual);
 
@@ -34,6 +59,8 @@ public class MainMenuScreenBindingTests
 
         sut.IsAttached.ShouldBeFalse();
         visual.DidNotReceive().SetLabels(Arg.Any<MainMenuLabels>());
+        menu.NewGameLabel.ShouldBe("New-3");
+        menu.DetachHandlers();
     }
 
     [Fact]

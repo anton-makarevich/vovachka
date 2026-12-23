@@ -100,13 +100,15 @@ public class AssemblyReferenceArchitectureTests
                 "Vovachka.Presentation",
                 "Vovachka.Localization",
                 "Sanet.MVVM.Core",
+                "Sanet.MVVM.Views.Gum",
                 "AsyncAwaitBestPractices.MVVM"
             ],
             allowedPrefixes: ["Gum"]);
 
         unexpected.ShouldBeEmpty(
-            "Vovachka.UI may reference only Vovachka.Presentation, Vovachka.Localization, Sanet.MVVM.Core, Gum, " +
-            "and the BCL; MonoGame, XNA, Avalonia, Game, and Engine are forbidden. " +
+            "Vovachka.UI may reference only Vovachka.Presentation, Vovachka.Localization, Sanet.MVVM.Core, " +
+            "Sanet.MVVM.Views.Gum, Gum, and the BCL; MonoGame, XNA, Avalonia, Game, Engine, and " +
+            "Sanet.MVVM.Navigation.Gum are forbidden. " +
             $"Unexpected references: {string.Join(", ", unexpected)}");
     }
 

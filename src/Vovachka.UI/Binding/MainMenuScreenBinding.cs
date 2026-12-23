@@ -2,10 +2,9 @@ using Sanet.Vovachka.Presentation.ViewModels;
 
 namespace Sanet.Vovachka.UI.Binding;
 
-/// <summary>Owns the main-menu binder and the main-menu view-model lifecycle.</summary>
+/// <summary>Owns the main-menu binder and its visual-target subscriptions.</summary>
 public sealed class MainMenuScreenBinding : IDisposable
 {
-    private readonly MainMenuViewModel _viewModel;
     private readonly MainMenuBinder _binder;
     private bool _isAttached;
 
@@ -13,7 +12,6 @@ public sealed class MainMenuScreenBinding : IDisposable
     public MainMenuScreenBinding(MainMenuViewModel viewModel, IMainMenuVisual visual)
     {
         ArgumentNullException.ThrowIfNull(viewModel);
-        _viewModel = viewModel;
         _binder = new MainMenuBinder(viewModel, visual);
     }
 
@@ -23,7 +21,7 @@ public sealed class MainMenuScreenBinding : IDisposable
     /// <summary>Whether a continue operation is currently pending.</summary>
     public bool IsContinuing => _binder.IsContinuing;
 
-    /// <summary>Attaches view-model handlers and the main menu binder.</summary>
+    /// <summary>Attaches the main menu binder subscriptions.</summary>
     public void Attach()
     {
         if (_isAttached)
@@ -32,11 +30,10 @@ public sealed class MainMenuScreenBinding : IDisposable
         }
 
         _isAttached = true;
-        _viewModel.AttachHandlers();
         _binder.Attach();
     }
 
-    /// <summary>Detaches the main menu binder and view-model handlers.</summary>
+    /// <summary>Detaches the main menu binder subscriptions.</summary>
     public void Detach()
     {
         if (!_isAttached)
@@ -46,7 +43,6 @@ public sealed class MainMenuScreenBinding : IDisposable
 
         _isAttached = false;
         _binder.Detach();
-        _viewModel.DetachHandlers();
     }
 
     /// <summary>Invokes the new game action.</summary>

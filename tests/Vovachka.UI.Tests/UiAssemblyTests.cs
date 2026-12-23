@@ -1,4 +1,4 @@
-using Sanet.Vovachka.UI;
+using Sanet.Vovachka.UI.Screens;
 
 namespace Sanet.Vovachka.UI.Tests;
 
@@ -7,7 +7,7 @@ public class UiAssemblyTests
     [Fact]
     public void UiAssembly_ReferencesDoNotIncludeEngineGameRenderersOrAvalonia()
     {
-        var references = typeof(UiShell).Assembly
+        var references = typeof(GameScreen).Assembly
             .GetReferencedAssemblies()
             .Select(reference => reference.Name)
             .OfType<string>()
@@ -19,7 +19,9 @@ public class UiAssemblyTests
         references.ShouldNotContain("Sanet.Localization");
         references.ShouldNotContain("MonoGame.Framework");
         references.ShouldNotContain("Avalonia");
+        references.ShouldNotContain("Sanet.MVVM.Navigation.Gum");
         references.ShouldContain("Vovachka.Presentation");
         references.ShouldContain("GumCommon");
+        references.ShouldContain("Sanet.MVVM.Views.Gum");
     }
 }
