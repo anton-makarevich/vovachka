@@ -1,0 +1,505 @@
+{
+  "version": 1,
+  "generator": "tools/assets/recover_legacy_assets.py",
+  "textures": [
+    {
+      "key": "scene.home.hall.background",
+      "file": "Textures/scene.home.hall.background.jpg",
+      "kind": "scene-background",
+      "width": 550,
+      "height": 400,
+      "source": "references/Old/Vovachka/GRAF/FORM1.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM1.FRX:0000"
+      ]
+    },
+    {
+      "key": "scene.home.bedroom.background",
+      "file": "Textures/scene.home.bedroom.background.jpg",
+      "kind": "scene-background",
+      "width": 550,
+      "height": 400,
+      "source": "references/Old/Vovachka/GRAF/FORM2.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM2.FRX:0000"
+      ]
+    },
+    {
+      "key": "scene.home.living.background",
+      "file": "Textures/scene.home.living.background.jpg",
+      "kind": "scene-background",
+      "width": 550,
+      "height": 400,
+      "source": "references/Old/Vovachka/GRAF/FORM3.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM3.FRX:0000"
+      ]
+    },
+    {
+      "key": "scene.home.corridor.background",
+      "file": "Textures/scene.home.corridor.background.jpg",
+      "kind": "scene-background",
+      "width": 550,
+      "height": 400,
+      "source": "references/Old/Vovachka/GRAF/FORM4.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM4.FRX:0000"
+      ]
+    },
+    {
+      "key": "scene.street.background",
+      "file": "Textures/scene.street.background.jpg",
+      "kind": "scene-background",
+      "width": 550,
+      "height": 400,
+      "source": "references/Old/Vovachka/GRAF/FORM5.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM5.FRX:0000"
+      ]
+    },
+    {
+      "key": "actor.hero.idle",
+      "file": "Textures/actor.hero.idle.jpg",
+      "kind": "hero-frame",
+      "width": 43,
+      "height": 85,
+      "source": "references/Old/Vovachka/GRAF/VOV0.JPG",
+      "conversion": "copy"
+    },
+    {
+      "key": "actor.hero.walk.left.1",
+      "file": "Textures/actor.hero.walk.left.1.jpg",
+      "kind": "hero-frame",
+      "width": 42,
+      "height": 85,
+      "source": "references/Old/Vovachka/GRAF/VOV1.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:3D8FA"
+      ]
+    },
+    {
+      "key": "actor.hero.walk.left.2",
+      "file": "Textures/actor.hero.walk.left.2.jpg",
+      "kind": "hero-frame",
+      "width": 42,
+      "height": 85,
+      "source": "references/Old/Vovachka/GRAF/VOV2.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:3C192"
+      ]
+    },
+    {
+      "key": "actor.hero.walk.left.3",
+      "file": "Textures/actor.hero.walk.left.3.jpg",
+      "kind": "hero-frame",
+      "width": 42,
+      "height": 85,
+      "source": "references/Old/Vovachka/GRAF/VOV3.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:3AB17"
+      ]
+    },
+    {
+      "key": "actor.hero.walk.left.4",
+      "file": "Textures/actor.hero.walk.left.4.jpg",
+      "kind": "hero-frame",
+      "width": 42,
+      "height": 85,
+      "source": "references/Old/Vovachka/GRAF/VOV4.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:39404"
+      ]
+    },
+    {
+      "key": "actor.hero.walk.left.5",
+      "file": "Textures/actor.hero.walk.left.5.jpg",
+      "kind": "hero-frame",
+      "width": 42,
+      "height": 85,
+      "source": "references/Old/Vovachka/GRAF/VOV5.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:37CF0"
+      ]
+    },
+    {
+      "key": "actor.hero.walk.right.1",
+      "file": "Textures/actor.hero.walk.right.1.jpg",
+      "kind": "hero-frame",
+      "width": 43,
+      "height": 85,
+      "source": "references/Old/Vovachka/GRAF/VOV6.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:36491"
+      ]
+    },
+    {
+      "key": "actor.hero.walk.right.2",
+      "file": "Textures/actor.hero.walk.right.2.jpg",
+      "kind": "hero-frame",
+      "width": 43,
+      "height": 85,
+      "source": "references/Old/Vovachka/GRAF/VOV7.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:34C49"
+      ]
+    },
+    {
+      "key": "actor.hero.walk.right.3",
+      "file": "Textures/actor.hero.walk.right.3.jpg",
+      "kind": "hero-frame",
+      "width": 43,
+      "height": 85,
+      "source": "references/Old/Vovachka/GRAF/VOV8.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:33426"
+      ]
+    },
+    {
+      "key": "actor.hero.walk.right.4",
+      "file": "Textures/actor.hero.walk.right.4.jpg",
+      "kind": "hero-frame",
+      "width": 43,
+      "height": 85,
+      "source": "references/Old/Vovachka/GRAF/VOV9.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:31C0E"
+      ]
+    },
+    {
+      "key": "actor.hero.walk.right.5",
+      "file": "Textures/actor.hero.walk.right.5.jpg",
+      "kind": "hero-frame",
+      "width": 43,
+      "height": 85,
+      "source": "references/Old/Vovachka/GRAF/VOV10.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:3040E"
+      ]
+    },
+    {
+      "key": "actor.hero.walk.up.1",
+      "file": "Textures/actor.hero.walk.up.1.jpg",
+      "kind": "hero-frame",
+      "width": 43,
+      "height": 85,
+      "source": "references/Old/Vovachka/GRAF/VOV11.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:2EC63"
+      ]
+    },
+    {
+      "key": "actor.hero.walk.up.2",
+      "file": "Textures/actor.hero.walk.up.2.jpg",
+      "kind": "hero-frame",
+      "width": 43,
+      "height": 85,
+      "source": "references/Old/Vovachka/GRAF/VOV12.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:2D583"
+      ]
+    },
+    {
+      "key": "actor.hero.walk.up.3",
+      "file": "Textures/actor.hero.walk.up.3.jpg",
+      "kind": "hero-frame",
+      "width": 43,
+      "height": 85,
+      "source": "references/Old/Vovachka/GRAF/VOV13.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:2BF10"
+      ]
+    },
+    {
+      "key": "actor.hero.walk.up.4",
+      "file": "Textures/actor.hero.walk.up.4.jpg",
+      "kind": "hero-frame",
+      "width": 43,
+      "height": 85,
+      "source": "references/Old/Vovachka/GRAF/VOV14.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:2A938"
+      ]
+    },
+    {
+      "key": "actor.hero.walk.up.5",
+      "file": "Textures/actor.hero.walk.up.5.jpg",
+      "kind": "hero-frame",
+      "width": 43,
+      "height": 85,
+      "source": "references/Old/Vovachka/GRAF/VOV15.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:29314"
+      ]
+    },
+    {
+      "key": "actor.hero.walk.down.1",
+      "file": "Textures/actor.hero.walk.down.1.jpg",
+      "kind": "hero-frame",
+      "width": 43,
+      "height": 85,
+      "source": "references/Old/Vovachka/GRAF/VOV16.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:27B88"
+      ]
+    },
+    {
+      "key": "actor.hero.walk.down.2",
+      "file": "Textures/actor.hero.walk.down.2.jpg",
+      "kind": "hero-frame",
+      "width": 43,
+      "height": 85,
+      "source": "references/Old/Vovachka/GRAF/VOV17.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:26411"
+      ]
+    },
+    {
+      "key": "actor.hero.walk.down.3",
+      "file": "Textures/actor.hero.walk.down.3.jpg",
+      "kind": "hero-frame",
+      "width": 43,
+      "height": 85,
+      "source": "references/Old/Vovachka/GRAF/VOV18.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:24D1D"
+      ]
+    },
+    {
+      "key": "actor.hero.walk.down.4",
+      "file": "Textures/actor.hero.walk.down.4.jpg",
+      "kind": "hero-frame",
+      "width": 43,
+      "height": 85,
+      "source": "references/Old/Vovachka/GRAF/VOV19.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:236D2"
+      ]
+    },
+    {
+      "key": "actor.hero.walk.down.5",
+      "file": "Textures/actor.hero.walk.down.5.jpg",
+      "kind": "hero-frame",
+      "width": 43,
+      "height": 85,
+      "source": "references/Old/Vovachka/GRAF/VOV20.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:220EB"
+      ]
+    },
+    {
+      "key": "item.bag.icon",
+      "file": "Textures/item.bag.icon.png",
+      "kind": "item-icon",
+      "width": 32,
+      "height": 32,
+      "source": "references/Old/Vovachka/GRAF/SUMK.ICO",
+      "conversion": "ico-to-png",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM1.FRX:BEFC",
+        "references/Old/Vovachka/DATA/OPT.FRX:0000"
+      ]
+    },
+    {
+      "key": "item.letter.icon",
+      "file": "Textures/item.letter.icon.png",
+      "kind": "item-icon",
+      "width": 32,
+      "height": 32,
+      "source": "references/Old/Vovachka/GRAF/LIST.ICO",
+      "conversion": "ico-to-png",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/SUMK.FRX:44D3",
+        "references/Old/Vovachka/DATA/FORM1.FRX:EEDF"
+      ]
+    },
+    {
+      "key": "item.hammer.icon",
+      "file": "Textures/item.hammer.icon.png",
+      "kind": "item-icon",
+      "width": 32,
+      "height": 32,
+      "source": "references/Old/Vovachka/GRAF/MOLAT.ICO",
+      "conversion": "ico-to-png",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/SUMK.FRX:41C9",
+        "references/Old/Vovachka/DATA/FORM2.FRX:AA68"
+      ]
+    },
+    {
+      "key": "item.wallet.icon",
+      "file": "Textures/item.wallet.icon.png",
+      "kind": "item-icon",
+      "width": 32,
+      "height": 32,
+      "source": "references/Old/Vovachka/GRAF/KASAL.ICO",
+      "conversion": "ico-to-png",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/SUMK.FRX:3EBF",
+        "references/Old/Vovachka/DATA/FORM3.FRX:EF05"
+      ]
+    },
+    {
+      "key": "item.key.icon",
+      "file": "Textures/item.key.icon.png",
+      "kind": "item-icon",
+      "width": 32,
+      "height": 32,
+      "source": "references/Old/Vovachka/GRAF/KLUCH.ICO",
+      "conversion": "ico-to-png",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/SUMK.FRX:3BB5",
+        "references/Old/Vovachka/DATA/FORM3.FRX:9249"
+      ]
+    },
+    {
+      "key": "verb.walk.cursor",
+      "file": "Textures/verb.walk.cursor.png",
+      "kind": "verb-cursor",
+      "width": 32,
+      "height": 32,
+      "source": "references/Old/Vovachka/GRAF/NAGA.ICO",
+      "conversion": "ico-to-png",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/MAIN.FRX:0F32"
+      ]
+    },
+    {
+      "key": "verb.use.cursor",
+      "file": "Textures/verb.use.cursor.png",
+      "kind": "verb-cursor",
+      "width": 32,
+      "height": 32,
+      "source": "references/Old/Vovachka/GRAF/RUKA.ICO",
+      "conversion": "ico-to-png",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/MAIN.FRX:0C28",
+        "references/Old/Vovachka/DATA/SUMK.FRX:0000"
+      ]
+    },
+    {
+      "key": "verb.look.cursor",
+      "file": "Textures/verb.look.cursor.png",
+      "kind": "verb-cursor",
+      "width": 32,
+      "height": 32,
+      "source": "references/Old/Vovachka/GRAF/VOKA.ICO",
+      "conversion": "ico-to-png",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/MAIN.FRX:091E",
+        "references/Old/Vovachka/DATA/SUMK.FRX:030A"
+      ]
+    },
+    {
+      "key": "scene.home.hall.wardrobe-open",
+      "file": "Textures/scene.home.hall.wardrobe-open.jpg",
+      "kind": "scene-overlay",
+      "width": 294,
+      "height": 149,
+      "source": "references/Old/Vovachka/GRAF/SHAFA.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM1.FRX:6E79"
+      ]
+    },
+    {
+      "key": "scene.home.bedroom.lamp-on",
+      "file": "Textures/scene.home.bedroom.lamp-on.jpg",
+      "kind": "scene-overlay",
+      "width": 42,
+      "height": 49,
+      "source": "references/Old/Vovachka/GRAF/LAMP.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM2.FRX:92C1"
+      ]
+    },
+    {
+      "key": "scene.home.living.cabinet-open",
+      "file": "Textures/scene.home.living.cabinet-open.jpg",
+      "kind": "scene-overlay",
+      "width": 158,
+      "height": 232,
+      "source": "references/Old/Vovachka/GRAF/PORT.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM3.FRX:6BF8"
+      ]
+    }
+  ],
+  "audio": [
+    {
+      "cue": "sfx.door",
+      "file": "Audio/sfx.door.wav",
+      "source": "references/Old/Vovachka/GUKI/DVER.WAV",
+      "conversion": "copy",
+      "loopable": false
+    },
+    {
+      "cue": "sfx.item",
+      "file": "Audio/sfx.item.wav",
+      "source": "references/Old/Vovachka/GUKI/ITEM.WAV",
+      "conversion": "copy",
+      "loopable": false
+    },
+    {
+      "cue": "sfx.bol",
+      "file": "Audio/sfx.bol.wav",
+      "source": "references/Old/Vovachka/GUKI/BOL.WAV",
+      "conversion": "copy",
+      "loopable": false
+    },
+    {
+      "cue": "sfx.tual",
+      "file": "Audio/sfx.tual.wav",
+      "source": "references/Old/Vovachka/GUKI/TUAL.WAV",
+      "conversion": "copy",
+      "loopable": false
+    },
+    {
+      "cue": "sfx.krok",
+      "file": "Audio/sfx.krok.wav",
+      "source": "references/Old/Vovachka/GUKI/KROK.WAV",
+      "conversion": "copy",
+      "loopable": false
+    },
+    {
+      "cue": "music.hall",
+      "file": "Audio/music.hall.wav",
+      "source": "references/Old/Vovachka/MUSIC/1.MID",
+      "conversion": "mid-to-wav",
+      "loopable": true
+    },
+    {
+      "cue": "music.street",
+      "file": "Audio/music.street.wav",
+      "source": "references/Old/Vovachka/MUSIC/2.MID",
+      "conversion": "mid-to-wav",
+      "loopable": true
+    }
+  ]
+}

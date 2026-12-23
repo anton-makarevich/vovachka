@@ -7,3 +7,4 @@ Repository setup, project layout, dependency rules, and continuous integration f
 | Document | Summary |
 |----------|---------|
 | [project-layout.md](project-layout.md) | Solution `src/` and `tests/` projects, layer references, target framework and package choices, test stack, CI workflows, and how to add a project |
+| [assets.md](assets.md) | Recovered Act I/street runtime content: stable asset key mapping, legacy provenance, conversion commands/tool versions, validation tests, and unrecovered material |

@@ -1,0 +1,206 @@
+# Asset recovery and provenance
+
+The Act I and street-start runtime art and audio are recovered from the read-only
+1998 VB6 tree in `references/Old/Vovachka` into the versioned `assets/` content
+location. `references/` is only read when regenerating derived files; no source or
+build step depends on it, and nothing under `references/` is modified or built.
+
+## Location and manifest
+
+| Path | Purpose |
+| --- | --- |
+| `assets/manifest.json` | Version 1 manifest: stable asset key or audio cue, runtime file, kind/dimensions, legacy source, legacy FRX copies, and conversion kind |
+| `assets/Textures/` | Backgrounds, hero frames, scene overlays, item icons, and verb/cursor icons |
+| `assets/Audio/` | SFX WAV files and loopable music WAV files |
+| `assets/README.md` | Short content-location and regeneration guide |
+| `tools/assets/recover_legacy_assets.py` | Conversion-only script that rebuilds `assets/` from the manifest and legacy tree |
+
+`src/Vovachka.Monogame/Vovachka.Monogame/Vovachka.Monogame.csproj` explicitly lists the
+manifest-declared texture, audio, and manifest files and copies them into
+`Content/Textures`, `Content/Audio`, and `Content/manifest.json` in the output of the
+shared renderer and its referencing heads; undeclared files are not copied and are
+rejected by validation. `VovachkaMonogameGame` resolves the content
+root as `AppContext.BaseDirectory/Content`; `GameAssetProvider` resolves
+`Textures/<key>.<ext>` and `Audio/<cue>.wav`. The optional Avalonia renderer can reuse
+the same `assets/` tree later.
+
+## Stable key mapping
+
+Runtime file names match the stable keys in
+`src/Vovachka.Game/Ids/Assets.cs` and the audio cues in
+`src/Vovachka.Game/Ids/AudioCues.cs`. Texture files use `.jpg` for unchanged JPEG
+sources and `.png` for icons converted from `.ico`.
+
+### Scene backgrounds
+
+All scene backgrounds keep the original `550x400` source resolution (aspect `1.375`);
+they are not cropped, resized, or upscaled. The renderer/shell scales the scene at
+runtime.
+
+| Asset key | File | Legacy source | Embedded form copy |
+| --- | --- | --- | --- |
+| `scene.home.hall.background` | `Textures/scene.home.hall.background.jpg` | `GRAF/FORM1.JPG` | `FORM1.FRX:0000` |
+| `scene.home.bedroom.background` | `Textures/scene.home.bedroom.background.jpg` | `GRAF/FORM2.JPG` | `FORM2.FRX:0000` |
+| `scene.home.living.background` | `Textures/scene.home.living.background.jpg` | `GRAF/FORM3.JPG` | `FORM3.FRX:0000` |
+| `scene.home.corridor.background` | `Textures/scene.home.corridor.background.jpg` | `GRAF/FORM4.JPG` | `FORM4.FRX:0000` |
+| `scene.street.background` | `Textures/scene.street.background.jpg` | `GRAF/FORM5.JPG` | `FORM5.FRX:0000` |
+
+Each embedded `FRX` background payload is byte-identical to the matching `GRAF/*.JPG`
+source.
+
+### Hero frames
+
+The 21 `GRAF/VOV*.JPG` frames are recovered as `actor.hero.*` texture keys. The
+direction order was verified against the legacy `Form*.frm` walk timers: `Timer2`
+cycles `intro.Image1..5` while moving left and `intro.Image6..10` while moving right;
+`Timer3` cycles `intro.Image11..15` while moving up and `intro.Image16..20` while
+moving down; arrival uses `intro.Image21`. Those `intro.frx` image payloads map
+byte-for-byte to `VOV1..VOV20.JPG`.
+
+| Frames | Asset keys | Legacy files | Frame size |
+| --- | --- | --- | --- |
+| Idle | `actor.hero.idle` | `GRAF/VOV0.JPG` | `43x85` |
+| Walk left | `actor.hero.walk.left.1` … `actor.hero.walk.left.5` | `GRAF/VOV1.JPG` … `GRAF/VOV5.JPG` | `42x85` |
+| Walk right | `actor.hero.walk.right.1` … `actor.hero.walk.right.5` | `GRAF/VOV6.JPG` … `GRAF/VOV10.JPG` | `43x85` |
+| Walk up | `actor.hero.walk.up.1` … `actor.hero.walk.up.5` | `GRAF/VOV11.JPG` … `GRAF/VOV15.JPG` | `43x85` |
+| Walk down | `actor.hero.walk.down.1` … `actor.hero.walk.down.5` | `GRAF/VOV16.JPG` … `GRAF/VOV20.JPG` | `43x85` |
+
+The original `VOV1..VOV5` JPEGs are one pixel narrower (`42x85`); they are preserved
+as shipped without resampling. `intro.frx` embedded `VOV0.GIF` (`43x83`) as the idle
+pose; the `GRAF/VOV0.JPG` (`43x85`) idle frame is recovered so the full `VOV0..VOV20`
+JPEG frame set stays at the documented `85` pixel height.
+
+### Item icons and in-room pickup sprites
+
+The legacy `Sumk.frm` image grid and the `Form1..Form3` pickup controls use
+form-embedded `FRX` payloads. Every payload below is byte-identical to the matching
+`GRAF/*.ICO`. The converted PNG icons are pixel-identical to the source icons in RGBA.
+
+| Asset key | Legacy icon | Verified legacy copies | Notes |
+| --- | --- | --- | --- |
+| `item.bag.icon` | `GRAF/SUMK.ICO` | `FORM1.FRX:BEFC` (wardrobe pickup), `OPT.FRX:0000` (inventory button) | Bag has no `Sumk.frx` grid entry; it is the hallway wardrobe pickup |
+| `item.letter.icon` | `GRAF/LIST.ICO` | `SUMK.FRX:44D3` (`Image1`), `FORM1.FRX:EEDF` (hallway pickup) | Letter |
+| `item.hammer.icon` | `GRAF/MOLAT.ICO` | `SUMK.FRX:41C9` (`Image2`), `FORM2.FRX:AA68` (bedroom pickup) | Hammer |
+| `item.wallet.icon` | `GRAF/KASAL.ICO` | `SUMK.FRX:3EBF` (`Image3`), `FORM3.FRX:EF05` (living-room pickup) | Wallet |
+| `item.key.icon` | `GRAF/KLUCH.ICO` | `SUMK.FRX:3BB5` (`Image4`), `FORM3.FRX:9249` (cabinet pickup) | `KLUCH.ICO` is the item/pickup key; `KLUC.ICO` matches `MAIN.FRX:0000` / `0614` (form/options art), not the inventory key |
+
+The same icon files serve as the item icons and the in-scene pickup sprites because
+the legacy form `FRX` payloads match the `GRAF` files byte-for-byte.
+
+### Verb and cursor icons
+
+| Asset key | Legacy icon | Verified legacy copies | Notes |
+| --- | --- | --- | --- |
+| `verb.walk.cursor` | `GRAF/NAGA.ICO` | `MAIN.FRX:0F32` (`Main.Command1` / `Naga`) | Walk |
+| `verb.use.cursor` | `GRAF/RUKA.ICO` | `MAIN.FRX:0C28` (`Main.Command2` / `ruka`), `SUMK.FRX:0000` (`Sumk.Command3`) | Use/item action |
+| `verb.look.cursor` | `GRAF/VOKA.ICO` | `MAIN.FRX:091E` (`Main.Command3` / `Voka`), `SUMK.FRX:030A` (`Sumk.Command2`) | Look |
+
+### Scene overlays
+
+| Asset key | File | Legacy source | Embedded form copy | Size |
+| --- | --- | --- | --- | --- |
+| `scene.home.hall.wardrobe-open` | `Textures/scene.home.hall.wardrobe-open.jpg` | `GRAF/SHAFA.JPG` | `FORM1.FRX:6E79` (`Form1.Picture1`) | `294x149` |
+| `scene.home.bedroom.lamp-on` | `Textures/scene.home.bedroom.lamp-on.jpg` | `GRAF/LAMP.JPG` | `FORM2.FRX:92C1` (`Form2.Image2`) | `42x49` |
+| `scene.home.living.cabinet-open` | `Textures/scene.home.living.cabinet-open.jpg` | `GRAF/PORT.JPG` | `FORM3.FRX:6BF8` (`Form3.Picture1`) | `158x232` |
+
+### Audio
+
+| Audio cue | File | Legacy source | Conversion | Loopable |
+| --- | --- | --- | --- | --- |
+| `sfx.door` | `Audio/sfx.door.wav` | `GUKI/DVER.WAV` | Copy (mono 8-bit PCM, 22050 Hz) | No |
+| `sfx.item` | `Audio/sfx.item.wav` | `GUKI/ITEM.WAV` | Copy (mono 8-bit PCM, 22050 Hz) | No |
+| `sfx.bol` | `Audio/sfx.bol.wav` | `GUKI/BOL.WAV` | Copy (mono 16-bit PCM, 11025 Hz) | No |
+| `sfx.tual` | `Audio/sfx.tual.wav` | `GUKI/TUAL.WAV` | Copy (mono 16-bit PCM, 22050 Hz) | No |
+| `sfx.krok` | `Audio/sfx.krok.wav` | `GUKI/KROK.WAV` | Copy (mono 8-bit PCM, 22050 Hz) | No |
+| `music.hall` | `Audio/music.hall.wav` | `MUSIC/1.MID` | MIDI to WAV (mono 16-bit PCM, 11025 Hz) | Yes |
+| `music.street` | `Audio/music.street.wav` | `MUSIC/2.MID` | MIDI to WAV (mono 16-bit PCM, 11025 Hz) | Yes |
+
+`KROK.WAV` is recovered and listed as `sfx.krok` for the walking footstep cue, but the
+current movement rules do not emit a footstep sound yet, so it is not referenced from
+`AudioCues.cs` at this time.
+
+## Conversion commands and tool versions
+
+The derived files are committed; the runtime build never invokes the conversion tools
+and never reads `references/`. Regeneration was performed in the repository root with:
+
+```bash
+python --version
+# Python 3.12.10
+python -c "import PIL; print(PIL.__version__)"
+# 13.0.0
+python tools/assets/recover_legacy_assets.py --source references/Old/Vovachka --output assets
+```
+
+The script reads `assets/manifest.json` and writes each entry deterministically. It
+rejects source, output, and manifest paths that escape their intended roots or overlap
+the read-only `references/` tree, and each asset is written to a sibling temporary
+file, validated, and atomically replaced so a failed conversion leaves no partial or
+invalid destination.
+
+- **ICO to PNG**: Pillow 13.0.0 opens the source icon, converts it to RGBA, writes a
+  temporary PNG, then the icon is validated and replaced into place. The 32x32 icon
+  pixels are preserved exactly (the converted RGBA images compare equal to the source
+  icon pixels); transparency is preserved.
+- **MIDI to WAV**: the script's built-in deterministic synthesizer reads Standard MIDI
+  File format 0/1 tracks, tempo maps, program changes, note on/off events, velocities,
+  and each track's End-of-Track tick. Loop duration uses the End-of-Track time (so the
+  original final rest is preserved: `music.street.wav` ends at tick 75360 rather than
+  the last note-off at 73612). It renders mono 16-bit PCM WAV at 11025 Hz
+  (`music.hall.wav` is ~527.9 s, `music.street.wav` is ~67.5 s). It intentionally
+  ignores controller changes and pitch bend, and approximates the General MIDI
+  instruments with simple deterministic waveforms; note timing, melody, tempo changes,
+  and channel/percussion roles are preserved from the original MIDI. No external
+  soundfont or audio tool is required. `HostAudioService` loops music through
+  `SoundEffectInstance.IsLooped`, so the WAV files are loopable and use a PCM format
+  accepted by `SoundEffect.FromStream`.
+- **Copy**: JPEG, ICO-adjacent and WAV sources whose format MonoGame consumes directly
+  are copied byte-for-byte. Backgrounds, hero frames, overlays, and SFX copies were
+  verified byte-identical to their legacy sources.
+
+## Validation
+
+`tests/Vovachka.Architecture.Tests/AssetContentTests.cs` validates the repository
+content and build copy (the architecture test project is the repository's scoped
+exception for tests that read repository files):
+
+- the manifest version/provenance and uniqueness of keys/cues;
+- every public `Assets` key resolves to a manifest entry and existing file, and the
+  manifest contains no unexpected texture keys;
+- every public `AudioCues` cue resolves to a manifest entry and existing file;
+- `assets/Textures` and `assets/Audio` contain exactly the manifest-declared files
+  (no undeclared or conflicting-extension files) and no path traversal;
+- every texture file exists, is inside `assets/`, and has the declared dimensions;
+- scene backgrounds are `550x400` with aspect `550/400` and are not upscaled;
+- hero frames cover idle plus four five-frame walk cycles (`VOV0..VOV20`);
+- item icons and verb cursors are converted `32x32` PNGs, and the three Act I overlays
+  resolve;
+- every audio file is structurally valid mono PCM WAV (`8` or `16` bit) with validated
+  chunk boundaries, non-empty aligned data, and loopable `11025` Hz `16`-bit PCM music;
+  negative tests cover truncated/negative/zero or missing chunks, non-PCM tags, and
+  misaligned PCM data;
+- the shared renderer output contains exactly the declared files under `Content/`,
+  byte-identical to `assets/`, and each output texture/audio copy is independently
+  validated (dimensions/format and WAV structure, not just byte equality).
+
+`mise run test` runs these tests; the architecture workflow also triggers when
+`assets/**` changes.
+
+## Not yet recovered
+
+Only the Act I and street-start subset needed by the current slice is recovered.
+Remaining legacy material stays under `references/Old/Vovachka` for later recovery:
+
+- **Backgrounds and scene art**: `FORM6.JPG` … `FORM13.JPG`, `ZAGR.JPG`, `EMBLEM1.JPG`,
+  street/shop/Act II overlays (`MENT*.JPG`, `RAZAK*.JPG`, `DYM*.JPG`, `AUTO.JPG`,
+  `VITR*.JPG`, etc.), and intro/menu/title art.
+- **Icons and items**: `ALOV.ICO`, `ASPER.ICO`, `BATON.ICO`, `COCA.ICO`, `HLEB.ICO`,
+  `KALB.ICO`, `MALAK.ICO`, `SAMAG.ICO`, `SON.ICO`, `VITAM.ICO`, `PALKA.JPG`,
+  `PALK1.ICO`, `PIPE.ICO`, `EXIT.ICO`, `GAD.ICO`, `KLUC.ICO`, and other Act II/III or
+  unused icons.
+- **Sprites**: dog/chase and mentor frames, bus animation, ending art, and other form
+  embedded images.
+- **Audio**: `MENT.WAV`, `AKNO.WAV`, `MKROK.WAV`, `ALARM.WAV`, `AEDE.WAV`, `ASTOP.WAV`,
+  `SUKA*.WAV`, `BOL1.WAV`, and music tracks `3.MID`, `4.MID`, `5.MID`.
+- **`references/MG`**: checked only for naming/sprite conventions; no files were copied
+  and it is not part of the build or runtime.

@@ -18,6 +18,81 @@ public static class Assets
     /// <summary>Street background id.</summary>
     public const string StreetBackground = "scene.street.background";
 
+    /// <summary>Hallway open-wardrobe overlay id.</summary>
+    public const string HallWardrobeOpenOverlay = "scene.home.hall.wardrobe-open";
+
+    /// <summary>Bedroom lit-lamp overlay id.</summary>
+    public const string BedroomLampOverlay = "scene.home.bedroom.lamp-on";
+
+    /// <summary>Living-room open-cabinet overlay id.</summary>
+    public const string LivingCabinetOverlay = "scene.home.living.cabinet-open";
+
+    /// <summary>Idle hero frame id.</summary>
+    public const string HeroIdleFrame = "actor.hero.idle";
+
+    /// <summary>Hero walk-left frame 1 id.</summary>
+    public const string HeroWalkLeftFrame1 = "actor.hero.walk.left.1";
+
+    /// <summary>Hero walk-left frame 2 id.</summary>
+    public const string HeroWalkLeftFrame2 = "actor.hero.walk.left.2";
+
+    /// <summary>Hero walk-left frame 3 id.</summary>
+    public const string HeroWalkLeftFrame3 = "actor.hero.walk.left.3";
+
+    /// <summary>Hero walk-left frame 4 id.</summary>
+    public const string HeroWalkLeftFrame4 = "actor.hero.walk.left.4";
+
+    /// <summary>Hero walk-left frame 5 id.</summary>
+    public const string HeroWalkLeftFrame5 = "actor.hero.walk.left.5";
+
+    /// <summary>Hero walk-right frame 1 id.</summary>
+    public const string HeroWalkRightFrame1 = "actor.hero.walk.right.1";
+
+    /// <summary>Hero walk-right frame 2 id.</summary>
+    public const string HeroWalkRightFrame2 = "actor.hero.walk.right.2";
+
+    /// <summary>Hero walk-right frame 3 id.</summary>
+    public const string HeroWalkRightFrame3 = "actor.hero.walk.right.3";
+
+    /// <summary>Hero walk-right frame 4 id.</summary>
+    public const string HeroWalkRightFrame4 = "actor.hero.walk.right.4";
+
+    /// <summary>Hero walk-right frame 5 id.</summary>
+    public const string HeroWalkRightFrame5 = "actor.hero.walk.right.5";
+
+    /// <summary>Hero walk-up frame 1 id.</summary>
+    public const string HeroWalkUpFrame1 = "actor.hero.walk.up.1";
+
+    /// <summary>Hero walk-up frame 2 id.</summary>
+    public const string HeroWalkUpFrame2 = "actor.hero.walk.up.2";
+
+    /// <summary>Hero walk-up frame 3 id.</summary>
+    public const string HeroWalkUpFrame3 = "actor.hero.walk.up.3";
+
+    /// <summary>Hero walk-up frame 4 id.</summary>
+    public const string HeroWalkUpFrame4 = "actor.hero.walk.up.4";
+
+    /// <summary>Hero walk-up frame 5 id.</summary>
+    public const string HeroWalkUpFrame5 = "actor.hero.walk.up.5";
+
+    /// <summary>Hero walk-down frame 1 id.</summary>
+    public const string HeroWalkDownFrame1 = "actor.hero.walk.down.1";
+
+    /// <summary>Hero walk-down frame 2 id.</summary>
+    public const string HeroWalkDownFrame2 = "actor.hero.walk.down.2";
+
+    /// <summary>Hero walk-down frame 3 id.</summary>
+    public const string HeroWalkDownFrame3 = "actor.hero.walk.down.3";
+
+    /// <summary>Hero walk-down frame 4 id.</summary>
+    public const string HeroWalkDownFrame4 = "actor.hero.walk.down.4";
+
+    /// <summary>Hero walk-down frame 5 id.</summary>
+    public const string HeroWalkDownFrame5 = "actor.hero.walk.down.5";
+
+    /// <summary>Bag inventory and pickup icon id.</summary>
+    public const string BagIcon = "item.bag.icon";
+
     /// <summary>Letter item icon id.</summary>
     public const string LetterIcon = "item.letter.icon";
 
