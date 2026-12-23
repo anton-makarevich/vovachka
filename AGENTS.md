@@ -37,6 +37,7 @@ Read `README.md` first. Its architecture section is normative.
 - Gum screens derive from `Sanet.MVVM.Views.Gum` `BaseView<TViewModel>` with a public parameterless constructor, override `OnViewModelSet` for bindings, and implement/forward `IGumViewLifecycle` `Attach`/`Detach` when they coordinate binder subscriptions. Renderer navigation/host owns lifecycle calls; binders own only their own subscriptions and never call view-model `AttachHandlers`/`DetachHandlers`.
 - Screen navigation lives in presentation view models through `INavigationService` (`BaseViewModel.NavigationService` is lazily supplied by navigation). Shared renderers implement `IGumNavigationHost` and construct `GumNavigationService(serviceProvider, host)`; game overlays (inventory, message log, dialogue, save/load, pause menu) are state-bound components, not navigation entries.
 - Tests use xUnit.net v3 + Shouldly + NSubstitute. The stack and conventions are enforced in [`tests/AGENTS.md`](tests/AGENTS.md) and `tests/Directory.Build.props`; do not add other frameworks.
+- Golden record / single source of truth: do not duplicate shared constants, dimensions, identifiers, key mappings, or contracts across files or layers to avoid drift; define the shared value once and reference it everywhere. Tests may assert explicit expected values against that golden record.
 - Test engine, game, presentation, and UI logic. Keep hosts thin; do not put testable logic there.
 - Consult the Sanet.MVVM source and docs at `../Sanet.Mvvm` before adding view models, Gum views, or navigation.
 

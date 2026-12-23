@@ -9,10 +9,10 @@ internal static class HomeLivingScene
     internal static SceneDefinition Create() => new(
         Scenes.HomeLiving,
         Texts.SceneHomeLivingName,
-        new SceneExtent(550, 400),
+        SceneGeometry.DefaultExtent,
         [new SpawnPointDefinition(Spawns.HomeLivingFromHall, new ScenePoint(429, 248), Facing.Down)],
         CreateHotspots(),
-        [new WalkAreaDefinition(SceneGeometry.Rect(0, 0, 550, 400))],
+        [new WalkAreaDefinition(SceneGeometry.FullBounds)],
         [
             new SceneConnectionDefinition(
                 Connections.LivingToHall,

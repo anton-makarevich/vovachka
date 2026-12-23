@@ -5,6 +5,12 @@ namespace Sanet.Vovachka.Game.Content;
 /// <summary>Shared scene-space geometry helpers for content builders.</summary>
 internal static class SceneGeometry
 {
+    /// <summary>Shared Act I and street-start scene extent in original background pixels.</summary>
+    internal static readonly SceneExtent DefaultExtent = new(550, 400);
+
+    /// <summary>Full-extent walk polygon shared by the homogeneous Act I and street scenes.</summary>
+    internal static ScenePolygon FullBounds => Rect(0, 0, DefaultExtent.Width, DefaultExtent.Height);
+
     internal static HotspotDefinition NewHotspot(
         HotspotId id,
         SceneId scene,

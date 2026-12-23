@@ -9,10 +9,10 @@ internal static class HomeHallScene
     internal static SceneDefinition Create() => new(
         Scenes.HomeHall,
         Texts.SceneHomeHallName,
-        new SceneExtent(550, 400),
+        SceneGeometry.DefaultExtent,
         CreateSpawns(),
         HomeHallHotspots.Create(),
-        [new WalkAreaDefinition(SceneGeometry.Rect(0, 0, 550, 400))],
+        [new WalkAreaDefinition(SceneGeometry.FullBounds)],
         HomeHallConnections.Create(),
         [],
         BackgroundKey: Assets.HallwayBackground,
