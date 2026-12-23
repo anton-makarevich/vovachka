@@ -169,18 +169,17 @@ public sealed class SceneView : ISceneVisual
         _hero.IsVisible = hero.IsVisible;
         var width = _sceneWidth > 0 ? _sceneWidth : UiStyles.DesignWidth;
         var height = _sceneHeight > 0 ? _sceneHeight : UiStyles.DesignHeight;
-        var viewportWidth = _root.Width > 0 ? _root.Width : width;
-        var viewportHeight = _root.Height > 0 ? _root.Height : height;
-        var scaleX = viewportWidth / width;
-        var scaleY = viewportHeight / height;
+        var viewport = GetViewportSize();
+        var scaleX = viewport.Width / width;
+        var scaleY = viewport.Height / height;
         _hero.Width = (float)(HeroSpriteLayout.FrameWidth * scaleX);
         _hero.Height = (float)(HeroSpriteLayout.FrameHeight * scaleY);
         var topLeft = HeroSpriteLayout.MapTopLeft(
             hero.Position,
             width,
             height,
-            viewportWidth,
-            viewportHeight);
+            viewport.Width,
+            viewport.Height);
         _hero.X = (float)topLeft.X;
         _hero.Y = (float)topLeft.Y;
     }
@@ -207,9 +206,15 @@ public sealed class SceneView : ISceneVisual
 
         var x = cursor.XRespectingGumZoomAndBounds() - _root.AbsoluteLeft;
         var y = cursor.YRespectingGumZoomAndBounds() - _root.AbsoluteTop;
+        var viewport = GetViewportSize();
+        SceneClicked?.Invoke(new ScenePointer(x, y, viewport.Width, viewport.Height));
+    }
+
+    private (float Width, float Height) GetViewportSize()
+    {
         var width = _root.ActualWidth > 0 ? _root.ActualWidth : _root.Width;
         var height = _root.ActualHeight > 0 ? _root.ActualHeight : _root.Height;
-        SceneClicked?.Invoke(new ScenePointer(x, y, width, height));
+        return (width, height);
     }
 
     private static (float X, float Y, float Width, float Height) GetBounds(

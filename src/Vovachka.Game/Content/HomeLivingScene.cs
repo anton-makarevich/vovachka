@@ -35,6 +35,7 @@ internal static class HomeLivingScene
             new ScenePoint(428, 249),
             20,
             VisibleWhen: [new FlagClear(Flags.LivingCabinetOpen)]),
+        SceneGeometry.NewHotspot(Hotspots.LivingExitHall, Scenes.HomeLiving, 384, 48, 89, 201, 428, 247),
         new HotspotDefinition(
             Hotspots.LivingCabinetClose,
             Scenes.HomeLiving,
@@ -49,7 +50,6 @@ internal static class HomeLivingScene
             new ScenePoint(475, 249),
             20,
             VisibleWhen: [new FlagSet(Flags.LivingCabinetOpen)]),
-        SceneGeometry.NewHotspot(Hotspots.LivingWallet, Scenes.HomeLiving, 200, 296, 32, 32, 228, 300),
-        SceneGeometry.NewHotspot(Hotspots.LivingExitHall, Scenes.HomeLiving, 384, 48, 89, 201, 428, 247)
+        SceneGeometry.NewHotspot(Hotspots.LivingWallet, Scenes.HomeLiving, 200, 296, 32, 32, 228, 300)
     ];
 }
