@@ -34,8 +34,9 @@ sources and `.png` for icons converted from `.ico`.
 ### Scene backgrounds
 
 All scene backgrounds keep the original `550x400` source resolution (aspect `1.375`);
-they are not cropped, resized, or upscaled. The renderer/shell scales the scene at
-runtime.
+they are not cropped, resized, or upscaled as source assets. The renderer stretches/fits
+the source art into the logical `1100x800` scene coordinate space independently of its
+source pixel dimensions.
 
 | Asset key | File | Legacy source | Embedded form copy |
 | --- | --- | --- | --- |
@@ -68,7 +69,9 @@ byte-for-byte to `VOV1..VOV20.JPG`.
 The original `VOV1..VOV5` JPEGs are one pixel narrower (`42x85`); they are preserved
 as shipped without resampling. `intro.frx` embedded `VOV0.GIF` (`43x83`) as the idle
 pose; the `GRAF/VOV0.JPG` (`43x85`) idle frame is recovered so the full `VOV0..VOV20`
-JPEG frame set stays at the documented `85` pixel height.
+JPEG frame set stays at the documented `85` pixel height. Source frame dimensions
+remain provenance; the renderer stretches/fits the recovered frames into the logical
+`86x170` hero frame in scene units.
 
 ### Item icons and in-room pickup sprites
 
@@ -103,7 +106,7 @@ the legacy form `FRX` payloads match the `GRAF` files byte-for-byte.
 | `scene.home.bedroom.lamp-on` | `Textures/scene.home.bedroom.lamp-on.jpg` | `GRAF/LAMP.JPG` | `FORM2.FRX:92C1` (`Form2.Image2`) | `42x49` |
 | `scene.home.living.cabinet-open` | `Textures/scene.home.living.cabinet-open.jpg` | `GRAF/PORT.JPG` | `FORM3.FRX:6BF8` (`Form3.Picture1`) | `158x232` |
 
-The intended scene-space placements of these overlays and of the in-room pickup sprites are mapped from the same legacy form controls for subsequent runtime sprite rendering; the current #51 scene binder supplies only the background, hotspot regions and hero, so overlays and pickup sprites are not rendered yet. Using `15` twips per pixel and clamping to the `550x400` background extent: `Form1.Picture1` maps to `(192, 104, 297, 153)` at the hallway wardrobe, `Form2.Image2` to `(31, 94, 42, 49)` at the bedroom lamp, and `Form3.Picture1` to `(373, 22, 158, 232)` at the living-room cabinet/door. The in-room sprites use the converted pickup control rectangles: bag `Form1.Picture1.Image1` `(328, 224, 32, 32)`, letter `Form1.Image2` `(336, 288, 32, 32)`, hammer `Form2.Image1` `(160, 248, 32, 32)`, wallet `Form3.Image2` `(200, 296, 32, 32)` and key `Form3.Picture1.Image1` `(485, 222, 32, 32)`. They reuse the `item.*.icon` keys, so no additional texture keys are needed for the Act I slice. The hotspot/spawn/approach table lives in [`docs/architecture/vovachka-game-content-model.md`](../architecture/vovachka-game-content-model.md#scene-geometry-and-legacy-coordinate-mapping).
+The intended logical scene-space placements of these overlays and of the in-room pickup sprites are mapped from the same legacy form controls for subsequent runtime sprite rendering; the current #51 scene binder supplies only the background, hotspot regions and hero, so overlays and pickup sprites are not rendered yet. Logical scene units use 2 units per recovered source pixel and are clamped to the `1100x800` logical extent; source overlay assets keep their original pixel dimensions (`294x149`, `42x49`, `158x232`). `Form1.Picture1` maps to logical `(384, 208, 594, 306)` at the hallway wardrobe, `Form2.Image2` to `(62, 188, 84, 98)` at the bedroom lamp, and `Form3.Picture1` to `(746, 44, 316, 464)` at the living-room cabinet/door. The in-room sprites use the converted pickup control rectangles: bag `Form1.Picture1.Image1` `(656, 448, 64, 64)`, letter `Form1.Image2` `(672, 576, 64, 64)`, hammer `Form2.Image1` `(320, 496, 64, 64)`, wallet `Form3.Image2` `(400, 592, 64, 64)` and key `Form3.Picture1.Image1` `(970, 444, 64, 64)`. They reuse the `item.*.icon` keys, so no additional texture keys are needed for the Act I slice. The hotspot/spawn/approach table lives in [`docs/architecture/vovachka-game-content-model.md`](../architecture/vovachka-game-content-model.md#scene-geometry-and-legacy-coordinate-mapping).
 
 ### Audio
 

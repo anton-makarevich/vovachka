@@ -6,10 +6,10 @@ namespace Sanet.Vovachka.UI.Tests;
 public class HeroSpriteLayoutTests
 {
     [Fact]
-    public void Frame_UsesRecoveredHeroArtworkDimensionsAndFootAnchor()
+    public void Frame_UsesLogicalHeroDimensionsAndFootAnchor()
     {
-        HeroSpriteLayout.FrameWidth.ShouldBe(43);
-        HeroSpriteLayout.FrameHeight.ShouldBe(85);
+        HeroSpriteLayout.FrameWidth.ShouldBe(86);
+        HeroSpriteLayout.FrameHeight.ShouldBe(170);
         HeroSpriteLayout.FootAnchorRatio.ShouldBe(0.9);
     }
 
@@ -17,39 +17,39 @@ public class HeroSpriteLayoutTests
     public void MapTopLeft_WithFootAnchor_SubtractsHalfWidthAndNinetyPercentHeight()
     {
         var topLeft = HeroSpriteLayout.MapTopLeft(
-            new SceneCoordinate(294, 323),
-            550,
-            400,
-            550,
-            400);
+            new SceneCoordinate(588, 646),
+            1100,
+            800,
+            1100,
+            800);
 
-        topLeft.ShouldBe(new SceneCoordinate(272.5, 246.5));
+        topLeft.ShouldBe(new SceneCoordinate(545, 493));
     }
 
     [Fact]
     public void MapTopLeft_WithBottomEdgeSpawn_KeepsHeroFrameInsideScene()
     {
         var topLeft = HeroSpriteLayout.MapTopLeft(
-            new SceneCoordinate(87, 384),
-            550,
-            400,
-            550,
-            400);
+            new SceneCoordinate(174, 768),
+            1100,
+            800,
+            1100,
+            800);
 
-        topLeft.ShouldBe(new SceneCoordinate(65.5, 307.5));
-        (topLeft.Y + HeroSpriteLayout.FrameHeight).ShouldBeLessThanOrEqualTo(400);
+        topLeft.ShouldBe(new SceneCoordinate(131, 615));
+        (topLeft.Y + HeroSpriteLayout.FrameHeight).ShouldBeLessThanOrEqualTo(800);
     }
 
     [Fact]
     public void MapTopLeft_WithScaledViewport_ScalesAnchorAndHeroFrame()
     {
         var topLeft = HeroSpriteLayout.MapTopLeft(
-            new SceneCoordinate(294, 323),
-            550,
-            400,
+            new SceneCoordinate(588, 646),
             1100,
-            800);
+            800,
+            2200,
+            1600);
 
-        topLeft.ShouldBe(new SceneCoordinate(545, 493));
+        topLeft.ShouldBe(new SceneCoordinate(1090, 986));
     }
 }

@@ -5,11 +5,11 @@ namespace Sanet.Vovachka.UI.Binding;
 /// <summary>Lays out the recovered hero frame in scene and viewport units.</summary>
 public static class HeroSpriteLayout
 {
-    /// <summary>Recovered hero frame width in scene-space pixels.</summary>
-    public const double FrameWidth = 43;
+    /// <summary>Logical hero frame width in scene-space units.</summary>
+    public const double FrameWidth = 86;
 
-    /// <summary>Recovered hero frame height in scene-space pixels.</summary>
-    public const double FrameHeight = 85;
+    /// <summary>Logical hero frame height in scene-space units.</summary>
+    public const double FrameHeight = 170;
 
     /// <summary>Foot anchor ratio along the hero frame height (legacy 0.9).</summary>
     public const double FootAnchorRatio = 0.9;

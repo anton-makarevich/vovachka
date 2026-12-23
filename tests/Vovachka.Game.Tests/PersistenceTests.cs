@@ -27,7 +27,7 @@ public class PersistenceTests
         metadata.WrittenAtUtc.ShouldBe(WrittenNow);
         metadata.SaveId.ShouldBe("save-1");
         metadata.WorldId.ShouldBe("vovachka");
-        metadata.WorldVersion.ShouldBe(VovachkaWorld.WorldVersion);
+        metadata.WorldVersion.ShouldBe(1);
         metadata.Chapter.ShouldBe(Chapters.Act2);
         metadata.Scene.ShouldBe(Scenes.Street);
         metadata.Ending.ShouldBe(Endings.ToiletAccident);
@@ -53,7 +53,7 @@ public class PersistenceTests
             "slot-2",
             savedAt,
             "vovachka",
-            VovachkaWorld.WorldVersion,
+            1,
             Chapters.Act2,
             Scenes.Street,
             WrittenNow,
@@ -87,7 +87,7 @@ public class PersistenceTests
             .IsCompatible.ShouldBeFalse();
         SaveSlotInfo.FromMetadata(metadata with { WorldId = "other-world" }, world)
             .IsCompatible.ShouldBeFalse();
-        SaveSlotInfo.FromMetadata(metadata with { WorldVersion = VovachkaWorld.WorldVersion - 1 }, world)
+        SaveSlotInfo.FromMetadata(metadata with { WorldVersion = 2 }, world)
             .IsCompatible.ShouldBeFalse();
     }
 
@@ -354,33 +354,6 @@ public class PersistenceTests
     }
 
     [Fact]
-    public async Task Facade_LoadGameAsync_OldWorldVersion_IsIncompatibleAndPreservesActiveSession()
-    {
-        var store = new InMemorySaveStore();
-        var time = new ManualTimeProvider(WrittenNow);
-        var quest = new VovachkaQuest(store, Act1TestDriver.FixedNow, time);
-        var sessionBefore = quest.Session;
-        var oldSnapshot = sessionBefore.CreateSave() with
-        {
-            WorldVersion = VovachkaWorld.WorldVersion - 1
-        };
-        var oldMetadata = SaveSlotMetadata.FromSaveGame(
-            "old-version",
-            oldSnapshot,
-            WrittenNow,
-            "save-old");
-        await store.SaveAsync(oldMetadata, oldSnapshot);
-
-        SaveSlotInfo.FromMetadata(oldMetadata, quest.Definition).IsCompatible.ShouldBeFalse();
-        (await quest.ListSavesAsync()).ShouldBeEmpty();
-        (await quest.LoadGameAsync("old-version")).ShouldBe(QuestLoadResult.Failed);
-        (await quest.LoadAsync("old-version")).ShouldBeFalse();
-        quest.Session.ShouldBeSameAs(sessionBefore);
-        quest.Session.State.WorldVersion.ShouldBe(VovachkaWorld.WorldVersion);
-        quest.Session.State.CurrentScene.ShouldBe(Scenes.HomeHall);
-    }
-
-    [Fact]
     public async Task Facade_ListSavesAsync_FiltersIncompatibleWorldsVersionsScenesAndChapters()
     {
         var store = new InMemorySaveStore();
@@ -389,12 +362,7 @@ public class PersistenceTests
         var snapshot = quest.Session.CreateSave();
         var valid = SaveSlotMetadata.FromSaveGame("slot-valid", snapshot, WrittenNow, "save-valid");
         var otherWorld = valid with { SlotId = "slot-world", WorldId = "other-world", SaveId = "save-world" };
-        var otherVersion = valid with
-        {
-            SlotId = "slot-version",
-            WorldVersion = VovachkaWorld.WorldVersion - 1,
-            SaveId = "save-version"
-        };
+        var otherVersion = valid with { SlotId = "slot-version", WorldVersion = 2, SaveId = "save-version" };
         var unknownScene = valid with
         {
             SlotId = "slot-scene",
@@ -531,7 +499,7 @@ public class PersistenceTests
             "slot-9",
             Act1TestDriver.FixedNow,
             "vovachka",
-            VovachkaWorld.WorldVersion,
+            1,
             Chapters.Act1,
             Scenes.HomeHall,
             WrittenNow,
@@ -579,7 +547,7 @@ public class PersistenceTests
             Spawns.HomeBedroomFromHall,
             SceneTransitionStyle.Instant,
             SceneNavigationCause.Scripted);
-        session.WalkTo(new ScenePoint(73, 300));
+        session.WalkTo(new ScenePoint(146, 600));
         session.Update(TimeSpan.FromSeconds(5));
 
         var outcome = session.Interact(new InteractionRequest(

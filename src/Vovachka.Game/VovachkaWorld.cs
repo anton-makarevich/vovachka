@@ -10,8 +10,8 @@ public static class VovachkaWorld
     /// <summary>Stable world identifier.</summary>
     public const string WorldId = "vovachka";
 
-    /// <summary>Current world content version.</summary>
-    public const int WorldVersion = 2;
+    /// <summary>Current world content version. Pre-release content has no save compatibility commitment yet.</summary>
+    public const int WorldVersion = 1;
 
     /// <summary>Builds the code-authored Vovachka world definition.</summary>
     public static QuestDefinition Create() => new()

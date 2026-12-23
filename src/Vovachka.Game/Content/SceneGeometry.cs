@@ -5,8 +5,8 @@ namespace Sanet.Vovachka.Game.Content;
 /// <summary>Shared scene-space geometry helpers for content builders.</summary>
 internal static class SceneGeometry
 {
-    /// <summary>Shared Act I and street-start scene extent in original background pixels.</summary>
-    internal static readonly SceneExtent DefaultExtent = new(550, 400);
+    /// <summary>Shared Act I and street-start scene extent in logical scene units.</summary>
+    internal static readonly SceneExtent DefaultExtent = new(1100, 800);
 
     /// <summary>Full-extent walk polygon shared by the homogeneous Act I and street scenes.</summary>
     internal static ScenePolygon FullBounds => Rect(0, 0, DefaultExtent.Width, DefaultExtent.Height);
@@ -25,7 +25,7 @@ internal static class SceneGeometry
             scene,
             Rect(x, y, width, height),
             new ScenePoint(approachX, approachY),
-            20);
+            40);
 
     internal static ScenePolygon Rect(double x, double y, double width, double height) =>
         new(

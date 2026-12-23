@@ -6,20 +6,20 @@ namespace Sanet.Vovachka.Game.Tests;
 public class SceneGeometryTests
 {
     [Fact]
-    public void World_Act1AndStreetScenes_UseOriginal550x400Geometry()
+    public void World_Act1AndStreetScenes_UseLogical1100x800Geometry()
     {
         var world = VovachkaWorld.Create();
         var expectedPoints = new ScenePoint[]
         {
             new(0, 0),
-            new(550, 0),
-            new(550, 400),
-            new(0, 400)
+            new(1100, 0),
+            new(1100, 800),
+            new(0, 800)
         };
 
         foreach (var scene in world.Scenes)
         {
-            scene.Extent.ShouldBe(new SceneExtent(550, 400), $"Scene '{scene.Id}' should use the 550x400 background extent.");
+            scene.Extent.ShouldBe(new SceneExtent(1100, 800), $"Scene '{scene.Id}' should use the 1100x800 logical extent.");
             var walkArea = scene.WalkAreas.ShouldHaveSingleItem().Area;
             walkArea.Points.ShouldBe(expectedPoints);
             foreach (var spawn in scene.SpawnPoints)
@@ -34,43 +34,44 @@ public class SceneGeometryTests
                 hotspot.ApproachPoint.ShouldNotBeNull();
                 scene.Extent.Contains(hotspot.ApproachPoint!.Value).ShouldBeTrue(
                     $"Hotspot '{hotspot.Id}' approach point is outside scene '{scene.Id}'.");
+                hotspot.InteractionRange.ShouldBe(40);
             }
         }
     }
 
     [Fact]
-    public void World_LegacyHotspots_MapLegacyControlsOntoBackgroundPixels()
+    public void World_LegacyHotspots_MapLegacyControlsOntoLogicalPixels()
     {
         var world = VovachkaWorld.Create();
 
-        AssertRect(world, Hotspots.HallWardrobe, 256, 104, 153, 153);
+        AssertRect(world, Hotspots.HallWardrobe, 512, 208, 306, 306);
         var hallWardrobeDoor = world.FindHotspot(Hotspots.HallWardrobeDoor).ShouldNotBeNull();
-        hallWardrobeDoor.Shape.Contains(new ScenePoint(200, 150)).ShouldBeTrue();
-        hallWardrobeDoor.Shape.Contains(new ScenePoint(450, 150)).ShouldBeTrue();
-        hallWardrobeDoor.Shape.Contains(new ScenePoint(300, 150)).ShouldBeFalse();
-        hallWardrobeDoor.Shape.Contains(new ScenePoint(300, 104.5)).ShouldBeTrue();
-        hallWardrobeDoor.Shape.Contains(new ScenePoint(300, 105.5)).ShouldBeFalse();
-        AssertRect(world, Hotspots.HallWardrobeInterior, 328, 224, 32, 32);
-        AssertRect(world, Hotspots.HallLetter, 336, 288, 32, 32);
-        AssertRect(world, Hotspots.HallExitBedroom, 0, 104, 49, 265);
-        AssertRect(world, Hotspots.HallExitLiving, 0, 384, 145, 16);
-        AssertRect(world, Hotspots.HallExitCorridor, 88, 104, 169, 153);
-        AssertRect(world, Hotspots.HallExitStreet, 496, 80, 49, 193);
+        hallWardrobeDoor.Shape.Contains(new ScenePoint(400, 300)).ShouldBeTrue();
+        hallWardrobeDoor.Shape.Contains(new ScenePoint(900, 300)).ShouldBeTrue();
+        hallWardrobeDoor.Shape.Contains(new ScenePoint(600, 300)).ShouldBeFalse();
+        hallWardrobeDoor.Shape.Contains(new ScenePoint(600, 209)).ShouldBeTrue();
+        hallWardrobeDoor.Shape.Contains(new ScenePoint(600, 211)).ShouldBeFalse();
+        AssertRect(world, Hotspots.HallWardrobeInterior, 656, 448, 64, 64);
+        AssertRect(world, Hotspots.HallLetter, 672, 576, 64, 64);
+        AssertRect(world, Hotspots.HallExitBedroom, 0, 208, 98, 530);
+        AssertRect(world, Hotspots.HallExitLiving, 0, 768, 290, 32);
+        AssertRect(world, Hotspots.HallExitCorridor, 176, 208, 338, 306);
+        AssertRect(world, Hotspots.HallExitStreet, 992, 160, 98, 386);
 
-        AssertRect(world, Hotspots.BedroomHammer, 160, 248, 32, 32);
-        AssertRect(world, Hotspots.BedroomLamp, 32, 96, 49, 65);
-        AssertRect(world, Hotspots.BedroomExitHall, 504, 104, 46, 217);
+        AssertRect(world, Hotspots.BedroomHammer, 320, 496, 64, 64);
+        AssertRect(world, Hotspots.BedroomLamp, 64, 192, 98, 130);
+        AssertRect(world, Hotspots.BedroomExitHall, 1008, 208, 92, 434);
 
-        AssertRect(world, Hotspots.LivingCabinet, 480, 24, 49, 225);
-        AssertRect(world, Hotspots.LivingCabinetClose, 373, 38, 113, 193);
-        AssertRect(world, Hotspots.LivingKey, 485, 222, 32, 32);
-        AssertRect(world, Hotspots.LivingWallet, 200, 296, 32, 32);
-        AssertRect(world, Hotspots.LivingExitHall, 384, 48, 89, 201);
+        AssertRect(world, Hotspots.LivingCabinet, 960, 48, 98, 450);
+        AssertRect(world, Hotspots.LivingCabinetClose, 746, 76, 226, 386);
+        AssertRect(world, Hotspots.LivingKey, 970, 444, 64, 64);
+        AssertRect(world, Hotspots.LivingWallet, 400, 592, 64, 64);
+        AssertRect(world, Hotspots.LivingExitHall, 768, 96, 178, 402);
 
-        AssertRect(world, Hotspots.CorridorToilet, 80, 80, 105, 201);
-        AssertRect(world, Hotspots.CorridorBath, 288, 80, 105, 201);
-        AssertRect(world, Hotspots.CorridorKitchen, 0, 72, 57, 225);
-        AssertRect(world, Hotspots.CorridorExitHall, 352, 384, 185, 16);
+        AssertRect(world, Hotspots.CorridorToilet, 160, 160, 210, 402);
+        AssertRect(world, Hotspots.CorridorBath, 576, 160, 210, 402);
+        AssertRect(world, Hotspots.CorridorKitchen, 0, 144, 114, 450);
+        AssertRect(world, Hotspots.CorridorExitHall, 704, 768, 370, 32);
     }
 
     [Fact]
@@ -78,29 +79,29 @@ public class SceneGeometryTests
     {
         var world = VovachkaWorld.Create();
 
-        AssertApproach(world, Hotspots.HallWardrobe, 300, 256);
-        AssertApproach(world, Hotspots.HallWardrobeDoor, 300, 256);
-        AssertApproach(world, Hotspots.HallWardrobeInterior, 300, 256);
-        AssertApproach(world, Hotspots.HallLetter, 327, 313);
-        AssertApproach(world, Hotspots.HallExitBedroom, 63, 367);
-        AssertApproach(world, Hotspots.HallExitLiving, 87, 384);
-        AssertApproach(world, Hotspots.HallExitCorridor, 167, 256);
-        AssertApproach(world, Hotspots.HallExitStreet, 489, 333);
+        AssertApproach(world, Hotspots.HallWardrobe, 600, 512);
+        AssertApproach(world, Hotspots.HallWardrobeDoor, 600, 512);
+        AssertApproach(world, Hotspots.HallWardrobeInterior, 600, 512);
+        AssertApproach(world, Hotspots.HallLetter, 654, 626);
+        AssertApproach(world, Hotspots.HallExitBedroom, 126, 734);
+        AssertApproach(world, Hotspots.HallExitLiving, 174, 768);
+        AssertApproach(world, Hotspots.HallExitCorridor, 334, 512);
+        AssertApproach(world, Hotspots.HallExitStreet, 978, 666);
 
-        AssertApproach(world, Hotspots.BedroomHammer, 193, 288);
-        AssertApproach(world, Hotspots.BedroomLamp, 73, 288);
-        AssertApproach(world, Hotspots.BedroomExitHall, 502, 367);
+        AssertApproach(world, Hotspots.BedroomHammer, 386, 576);
+        AssertApproach(world, Hotspots.BedroomLamp, 146, 576);
+        AssertApproach(world, Hotspots.BedroomExitHall, 1004, 734);
 
-        AssertApproach(world, Hotspots.LivingCabinet, 428, 249);
-        AssertApproach(world, Hotspots.LivingCabinetClose, 428, 249);
-        AssertApproach(world, Hotspots.LivingKey, 475, 249);
-        AssertApproach(world, Hotspots.LivingWallet, 228, 300);
-        AssertApproach(world, Hotspots.LivingExitHall, 428, 247);
+        AssertApproach(world, Hotspots.LivingCabinet, 856, 498);
+        AssertApproach(world, Hotspots.LivingCabinetClose, 856, 498);
+        AssertApproach(world, Hotspots.LivingKey, 950, 498);
+        AssertApproach(world, Hotspots.LivingWallet, 456, 600);
+        AssertApproach(world, Hotspots.LivingExitHall, 856, 494);
 
-        AssertApproach(world, Hotspots.CorridorToilet, 176, 288);
-        AssertApproach(world, Hotspots.CorridorBath, 340, 300);
-        AssertApproach(world, Hotspots.CorridorKitchen, 29, 300);
-        AssertApproach(world, Hotspots.CorridorExitHall, 447, 383);
+        AssertApproach(world, Hotspots.CorridorToilet, 352, 576);
+        AssertApproach(world, Hotspots.CorridorBath, 680, 600);
+        AssertApproach(world, Hotspots.CorridorKitchen, 58, 600);
+        AssertApproach(world, Hotspots.CorridorExitHall, 894, 766);
     }
 
     [Fact]
@@ -108,14 +109,14 @@ public class SceneGeometryTests
     {
         var world = VovachkaWorld.Create();
 
-        AssertSpawn(world, Scenes.HomeHall, Spawns.HomeHallStart, 294, 323);
-        AssertSpawn(world, Scenes.HomeHall, Spawns.HomeHallFromBedroom, 63, 367);
-        AssertSpawn(world, Scenes.HomeHall, Spawns.HomeHallFromLiving, 87, 384);
-        AssertSpawn(world, Scenes.HomeHall, Spawns.HomeHallFromCorridor, 167, 256);
-        AssertSpawn(world, Scenes.HomeBedroom, Spawns.HomeBedroomFromHall, 502, 363);
-        AssertSpawn(world, Scenes.HomeLiving, Spawns.HomeLivingFromHall, 429, 248);
-        AssertSpawn(world, Scenes.HomeCorridor, Spawns.HomeCorridorFromHall, 438, 379);
-        AssertSpawn(world, Scenes.Street, Spawns.StreetFromHall, 398, 267);
+        AssertSpawn(world, Scenes.HomeHall, Spawns.HomeHallStart, 588, 646);
+        AssertSpawn(world, Scenes.HomeHall, Spawns.HomeHallFromBedroom, 126, 734);
+        AssertSpawn(world, Scenes.HomeHall, Spawns.HomeHallFromLiving, 174, 768);
+        AssertSpawn(world, Scenes.HomeHall, Spawns.HomeHallFromCorridor, 334, 512);
+        AssertSpawn(world, Scenes.HomeBedroom, Spawns.HomeBedroomFromHall, 1004, 726);
+        AssertSpawn(world, Scenes.HomeLiving, Spawns.HomeLivingFromHall, 858, 496);
+        AssertSpawn(world, Scenes.HomeCorridor, Spawns.HomeCorridorFromHall, 876, 758);
+        AssertSpawn(world, Scenes.Street, Spawns.StreetFromHall, 796, 534);
     }
 
     private static void AssertRect(QuestDefinition world, HotspotId id, double x, double y, double width, double height)

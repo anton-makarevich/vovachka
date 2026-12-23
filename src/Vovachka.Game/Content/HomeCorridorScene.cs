@@ -10,12 +10,12 @@ internal static class HomeCorridorScene
         Scenes.HomeCorridor,
         Texts.SceneHomeCorridorName,
         SceneGeometry.DefaultExtent,
-        [new SpawnPointDefinition(Spawns.HomeCorridorFromHall, new ScenePoint(438, 379), Facing.Down)],
+        [new SpawnPointDefinition(Spawns.HomeCorridorFromHall, new ScenePoint(876, 758), Facing.Down)],
         [
-            SceneGeometry.NewHotspot(Hotspots.CorridorToilet, Scenes.HomeCorridor, 80, 80, 105, 201, 176, 288),
-            SceneGeometry.NewHotspot(Hotspots.CorridorBath, Scenes.HomeCorridor, 288, 80, 105, 201, 340, 300),
-            SceneGeometry.NewHotspot(Hotspots.CorridorKitchen, Scenes.HomeCorridor, 0, 72, 57, 225, 29, 300),
-            SceneGeometry.NewHotspot(Hotspots.CorridorExitHall, Scenes.HomeCorridor, 352, 384, 185, 16, 447, 383)
+            SceneGeometry.NewHotspot(Hotspots.CorridorToilet, Scenes.HomeCorridor, 160, 160, 210, 402, 352, 576),
+            SceneGeometry.NewHotspot(Hotspots.CorridorBath, Scenes.HomeCorridor, 576, 160, 210, 402, 680, 600),
+            SceneGeometry.NewHotspot(Hotspots.CorridorKitchen, Scenes.HomeCorridor, 0, 144, 114, 450, 58, 600),
+            SceneGeometry.NewHotspot(Hotspots.CorridorExitHall, Scenes.HomeCorridor, 704, 768, 370, 32, 894, 766)
         ],
         [new WalkAreaDefinition(SceneGeometry.FullBounds)],
         [

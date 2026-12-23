@@ -11,7 +11,7 @@ public class WorldValidationTests
         var world = VovachkaWorld.Create();
 
         world.WorldId.ShouldBe("vovachka");
-        world.FormatVersion.ShouldBe(2);
+        world.FormatVersion.ShouldBe(1);
         world.Chapters.Count.ShouldBe(2);
         world.Chapters[0].Id.ShouldBe(Chapters.Act1);
         world.Chapters[0].StartScene.ShouldBe(Scenes.HomeHall);

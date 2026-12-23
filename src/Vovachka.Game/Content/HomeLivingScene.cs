@@ -10,7 +10,7 @@ internal static class HomeLivingScene
         Scenes.HomeLiving,
         Texts.SceneHomeLivingName,
         SceneGeometry.DefaultExtent,
-        [new SpawnPointDefinition(Spawns.HomeLivingFromHall, new ScenePoint(429, 248), Facing.Down)],
+        [new SpawnPointDefinition(Spawns.HomeLivingFromHall, new ScenePoint(858, 496), Facing.Down)],
         CreateHotspots(),
         [new WalkAreaDefinition(SceneGeometry.FullBounds)],
         [
@@ -31,25 +31,25 @@ internal static class HomeLivingScene
         new HotspotDefinition(
             Hotspots.LivingCabinet,
             Scenes.HomeLiving,
-            SceneGeometry.Rect(480, 24, 49, 225),
-            new ScenePoint(428, 249),
-            20,
+            SceneGeometry.Rect(960, 48, 98, 450),
+            new ScenePoint(856, 498),
+            40,
             VisibleWhen: [new FlagClear(Flags.LivingCabinetOpen)]),
-        SceneGeometry.NewHotspot(Hotspots.LivingExitHall, Scenes.HomeLiving, 384, 48, 89, 201, 428, 247),
+        SceneGeometry.NewHotspot(Hotspots.LivingExitHall, Scenes.HomeLiving, 768, 96, 178, 402, 856, 494),
         new HotspotDefinition(
             Hotspots.LivingCabinetClose,
             Scenes.HomeLiving,
-            SceneGeometry.Rect(373, 38, 113, 193),
-            new ScenePoint(428, 249),
-            20,
+            SceneGeometry.Rect(746, 76, 226, 386),
+            new ScenePoint(856, 498),
+            40,
             VisibleWhen: [new FlagSet(Flags.LivingCabinetOpen)]),
         new HotspotDefinition(
             Hotspots.LivingKey,
             Scenes.HomeLiving,
-            SceneGeometry.Rect(485, 222, 32, 32),
-            new ScenePoint(475, 249),
-            20,
+            SceneGeometry.Rect(970, 444, 64, 64),
+            new ScenePoint(950, 498),
+            40,
             VisibleWhen: [new FlagSet(Flags.LivingCabinetOpen)]),
-        SceneGeometry.NewHotspot(Hotspots.LivingWallet, Scenes.HomeLiving, 200, 296, 32, 32, 228, 300)
+        SceneGeometry.NewHotspot(Hotspots.LivingWallet, Scenes.HomeLiving, 400, 592, 64, 64, 456, 600)
     ];
 }

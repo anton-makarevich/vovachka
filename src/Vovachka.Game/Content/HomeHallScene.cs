@@ -20,9 +20,9 @@ internal static class HomeHallScene
 
     private static IReadOnlyList<SpawnPointDefinition> CreateSpawns() =>
     [
-        new SpawnPointDefinition(Spawns.HomeHallStart, new ScenePoint(294, 323), Facing.Up),
-        new SpawnPointDefinition(Spawns.HomeHallFromBedroom, new ScenePoint(63, 367), Facing.Right),
-        new SpawnPointDefinition(Spawns.HomeHallFromLiving, new ScenePoint(87, 384)),
-        new SpawnPointDefinition(Spawns.HomeHallFromCorridor, new ScenePoint(167, 256), Facing.Left)
+        new SpawnPointDefinition(Spawns.HomeHallStart, new ScenePoint(588, 646), Facing.Up),
+        new SpawnPointDefinition(Spawns.HomeHallFromBedroom, new ScenePoint(126, 734), Facing.Right),
+        new SpawnPointDefinition(Spawns.HomeHallFromLiving, new ScenePoint(174, 768)),
+        new SpawnPointDefinition(Spawns.HomeHallFromCorridor, new ScenePoint(334, 512), Facing.Left)
     ];
 }

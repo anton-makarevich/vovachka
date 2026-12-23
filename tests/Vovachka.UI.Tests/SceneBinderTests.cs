@@ -28,11 +28,11 @@ public class SceneBinderTests
             Scenes.HomeHall.Value,
             "loc:scene.home.hall.name",
             Assets.HallwayBackground);
-        visual.Received(1).SetSceneExtent(550, 400);
+        visual.Received(1).SetSceneExtent(1100, 800);
         hotspots.ShouldNotBeNull();
         hotspots.ShouldContain(item => item.Id == Hotspots.HallWardrobe.Value);
         hero.ShouldNotBeNull();
-        hero.Position.ShouldBe(new SceneCoordinate(294, 323));
+        hero.Position.ShouldBe(new SceneCoordinate(588, 646));
         hero.FacingKey.ShouldBe("up");
         hero.AnimationKey.ShouldBe("actor.hero.idle.up");
         hero.IsVisible.ShouldBeTrue();
@@ -77,13 +77,13 @@ public class SceneBinderTests
         using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
         sut.Attach();
 
-        sut.WalkTo(new SceneCoordinate(500, 320));
+        sut.WalkTo(new SceneCoordinate(1000, 640));
 
         hero.ShouldNotBeNull();
         hero.IsMoving.ShouldBeTrue();
         hero.AnimationKey.ShouldBe("actor.hero.walk.right");
         game.Update(TimeSpan.FromSeconds(5));
-        hero.Position.ShouldBe(new SceneCoordinate(500, 320));
+        hero.Position.ShouldBe(new SceneCoordinate(1000, 640));
         hero.IsMoving.ShouldBeFalse();
         hero.AnimationKey.ShouldBe("actor.hero.idle.right");
     }
@@ -112,7 +112,7 @@ public class SceneBinderTests
         game.Toolbar.SelectVerb(Verbs.Use);
 
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
-            new ScenePointer(300, 150, 550, 400));
+            new ScenePointer(600, 300, 1100, 800));
 
         game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
     }
@@ -122,10 +122,10 @@ public class SceneBinderTests
     {
         var game = TestUiFactory.CreateGame();
 
-        game.Scene.HitTestHotspot(new ScenePoint(300, 150)).ShouldBe(Hotspots.HallWardrobe);
-        game.Scene.HitTestHotspot(new ScenePoint(200, 150)).ShouldBe(Hotspots.HallWardrobeDoor);
-        game.Scene.HitTestHotspot(new ScenePoint(450, 150)).ShouldBe(Hotspots.HallWardrobeDoor);
-        game.Scene.HitTestHotspot(new ScenePoint(350, 300)).ShouldBe(Hotspots.HallLetter);
+        game.Scene.HitTestHotspot(new ScenePoint(600, 300)).ShouldBe(Hotspots.HallWardrobe);
+        game.Scene.HitTestHotspot(new ScenePoint(400, 300)).ShouldBe(Hotspots.HallWardrobeDoor);
+        game.Scene.HitTestHotspot(new ScenePoint(900, 300)).ShouldBe(Hotspots.HallWardrobeDoor);
+        game.Scene.HitTestHotspot(new ScenePoint(700, 600)).ShouldBe(Hotspots.HallLetter);
     }
 
     [Fact]
@@ -138,11 +138,11 @@ public class SceneBinderTests
         game.Toolbar.SelectVerb(Verbs.Use);
 
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
-            new ScenePointer(300, 150, 550, 400));
+            new ScenePointer(600, 300, 1100, 800));
         game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
 
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
-            new ScenePointer(200, 150, 550, 400));
+            new ScenePointer(400, 300, 1100, 800));
 
         game.Session.State.Flags.ShouldNotContain(Flags.HallWardrobeOpen);
     }
@@ -157,13 +157,13 @@ public class SceneBinderTests
         game.Toolbar.SelectVerb(Verbs.Use);
 
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
-            new ScenePointer(300, 150, 550, 400));
+            new ScenePointer(600, 300, 1100, 800));
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
-            new ScenePointer(344, 240, 550, 400));
+            new ScenePointer(688, 480, 1100, 800));
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
-            new ScenePointer(450, 150, 550, 400));
+            new ScenePointer(900, 300, 1100, 800));
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
-            new ScenePointer(350, 300, 550, 400));
+            new ScenePointer(700, 600, 1100, 800));
         game.Update(TimeSpan.FromSeconds(5));
 
         game.Session.State.Inventory.Contains(Items.Letter).ShouldBeTrue();
@@ -174,8 +174,8 @@ public class SceneBinderTests
     {
         var game = EnterLivingWithCabinet(openCabinet: true);
 
-        game.Scene.HitTestHotspot(new ScenePoint(428, 140)).ShouldBe(Hotspots.LivingCabinetClose);
-        game.Scene.HitTestHotspot(new ScenePoint(500, 240)).ShouldBe(Hotspots.LivingKey);
+        game.Scene.HitTestHotspot(new ScenePoint(856, 280)).ShouldBe(Hotspots.LivingCabinetClose);
+        game.Scene.HitTestHotspot(new ScenePoint(1000, 480)).ShouldBe(Hotspots.LivingKey);
     }
 
     [Fact]
@@ -183,8 +183,8 @@ public class SceneBinderTests
     {
         var game = EnterLivingWithCabinet(openCabinet: false);
 
-        game.Scene.HitTestHotspot(new ScenePoint(428, 140)).ShouldBe(Hotspots.LivingExitHall);
-        game.Scene.HitTestHotspot(new ScenePoint(500, 140)).ShouldBe(Hotspots.LivingCabinet);
+        game.Scene.HitTestHotspot(new ScenePoint(856, 280)).ShouldBe(Hotspots.LivingExitHall);
+        game.Scene.HitTestHotspot(new ScenePoint(1000, 280)).ShouldBe(Hotspots.LivingCabinet);
     }
 
     [Fact]
@@ -197,7 +197,7 @@ public class SceneBinderTests
         game.Toolbar.SelectVerb(Verbs.Use);
 
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
-            new ScenePointer(428, 140, 550, 400));
+            new ScenePointer(856, 280, 1100, 800));
 
         game.Session.State.Flags.ShouldNotContain(Flags.LivingCabinetOpen);
         game.Scene.CurrentSceneId.ShouldBe(Scenes.HomeLiving);
@@ -211,10 +211,10 @@ public class SceneBinderTests
         using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
         sut.Attach();
 
-        sut.WalkTo(new SceneCoordinate(500, 320));
+        sut.WalkTo(new SceneCoordinate(1000, 640));
         game.Update(TimeSpan.FromSeconds(5));
 
-        game.Scene.HeroPosition.ShouldBe(new ScenePoint(500, 320));
+        game.Scene.HeroPosition.ShouldBe(new ScenePoint(1000, 640));
     }
 
     [Fact]
@@ -229,7 +229,7 @@ public class SceneBinderTests
 
         game.Toolbar.SelectVerb(Verbs.Use);
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
-            new ScenePointer(300, 150, 550, 400));
+            new ScenePointer(600, 300, 1100, 800));
 
         visual.DidNotReceive().SetCursorFeedback(Arg.Any<CursorFeedback>());
         game.Session.State.Flags.ShouldNotContain(Flags.HallWardrobeOpen);
