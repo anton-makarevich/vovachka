@@ -4,29 +4,22 @@ namespace Sanet.Vovachka.Presentation;
 
 internal static class LatestSaveLoader
 {
-    internal static SaveSlotInfo? FindLatestSlot(IReadOnlyList<SaveSlotInfo> slots)
+    internal static IReadOnlyList<SaveSlotInfo> OrderByRecency(IReadOnlyList<SaveSlotInfo> slots)
     {
         ArgumentNullException.ThrowIfNull(slots);
-        SaveSlotInfo? latest = null;
-        foreach (var slot in slots)
-        {
-            if (latest is null || IsNewer(slot, latest))
-            {
-                latest = slot;
-            }
-        }
-
-        return latest;
+        var ordered = new List<SaveSlotInfo>(slots);
+        ordered.Sort(CompareRecency);
+        return ordered;
     }
 
-    private static bool IsNewer(SaveSlotInfo candidate, SaveSlotInfo current)
+    private static int CompareRecency(SaveSlotInfo left, SaveSlotInfo right)
     {
-        var recency = candidate.WrittenAtUtc.CompareTo(current.WrittenAtUtc);
+        var recency = right.WrittenAtUtc.CompareTo(left.WrittenAtUtc);
         if (recency != 0)
         {
-            return recency > 0;
+            return recency;
         }
 
-        return string.CompareOrdinal(candidate.SlotId, current.SlotId) < 0;
+        return string.CompareOrdinal(left.SlotId, right.SlotId);
     }
 }

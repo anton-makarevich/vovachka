@@ -13,6 +13,11 @@ internal sealed class DeferredLoadStore
         var store = Substitute.For<ISaveStore>();
         store.ListAsync(Arg.Any<CancellationToken>())
             .Returns(call => _inner.Store.ListAsync(call.Arg<CancellationToken>()));
+        store.SaveNewAsync(Arg.Any<SaveSlotMetadata>(), Arg.Any<SaveGame>(), Arg.Any<CancellationToken>())
+            .Returns(call => _inner.Store.SaveNewAsync(
+                call.ArgAt<SaveSlotMetadata>(0),
+                call.ArgAt<SaveGame>(1),
+                call.ArgAt<CancellationToken>(2)));
         store.SaveAsync(Arg.Any<SaveSlotMetadata>(), Arg.Any<SaveGame>(), Arg.Any<CancellationToken>())
             .Returns(call => _inner.Store.SaveAsync(
                 call.ArgAt<SaveSlotMetadata>(0),

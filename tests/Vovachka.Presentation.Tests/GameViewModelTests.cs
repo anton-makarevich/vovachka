@@ -1,5 +1,3 @@
-using System.Windows.Input;
-using AsyncAwaitBestPractices.MVVM;
 using Sanet.Localization;
 using Sanet.Localization.Providers;
 using Sanet.Quest;
@@ -55,7 +53,6 @@ public class GameViewModelTests
         childFactory.CreatedMenu.ShouldBeSameAs(game.Menu);
         childFactory.Host.ShouldNotBeNull();
         childFactory.Localization.ShouldBeSameAs(localization);
-        game.NewGameCommand.ShouldBeSameAs(childFactory.CreatedNewGameCommand);
         game.Status.ShouldBe(QuestStatus.Running);
     }
 
@@ -142,6 +139,91 @@ public class GameViewModelTests
     }
 
     [Fact]
+    public void OpenMenu_WhenSaveLoadOpen_IsRejectedAndOverlaysStayExclusive()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.SaveLoad.Open();
+
+        var outcome = game.OpenMenu();
+
+        outcome.Accepted.ShouldBeFalse();
+        game.IsMenuOpen.ShouldBeFalse();
+        game.OpenMenuCommand.CanExecute(null).ShouldBeFalse();
+        game.SaveLoad.IsOpen.ShouldBeTrue();
+        game.SaveLoad.Close();
+        game.OpenMenuCommand.CanExecute(null).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void SaveLoadOpenAndClose_NotifiesMenuCommandAvailability()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.OpenMenuCommand.CanExecute(null).ShouldBeTrue();
+        var propertyChanges = new List<string?>();
+        game.PropertyChanged += (_, args) => propertyChanges.Add(args.PropertyName);
+
+        game.SaveLoad.Open();
+        game.OpenMenuCommand.CanExecute(null).ShouldBeFalse();
+        propertyChanges.Count(name => name == nameof(GameViewModel.CanOpenMenu)).ShouldBe(1);
+        game.SaveLoad.Open();
+        propertyChanges.Count(name => name == nameof(GameViewModel.CanOpenMenu)).ShouldBe(1);
+
+        var observations = new List<(bool SaveLoadOpen, bool CanExecute)>();
+        game.OpenMenuCommand.CanExecuteChanged += (_, _) =>
+            observations.Add((game.SaveLoad.IsOpen, game.OpenMenuCommand.CanExecute(null)));
+
+        game.SaveLoad.Close();
+        game.OpenMenuCommand.CanExecute(null).ShouldBeTrue();
+        observations.ShouldContain(observation => !observation.SaveLoadOpen && observation.CanExecute);
+    }
+
+    [Fact]
+    public void CanOpenSaveLoad_WhenInventoryMenuOrDialogueOpen_IsFalse()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.CanOpenSaveLoad.ShouldBeTrue();
+
+        game.Inventory.Open();
+        game.CanOpenSaveLoad.ShouldBeFalse();
+        game.SaveLoad.Open();
+        game.SaveLoad.IsOpen.ShouldBeFalse();
+        game.Inventory.Close();
+        game.CanOpenSaveLoad.ShouldBeTrue();
+
+        game.OpenMenu();
+        game.CanOpenSaveLoad.ShouldBeFalse();
+        game.CloseMenu();
+        game.CanOpenSaveLoad.ShouldBeTrue();
+
+        game.StartLetterDialogue();
+        game.CanOpenSaveLoad.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void SaveLoadOpen_DisablesGameplayInputAndSceneCommands()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.CanAcceptGameplayInput.ShouldBeTrue();
+        game.Scene.ClickHotspotCommand.CanExecute(PresentationTestWorld.Door).ShouldBeTrue();
+
+        game.SaveLoad.Open();
+
+        game.CanAcceptGameplayInput.ShouldBeFalse();
+        game.Scene.ClickHotspotCommand.CanExecute(PresentationTestWorld.Door).ShouldBeFalse();
+        var outcome = game.Scene.ClickHotspot(PresentationTestWorld.Door);
+        outcome.Accepted.ShouldBeFalse();
+        game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
+
+        game.SaveLoad.Close();
+
+        game.CanAcceptGameplayInput.ShouldBeTrue();
+        game.Scene.ClickHotspotCommand.CanExecute(PresentationTestWorld.Door).ShouldBeTrue();
+        game.Scene.ClickHotspot(PresentationTestWorld.Door).Accepted.ShouldBeTrue();
+        game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Yard);
+    }
+
+    [Fact]
     public void HostCues_FromOutcomeEvents_AreRaisedForHost()
     {
         var game = TestGameFactory.CreateCustomGame();
@@ -193,7 +275,7 @@ public class GameViewModelTests
     }
 
     [Fact]
-    public void NewGameCommand_WhenExecuted_ResetsSessionAndPresentationState()
+    public void OnSessionReplaced_WhenSessionStartsNewGame_ResetsPresentationState()
     {
         var game = TestGameFactory.CreateCustomGame();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
@@ -206,7 +288,8 @@ public class GameViewModelTests
         game.Inventory.Open();
         game.MessageLog.History.ShouldNotBeEmpty();
 
-        game.NewGameCommand.Execute(null);
+        game.Quest.NewGame();
+        game.OnSessionReplaced();
 
         game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
         game.Inventory.Items.ShouldBeEmpty();
@@ -223,7 +306,7 @@ public class GameViewModelTests
     }
 
     [Fact]
-    public void NewGameCommand_WhenChapterHasStartEffects_RoutesStartupEvents()
+    public void OnSessionReplaced_WhenNewSessionHasStartEffects_RoutesStartupEvents()
     {
         var definition = PresentationTestWorld.CreateDefinition(
         [
@@ -239,148 +322,15 @@ public class GameViewModelTests
         var cues = new List<HostCue>();
         game.HostCueRequested += (_, cue) => cues.Add(cue);
 
-        game.NewGameCommand.Execute(null);
+        quest.NewGame();
+        game.OnSessionReplaced();
 
         cues.OfType<MusicHostCue>().ShouldContain(cue => cue.Cue == PresentationTestWorld.MusicCue);
         game.MessageLog.History.ShouldContain(entry => entry.Text == "loc:text.test.default");
     }
 
     [Fact]
-    public async Task ContinueCommand_WhenSavesExist_LoadsMostRecentlyWrittenSlot()
-    {
-        var time = new ManualTimeProvider(TestGameFactory.FixedNow);
-        var store = new InMemorySaveStore();
-        var game = TestGameFactory.CreateCustomGame(store: store.Store, timeProvider: time);
-        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
-        game.Scene.ClickHotspot(PresentationTestWorld.Door);
-        game.Update(TimeSpan.FromMinutes(10));
-        await game.SaveLoad.SaveAsync("slot-old");
-        game.NewGameCommand.Execute(null);
-        time.Advance(TimeSpan.FromMinutes(1));
-        await game.SaveLoad.SaveAsync("slot-new");
-        store.GetMetadata("slot-new")!.WrittenAtUtc
-            .ShouldBeGreaterThan(store.GetMetadata("slot-old")!.WrittenAtUtc);
-        store.GetMetadata("slot-new")!.SavedAtUtc
-            .ShouldBeLessThan(store.GetMetadata("slot-old")!.SavedAtUtc);
-        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
-        game.Scene.ClickHotspot(PresentationTestWorld.Door);
-        game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Yard);
-
-        await ((IAsyncCommand)game.ContinueCommand).ExecuteAsync();
-
-        game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
-        game.SaveLoad.HasError.ShouldBeFalse();
-        game.IsMenuOpen.ShouldBeFalse();
-    }
-
-    [Fact]
-    public async Task ContinueCommand_WhenSavesHaveSameWriteTimestamp_LoadsLastWrittenSlot()
-    {
-        var time = new ManualTimeProvider(TestGameFactory.FixedNow);
-        var store = new InMemorySaveStore();
-        var game = TestGameFactory.CreateCustomGame(store: store.Store, timeProvider: time);
-        await game.SaveLoad.SaveAsync("slot-a");
-        game.NewGameCommand.Execute(null);
-        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
-        game.Scene.ClickHotspot(PresentationTestWorld.Door);
-        game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Yard);
-        await game.SaveLoad.SaveAsync("slot-b");
-        store.GetMetadata("slot-b")!.WrittenAtUtc
-            .ShouldBeGreaterThan(store.GetMetadata("slot-a")!.WrittenAtUtc);
-        game.NewGameCommand.Execute(null);
-        game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
-
-        await ((IAsyncCommand)game.ContinueCommand).ExecuteAsync();
-
-        game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Yard);
-        game.SaveLoad.HasError.ShouldBeFalse();
-    }
-
-    [Fact]
-    public async Task ContinueCommand_WhenNoSaves_SetsContinueNoSaveStatus()
-    {
-        var game = TestGameFactory.CreateCustomGame();
-
-        await ((IAsyncCommand)game.ContinueCommand).ExecuteAsync();
-
-        game.StatusMessageKey.ShouldBe(PresentationTexts.ContinueNoSave);
-        game.StatusMessage.ShouldBe("loc:ui.continue.no-save");
-        game.HasStatus.ShouldBeTrue();
-        game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
-    }
-
-    [Fact]
-    public async Task ContinueCommand_WhenLoadPending_KeepsBusyAcrossUpdateAndSettles()
-    {
-        var store = new DeferredLoadStore();
-        var writer = TestGameFactory.CreateCustomGame(store: store.Store);
-        writer.Toolbar.SelectVerb(PresentationTestWorld.Use);
-        writer.Scene.ClickHotspot(PresentationTestWorld.Door);
-        await writer.SaveLoad.SaveAsync("slot-1");
-        var snapshot = store.Saves["slot-1"];
-        var reader = TestGameFactory.CreateCustomGame(store: store.Store);
-
-        var continueTask = ((IAsyncCommand)reader.ContinueCommand).ExecuteAsync();
-        await store.LoadStarted("slot-1");
-        reader.IsBusy.ShouldBeTrue();
-        reader.SaveLoad.IsBusy.ShouldBeTrue();
-        reader.Update(TimeSpan.FromMilliseconds(16));
-        reader.IsBusy.ShouldBeTrue();
-        store.CompleteLoad("slot-1", snapshot);
-        await continueTask;
-
-        reader.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Yard);
-        reader.IsBusy.ShouldBeFalse();
-        reader.SaveLoad.IsBusy.ShouldBeFalse();
-    }
-
-    [Fact]
-    public async Task ContinueCommand_WhenNewGameStartsWhileLoadPending_DoesNotReplaceNewerSession()
-    {
-        var store = new DeferredLoadStore();
-        var writer = TestGameFactory.CreateCustomGame(store: store.Store);
-        writer.Toolbar.SelectVerb(PresentationTestWorld.Use);
-        writer.Scene.ClickHotspot(PresentationTestWorld.Door);
-        await writer.SaveLoad.SaveAsync("slot-1");
-        var snapshot = store.Saves["slot-1"];
-        var reader = TestGameFactory.CreateCustomGame(store: store.Store);
-
-        var continueTask = ((IAsyncCommand)reader.ContinueCommand).ExecuteAsync();
-        await store.LoadStarted("slot-1");
-        reader.NewGameCommand.Execute(null);
-        store.CompleteLoad("slot-1", snapshot);
-        await continueTask;
-
-        reader.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
-        reader.Session.State.CurrentScene.ShouldBe(PresentationTestWorld.Hall);
-        reader.IsBusy.ShouldBeFalse();
-    }
-
-    [Fact]
-    public async Task ContinueCommand_WhenDetached_CancelsPendingLoad()
-    {
-        var store = new DeferredLoadStore();
-        var writer = TestGameFactory.CreateCustomGame(store: store.Store);
-        writer.Toolbar.SelectVerb(PresentationTestWorld.Use);
-        writer.Scene.ClickHotspot(PresentationTestWorld.Door);
-        await writer.SaveLoad.SaveAsync("slot-1");
-        var snapshot = store.Saves["slot-1"];
-        var reader = TestGameFactory.CreateCustomGame(store: store.Store);
-        reader.AttachHandlers();
-
-        var continueTask = ((IAsyncCommand)reader.ContinueCommand).ExecuteAsync();
-        await store.LoadStarted("slot-1");
-        reader.DetachHandlers();
-        store.CompleteLoad("slot-1", snapshot);
-        await continueTask;
-
-        reader.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
-        reader.IsBusy.ShouldBeFalse();
-        reader.SaveLoad.IsBusy.ShouldBeFalse();
-    }
-
-    [Fact]
-    public async Task ContinueCommand_WhenLoadedSessionHasStartupEvents_RoutesStartupEvents()
+    public async Task LoadAsync_WhenLoadedSessionHasStartupEvents_RoutesStartupEvents()
     {
         var definition = PresentationTestWorld.CreateDefinition(
         [
@@ -406,7 +356,7 @@ public class GameViewModelTests
         var cues = new List<HostCue>();
         reader.HostCueRequested += (_, cue) => cues.Add(cue);
 
-        await ((IAsyncCommand)reader.ContinueCommand).ExecuteAsync();
+        await reader.SaveLoad.LoadAsync("slot-1");
 
         cues.OfType<MusicHostCue>().ShouldContain(cue => cue.Cue == PresentationTestWorld.MusicCue);
         reader.MessageLog.History.ShouldContain(entry => entry.Text == "loc:text.test.default");
@@ -498,30 +448,25 @@ public class GameViewModelTests
     }
 
     [Fact]
-    public async Task AttachDetachHandlers_WhenLanguageChanges_SubscribeAndUnsubscribe()
+    public async Task AttachDetachHandlers_WhenLanguageChanges_SubscribeAndUnsubscribeForScene()
     {
         var translations = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["text.test.scene.hall"] = "Hall-1",
-            ["ui.continue.no-save"] = "None-1"
+            ["text.test.scene.hall"] = "Hall-1"
         };
         var localization = TestGameFactory.CreateLocalization(translations);
         var game = TestGameFactory.CreateCustomGame(localization);
-        await ((IAsyncCommand)game.ContinueCommand).ExecuteAsync();
+        await game.SaveLoad.RefreshAsync();
         game.AttachHandlers();
 
         translations["text.test.scene.hall"] = "Hall-2";
-        translations["ui.continue.no-save"] = "None-2";
         TestGameFactory.RaiseLanguageChanged(localization);
 
         game.Scene.SceneName.ShouldBe("Hall-2");
-        game.StatusMessage.ShouldBe("None-2");
         game.DetachHandlers();
         translations["text.test.scene.hall"] = "Hall-3";
-        translations["ui.continue.no-save"] = "None-3";
         TestGameFactory.RaiseLanguageChanged(localization);
         game.Scene.SceneName.ShouldBe("Hall-2");
-        game.StatusMessage.ShouldBe("None-2");
     }
 
     [Fact]
@@ -622,7 +567,8 @@ public class GameViewModelTests
         slot.Title.ShouldBe("Hallway");
         slot.ChapterName.ShouldBe("Act I: Unpleasant News");
         game.SaveLoad.StatusMessage.ShouldBe("The game was saved.");
-        game.NewGameCommand.Execute(null);
+        game.Quest.NewGame();
+        game.OnSessionReplaced();
         game.Inventory.Items.ShouldBeEmpty();
         game.Scene.CurrentSceneId.ShouldBe(Scenes.HomeHall);
 
@@ -632,30 +578,6 @@ public class GameViewModelTests
         game.Inventory.Items.ShouldContain(item => item.Id == Items.Hammer);
         game.Inventory.Items.ShouldContain(item => item.Id == Items.Letter);
         game.SaveLoad.StatusMessage.ShouldBe("The saved game was loaded.");
-    }
-
-    [Fact]
-    public async Task Act1ContinueCommand_WithRealLocalization_LoadsLatestSave()
-    {
-        var provider = new EmbeddedResourcesProvider(
-            typeof(LocalizationResourcesAnchor).Assembly,
-            LocalizationResourcesAnchor.ResourceBaseName);
-        var localization = new LocalizationService(provider);
-        var store = new InMemorySaveStore();
-        var game = new GameViewModel(
-            new VovachkaQuest(
-                store.Store,
-                TestGameFactory.FixedNow,
-                new ManualTimeProvider(TestGameFactory.FixedNow)),
-            localization);
-        game.Toolbar.SelectVerb(Verbs.Use);
-        game.Scene.ClickHotspot(Hotspots.HallWardrobe);
-        await game.SaveLoad.SaveAsync("slot-1");
-        game.NewGameCommand.Execute(null);
-
-        await ((IAsyncCommand)game.ContinueCommand).ExecuteAsync();
-
-        game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
     }
 
     private sealed class TestGameViewModelChildFactory : IGameViewModelChildFactory
@@ -677,8 +599,6 @@ public class GameViewModelTests
         internal SaveLoadViewModel? CreatedSaveLoad { get; private set; }
 
         internal MenuViewModel? CreatedMenu { get; private set; }
-
-        internal ICommand? CreatedNewGameCommand { get; private set; }
 
         public ToolbarViewModel CreateToolbar(IGameSessionHost host, ILocalizationService localization)
         {
@@ -726,12 +646,6 @@ public class GameViewModelTests
             Host ??= host;
             CreatedMenu = new MenuViewModel(host);
             return CreatedMenu;
-        }
-
-        public ICommand CreateNewGameCommand(GameViewModel game)
-        {
-            CreatedNewGameCommand = new RelayCommand(game.NewGame);
-            return CreatedNewGameCommand;
         }
 
         private void CaptureHost(IGameSessionHost host, ILocalizationService localization)

@@ -1,0 +1,221 @@
+using Gum.DataTypes;
+using Sanet.MVVM.Views.Gum;
+using Sanet.Vovachka.Presentation.ViewModels;
+using Sanet.Vovachka.UI.Binding;
+using Sanet.Vovachka.UI.Components;
+using Sanet.Vovachka.UI.Input;
+using Sanet.Vovachka.UI.Styles;
+
+namespace Sanet.Vovachka.UI.Screens;
+
+/// <summary>Gum game/room screen composing the scene, toolbar, and all overlays.</summary>
+public sealed class GameScreen : BaseView<GameViewModel>, IGumViewLifecycle, IDisposable
+{
+    private readonly SceneView _scene;
+    private readonly ToolbarComponent _toolbar;
+    private readonly InventoryOverlay _inventory;
+    private readonly MessageLogOverlay _messageLog;
+    private readonly DialogueOverlay _dialogue;
+    private readonly SaveLoadOverlay _saveLoad;
+    private readonly MenuOverlay _menu;
+    private GameScreenBinding? _binding;
+    private GameHotkeys? _hotkeys;
+    private GameViewModel? _boundViewModel;
+    private bool _isAttached;
+    private bool _isDisposed;
+
+    /// <summary>Creates the game screen. Construct after the Gum renderer has been initialized.</summary>
+    public GameScreen()
+    {
+        WidthUnits = DimensionUnitType.Absolute;
+        Width = UiStyles.DesignWidth;
+        HeightUnits = DimensionUnitType.Absolute;
+        Height = UiStyles.ShellHeight;
+
+        _scene = new SceneView();
+        _toolbar = new ToolbarComponent();
+        _toolbar.Root.Dock(Gum.Wireframe.Dock.Bottom);
+        _inventory = new InventoryOverlay();
+        _messageLog = new MessageLogOverlay();
+        _dialogue = new DialogueOverlay();
+        _saveLoad = new SaveLoadOverlay();
+        _menu = new MenuOverlay();
+        AddChild(_scene.Root);
+        AddChild(_toolbar.Root);
+        AddChild(_inventory.Root);
+        AddChild(_messageLog.Root);
+        AddChild(_dialogue.Root);
+        AddChild(_saveLoad.Root);
+        AddChild(_menu.Root);
+    }
+
+    /// <summary>Screen binding and input adapters, or <c>null</c> when no view model is set.</summary>
+    public GameScreenBinding? Binding => _binding;
+
+    /// <summary>Hotkey router for the bound view model, or <c>null</c> when no view model is set.</summary>
+    public GameHotkeys? Hotkeys => _hotkeys;
+
+    /// <summary>
+    /// Whether the screen is currently attached to its view model and binders. A failed
+    /// in-place view-model replacement rolls the screen back to a detached state.
+    /// </summary>
+    public bool IsAttached => _isAttached;
+
+    /// <summary>Snapshot of active overlays and gameplay input state.</summary>
+    public GameOverlayState OverlayState =>
+        _binding?.OverlayState ?? new GameOverlayState(false, false, false, false, false, false);
+
+    /// <summary>Whether the game session currently accepts gameplay input.</summary>
+    public bool CanAcceptGameplayInput => _binding?.CanAcceptGameplayInput ?? false;
+
+    /// <summary>
+    /// Attaches the bound view model's handlers and binder subscriptions. Repeated calls are
+    /// ignored while the screen is already attached.
+    /// </summary>
+    public new void Attach()
+    {
+        if (_isDisposed || _isAttached)
+        {
+            return;
+        }
+
+        EnsureBinding();
+        _isAttached = true;
+        try
+        {
+            base.Attach();
+            _binding?.Attach();
+        }
+        catch
+        {
+            try
+            {
+                _binding?.Detach();
+            }
+            finally
+            {
+                _isAttached = false;
+                ViewModel?.DetachHandlers();
+                base.Detach();
+            }
+
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Detaches binder subscriptions and the bound view model's handlers. Repeated calls are
+    /// ignored while the screen is already detached.
+    /// </summary>
+    public new void Detach()
+    {
+        if (!_isAttached)
+        {
+            return;
+        }
+
+        _isAttached = false;
+        try
+        {
+            _binding?.Detach();
+        }
+        finally
+        {
+            base.Detach();
+        }
+    }
+
+    /// <summary>Routes a logical hotkey to the bound view-model command while the screen is attached.</summary>
+    public bool HandleHotkey(GameHotkey hotkey) =>
+        _isAttached && _hotkeys?.Handle(hotkey) == true;
+
+    /// <summary>Advances the bound game view model and its session clock.</summary>
+    public void Update(TimeSpan delta) => ViewModel?.Update(delta);
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        if (_isDisposed)
+        {
+            return;
+        }
+
+        _isDisposed = true;
+        Detach();
+        DisposeBinding();
+        ViewModel = null;
+        GC.SuppressFinalize(this);
+    }
+
+    /// <inheritdoc />
+    protected override void OnViewModelSet()
+    {
+        var viewModel = ViewModel;
+        if (ReferenceEquals(_boundViewModel, viewModel))
+        {
+            return;
+        }
+
+        if (viewModel is null)
+        {
+            DisposeBinding();
+            return;
+        }
+
+        try
+        {
+            EnsureBinding();
+            if (_isAttached)
+            {
+                _binding?.Attach();
+            }
+        }
+        catch
+        {
+            DisposeBinding();
+            if (_isAttached)
+            {
+                _isAttached = false;
+                base.Detach();
+            }
+
+            throw;
+        }
+    }
+
+    private void EnsureBinding()
+    {
+        var viewModel = ViewModel;
+        if (viewModel is null || ReferenceEquals(_boundViewModel, viewModel))
+        {
+            return;
+        }
+
+        DisposeBinding();
+        var hotkeys = new GameHotkeys(viewModel);
+        var binding = new GameScreenBinding(
+            viewModel,
+            _scene,
+            _toolbar,
+            _inventory,
+            _messageLog,
+            _dialogue,
+            _saveLoad,
+            _menu);
+        _boundViewModel = viewModel;
+        _binding = binding;
+        _hotkeys = hotkeys;
+    }
+
+    void IGumViewLifecycle.Attach() => Attach();
+
+    void IGumViewLifecycle.Detach() => Detach();
+
+    private void DisposeBinding()
+    {
+        _binding?.Dispose();
+        _binding = null;
+        _hotkeys = null;
+        _boundViewModel = null;
+    }
+}

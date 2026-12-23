@@ -16,12 +16,18 @@ public sealed class MessageLogViewModel : BaseViewModel
     private readonly RelayCommand _skipCommand;
     private bool _isAttached;
     private MessageLogEntry? _currentMessage;
+    private string _advanceLabel;
+    private string _continueLabel;
+    private string _skipLabel;
 
     /// <summary>Creates a message log using the supplied localization service.</summary>
     public MessageLogViewModel(ILocalizationService localization)
     {
         ArgumentNullException.ThrowIfNull(localization);
         _localization = localization;
+        _advanceLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MessageAdvance);
+        _continueLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MessageContinue);
+        _skipLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MessageSkip);
         _advanceCommand = new RelayCommand(Advance, () => HasMessage);
         _continueCommand = new RelayCommand(Advance, () => HasMessage);
         _skipCommand = new RelayCommand(Skip, () => HasMessage);
@@ -55,6 +61,27 @@ public sealed class MessageLogViewModel : BaseViewModel
 
     /// <summary>Whether a message is currently displayed.</summary>
     public bool HasMessage => CurrentMessage is not null;
+
+    /// <summary>Localized advance button label.</summary>
+    public string AdvanceLabel
+    {
+        get => _advanceLabel;
+        private set => SetProperty(ref _advanceLabel, value);
+    }
+
+    /// <summary>Localized continue button label.</summary>
+    public string ContinueLabel
+    {
+        get => _continueLabel;
+        private set => SetProperty(ref _continueLabel, value);
+    }
+
+    /// <summary>Localized skip button label.</summary>
+    public string SkipLabel
+    {
+        get => _skipLabel;
+        private set => SetProperty(ref _skipLabel, value);
+    }
 
     /// <summary>Advances to the next queued message or clears the current message.</summary>
     public ICommand AdvanceCommand { get; }
@@ -152,6 +179,9 @@ public sealed class MessageLogViewModel : BaseViewModel
             entry.RefreshLocalization(_localization);
         }
 
+        AdvanceLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MessageAdvance);
+        ContinueLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MessageContinue);
+        SkipLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MessageSkip);
         NotifyPropertyChanged(nameof(CurrentText));
         NotifyPropertyChanged(nameof(CurrentSpeaker));
     }

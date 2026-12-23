@@ -108,4 +108,29 @@
   <data name="ui.save.failed" xml:space="preserve"><value>The game could not be saved.</value></data>
   <data name="ui.saves.empty" xml:space="preserve"><value>No saved games yet.</value></data>
   <data name="ui.saves.load-failed" xml:space="preserve"><value>Saved games could not be read.</value></data>
+  <data name="ui.mainmenu.title" xml:space="preserve"><value>Vovachka</value></data>
+  <data name="ui.mainmenu.new-game" xml:space="preserve"><value>New Game</value></data>
+  <data name="ui.mainmenu.continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="ui.toolbar.inventory" xml:space="preserve"><value>Inventory</value></data>
+  <data name="ui.toolbar.menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="ui.toolbar.save" xml:space="preserve"><value>Save</value></data>
+  <data name="ui.inventory.title" xml:space="preserve"><value>Inventory</value></data>
+  <data name="ui.inventory.close" xml:space="preserve"><value>Close</value></data>
+  <data name="ui.inventory.clear-tool" xml:space="preserve"><value>Clear Tool</value></data>
+  <data name="ui.inventory.select-tool" xml:space="preserve"><value>Select Tool</value></data>
+  <data name="ui.message.advance" xml:space="preserve"><value>Next</value></data>
+  <data name="ui.message.continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="ui.message.skip" xml:space="preserve"><value>Skip</value></data>
+  <data name="ui.dialogue.continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="ui.saveload.title" xml:space="preserve"><value>Save / Load</value></data>
+  <data name="ui.saveload.save" xml:space="preserve"><value>Save</value></data>
+  <data name="ui.saveload.load" xml:space="preserve"><value>Load</value></data>
+  <data name="ui.saveload.delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="ui.saveload.refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="ui.saveload.confirm-delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="ui.saveload.cancel-delete" xml:space="preserve"><value>Cancel</value></data>
+  <data name="ui.saveload.close" xml:space="preserve"><value>Close</value></data>
+  <data name="ui.menu.title" xml:space="preserve"><value>Paused</value></data>
+  <data name="ui.menu.resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="ui.menu.save-load" xml:space="preserve"><value>Save / Load</value></data>
 </root>

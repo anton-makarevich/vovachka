@@ -33,7 +33,7 @@ internal sealed class GameSessionHost : IGameSessionHost
 
     public bool CanOpenMenu => Game.CanOpenMenu;
 
-    public void ReportStatus(TextKey? key) => Game.ReportStatus(key);
+    public bool CanOpenSaveLoad => Game.CanOpenSaveLoad;
 
     public void OnOperationStateChanged() => Game.OnOperationStateChanged();
 

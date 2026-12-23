@@ -1,10 +1,9 @@
-using System.Windows.Input;
 using Sanet.Localization;
 using Sanet.Vovachka.Presentation.ViewModels;
 
 namespace Sanet.Vovachka.Presentation;
 
-/// <summary>Creates the child view models and commands wired into a <see cref="GameViewModel"/>.</summary>
+/// <summary>Creates the child view models wired into a <see cref="GameViewModel"/>.</summary>
 public interface IGameViewModelChildFactory
 {
     /// <summary>Creates the toolbar view model.</summary>
@@ -27,7 +26,4 @@ public interface IGameViewModelChildFactory
 
     /// <summary>Creates the pause menu view model.</summary>
     MenuViewModel CreateMenu(IGameSessionHost host);
-
-    /// <summary>Creates the new-game command for the supplied root view model.</summary>
-    ICommand CreateNewGameCommand(GameViewModel game);
 }

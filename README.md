@@ -42,9 +42,9 @@ L1  Point-and-click engine       Reusable engine primitives (no Vovachka knowled
 
 | Layer | Working project(s) | Responsibility | May reference |
 | --- | --- | --- | --- |
-| 5. Platform heads (hosts) | `Vovachka.Monogame` (`.Desktop`, `.Android`, `.iOS`) and `Vovachka.Avalonia` (`.Desktop`, `.Android`, `.iOS`, `.Browser`) | Bootstrap, platform services, input/audio, Gum renderer, DI composition root | L4 and below |
-| 4. UI | `Vovachka.UI` | Gum layouts/screens and bindings to view models | L3 |
-| 3. Presentation | `Vovachka.Presentation` | View models, commands, UI state; `Sanet.MVVM.Core` | L2, L1 |
+| 5. Platform heads (hosts) | `Vovachka.Monogame` (`.Desktop`, `.Android`, `.iOS`) and `Vovachka.Avalonia` (`.Desktop`, `.Android`, `.iOS`, `.Browser`) | Bootstrap, platform services, input/audio, Gum renderer, `IGumNavigationHost` adapter, DI composition root | L4 and below |
+| 4. UI | `Vovachka.UI` | Gum layouts/screens (`Sanet.MVVM.Views.Gum` `BaseView<TViewModel>` views with explicit lifecycle) and bindings to view models | L3 |
+| 3. Presentation | `Vovachka.Presentation` | View models, commands, UI state, and screen navigation through `INavigationService`; `Sanet.MVVM.Core` only | L2, L1 |
 | 2. Game | `Vovachka.Game` | Concrete scenes, characters, items, dialogues, puzzles, rules | L1 |
 | 1. Engine | `Sanet.Quest` | Reusable scene/hotspot/verb/inventory/dialogue systems and state snapshot/restore | None |
 
@@ -53,12 +53,14 @@ Rules that keep the boundaries honest:
 - A layer may reference only layers below it. Prefer referencing only the immediate lower layer; hosts are the exception because they compose the application.
 - The engine must not know about Vovachka, MonoGame, Gum, Avalonia, or MVVM.
 - The game layer must not contain rendering or UI dependencies.
-- View models must not reference Gum, MonoGame, or Avalonia. Use `Sanet.MVVM.Core`, not the Avalonia-specific Sanet.MVVM packages, in `Vovachka.Presentation`.
-- Gum UI contains no game rules and never mutates engine state directly; it calls commands exposed by view models.
-- Hosts contain no business logic.
+- View models must not reference Gum, MonoGame, or Avalonia. Use `Sanet.MVVM.Core` (1.8.0), not Gum or Avalonia-specific Sanet.MVVM packages, in `Vovachka.Presentation`; screen navigation lives in presentation via `INavigationService`.
+- `Vovachka.UI` uses `Sanet.MVVM.Views.Gum` (`BaseView<TViewModel>` and explicit `IGumViewLifecycle` attach/detach) and `FlatRedBall.GumCommon`. It contains no game rules and never mutates engine state directly; it calls commands exposed by view models. Gum navigation belongs to `Sanet.MVVM.Navigation.Gum` in the renderer/host, not UI.
+- Renderers/hosts implement an `IGumNavigationHost` adapter (root/current screen, modal overlay + dimmed hit-test-blocking backdrop, game-loop marshalling) and compose `GumNavigationService` from `Sanet.MVVM.Navigation.Gum` (1.8.12210). Navigation and lifecycle calls are driven by that service, not by the UI screens directly.
+- Game overlays (inventory, message log, dialogue, save/load, pause menu) are state-bound components of the game screen, not navigation entries. `Sanet.MVVM.Views.Gum` and `Sanet.MVVM.Navigation.Gum` are renderer-neutral packages.
+- Hosts contain no business logic. Platform executables remain thin entry points over each shared renderer project.
 - MonoGame and Avalonia are cross-platform renderers, not platforms. Each renderer has a shared `Vovachka.<Renderer>` project plus one executable per platform, named `Vovachka.<Renderer>.<Platform>`: `Vovachka.Monogame` (`.Desktop`, `.Android`, `.iOS`) and `Vovachka.Avalonia` (`.Desktop`, `.Android`, `.iOS`, `.Browser`). MonoGame has no supported web target yet, so there is no MonoGame `.Web` head.
 
-`tests/Vovachka.Architecture.Tests` enforces the declared project-reference graph, the production assembly-reference boundaries, and the `Sanet.Quest` anti-corruption rule. Platform-head source and Gum UI game logic remain review-enforced.
+`tests/Vovachka.Architecture.Tests` enforces the declared project-reference graph, the production assembly-reference boundaries (including the Sanet.MVVM Gum package split between UI and renderers), and the `Sanet.Quest` anti-corruption rule. Platform-head source and Gum UI game logic remain review-enforced.
 
 ## Documentation
 
@@ -81,8 +83,8 @@ Vovachka/
 │   ├── Sanet.Quest/               # L1 reusable engine
 │   ├── Vovachka.Game/             # L2 game-specific layer
 │   ├── Vovachka.Localization/     # game strings + Sanet.Localization wrapper
-│   ├── Vovachka.Presentation/     # L3 Sanet.MVVM view models
-│   ├── Vovachka.UI/               # L4 Gum UI
+│   ├── Vovachka.Presentation/     # L3 Sanet.MVVM view models and navigation
+│   ├── Vovachka.UI/               # L4 Gum screens, components, and MVVM bindings
 │   ├── Vovachka.Monogame/         # L5 MonoGame renderer
 │   │   ├── Vovachka.Monogame/     # shared MonoGame bootstrap
 │   │   ├── Vovachka.Monogame.Desktop/
@@ -102,17 +104,17 @@ Vovachka/
 └── global.json                    # .NET SDK pin
 ```
 
-The projects are scaffolded but empty: they establish the dependency graph, the test harness, CI, and the architecture tests. See [project layout](docs/development/project-layout.md) for references, packages, and conventions.
+The engine, game, localization, presentation, and Gum UI layers contain the implemented Act 1 vertical slice: platform-neutral view models split into `MainMenuViewModel` and `GameViewModel` with navigation through `INavigationService`, and Gum screens derived from `BaseView<TViewModel>` with explicit `IGumViewLifecycle` attachment. The shared `Vovachka.Monogame` renderer is wired on the MonoGame/Gum stack: its composition root registers the view/view-model pairs, constructs `GumNavigationService(serviceProvider, host)` from `Sanet.MVVM.Navigation.Gum`, and starts navigation on `MainMenuScreen`/`MainMenuViewModel`; `MonogameGumNavigationHost` owns the design-resolution screen and overlay layers and marshals navigation to the game loop, and `VovachkaMonogameGame` drives the desktop head's update/draw/input/audio/teardown around the active screen. Its package references are `MonoGame.Framework.DesktopGL`, `Gum.MonoGame`, `Sanet.MVVM.Navigation.Gum` (1.8.12210), and `Microsoft.Extensions.DependencyInjection`. `Vovachka.Avalonia` remains a composition-root stub with thin platform executables until its bootstrap lands; platform executables stay thin entry points over each shared renderer. See [project layout](docs/development/project-layout.md) for references, packages, and conventions.
 
 ## Technology choices
 
 - **.NET 11** — pinned through `global.json`.
 - **MonoGame** — primary game runtime; desktop first, other targets later.
-- **Gum** — all game UI. The MonoGame backend is the reference implementation. Gum's Avalonia integration is less mature, so the Avalonia host is a secondary goal that will be attempted only after the UI boundary is proven to be renderer-agnostic.
-- **Sanet.MVVM** — presentation framework ([upstream](https://github.com/anton-makarevich/Sanet.MVVM); local sibling checkout used during development: `../Sanet.Mvvm`). Presentation logic stays platform-neutral.
+- **Gum** — all game UI (`FlatRedBall.GumCommon` 2026.12.2.1). The MonoGame backend is the reference implementation. `Sanet.MVVM.Views.Gum` 1.8.12210 connects Gum Forms `BaseView<TViewModel>` views to view models with explicit lifecycle, and `Sanet.MVVM.Navigation.Gum` 1.8.12210 provides `GumNavigationService` + `IGumNavigationHost` for renderer-hosted screens and overlays. Both packages are renderer-neutral. Gum's Avalonia integration is less mature, so the Avalonia host is a secondary goal that will be attempted only after the UI boundary is proven to be renderer-agnostic.
+- **Sanet.MVVM** — presentation framework ([upstream](https://github.com/anton-makarevich/Sanet.MVVM); local sibling checkout used during development: `../Sanet.Mvvm`). Presentation logic stays platform-neutral: `Vovachka.Presentation` uses `Sanet.MVVM.Core` 1.8.0 only, while Gum views/navigation (`1.8.12210`) live in the UI and renderer/host layers.
 - **Sanet.Localization** — culture-invariant localization engine ([upstream](https://github.com/anton-makarevich/Sanet.Localization); local sibling checkout used during development: `../Sanet.Localization`), wrapped by a thin `Vovachka.Localization` project.
 - **xUnit.net v3 + Shouldly + NSubstitute** — unit tests; architecture tests use `TngTech.ArchUnitNET.xUnitV3` and Mono.Cecil. Conventions are enforced in [`tests/AGENTS.md`](tests/AGENTS.md).
-- **GitHub Actions** — one build + test workflow per library, following the MakaMek CI conventions; platform head build workflows run on push to `main` and manual dispatch only for now, and will return to pull requests once actual projects exist.
+- **GitHub Actions** — one build + test workflow per library, following the MakaMek CI conventions; platform head build workflows run on push to `main` and manual dispatch only for now, and will return to pull requests once the platform heads are wired.
 - **mise** — root of project scripts and task definitions, and the place for pinned CLI tooling.
 
 Uno is a long-term research option, not a current target. Nothing in the architecture should prevent it, but it will not be planned until the MonoGame and Avalonia hosts are stable.
@@ -154,11 +156,11 @@ mise run benchmarks-avalonia
 mise run benchmarks-monogame
 ```
 
-The solution builds all scaffolded projects. See [project layout](docs/development/project-layout.md) for per-project commands.
+The solution builds all projects. See [project layout](docs/development/project-layout.md) for per-project commands.
 
 Desktop UI-head performance benchmarks are local, Release-only BenchmarkDotNet projects for `Vovachka.Avalonia.Desktop` (`tests/Vovachka.Avalonia.Benchmarks`) and `Vovachka.Monogame.Desktop` (`tests/Vovachka.Monogame.Benchmarks`). Run them with `mise run benchmarks-avalonia` and `mise run benchmarks-monogame`; pass BenchmarkDotNet arguments or suite flags after `--`. The default and `--render` suite run each head's smoke benchmark, and `BenchmarkDotNet.Artifacts/` is ignored.
 
-A solution-wide build also compiles the Android, iOS, and browser heads, so it requires the `android`, `ios`, and `wasm-tools` workloads (`dotnet workload install android ios wasm-tools`). Build a single head directly if those are not installed. The desktop executables start and exit immediately until their bootstrap and content are wired in a later session.
+A solution-wide build also compiles the Android, iOS, and browser heads, so it requires the `android`, `ios`, and `wasm-tools` workloads (`dotnet workload install android ios wasm-tools`). Build a single head directly if those are not installed. The MonoGame desktop head starts on the main menu and runs the Act I Stage 1 slice; the Avalonia desktop head starts and exits immediately until its renderer bootstrap lands.
 
 ## Rebuild roadmap
 

@@ -36,6 +36,27 @@ public class SaveLoadViewModelTests
     }
 
     [Fact]
+    public async Task SaveNewCommand_WhenExecuted_AllocatesSlotAndProjectsMetadata()
+    {
+        var store = new InMemorySaveStore();
+        var game = TestGameFactory.CreateCustomGame(store: store.Store);
+        await game.SaveLoad.SaveCommand.ExecuteAsync("slot-1");
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.Door);
+
+        await game.SaveLoad.SaveNewCommand.ExecuteAsync();
+
+        game.SaveLoad.IsBusy.ShouldBeFalse();
+        game.SaveLoad.HasError.ShouldBeFalse();
+        game.SaveLoad.StatusMessageKey.ShouldBe(PresentationTexts.SaveCompleted);
+        game.SaveLoad.Slots.Count.ShouldBe(2);
+        game.SaveLoad.Slots[0].SlotId.ShouldBe("slot-1");
+        game.SaveLoad.Slots[1].SlotId.ShouldBe("slot-2");
+        store.Saves.ShouldContainKey("slot-1");
+        store.Saves.ShouldContainKey("slot-2");
+    }
+
+    [Fact]
     public async Task LoadCommand_WhenSlotExists_RestoresSessionAndResetsPresentation()
     {
         var store = new InMemorySaveStore();
@@ -43,7 +64,8 @@ public class SaveLoadViewModelTests
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.Door);
         await game.SaveLoad.SaveAsync("slot-1");
-        game.NewGameCommand.Execute(null);
+        game.Quest.NewGame();
+        game.OnSessionReplaced();
         game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
 
         await game.SaveLoad.LoadCommand.ExecuteAsync("slot-1");
@@ -133,7 +155,8 @@ public class SaveLoadViewModelTests
 
         var loadTask = reader.SaveLoad.LoadCommand.ExecuteAsync("slot-1");
         await store.LoadStarted("slot-1");
-        reader.NewGameCommand.Execute(null);
+        reader.Quest.NewGame();
+        reader.OnSessionReplaced();
         store.CompleteLoad("slot-1", snapshot);
         await loadTask;
 
@@ -383,24 +406,6 @@ public class SaveLoadViewModelTests
     }
 
     [Fact]
-    public async Task ContinueLatestAsync_WhenStoreThrows_ReportsLoadFailedToRoot()
-    {
-        var expected = new InvalidOperationException("storage unavailable");
-        var store = Substitute.For<ISaveStore>();
-        store.ListAsync(Arg.Any<CancellationToken>())
-            .Returns(Task.FromException<IReadOnlyList<SaveSlotMetadata>>(expected));
-        var game = TestGameFactory.CreateCustomGame(store: store);
-
-        await game.SaveLoad.ContinueLatestAsync();
-
-        game.StatusMessageKey.ShouldBe(PresentationTexts.LoadFailed);
-        game.StatusMessage.ShouldBe("loc:ui.load.failed");
-        game.SaveLoad.ErrorMessageKey.ShouldBe(PresentationTexts.LoadFailed);
-        game.SaveLoad.LastException.ShouldBeSameAs(expected);
-        game.SaveLoad.IsBusy.ShouldBeFalse();
-    }
-
-    [Fact]
     public async Task LoadAsync_WhenSupersededAfterCommit_ReprojectsCommittedSession()
     {
         var store = new DeferredLoadStore();
@@ -439,45 +444,6 @@ public class SaveLoadViewModelTests
     }
 
     [Fact]
-    public async Task ContinueLatestAsync_WhenSupersededAfterCommit_ReprojectsCommittedSession()
-    {
-        var store = new DeferredLoadStore();
-        var writer = TestGameFactory.CreateCustomGame(store: store.Store);
-        writer.Toolbar.SelectVerb(PresentationTestWorld.Use);
-        writer.Scene.ClickHotspot(PresentationTestWorld.Door);
-        await writer.SaveLoad.SaveAsync("slot-1");
-        var snapshot = store.Saves["slot-1"];
-        var reader = TestGameFactory.CreateCustomGame(store: store.Store);
-        reader.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
-        var previousContext = SynchronizationContext.Current;
-        var context = new QueueingSynchronizationContext();
-        SynchronizationContext.SetSynchronizationContext(context);
-        try
-        {
-            var continueTask = reader.SaveLoad.ContinueLatestAsync();
-            store.LoadStarted("slot-1").IsCompleted.ShouldBeTrue();
-            store.CompleteLoad("slot-1", snapshot);
-            context.WaitForPost();
-            reader.Quest.Session.State.CurrentScene.ShouldBe(PresentationTestWorld.Yard);
-            reader.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
-            var refreshTask = reader.SaveLoad.RefreshAsync();
-            refreshTask.IsCompleted.ShouldBeTrue();
-            context.RunAll();
-            continueTask.IsCompleted.ShouldBeTrue();
-        }
-        finally
-        {
-            SynchronizationContext.SetSynchronizationContext(previousContext);
-        }
-
-        reader.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Yard);
-        reader.StatusMessageKey.ShouldBeNull();
-        reader.SaveLoad.StatusMessageKey.ShouldBeNull();
-        reader.SaveLoad.HasError.ShouldBeFalse();
-        reader.SaveLoad.IsBusy.ShouldBeFalse();
-    }
-
-    [Fact]
     public async Task SaveAsync_WhenSupersededAfterStorageCommit_StillAddsSlot()
     {
         var inner = new InMemorySaveStore();
@@ -509,7 +475,7 @@ public class SaveLoadViewModelTests
 
         var saveTask = game.SaveLoad.SaveAsync("slot-1");
         await committed.Task;
-        game.NewGameCommand.Execute(null);
+        await game.SaveLoad.RefreshAsync();
         release.TrySetResult();
         await saveTask;
 
@@ -553,7 +519,7 @@ public class SaveLoadViewModelTests
 
         var deleteTask = game.SaveLoad.DeleteAsync("slot-1", saveId);
         await committed.Task;
-        game.NewGameCommand.Execute(null);
+        await game.SaveLoad.RefreshAsync();
         release.TrySetResult();
         await deleteTask;
 
@@ -626,7 +592,8 @@ public class SaveLoadViewModelTests
         game.StartLetterDialogue();
         game.Dialogue.Continue();
         await game.SaveLoad.SaveAsync("slot-1");
-        game.NewGameCommand.Execute(null);
+        game.Quest.NewGame();
+        game.OnSessionReplaced();
         game.Dialogue.IsActive.ShouldBeFalse();
 
         await game.SaveLoad.LoadCommand.ExecuteAsync("slot-1");
@@ -699,7 +666,8 @@ public class SaveLoadViewModelTests
         writer.Toolbar.SelectVerb(PresentationTestWorld.Use);
         writer.Scene.ClickHotspot(PresentationTestWorld.Door);
         await writer.SaveLoad.SaveAsync("slot-old");
-        writer.NewGameCommand.Execute(null);
+        writer.Quest.NewGame();
+        writer.OnSessionReplaced();
         await writer.SaveLoad.SaveAsync("slot-new");
         var oldSnapshot = store.Saves["slot-old"];
         var newSnapshot = store.Saves["slot-new"];
@@ -744,7 +712,9 @@ public class SaveLoadViewModelTests
             reader.Quest.Session.State.CurrentScene.ShouldBe(PresentationTestWorld.Yard);
             reader.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
 
-            reader.NewGameCommand.Execute(null);
+            reader.SaveLoad.DetachHandlers();
+            reader.Quest.NewGame();
+            reader.OnSessionReplaced();
             reader.OpenMenu().Accepted.ShouldBeTrue();
             reader.IsMenuOpen.ShouldBeTrue();
             reader.Session.IsPaused.ShouldBeTrue();
@@ -763,54 +733,6 @@ public class SaveLoadViewModelTests
         reader.Session.IsPaused.ShouldBeTrue();
         reader.SaveLoad.IsBusy.ShouldBeFalse();
         reader.SaveLoad.StatusMessageKey.ShouldBeNull();
-        reader.IsBusy.ShouldBeFalse();
-        reader.CloseMenu().Accepted.ShouldBeTrue();
-        reader.IsMenuOpen.ShouldBeFalse();
-        reader.Session.IsPaused.ShouldBeFalse();
-    }
-
-    [Fact]
-    public async Task ContinueLatestAsync_WhenNewGameAndMenuOpenBeforeContinuation_PreservesNewerMenuAndPause()
-    {
-        var store = new DeferredLoadStore();
-        var writer = TestGameFactory.CreateCustomGame(store: store.Store);
-        writer.Toolbar.SelectVerb(PresentationTestWorld.Use);
-        writer.Scene.ClickHotspot(PresentationTestWorld.Door);
-        await writer.SaveLoad.SaveAsync("slot-1");
-        var snapshot = store.Saves["slot-1"];
-        var reader = TestGameFactory.CreateCustomGame(store: store.Store);
-        var previousContext = SynchronizationContext.Current;
-        var context = new QueueingSynchronizationContext();
-        SynchronizationContext.SetSynchronizationContext(context);
-        var continueTask = Task.CompletedTask;
-        try
-        {
-            continueTask = reader.SaveLoad.ContinueLatestAsync();
-            store.LoadStarted("slot-1").IsCompleted.ShouldBeTrue();
-            store.CompleteLoad("slot-1", snapshot);
-            context.WaitForPost();
-            reader.Quest.Session.State.CurrentScene.ShouldBe(PresentationTestWorld.Yard);
-            reader.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
-
-            reader.NewGameCommand.Execute(null);
-            reader.OpenMenu().Accepted.ShouldBeTrue();
-            reader.IsMenuOpen.ShouldBeTrue();
-            reader.Session.IsPaused.ShouldBeTrue();
-
-            context.RunAll();
-            continueTask.IsCompleted.ShouldBeTrue();
-        }
-        finally
-        {
-            SynchronizationContext.SetSynchronizationContext(previousContext);
-        }
-
-        await continueTask;
-        reader.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
-        reader.IsMenuOpen.ShouldBeTrue();
-        reader.Session.IsPaused.ShouldBeTrue();
-        reader.SaveLoad.IsBusy.ShouldBeFalse();
-        reader.StatusMessageKey.ShouldBeNull();
         reader.IsBusy.ShouldBeFalse();
         reader.CloseMenu().Accepted.ShouldBeTrue();
         reader.IsMenuOpen.ShouldBeFalse();

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project>
     <PropertyGroup>
-        <VersionPrefix>0.1.3</VersionPrefix>
+        <VersionPrefix>0.1.5</VersionPrefix>
         <Version Condition="'$(VersionSuffix)' == ''">$(VersionPrefix)</Version>
         <Authors>Anton Makarevich</Authors>
         <Company>Anton Makarevich</Company>
@@ -9,6 +9,13 @@
         <AvaloniaVersion>12.2.2</AvaloniaVersion>
         <!-- Single source of truth for the MonoGame desktop package version. -->
         <MonoGameVersion>3.8.6</MonoGameVersion>
+        <!-- Single source of truth for the Gum UI package versions (GumCommon, Gum.MonoGame, etc.). -->
+        <GumVersion>2026.12.2.1</GumVersion>
+        <!-- Single source of truth for the Sanet.MVVM package versions (Core 1.8.0; Views.Gum/Navigation.Gum 1.8.12210). -->
+        <SanetMvvmCoreVersion>1.8.0</SanetMvvmCoreVersion>
+        <SanetMvvmGumVersion>1.8.12210</SanetMvvmGumVersion>
+        <!-- Single source of truth for the host DI container package. -->
+        <MicrosoftExtensionsDependencyInjectionVersion>11.0.1</MicrosoftExtensionsDependencyInjectionVersion>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <LangVersion>latest</LangVersion>

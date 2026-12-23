@@ -12,6 +12,8 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
 {
     private readonly IGameSessionHost _host;
     private readonly ILocalizationService _localization;
+    private readonly RelayCommand _openCommand;
+    private readonly RelayCommand _closeCommand;
     private readonly AsyncCommand _confirmDeleteCommand;
     private readonly List<SaveSlotViewModel> _slotMutationHistory = [];
     private bool _isAttached;
@@ -27,6 +29,15 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
     private string? _statusMessage;
     private string? _errorMessage;
     private Exception? _lastException;
+    private bool _isOpen;
+    private string _title;
+    private string _saveLabel;
+    private string _loadLabel;
+    private string _deleteLabel;
+    private string _refreshLabel;
+    private string _confirmDeleteLabel;
+    private string _cancelDeleteLabel;
+    private string _closeLabel;
 
     /// <summary>Creates the save/load view model for the supplied host.</summary>
     public SaveLoadViewModel(IGameSessionHost host, ILocalizationService localization)
@@ -35,8 +46,24 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
         ArgumentNullException.ThrowIfNull(localization);
         _host = host;
         _localization = localization;
+        _title = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadTitle);
+        _saveLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadSave);
+        _loadLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadLoad);
+        _deleteLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadDelete);
+        _refreshLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadRefresh);
+        _confirmDeleteLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadConfirmDelete);
+        _cancelDeleteLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadCancelDelete);
+        _closeLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadClose);
+        _openCommand = new RelayCommand(Open, () => !IsOpen && _host.CanOpenSaveLoad);
+        _closeCommand = new RelayCommand(Close, () => IsOpen);
+        OpenCommand = _openCommand;
+        CloseCommand = _closeCommand;
         SaveCommand = new AsyncCommand<string>(
             slotId => SaveSlotAsync(slotId),
+            _ => true,
+            exception => HandleCommandException(PresentationTexts.SaveFailed, exception));
+        SaveNewCommand = new AsyncCommand(
+            () => SaveNewAsync(CancellationToken.None),
             _ => true,
             exception => HandleCommandException(PresentationTexts.SaveFailed, exception));
         LoadCommand = new AsyncCommand<string>(
@@ -47,10 +74,6 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
             () => RefreshAsync(CancellationToken.None),
             _ => true,
             exception => HandleCommandException(PresentationTexts.SavesLoadFailed, exception));
-        ContinueCommand = new AsyncCommand(
-            () => ContinueLatestAsync(CancellationToken.None),
-            _ => true,
-            exception => HandleCommandException(PresentationTexts.LoadFailed, exception));
         _confirmDeleteCommand = new AsyncCommand(
             () => ConfirmDeleteAsync(CancellationToken.None),
             _ => IsDeleteConfirmationOpen,
@@ -59,6 +82,23 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
         RequestDeleteCommand = new RelayCommand<string>(RequestDelete);
         CancelDeleteCommand = new RelayCommand(CancelDelete);
         CancelCommand = new RelayCommand(CancelPendingOperation);
+    }
+
+    /// <summary>Whether the save/load overlay is open.</summary>
+    public bool IsOpen
+    {
+        get => _isOpen;
+        private set
+        {
+            if (_isOpen == value)
+            {
+                return;
+            }
+
+            SetProperty(ref _isOpen, value, nameof(IsOpen));
+            RaiseCommandStates();
+            _host.OnOverlayStateChanged();
+        }
     }
 
     /// <summary>Save slots listed by the game facade.</summary>
@@ -81,6 +121,62 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
 
     /// <summary>Localized placeholder shown when there are no save slots.</summary>
     public string EmptyMessage => LocalizationHelper.Resolve(_localization, PresentationTexts.SavesEmpty);
+
+    /// <summary>Localized save/load panel title.</summary>
+    public string Title
+    {
+        get => _title;
+        private set => SetProperty(ref _title, value);
+    }
+
+    /// <summary>Localized save action label.</summary>
+    public string SaveLabel
+    {
+        get => _saveLabel;
+        private set => SetProperty(ref _saveLabel, value);
+    }
+
+    /// <summary>Localized load action label.</summary>
+    public string LoadLabel
+    {
+        get => _loadLabel;
+        private set => SetProperty(ref _loadLabel, value);
+    }
+
+    /// <summary>Localized delete action label.</summary>
+    public string DeleteLabel
+    {
+        get => _deleteLabel;
+        private set => SetProperty(ref _deleteLabel, value);
+    }
+
+    /// <summary>Localized refresh action label.</summary>
+    public string RefreshLabel
+    {
+        get => _refreshLabel;
+        private set => SetProperty(ref _refreshLabel, value);
+    }
+
+    /// <summary>Localized delete confirmation label.</summary>
+    public string ConfirmDeleteLabel
+    {
+        get => _confirmDeleteLabel;
+        private set => SetProperty(ref _confirmDeleteLabel, value);
+    }
+
+    /// <summary>Localized delete cancellation label.</summary>
+    public string CancelDeleteLabel
+    {
+        get => _cancelDeleteLabel;
+        private set => SetProperty(ref _cancelDeleteLabel, value);
+    }
+
+    /// <summary>Localized save/load close label.</summary>
+    public string CloseLabel
+    {
+        get => _closeLabel;
+        private set => SetProperty(ref _closeLabel, value);
+    }
 
     /// <summary>Slot identifier awaiting delete confirmation.</summary>
     public string? PendingDeleteSlotId => _pendingDeleteSlotId;
@@ -138,17 +234,23 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
         private set => SetProperty(ref _lastException, value);
     }
 
+    /// <summary>Opens the save/load overlay.</summary>
+    public ICommand OpenCommand { get; }
+
+    /// <summary>Closes the save/load overlay.</summary>
+    public ICommand CloseCommand { get; }
+
     /// <summary>Async command saving the active session to a slot identifier.</summary>
     public IAsyncCommand<string> SaveCommand { get; }
+
+    /// <summary>Async command saving the active session to a newly allocated slot.</summary>
+    public IAsyncCommand SaveNewCommand { get; }
 
     /// <summary>Async command loading a slot identifier into the session.</summary>
     public IAsyncCommand<string> LoadCommand { get; }
 
     /// <summary>Async command listing save slots from the facade.</summary>
     public IAsyncCommand RefreshCommand { get; }
-
-    /// <summary>Async command loading the most recently written save slot.</summary>
-    public IAsyncCommand ContinueCommand { get; }
 
     /// <summary>Requests delete confirmation for a slot identifier.</summary>
     public ICommand RequestDeleteCommand { get; }
@@ -197,6 +299,24 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
         base.DetachHandlers();
     }
 
+    /// <summary>Opens the save/load overlay.</summary>
+    public void Open()
+    {
+        if (IsOpen || !_host.CanOpenSaveLoad)
+        {
+            return;
+        }
+
+        IsOpen = true;
+    }
+
+    /// <summary>Closes the save/load overlay and dismisses any pending delete confirmation.</summary>
+    public void Close()
+    {
+        SetPendingDelete(null, null);
+        IsOpen = false;
+    }
+
     /// <summary>Lists save slots from the game facade.</summary>
     public Task RefreshAsync(CancellationToken cancellationToken = default) =>
         RunOperationAsync(
@@ -217,11 +337,26 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
     public Task SaveAsync(string slotId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(slotId);
-        return RunOperationAsync(
+        return SaveOperationAsync(
+            token => _host.Quest.SaveAsync(slotId, token),
+            cancellationToken);
+    }
+
+    /// <summary>Saves the active session to a newly allocated slot.</summary>
+    public Task SaveNewAsync(CancellationToken cancellationToken = default) =>
+        SaveOperationAsync(
+            token => _host.Quest.SaveNewAsync(token),
+            cancellationToken);
+
+    private Task SaveOperationAsync(
+        Func<CancellationToken, Task<SaveSlotInfo>> save,
+        CancellationToken cancellationToken) =>
+        RunOperationAsync(
             PresentationTexts.SaveFailed,
             async (operationId, token) =>
             {
-                var info = await _host.Quest.SaveAsync(slotId, token);
+                var info = await save(token);
+                var slotId = info.SlotId;
                 if (!IsStaleSlotMutation(slotId, operationId))
                 {
                     ReplaceOrAddSlot(info);
@@ -237,7 +372,6 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
                 SetStatus(PresentationTexts.SaveCompleted);
             },
             cancellationToken);
-    }
 
     /// <summary>Loads <paramref name="slotId"/> into a fresh session without touching the current one on failure.</summary>
     public Task LoadAsync(string slotId, CancellationToken cancellationToken = default)
@@ -248,35 +382,10 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
             async (operationId, token) =>
             {
                 var result = await _host.Quest.LoadGameAsync(slotId, token);
-                HandleLoadResult(operationId, result, isContinue: false);
+                HandleLoadResult(operationId, result);
             },
             cancellationToken);
     }
-
-    /// <summary>Loads the most recently written save slot into a fresh session.</summary>
-    public Task ContinueLatestAsync(CancellationToken cancellationToken = default) =>
-        RunOperationAsync(
-            PresentationTexts.LoadFailed,
-            async (operationId, token) =>
-            {
-                var slots = await _host.Quest.ListSavesAsync(token);
-                if (!IsCurrentOperation(operationId))
-                {
-                    return;
-                }
-
-                var latest = LatestSaveLoader.FindLatestSlot(slots);
-                if (latest is null)
-                {
-                    _host.ReportStatus(PresentationTexts.ContinueNoSave);
-                    return;
-                }
-
-                var result = await _host.Quest.LoadGameAsync(latest.SlotId, token);
-                HandleLoadResult(operationId, result, isContinue: true);
-            },
-            cancellationToken,
-            () => _host.ReportStatus(PresentationTexts.LoadFailed));
 
     /// <summary>Deletes <paramref name="slotId"/> using its currently listed or stored save identity.</summary>
     public Task DeleteAsync(string slotId, CancellationToken cancellationToken = default)
@@ -374,6 +483,12 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
         SetBusy(false);
     }
 
+    internal void RaiseCommandStates()
+    {
+        _openCommand.RaiseCanExecuteChanged();
+        _closeCommand.RaiseCanExecuteChanged();
+    }
+
     private Task DeleteConditionalAsync(
         string slotId,
         string expectedSaveId,
@@ -447,7 +562,7 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
         SetStatus(PresentationTexts.DeleteCompleted);
     }
 
-    private void HandleLoadResult(int operationId, QuestLoadResult result, bool isContinue)
+    private void HandleLoadResult(int operationId, QuestLoadResult result)
     {
         if (result == QuestLoadResult.Loaded)
         {
@@ -462,34 +577,13 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
         switch (result)
         {
             case QuestLoadResult.Loaded:
-                _host.ReportStatus(null);
-                if (!isContinue)
-                {
-                    SetStatus(PresentationTexts.LoadCompleted);
-                }
-
+                SetStatus(PresentationTexts.LoadCompleted);
                 break;
             case QuestLoadResult.Missing:
-                if (isContinue)
-                {
-                    _host.ReportStatus(PresentationTexts.LoadFailed);
-                }
-                else
-                {
-                    SetError(PresentationTexts.LoadMissing);
-                }
-
+                SetError(PresentationTexts.LoadMissing);
                 break;
             case QuestLoadResult.Failed:
-                if (isContinue)
-                {
-                    _host.ReportStatus(PresentationTexts.LoadFailed);
-                }
-                else
-                {
-                    SetError(PresentationTexts.LoadFailed);
-                }
-
+                SetError(PresentationTexts.LoadFailed);
                 break;
             case QuestLoadResult.Superseded:
                 break;
@@ -521,8 +615,7 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
     private async Task RunOperationAsync(
         TextKey failureKey,
         Func<int, CancellationToken, Task> operation,
-        CancellationToken cancellationToken,
-        Action? onFailure = null)
+        CancellationToken cancellationToken)
     {
         var lifetimeToken = _lifetimeCts?.Token ?? CancellationToken.None;
         var operationCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, lifetimeToken);
@@ -553,7 +646,6 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
             {
                 LastException = exception;
                 SetError(failureKey);
-                onFailure?.Invoke();
             }
         }
         finally
@@ -795,6 +887,14 @@ public sealed class SaveLoadViewModel : BaseViewModel, IDisposable
             ErrorMessage = LocalizationHelper.Resolve(_localization, _errorKey.Value);
         }
 
+        Title = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadTitle);
+        SaveLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadSave);
+        LoadLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadLoad);
+        DeleteLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadDelete);
+        RefreshLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadRefresh);
+        ConfirmDeleteLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadConfirmDelete);
+        CancelDeleteLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadCancelDelete);
+        CloseLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.SaveLoadClose);
         NotifyPropertyChanged(nameof(Slots));
         NotifyPropertyChanged(nameof(ConfirmationMessage));
         NotifyPropertyChanged(nameof(EmptyMessage));

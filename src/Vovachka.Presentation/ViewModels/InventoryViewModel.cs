@@ -70,6 +70,9 @@ public sealed class InventoryViewModel : BaseViewModel
     /// <summary>Identifier of the item currently selected as the active tool.</summary>
     public ItemId? ActiveToolId => _host.Toolbar.ActiveToolId;
 
+    /// <summary>String form of the active tool identifier for UI bindings.</summary>
+    public string? ActiveToolKey => _host.Toolbar.ActiveToolKey;
+
     /// <summary>Opens the inventory and pauses the game with <see cref="PauseReason.Inventory"/>.</summary>
     public ICommand OpenCommand { get; }
 
@@ -255,6 +258,7 @@ public sealed class InventoryViewModel : BaseViewModel
 
         NotifyPropertyChanged(nameof(HasItems));
         NotifyPropertyChanged(nameof(ActiveToolId));
+        NotifyPropertyChanged(nameof(ActiveToolKey));
     }
 
     internal void SyncToolSelection()
@@ -266,6 +270,7 @@ public sealed class InventoryViewModel : BaseViewModel
         }
 
         NotifyPropertyChanged(nameof(ActiveToolId));
+        NotifyPropertyChanged(nameof(ActiveToolKey));
     }
 
     internal void ResetForSession()

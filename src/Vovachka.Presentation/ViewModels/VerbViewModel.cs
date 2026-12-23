@@ -27,6 +27,9 @@ public sealed class VerbViewModel : BindableBase
     /// <summary>Stable verb identifier.</summary>
     public VerbId Id { get; }
 
+    /// <summary>String form of the stable verb identifier for UI bindings.</summary>
+    public string IdValue => Id.Value;
+
     /// <summary>Localization key for the verb name.</summary>
     public TextKey NameKey { get; }
 

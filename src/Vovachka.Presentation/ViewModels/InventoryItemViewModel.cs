@@ -41,6 +41,9 @@ public sealed class InventoryItemViewModel : BindableBase
     /// <summary>Stable item identifier.</summary>
     public ItemId Id { get; }
 
+    /// <summary>String form of the stable item identifier for UI bindings.</summary>
+    public string IdValue => Id.Value;
+
     /// <summary>Localization key for the item name.</summary>
     public TextKey NameKey { get; }
 
