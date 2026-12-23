@@ -1,5 +1,6 @@
 using Sanet.Vovachka.Presentation;
 using Sanet.Vovachka.UI.Binding;
+using Sanet.Vovachka.UI.Styles;
 
 namespace Sanet.Vovachka.UI.Tests;
 
@@ -14,9 +15,13 @@ public class HeroSpriteLayoutTests
     }
 
     [Fact]
-    public void MapTopLeft_WithFittedViewport_SubtractsScaledHalfWidthAndNinetyPercentHeight()
+    public void MapTopLeft_WithBaseShellViewport_SubtractsHalfWidthAndNinetyPercentHeight()
     {
-        var viewport = SceneViewportProjection.Fit(800, 600, 1100, 800);
+        var viewport = SceneViewportProjection.Fit(
+            UiStyles.SceneViewportWidth,
+            UiStyles.SceneViewportHeight,
+            UiStyles.SceneWidth,
+            UiStyles.SceneHeight);
         var topLeft = HeroSpriteLayout.MapTopLeft(
             new SceneCoordinate(588, 646),
             1100,
@@ -24,14 +29,18 @@ public class HeroSpriteLayoutTests
             viewport.Width,
             viewport.Height);
 
-        topLeft.X.ShouldBe(545d * viewport.Scale, 0.0001);
-        topLeft.Y.ShouldBe(493d * viewport.Scale, 0.0001);
+        viewport.ShouldBe(new SceneViewportLayout(0, 0, 1100, 800, 1));
+        topLeft.ShouldBe(new SceneCoordinate(545, 493));
     }
 
     [Fact]
-    public void MapTopLeft_WithBottomEdgeSpawn_InFittedViewport_KeepsHeroFrameInsideScene()
+    public void MapTopLeft_WithBottomEdgeSpawn_KeepsHeroFrameInsideScene()
     {
-        var viewport = SceneViewportProjection.Fit(800, 600, 1100, 800);
+        var viewport = SceneViewportProjection.Fit(
+            UiStyles.SceneViewportWidth,
+            UiStyles.SceneViewportHeight,
+            UiStyles.SceneWidth,
+            UiStyles.SceneHeight);
         var topLeft = HeroSpriteLayout.MapTopLeft(
             new SceneCoordinate(174, 768),
             1100,
@@ -39,10 +48,8 @@ public class HeroSpriteLayoutTests
             viewport.Width,
             viewport.Height);
 
-        topLeft.X.ShouldBe(131d * viewport.Scale, 0.0001);
-        topLeft.Y.ShouldBe(615d * viewport.Scale, 0.0001);
-        (topLeft.Y + (HeroSpriteLayout.FrameHeight * viewport.Scale))
-            .ShouldBeLessThanOrEqualTo(viewport.Height + 0.0001);
+        topLeft.ShouldBe(new SceneCoordinate(131, 615));
+        (topLeft.Y + HeroSpriteLayout.FrameHeight).ShouldBeLessThanOrEqualTo(800);
     }
 
     [Fact]

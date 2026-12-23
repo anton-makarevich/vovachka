@@ -1,6 +1,7 @@
 using Sanet.Localization;
 using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.UI.Binding;
+using Sanet.Vovachka.UI.Styles;
 using Sanet.Vovachka.UI.Tests.Fixtures;
 
 namespace Sanet.Vovachka.UI.Tests;
@@ -157,7 +158,11 @@ public class GameScreenBindingTests
 
         translations["scene.home.hall.name"] = "Hall-2";
         TestUiFactory.RaiseLanguageChanged(localization);
-        var viewport = SceneViewportProjection.Fit(800, 600, 1100, 800);
+        var viewport = SceneViewportProjection.Fit(
+            UiStyles.SceneViewportWidth,
+            UiStyles.SceneViewportHeight,
+            UiStyles.SceneWidth,
+            UiStyles.SceneHeight);
         fixture.Visuals.Scene.SceneClicked += Raise.Event<Action<ScenePointer>>(
             new ScenePointer(viewport.Width / 2, viewport.Height / 2, viewport.Width, viewport.Height));
 

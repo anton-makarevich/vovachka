@@ -8,7 +8,8 @@ namespace Sanet.Vovachka.UI.Components;
 /// <summary>Gum toolbar component with verb buttons and overlay toggles.</summary>
 public sealed class ToolbarComponent : IToolbarVisual
 {
-    private readonly StackPanel _root;
+    private const float RailContentWidth = UiStyles.SideRailWidth - (UiStyles.SideRailPadding * 2);
+    private readonly Panel _root;
     private readonly StackPanel _verbsPanel;
     private readonly StackPanel _actionsPanel;
     private readonly ToggleButton _inventoryButton;
@@ -24,24 +25,41 @@ public sealed class ToolbarComponent : IToolbarVisual
     /// <summary>Creates the Gum toolbar controls.</summary>
     public ToolbarComponent()
     {
-        _root = new StackPanel
+        _root = new Panel
         {
-            Orientation = Orientation.Horizontal,
-            Spacing = UiStyles.Spacing,
             WidthUnits = DimensionUnitType.Absolute,
-            Width = UiStyles.DesignWidth,
+            Width = UiStyles.SideRailWidth,
             HeightUnits = DimensionUnitType.Absolute,
-            Height = UiStyles.ToolbarHeight
+            Height = UiStyles.DesignHeight
+        };
+        var contentPanel = new StackPanel
+        {
+            X = UiStyles.SideRailPadding,
+            Y = UiStyles.SideRailPadding,
+            Orientation = Orientation.Vertical,
+            Spacing = UiStyles.SideRailSpacing,
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = RailContentWidth,
+            HeightUnits = DimensionUnitType.RelativeToChildren,
+            Height = 0
         };
         _verbsPanel = new StackPanel
         {
-            Orientation = Orientation.Horizontal,
-            Spacing = UiStyles.Spacing
+            Orientation = Orientation.Vertical,
+            Spacing = UiStyles.Spacing,
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = RailContentWidth,
+            HeightUnits = DimensionUnitType.RelativeToChildren,
+            Height = 0
         };
         _actionsPanel = new StackPanel
         {
-            Orientation = Orientation.Horizontal,
-            Spacing = UiStyles.Spacing
+            Orientation = Orientation.Vertical,
+            Spacing = UiStyles.Spacing,
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = RailContentWidth,
+            HeightUnits = DimensionUnitType.RelativeToChildren,
+            Height = 0
         };
         _inventoryButton = CreateActionButton();
         _menuButton = CreateActionButton();
@@ -64,8 +82,9 @@ public sealed class ToolbarComponent : IToolbarVisual
         _actionsPanel.AddChild(_inventoryButton);
         _actionsPanel.AddChild(_menuButton);
         _actionsPanel.AddChild(_saveButton);
-        _root.AddChild(_verbsPanel);
-        _root.AddChild(_actionsPanel);
+        contentPanel.AddChild(_verbsPanel);
+        contentPanel.AddChild(_actionsPanel);
+        _root.AddChild(contentPanel);
     }
 
     /// <summary>Root Gum element for host composition.</summary>
@@ -100,7 +119,7 @@ public sealed class ToolbarComponent : IToolbarVisual
                 Orientation = Orientation.Horizontal,
                 Spacing = 4,
                 WidthUnits = DimensionUnitType.Absolute,
-                Width = 128,
+                Width = RailContentWidth,
                 HeightUnits = DimensionUnitType.Absolute,
                 Height = UiStyles.ControlHeight
             };
@@ -123,7 +142,7 @@ public sealed class ToolbarComponent : IToolbarVisual
                 Text = verb.Text,
                 IsChecked = verb.IsSelected,
                 WidthUnits = DimensionUnitType.Absolute,
-                Width = 88,
+                Width = RailContentWidth - 32 - 4,
                 HeightUnits = DimensionUnitType.Absolute,
                 Height = UiStyles.ControlHeight
             };
@@ -170,7 +189,7 @@ public sealed class ToolbarComponent : IToolbarVisual
     private static ToggleButton CreateActionButton() => new()
     {
         WidthUnits = DimensionUnitType.Absolute,
-        Width = 104,
+        Width = RailContentWidth,
         HeightUnits = DimensionUnitType.Absolute,
         Height = UiStyles.ControlHeight
     };

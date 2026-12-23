@@ -3,13 +3,18 @@ using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Presentation;
 using Sanet.Vovachka.Presentation.ViewModels;
 using Sanet.Vovachka.UI.Binding;
+using Sanet.Vovachka.UI.Styles;
 using Sanet.Vovachka.UI.Tests.Fixtures;
 
 namespace Sanet.Vovachka.UI.Tests;
 
 public class SceneBinderTests
 {
-    private static readonly SceneViewportLayout Viewport = SceneViewportProjection.Fit(800, 600, 1100, 800);
+    private static readonly SceneViewportLayout Viewport = SceneViewportProjection.Fit(
+        UiStyles.SceneViewportWidth,
+        UiStyles.SceneViewportHeight,
+        UiStyles.SceneWidth,
+        UiStyles.SceneHeight);
 
     [Fact]
     public void Attach_ProjectsSceneBackgroundHotspotsHeroAndCursor()

@@ -19,7 +19,7 @@ namespace Sanet.Vovachka.Monogame;
 public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
 {
     private const int DesignWidth = (int)UiStyles.DesignWidth;
-    private const int DesignHeight = (int)UiStyles.ShellHeight;
+    private const int DesignHeight = (int)UiStyles.DesignHeight;
     private const float CursorLogicalSize = 64f;
     private static readonly TimeSpan MaxFrameDelta = TimeSpan.FromMilliseconds(250);
     private readonly GraphicsDeviceManager _graphics;
@@ -182,7 +182,7 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
         GraphicsDevice.Viewport = new Viewport(0, 0, backBufferWidth, backBufferHeight);
         GraphicsDevice.Clear(Color.Black);
 
-        var layout = ViewportScaler.Calculate(backBufferWidth, backBufferHeight, DesignWidth, DesignHeight);
+        var layout = ViewportScaler.Calculate(backBufferWidth, backBufferHeight);
         var shake = _cueHandler.GetShakeOffset();
         var destination = new Rectangle(
             layout.Destination.X + (int)MathF.Round(shake.X),
@@ -270,7 +270,7 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
 
         var width = Math.Max(1, GraphicsDevice.PresentationParameters.BackBufferWidth);
         var height = Math.Max(1, GraphicsDevice.PresentationParameters.BackBufferHeight);
-        var layout = ViewportScaler.Calculate(width, height, DesignWidth, DesignHeight);
+        var layout = ViewportScaler.Calculate(width, height);
         cursor.TransformMatrix = layout.CreateCursorTransform();
     }
 

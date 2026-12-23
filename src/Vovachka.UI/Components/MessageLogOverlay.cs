@@ -58,7 +58,7 @@ public sealed class MessageLogOverlay : IMessageLogVisual
             WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
             HeightUnits = DimensionUnitType.Absolute,
-            Height = 220,
+            Height = UiStyles.OverlayHeight - 190,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden
         };
         _historyViewport.InnerPanel.StackSpacing = UiStyles.Spacing;

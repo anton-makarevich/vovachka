@@ -33,11 +33,7 @@ sources and `.png` for icons converted from `.ico`.
 
 ### Scene backgrounds
 
-All scene backgrounds keep the original `550x400` source resolution (aspect `1.375`);
-they are not cropped, resized, or upscaled as source assets. The renderer stretches/fits
-the source art into the logical `1100x800` scene coordinate space independently of its
-source pixel dimensions; the current shell fits that logical scene into its `800x600`
-scene area. Scene overlays and in-room pickup placements remain in logical scene-space units.
+All scene backgrounds keep the original `550x400` source resolution (aspect `1.375`); they are not cropped, resized, or upscaled as source assets. The `1280x800` widescreen shell renders the logical `1100x800` scene 1:1 in the left scene viewport (with the toolbox in the `180x800` right rail), stretching/fitting the source art into logical scene units independently of its source pixel dimensions. Scene overlays and in-room pickup placements remain in logical scene-space units; `SceneViewportProjection.Fit` preserves aspect ratio if a scene canvas differs from the logical extent.
 
 | Asset key | File | Legacy source | Embedded form copy |
 | --- | --- | --- | --- |
@@ -143,8 +139,9 @@ The MonoGame host consumes the recovered content without any placeholder fallbac
   source art keeps its original pixel dimensions and is stretched/fitted into logical
   scene units.
 - The MonoGame host draws the active cursor texture from the existing `ToolbarViewModel.CursorKey`
-  projection scaled by scene scale and shell letterboxing, keeping the OS cursor visible only
-  when no recovered cursor is active.
+  projection with a logical `64x64` footprint scaled by scene/shell scale and shell letterboxing
+  (and cursor transform mapping for non-`16:10` windows), keeping the OS cursor visible only when
+  no recovered cursor is active.
 
 ## Conversion commands and tool versions
 

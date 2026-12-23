@@ -45,24 +45,24 @@ public sealed class DialogueOverlay : IDialogueVisual
             WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
             HeightUnits = DimensionUnitType.Absolute,
-            Height = 120
+            Height = 160
         };
         _root.AddChild(_textLabel);
         _optionsPanel = new StackPanel
         {
             X = UiStyles.OverlayPadding,
-            Y = UiStyles.OverlayPadding + UiStyles.LabelHeight + 128,
+            Y = UiStyles.OverlayPadding + UiStyles.LabelHeight + 168,
             WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
             HeightUnits = DimensionUnitType.Absolute,
-            Height = 200,
+            Height = 250,
             Orientation = Orientation.Vertical,
             Spacing = UiStyles.Spacing
         };
         _root.AddChild(_optionsPanel);
         _continueButton = new Button
         {
-            X = (UiStyles.OverlayWidth - 140) / 2,
+            X = (UiStyles.OverlayWidth - 120) / 2,
             Y = UiStyles.OverlayHeight - UiStyles.ControlHeight - UiStyles.OverlayPadding,
             WidthUnits = DimensionUnitType.Absolute,
             Width = 120,
