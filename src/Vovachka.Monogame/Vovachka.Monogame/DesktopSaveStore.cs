@@ -11,6 +11,7 @@ public sealed class DesktopSaveStore : ISaveStore, IDisposable
 {
     private const string SaveFileExtension = ".json";
     private const string LockFileName = ".save.lock";
+    private static readonly TimeSpan LockAcquisitionTimeout = TimeSpan.FromSeconds(5);
     private static readonly JsonSerializerOptions SerializerOptions = CreateSerializerOptions();
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly object _lifecycleLock = new();
@@ -45,7 +46,8 @@ public sealed class DesktopSaveStore : ISaveStore, IDisposable
 
         if (string.IsNullOrWhiteSpace(root))
         {
-            root = Path.GetTempPath();
+            throw new InvalidOperationException(
+                "Unable to resolve a per-user application data directory for desktop saves.");
         }
 
         return Path.Combine(root, "Vovachka", "Saves");
@@ -332,6 +334,7 @@ public sealed class DesktopSaveStore : ISaveStore, IDisposable
     {
         Directory.CreateDirectory(SaveDirectory);
         var lockPath = Path.Combine(SaveDirectory, LockFileName);
+        var startedAt = Environment.TickCount64;
         while (true)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -339,8 +342,19 @@ public sealed class DesktopSaveStore : ISaveStore, IDisposable
             {
                 return new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
             }
-            catch (IOException)
+            catch (DirectoryNotFoundException)
             {
+                throw;
+            }
+            catch (IOException exception)
+            {
+                if (Environment.TickCount64 - startedAt >= LockAcquisitionTimeout.TotalMilliseconds)
+                {
+                    throw new IOException(
+                        $"Timed out after {LockAcquisitionTimeout.TotalSeconds:0} seconds acquiring the save lock '{lockPath}'.",
+                        exception);
+                }
+
                 await Task.Delay(15, cancellationToken).ConfigureAwait(false);
             }
         }

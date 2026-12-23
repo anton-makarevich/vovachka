@@ -690,6 +690,82 @@ public class MainMenuViewModelTests
         await navigation.DidNotReceive().NavigateToViewModelAsync(firstGame);
     }
 
+    [Fact]
+    public async Task NewGameAsync_WhenNavigationDetachesMenu_StartsFreshSession()
+    {
+        var localization = TestGameFactory.CreateLocalization();
+        var quest = CreateQuest();
+        var existing = new GameViewModel(quest, localization);
+        existing.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        existing.Scene.ClickHotspot(PresentationTestWorld.Door);
+        quest.Session.State.CurrentScene.ShouldBe(PresentationTestWorld.Yard);
+        var navigation = Substitute.For<INavigationService>();
+        var navigated = new GameViewModel(quest, localization);
+        navigation.GetNewViewModelAsync<GameViewModel>()
+            .Returns(_ => Task.FromResult<GameViewModel?>(navigated));
+        var menu = new MainMenuViewModel(quest, localization);
+        navigation.NavigateToViewModelAsync(Arg.Any<GameViewModel>())
+            .Returns(_ =>
+            {
+                menu.DetachHandlers();
+                return Task.CompletedTask;
+            });
+        menu.SetNavigationService(navigation);
+        menu.AttachHandlers();
+
+        var succeeded = await menu.NewGameAsync();
+
+        succeeded.ShouldBeTrue();
+        quest.Session.State.CurrentScene.ShouldBe(PresentationTestWorld.Hall);
+        navigated.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
+        menu.StatusMessage.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task ContinueLatestAsync_WhenNewestSaveFailsValidation_LoadsOlderSave()
+    {
+        var time = new ManualTimeProvider(TestGameFactory.FixedNow);
+        var store = new InMemorySaveStore();
+        var localization = TestGameFactory.CreateLocalization();
+        var quest = new VovachkaQuest(
+            PresentationTestWorld.CreateDefinition(),
+            store.Store,
+            TestGameFactory.FixedNow,
+            time);
+        var writer = new GameViewModel(quest, localization);
+        writer.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        writer.Scene.ClickHotspot(PresentationTestWorld.Door);
+        await writer.SaveLoad.SaveAsync("slot-old");
+        var invalid = quest.Session.CreateSave() with { Hero = null };
+        var metadata = SaveSlotMetadata.FromSaveGame(
+            "slot-new",
+            invalid,
+            TestGameFactory.FixedNow.AddMinutes(1),
+            "save-new");
+        await store.Store.SaveAsync(metadata, invalid);
+        var navigation = Substitute.For<INavigationService>();
+        GameViewModel? navigated = null;
+        navigation.GetNewViewModelAsync<GameViewModel>()
+            .Returns(_ =>
+            {
+                navigated = new GameViewModel(quest, localization);
+                return Task.FromResult<GameViewModel?>(navigated);
+            });
+        navigation.NavigateToViewModelAsync(Arg.Any<GameViewModel>())
+            .Returns(Task.CompletedTask);
+        var menu = new MainMenuViewModel(quest, localization);
+        menu.SetNavigationService(navigation);
+
+        var succeeded = await menu.ContinueLatestAsync();
+
+        succeeded.ShouldBeTrue();
+        navigated.ShouldNotBeNull();
+        navigated.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Yard);
+        quest.Session.State.CurrentScene.ShouldBe(PresentationTestWorld.Yard);
+        menu.StatusMessage.ShouldBeNull();
+        await navigation.Received(1).NavigateToViewModelAsync(navigated);
+    }
+
     private static MainMenuViewModel CreateMenu(
         ILocalizationService? localization = null,
         ISaveStore? store = null,

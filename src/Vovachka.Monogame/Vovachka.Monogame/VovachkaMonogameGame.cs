@@ -26,10 +26,13 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
     private GameViewModel? _cueViewModel;
     private HostCueHandler? _cueHandler;
     private MonogameInputAdapter? _inputAdapter;
+    private Task? _startupNavigationTask;
     private SpriteBatch? _spriteBatch;
     private Texture2D? _pixel;
     private RenderTarget2D? _renderTarget;
     private bool _contentLoaded;
+    private bool _gumInitialized;
+    private bool _synchronizationContextChanged;
     private bool _disposed;
     private SynchronizationContext? _previousSynchronizationContext;
 
@@ -70,8 +73,14 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
             DepthFormat.None);
 
         GumService.Default.Initialize(this, DefaultVisualsVersion.V3);
-        _previousSynchronizationContext = SynchronizationContext.Current;
+        _gumInitialized = true;
+        var previousSynchronizationContext = SynchronizationContext.Current;
         GumService.Default.UseSingleThreadedAsync();
+        if (!ReferenceEquals(SynchronizationContext.Current, previousSynchronizationContext))
+        {
+            _previousSynchronizationContext = previousSynchronizationContext;
+            _synchronizationContextChanged = true;
+        }
         GraphicalUiElement.MissingFileBehavior = MissingFileBehavior.ConsumeSilently;
         GumService.Default.CanvasWidth = DesignWidth;
         GumService.Default.CanvasHeight = DesignHeight;
@@ -92,9 +101,7 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
 
         _cueHandler = _services.GetRequiredService<HostCueHandler>();
         var navigation = _services.GetRequiredService<INavigationService>();
-        var navigationTask = navigation.NavigateToViewModelAsync<MainMenuViewModel>();
-        _navigationHost.ProcessPendingActions();
-        navigationTask.GetAwaiter().GetResult();
+        _startupNavigationTask = navigation.NavigateToViewModelAsync<MainMenuViewModel>();
         _inputAdapter = new MonogameInputAdapter();
         _contentLoaded = true;
     }
@@ -129,6 +136,7 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
 
         var scaledDelta = TimeSpan.FromTicks((long)(delta.Ticks * speed));
         _navigationHost.ProcessPendingActions();
+        ObserveStartupNavigation();
         var activeGameScreen = _navigationHost.CurrentScreen as GameScreen;
         SyncCueSubscription(activeGameScreen?.ViewModel);
         activeGameScreen?.Update(scaledDelta);
@@ -255,27 +263,45 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
         cursor.TransformMatrix = layout.CreateCursorTransform();
     }
 
+    private void ObserveStartupNavigation()
+    {
+        var navigationTask = _startupNavigationTask;
+        if (navigationTask is null || !navigationTask.IsCompleted)
+        {
+            return;
+        }
+
+        _startupNavigationTask = null;
+        navigationTask.GetAwaiter().GetResult();
+    }
+
     private void CleanupContent()
     {
-        if (_contentLoaded)
+        _contentLoaded = false;
+        _startupNavigationTask = null;
+        UnsubscribeCueHandler();
+        _navigationHost?.Dispose();
+        _navigationHost = null;
+        _services?.Dispose();
+        _services = null;
+        if (_gumInitialized)
         {
-            _contentLoaded = false;
-            UnsubscribeCueHandler();
-            _navigationHost?.Dispose();
-            _navigationHost = null;
-            _services?.Dispose();
-            _services = null;
+            _gumInitialized = false;
             if (GumService.Default.IsInitialized)
             {
                 GumService.Default.Uninitialize();
             }
-
-            SynchronizationContext.SetSynchronizationContext(_previousSynchronizationContext);
-            _previousSynchronizationContext = null;
-            _cueHandler = null;
-            _inputAdapter = null;
         }
 
+        if (_synchronizationContextChanged)
+        {
+            _synchronizationContextChanged = false;
+            SynchronizationContext.SetSynchronizationContext(_previousSynchronizationContext);
+            _previousSynchronizationContext = null;
+        }
+
+        _cueHandler = null;
+        _inputAdapter = null;
         _renderTarget?.Dispose();
         _renderTarget = null;
         _pixel?.Dispose();

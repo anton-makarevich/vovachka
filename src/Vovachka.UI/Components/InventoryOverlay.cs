@@ -170,7 +170,7 @@ public sealed class InventoryOverlay : IInventoryVisual
         var description = new Label
         {
             WidthUnits = DimensionUnitType.Absolute,
-            Width = 320,
+            Width = 258,
             HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.ControlHeight,
             Text = item.Description
