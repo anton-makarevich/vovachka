@@ -14,6 +14,7 @@ internal static class GameEventRouter
         ArgumentNullException.ThrowIfNull(outcome);
         ProcessEvents(game, outcome.Events);
         game.RefreshFromSession();
+        UpdateSceneAmbience(game);
     }
 
     internal static void Update(GameViewModel game, TimeSpan delta)
@@ -38,19 +39,23 @@ internal static class GameEventRouter
         UpdateWalkingStep(game, delta);
     }
 
-    private static void UpdateSceneAmbience(GameViewModel game)
+    internal static void UpdateSceneAmbience(GameViewModel game)
     {
-        var scene = game.Quest.Definition.FindScene(game.Session.State.CurrentScene);
-        var cueValue = scene?.AmbienceCue?.Value;
+        var definition = game.Quest.Definition;
+        var state = game.Session.State;
+        var scene = definition.FindScene(state.CurrentScene);
+        var chapter = definition.FindChapter(state.Chapter);
+        var cue = scene?.AmbienceCue ?? chapter?.AmbienceCue;
+        var cueValue = cue?.Value;
         if (string.Equals(cueValue, game.ActiveAmbienceCue, StringComparison.Ordinal))
         {
             return;
         }
 
         game.ActiveAmbienceCue = cueValue;
-        if (scene?.AmbienceCue is { } cue)
+        if (cue is { } activeCue)
         {
-            game.RaiseHostCue(new MusicHostCue(cue));
+            game.RaiseHostCue(new MusicHostCue(activeCue));
         }
         else
         {

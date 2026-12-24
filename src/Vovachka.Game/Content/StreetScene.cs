@@ -20,6 +20,5 @@ internal static class StreetScene
                 SceneEventKind.Enter,
                 Effects: [new StartSequence(Sequences.StreetTransition)])
         ],
-        BackgroundKey: Assets.StreetBackground,
-        AmbienceCue: AudioCues.MusicStreet);
+        BackgroundKey: Assets.StreetBackground);
 }

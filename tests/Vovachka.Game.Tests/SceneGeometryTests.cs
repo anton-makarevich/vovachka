@@ -120,7 +120,7 @@ public class SceneGeometryTests
     }
 
     [Fact]
-    public void World_Act1Scenes_DeclareRecoveredOverlaysPickupsAndAmbience()
+    public void World_Act1Scenes_DeclareRecoveredOverlaysPickupsAndChapterAmbience()
     {
         var world = VovachkaWorld.Create();
 
@@ -128,22 +128,27 @@ public class SceneGeometryTests
         AssertSprite(hall, Assets.HallWardrobeOpenOverlay, 384, 208, 594, 306);
         AssertSprite(hall, Assets.BagIcon, 656, 448, 64, 64);
         AssertSprite(hall, Assets.LetterIcon, 672, 576, 64, 64);
-        hall.AmbienceCue.ShouldBe(AudioCues.MusicHall);
         hall.Sprites!.Single(sprite => sprite.AssetKey == Assets.LetterIcon)
             .LinkedHotspot.ShouldBe(Hotspots.HallLetter);
 
         var bedroom = world.FindScene(Scenes.HomeBedroom).ShouldNotBeNull();
         AssertSprite(bedroom, Assets.BedroomLampOverlay, 62, 188, 84, 98);
         AssertSprite(bedroom, Assets.HammerIcon, 320, 496, 64, 64);
-        bedroom.AmbienceCue.ShouldBeNull();
 
         var living = world.FindScene(Scenes.HomeLiving).ShouldNotBeNull();
         AssertSprite(living, Assets.LivingCabinetOverlay, 746, 44, 316, 464);
         AssertSprite(living, Assets.WalletIcon, 400, 592, 64, 64);
         AssertSprite(living, Assets.KeyIcon, 970, 444, 64, 64);
 
+        var corridor = world.FindScene(Scenes.HomeCorridor).ShouldNotBeNull();
         var street = world.FindScene(Scenes.Street).ShouldNotBeNull();
-        street.AmbienceCue.ShouldBe(AudioCues.MusicStreet);
+        foreach (var room in new[] { hall, bedroom, living, corridor, street })
+        {
+            room.AmbienceCue.ShouldBeNull();
+        }
+
+        world.FindChapter(Chapters.Act1).ShouldNotBeNull().AmbienceCue.ShouldBe(AudioCues.MusicHall);
+        world.FindChapter(Chapters.Act2).ShouldNotBeNull().AmbienceCue.ShouldBe(AudioCues.MusicStreet);
         AudioCues.Step.Value.ShouldBe("sfx.krok");
     }
 
