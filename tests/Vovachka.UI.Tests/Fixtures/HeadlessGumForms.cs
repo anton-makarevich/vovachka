@@ -81,12 +81,28 @@ internal static class HeadlessGumForms
     private static VisualTemplate CreateTextTemplate() => new((_, _) =>
     {
         var root = CreateGue();
-        root.AddChild(CreateGue(new HeadlessTextRenderable(), "TextInstance"));
+        root.AddChild(CreateGue(CreateTextRenderable(), "TextInstance"));
         root.AddExposedVariable("Text", "TextInstance.Text");
         return root;
     });
 
     private static VisualTemplate CreatePlainTemplate() => new((_, _) => CreateGue());
+
+    private static InvisibleRenderable CreateTextRenderable()
+    {
+        var renderable = Substitute.For<InvisibleRenderable, IText>();
+        var text = (IText)renderable;
+        string? rawText = null;
+        text.RawText.Returns(_ => rawText);
+        text.StoredMarkupText.Returns(_ => rawText);
+        text.DescenderHeight.Returns(0f);
+        text.FontScale.Returns(1f);
+        text.WrappedTextWidth.Returns(0f);
+        text.WrappedTextHeight.Returns(0f);
+        text.When(t => t.RawText = Arg.Any<string?>())
+            .Do(call => rawText = call.Arg<string?>());
+        return renderable;
+    }
 
     private static InteractiveGue CreateGue(IRenderable? renderable = null, string? name = null)
     {
@@ -98,32 +114,5 @@ internal static class HeadlessGumForms
 
         gue.AddToManagers(ISystemManagers.Default, null);
         return gue;
-    }
-
-    private sealed class HeadlessTextRenderable : InvisibleRenderable, IText
-    {
-        public string? RawText { get; set; }
-
-        public string? StoredMarkupText { get; set; }
-
-        public float DescenderHeight => 0f;
-
-        public float FontScale => 1f;
-
-        public float WrappedTextWidth => 0f;
-
-        public float WrappedTextHeight => 0f;
-
-        float? IText.Width { get => null; set { } }
-
-        public TextOverflowVerticalMode TextOverflowVerticalMode { get; set; }
-
-        public void SetNeedsRefreshToTrue()
-        {
-        }
-
-        public void UpdatePreRenderDimensions()
-        {
-        }
     }
 }
