@@ -11,11 +11,13 @@ metadata:
 # Gum Forms Controls
 
 > **Vovachka local copy:** `Vovachka.UI` contains layout and bindings only. `Click`
-> handlers in UI components must only raise component events (for example
-> `NewGameClicked`) that the matching `Binding/*Binder.cs` subscribes to and forwards
-> to view-model commands; never put game rules, engine mutation, or `StartGame()`-style
-> logic directly in a Gum view. See `src/Vovachka.UI/AGENTS.md` and root `AGENTS.md`
-> hard rule 5.
+> handlers in UI components raise component events (for example `NewGameClicked`) that
+> the matching `Binding/*Binder.cs` subscribes to and forwards to view-model commands.
+> They may also maintain presentation-only visual state after raising the event (for
+> example, restoring `ToolbarComponent`'s `IsChecked` after `VerbClicked` when the
+> view-model selection did not change or notify). Never put game rules, engine mutation,
+> or `StartGame()`-style logic directly in a Gum view. See `src/Vovachka.UI/AGENTS.md`
+> and root `AGENTS.md` hard rule 5.
 
 Forms controls are interactive UI classes whose names mirror WPF (`Button`,
 `CheckBox`, `TextBox`, …), but they are laid out and rendered by **Gum**, not
