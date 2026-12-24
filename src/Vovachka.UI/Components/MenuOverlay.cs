@@ -17,7 +17,7 @@ public sealed class MenuOverlay : IMenuVisual
     /// <summary>Creates the Gum pause menu controls.</summary>
     public MenuOverlay()
     {
-        _root = new Panel
+        _root = new OverlayPanel
         {
             WidthUnits = DimensionUnitType.Absolute,
             Width = 320,

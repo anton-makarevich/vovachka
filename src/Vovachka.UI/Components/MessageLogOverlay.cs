@@ -21,7 +21,7 @@ public sealed class MessageLogOverlay : IMessageLogVisual
     /// <summary>Creates the Gum message log overlay controls.</summary>
     public MessageLogOverlay()
     {
-        _root = new Panel
+        _root = new OverlayPanel
         {
             WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth,
