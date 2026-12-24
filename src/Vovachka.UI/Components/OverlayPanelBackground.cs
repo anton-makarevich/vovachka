@@ -34,7 +34,9 @@ internal sealed class OverlayPanelBackground : InteractiveGue
             fullInstantiation: true);
         if (rectangle.RenderableComponent is null)
         {
-            return;
+            throw new InvalidOperationException(
+                "OverlayPanelBackground requires a runtime Rectangle renderable. " +
+                "Initialize GumService for the active renderer before constructing overlay panels.");
         }
 
         rectangle.Name = "OverlayPanelBackgroundFill";

@@ -7,6 +7,7 @@ using Sanet.Vovachka.UI.Styles;
 
 namespace Sanet.Vovachka.UI.Tests;
 
+[Collection(GumGlobalStateCollection.Name)]
 public class OverlayPanelBackgroundTests : IDisposable
 {
     private readonly Func<IRenderableIpso, GraphicalUiElement, string, object?, bool> _previousHook;
@@ -26,10 +27,7 @@ public class OverlayPanelBackgroundTests : IDisposable
             return _previousHook(ipso, element!, propertyName, value);
         };
 
-        ElementSaveExtensions.RegisterGueInstantiation(
-            "Rectangle",
-            () => new GraphicalUiElement(new InvisibleRenderable(), null),
-            overwriteIfAlreadyExists: true);
+        RegisterRenderableRectangle();
     }
 
     [Fact]
@@ -76,9 +74,29 @@ public class OverlayPanelBackgroundTests : IDisposable
         _renderableProperties[prefix + "Alpha"].ShouldBe(alpha);
     }
 
+    [Fact]
+    public void Constructor_WithoutRectangleRenderable_ThrowsInvalidOperationException()
+    {
+        ElementSaveExtensions.RegisterGueInstantiation(
+            "Rectangle",
+            () => new GraphicalUiElement(),
+            overwriteIfAlreadyExists: true);
+
+        var exception = Should.Throw<InvalidOperationException>(() => new OverlayPanel());
+
+        exception.Message.ShouldContain("Rectangle");
+        exception.Message.ShouldContain("GumService");
+    }
+
     public void Dispose()
     {
         GraphicalUiElement.SetPropertyOnRenderable = _previousHook;
-        ElementSaveExtensions.ClearRegistrations();
+        RegisterRenderableRectangle();
     }
+
+    private static void RegisterRenderableRectangle() =>
+        ElementSaveExtensions.RegisterGueInstantiation(
+            "Rectangle",
+            () => new GraphicalUiElement(new InvisibleRenderable(), null),
+            overwriteIfAlreadyExists: true);
 }

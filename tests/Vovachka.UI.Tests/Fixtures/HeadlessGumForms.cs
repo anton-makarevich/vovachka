@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using Gum.Forms;
 using Gum.Forms.Controls;
 using Gum.Wireframe;
+using GumRuntime;
 using NSubstitute;
 using RenderingLibrary;
 using RenderingLibrary.Graphics;
@@ -34,6 +35,11 @@ internal static class HeadlessGumForms
 
             return false;
         };
+
+        ElementSaveExtensions.RegisterGueInstantiation(
+            "Rectangle",
+            () => new GraphicalUiElement(new InvisibleRenderable(), null),
+            overwriteIfAlreadyExists: true);
 
         var templates = FrameworkElement.DefaultFormsTemplates;
         templates[typeof(Label)] = CreateTextTemplate();
