@@ -164,6 +164,24 @@ public class ValidationTests
     }
 
     [Fact]
+    public void Validate_ChapterWithEmptyAmbienceCue_ReturnsInvalidOrDuplicateId()
+    {
+        var world = ToyWorld.Create();
+        var chapters = world.Chapters
+            .Select(chapter => chapter.Id == ToyWorld.ChapterOne
+                ? chapter with { AmbienceCue = new AudioCueId("") }
+                : chapter)
+            .ToList();
+        var invalid = world with { Chapters = chapters };
+
+        var result = invalid.Validate();
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidOrDuplicateId &&
+            error.Message.Contains("audio cue", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
     public void Validate_ChapterStartNotReachableFromPreviousChapter_ReturnsUnreachableChapterStart()
     {
         var world = ToyWorld.Create();
