@@ -138,9 +138,12 @@ internal static class SceneDefinitionValidator
                 ValidationHelpers.Add(errors, QuestValidationErrorCode.InvalidDefinition, $"Scene '{owner}' has a sprite with an empty asset key.", owner);
             }
 
-            if (sprite.Width <= 0 || sprite.Height <= 0)
+            if (!double.IsFinite(sprite.Width) ||
+                !double.IsFinite(sprite.Height) ||
+                sprite.Width <= 0 ||
+                sprite.Height <= 0)
             {
-                ValidationHelpers.Add(errors, QuestValidationErrorCode.InvalidDefinition, $"Scene '{owner}' sprite '{sprite.AssetKey}' must have positive dimensions.", owner);
+                ValidationHelpers.Add(errors, QuestValidationErrorCode.InvalidDefinition, $"Scene '{owner}' sprite '{sprite.AssetKey}' must have finite positive dimensions.", owner);
             }
 
             QuestConditionValidator.ValidateList(sprite.VisibleWhen, definition, errors, owner);

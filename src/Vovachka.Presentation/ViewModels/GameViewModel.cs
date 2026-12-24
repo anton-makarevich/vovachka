@@ -369,7 +369,6 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
 
         _projectedSession = session;
         StepElapsedSeconds = 0;
-        ActiveAmbienceCue = null;
         Menu.Reset();
         Toolbar.ResetToDefault();
         Inventory.ResetForSession();

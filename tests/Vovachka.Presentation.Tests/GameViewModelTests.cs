@@ -435,6 +435,29 @@ public class GameViewModelTests
     }
 
     [Fact]
+    public async Task OnSessionReplaced_FromMusicSceneToNoAmbienceScene_EmitsStopMusic()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        var cues = new List<HostCue>();
+        game.HostCueRequested += (_, cue) => cues.Add(cue);
+
+        game.Update(TimeSpan.Zero);
+        cues.OfType<MusicHostCue>().ShouldContain(cue => cue.Cue == AudioCues.MusicHall);
+
+        game.Session.EnterScene(Scenes.HomeBedroom, Spawns.HomeBedroomFromHall);
+        await game.SaveLoad.SaveAsync("bedroom");
+        game.Quest.NewGame();
+        game.OnSessionReplaced();
+        cues.Clear();
+
+        await game.SaveLoad.LoadAsync("bedroom");
+        game.Update(TimeSpan.Zero);
+
+        game.Scene.CurrentSceneId.ShouldBe(Scenes.HomeBedroom);
+        cues.OfType<StopMusicHostCue>().ShouldNotBeEmpty();
+    }
+
+    [Fact]
     public void Update_WhileHeroMoves_EmitsWalkingStepCue()
     {
         var game = TestGameFactory.CreateAct1Game();

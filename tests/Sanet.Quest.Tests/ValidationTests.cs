@@ -440,6 +440,23 @@ public class ValidationTests
         result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.InvalidDefinition);
     }
 
+    [Theory]
+    [InlineData(double.NaN, 10)]
+    [InlineData(10, double.NaN)]
+    [InlineData(double.PositiveInfinity, 10)]
+    [InlineData(10, double.PositiveInfinity)]
+    public void Validate_SceneSpriteWithNonFiniteDimensions_ReturnsInvalidDefinition(double width, double height)
+    {
+        var world = ToyWorld.Create();
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var sprite = new SceneSpriteDefinition("sprite.toy.non-finite", new ScenePoint(0, 0), width, height);
+        var invalid = ToyWorld.ReplaceScene(world, hall with { Sprites = [sprite] });
+
+        var result = invalid.Validate();
+
+        result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.InvalidDefinition);
+    }
+
     private static readonly ScenePoint BlockedPoint = new(350, 450);
 
     private static QuestDefinition CreateSpawnlessChapterStartWorld()

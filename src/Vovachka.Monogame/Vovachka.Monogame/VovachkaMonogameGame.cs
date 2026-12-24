@@ -36,6 +36,7 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
     private Texture2D? _cursorTexture;
     private RenderTarget2D? _renderTarget;
     private string? _cursorTextureKey;
+    private readonly HashSet<string> _failedCursorKeys = [with(StringComparer.Ordinal)];
     private bool _contentLoaded;
     private bool _gumInitialized;
     private bool _isCustomCursorVisible;
@@ -286,7 +287,7 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
 
     private Texture2D? TryGetCursorTexture(string? cursorKey)
     {
-        if (_assets is null || string.IsNullOrWhiteSpace(cursorKey))
+        if (_assets is null || string.IsNullOrWhiteSpace(cursorKey) || _failedCursorKeys.Contains(cursorKey))
         {
             return null;
         }
@@ -309,6 +310,7 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
             Debug.WriteLine($"Cursor texture '{cursorKey}' could not be loaded: {exception.Message}");
             _cursorTexture = null;
             _cursorTextureKey = null;
+            _failedCursorKeys.Add(cursorKey);
             return null;
         }
     }
@@ -386,6 +388,7 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
         IsMouseVisible = true;
         _cursorTexture = null;
         _cursorTextureKey = null;
+        _failedCursorKeys.Clear();
         _assets = null;
         _renderTarget?.Dispose();
         _renderTarget = null;
