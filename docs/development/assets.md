@@ -128,11 +128,12 @@ The MonoGame host consumes the recovered content without any placeholder fallbac
   instead of generating stand-in graphics. `PlaceholderTextureFactory` has been retired.
 - `HostAudioService` resolves `Audio/<cue>.wav` for every `AudioCues` value (SFX and looped
   music), ignoring missing cues and audio-device/OpenAL failures without interrupting play.
-- `Vovachka.Game` declares scene overlay/pickup sprites (`SceneDefinition.Sprites`) and
-  ambience cues (`SceneDefinition.AmbienceCue`) using stable asset/cue ids.
+- `Vovachka.Game` declares scene overlay/pickup sprites (`SceneDefinition.Sprites`),
+  chapter/Act ambience cues (`ChapterDefinition.AmbienceCue`, with optional
+  `SceneDefinition.AmbienceCue` overrides) using stable asset/cue ids.
 - `Vovachka.Presentation` projects visible sprites in logical `1100x800` scene units,
   semantic hero animation frames (`actor.hero.idle`, `actor.hero.walk.{direction}` with
-  five frame keys), scene ambience changes, and the walking footstep cue (`sfx.krok`)
+  five frame keys), chapter/scene ambience changes, and the walking footstep cue (`sfx.krok`)
   into renderer-neutral state and host cues. `Vovachka.UI` renders generic backgrounds,
   sprites, logical `86x170` hero frame playback through `HeroSpriteLayout`, transparent
   hotspot regions, and item/verb icons without game-specific rendering logic; recovered

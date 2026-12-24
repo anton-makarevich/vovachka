@@ -91,7 +91,9 @@ internal static class PresentationTestWorld
     internal static readonly AudioCueId MusicCue = new("music.test.theme");
     internal static readonly AnimationCueId AnimationCue = new("anim.test.wave");
 
-    internal static QuestDefinition CreateDefinition(IReadOnlyList<IQuestEffect>? startEffects = null)
+    internal static QuestDefinition CreateDefinition(
+        IReadOnlyList<IQuestEffect>? startEffects = null,
+        AudioCueId? chapterAmbience = null)
     {
         var hall = new SceneDefinition(
             Hall,
@@ -162,7 +164,7 @@ internal static class PresentationTestWorld
         {
             WorldId = WorldId,
             FormatVersion = FormatVersion,
-            Chapters = [new ChapterDefinition(ChapterOne, Hall, startEffects)],
+            Chapters = [new ChapterDefinition(ChapterOne, Hall, startEffects, AmbienceCue: chapterAmbience)],
             Scenes = [hall, yard],
             Verbs =
             [

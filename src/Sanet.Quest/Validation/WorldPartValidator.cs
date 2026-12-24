@@ -35,6 +35,11 @@ internal static class WorldPartValidator
             ValidationHelpers.RequireIdentifier(owner, "chapter", errors, owner);
             ValidationHelpers.RequireDuplicateCheck(seen, chapter.Id, "chapter", errors, owner);
             ValidateChapterReferences(definition, chapter, errors, owner);
+            if (chapter.AmbienceCue is not null)
+            {
+                ValidationHelpers.RequireIdentifier(chapter.AmbienceCue.Value.Value, "audio cue", errors, owner);
+            }
+
             QuestEffectValidator.ValidateList(chapter.StartEffects, definition, errors, owner);
             if (chapter.CompletionCondition is not null)
             {

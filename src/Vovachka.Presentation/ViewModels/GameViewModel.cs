@@ -377,6 +377,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         RouteStartupEvents();
         Dialogue.SyncFromSession();
         RefreshFromSession();
+        GameEventRouter.UpdateSceneAmbience(this);
     }
 
     /// <summary>Opens the menu overlay and pauses the session.</summary>
