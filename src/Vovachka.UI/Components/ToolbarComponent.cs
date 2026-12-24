@@ -14,6 +14,7 @@ public sealed class ToolbarComponent : IToolbarVisual
     private readonly ToggleButton _inventoryButton;
     private readonly ToggleButton _menuButton;
     private readonly ToggleButton _saveButton;
+    private readonly List<FrameworkElement> _verbEntries = [];
     private readonly List<ToggleButton> _verbButtons = [];
     private ToolbarLabels _labels = new(string.Empty, string.Empty, string.Empty);
     private bool _inventoryOpen;
@@ -85,20 +86,44 @@ public sealed class ToolbarComponent : IToolbarVisual
     /// <inheritdoc />
     public void SetVerbs(IReadOnlyList<VerbVisualState> verbs)
     {
-        foreach (var button in _verbButtons)
+        foreach (var entry in _verbEntries)
         {
-            _verbsPanel.RemoveChild(button);
+            _verbsPanel.RemoveChild(entry);
         }
 
+        _verbEntries.Clear();
         _verbButtons.Clear();
         foreach (var verb in verbs)
         {
+            var entry = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 4,
+                WidthUnits = DimensionUnitType.Absolute,
+                Width = 128,
+                HeightUnits = DimensionUnitType.Absolute,
+                Height = UiStyles.ControlHeight
+            };
+            if (!string.IsNullOrWhiteSpace(verb.CursorKey))
+            {
+                var icon = new Image
+                {
+                    WidthUnits = DimensionUnitType.Absolute,
+                    Width = 32,
+                    HeightUnits = DimensionUnitType.Absolute,
+                    Height = 32,
+                    Source = verb.CursorKey
+                };
+                icon.Visual.HasEvents = false;
+                entry.AddChild(icon);
+            }
+
             var button = new ToggleButton
             {
                 Text = verb.Text,
                 IsChecked = verb.IsSelected,
                 WidthUnits = DimensionUnitType.Absolute,
-                Width = 96,
+                Width = 88,
                 HeightUnits = DimensionUnitType.Absolute,
                 Height = UiStyles.ControlHeight
             };
@@ -112,8 +137,10 @@ public sealed class ToolbarComponent : IToolbarVisual
                     button.IsChecked = wasSelected;
                 }
             };
+            entry.AddChild(button);
+            _verbEntries.Add(entry);
             _verbButtons.Add(button);
-            _verbsPanel.AddChild(button);
+            _verbsPanel.AddChild(entry);
         }
     }
 

@@ -1,20 +1,70 @@
 using Sanet.Quest;
+using Sanet.Vovachka.Game.Ids;
 
 namespace Sanet.Vovachka.Presentation;
 
 internal static class HeroAnimationKeyBuilder
 {
+    private const string IdleAnimationKey = "actor.hero.idle";
+    private static readonly string[] IdleFrames = [Assets.HeroIdleFrame];
+    private static readonly string[] WalkLeftFrames =
+    [
+        Assets.HeroWalkLeftFrame1,
+        Assets.HeroWalkLeftFrame2,
+        Assets.HeroWalkLeftFrame3,
+        Assets.HeroWalkLeftFrame4,
+        Assets.HeroWalkLeftFrame5
+    ];
+    private static readonly string[] WalkRightFrames =
+    [
+        Assets.HeroWalkRightFrame1,
+        Assets.HeroWalkRightFrame2,
+        Assets.HeroWalkRightFrame3,
+        Assets.HeroWalkRightFrame4,
+        Assets.HeroWalkRightFrame5
+    ];
+    private static readonly string[] WalkUpFrames =
+    [
+        Assets.HeroWalkUpFrame1,
+        Assets.HeroWalkUpFrame2,
+        Assets.HeroWalkUpFrame3,
+        Assets.HeroWalkUpFrame4,
+        Assets.HeroWalkUpFrame5
+    ];
+    private static readonly string[] WalkDownFrames =
+    [
+        Assets.HeroWalkDownFrame1,
+        Assets.HeroWalkDownFrame2,
+        Assets.HeroWalkDownFrame3,
+        Assets.HeroWalkDownFrame4,
+        Assets.HeroWalkDownFrame5
+    ];
+
     internal static string Build(ActorState hero)
     {
         ArgumentNullException.ThrowIfNull(hero);
-        var direction = hero.Facing switch
+        return hero.MovementTarget is null
+            ? IdleAnimationKey
+            : $"actor.hero.walk.{Direction(hero.Facing)}";
+    }
+
+    internal static IReadOnlyList<string> BuildFrames(string animationKey) =>
+        animationKey switch
+        {
+            IdleAnimationKey => IdleFrames,
+            "actor.hero.walk.left" => WalkLeftFrames,
+            "actor.hero.walk.right" => WalkRightFrames,
+            "actor.hero.walk.up" => WalkUpFrames,
+            "actor.hero.walk.down" => WalkDownFrames,
+            _ => []
+        };
+
+    private static string Direction(Facing facing) =>
+        facing switch
         {
             Facing.Left => "left",
             Facing.Right => "right",
             Facing.Up => "up",
             _ => "down"
         };
-        var motion = hero.MovementTarget is null ? "idle" : "walk";
-        return $"actor.hero.{motion}.{direction}";
-    }
 }

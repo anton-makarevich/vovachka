@@ -107,7 +107,7 @@ the legacy form `FRX` payloads match the `GRAF` files byte-for-byte.
 | `scene.home.bedroom.lamp-on` | `Textures/scene.home.bedroom.lamp-on.jpg` | `GRAF/LAMP.JPG` | `FORM2.FRX:92C1` (`Form2.Image2`) | `42x49` |
 | `scene.home.living.cabinet-open` | `Textures/scene.home.living.cabinet-open.jpg` | `GRAF/PORT.JPG` | `FORM3.FRX:6BF8` (`Form3.Picture1`) | `158x232` |
 
-The intended logical scene-space placements of these overlays and of the in-room pickup sprites are mapped from the same legacy form controls for subsequent runtime sprite rendering; the current #51 scene binder supplies only the background, hotspot regions and hero, so overlays and pickup sprites are not rendered yet. Logical scene units use 2 units per recovered source pixel and are clamped to the `1100x800` logical extent; source overlay assets keep their original pixel dimensions (`294x149`, `42x49`, `158x232`). `Form1.Picture1` maps to logical `(384, 208, 594, 306)` at the hallway wardrobe, `Form2.Image2` to `(62, 188, 84, 98)` at the bedroom lamp, and `Form3.Picture1` to `(746, 44, 316, 464)` at the living-room cabinet/door. The in-room sprites use the converted pickup control rectangles: bag `Form1.Picture1.Image1` `(656, 448, 64, 64)`, letter `Form1.Image2` `(672, 576, 64, 64)`, hammer `Form2.Image1` `(320, 496, 64, 64)`, wallet `Form3.Image2` `(400, 592, 64, 64)` and key `Form3.Picture1.Image1` `(970, 444, 64, 64)`. They reuse the `item.*.icon` keys, so no additional texture keys are needed for the Act I slice. The hotspot/spawn/approach table lives in [`docs/architecture/vovachka-game-content-model.md`](../architecture/vovachka-game-content-model.md#scene-geometry-and-legacy-coordinate-mapping).
+The logical scene-space placements of these overlays and of the in-room pickup sprites are mapped from the same legacy form controls and rendered at runtime as scene sprites through `SceneDefinition.Sprites`, with presentation-projected visibility tied to scene flags and hotspot visibility. Logical scene units use 2 units per recovered source pixel and are clamped to the `1100x800` logical extent; source overlay assets keep their original pixel dimensions (`294x149`, `42x49`, `158x232`) and are stretched/fitted into the logical rectangles. `Form1.Picture1` maps to logical `(384, 208, 594, 306)` at the hallway wardrobe, `Form2.Image2` to `(62, 188, 84, 98)` at the bedroom lamp, and `Form3.Picture1` to `(746, 44, 316, 464)` at the living-room cabinet/door. The in-room sprites use the converted pickup control rectangles: bag `Form1.Picture1.Image1` `(656, 448, 64, 64)`, letter `Form1.Image2` `(672, 576, 64, 64)`, hammer `Form2.Image1` `(320, 496, 64, 64)`, wallet `Form3.Image2` `(400, 592, 64, 64)` and key `Form3.Picture1.Image1` `(970, 444, 64, 64)`. They reuse the `item.*.icon` keys, so no additional texture keys are needed for the Act I slice. The hotspot/spawn/approach table lives in [`docs/architecture/vovachka-game-content-model.md`](../architecture/vovachka-game-content-model.md#scene-geometry-and-legacy-coordinate-mapping).
 
 ### Audio
 
@@ -121,9 +121,30 @@ The intended logical scene-space placements of these overlays and of the in-room
 | `music.hall` | `Audio/music.hall.wav` | `MUSIC/1.MID` | MIDI to WAV (mono 16-bit PCM, 11025 Hz) | Yes |
 | `music.street` | `Audio/music.street.wav` | `MUSIC/2.MID` | MIDI to WAV (mono 16-bit PCM, 11025 Hz) | Yes |
 
-`KROK.WAV` is recovered and listed as `sfx.krok` for the walking footstep cue, but the
-current movement rules do not emit a footstep sound yet, so it is not referenced from
-`AudioCues.cs` at this time.
+`KROK.WAV` is recovered and listed as `sfx.krok` for the walking footstep cue; `AudioCues.Step` maps to it and the presentation layer raises the step cue while the hero is walking.
+
+## Runtime consumption
+
+The MonoGame host consumes the recovered content without any placeholder fallback:
+
+- `GameAssetProvider` resolves any recovered key (`scene.*`, `actor.*`, `item.*`, `verb.*`)
+  from `Content/Textures/<key>.jpg` or `.png`; missing or undecodable recovered files throw
+  instead of generating stand-in graphics. `PlaceholderTextureFactory` has been retired.
+- `HostAudioService` resolves `Audio/<cue>.wav` for every `AudioCues` value (SFX and looped
+  music), ignoring missing cues and audio-device/OpenAL failures without interrupting play.
+- `Vovachka.Game` declares scene overlay/pickup sprites (`SceneDefinition.Sprites`) and
+  ambience cues (`SceneDefinition.AmbienceCue`) using stable asset/cue ids.
+- `Vovachka.Presentation` projects visible sprites in logical `1100x800` scene units,
+  semantic hero animation frames (`actor.hero.idle`, `actor.hero.walk.{direction}` with
+  five frame keys), scene ambience changes, and the walking footstep cue (`sfx.krok`)
+  into renderer-neutral state and host cues. `Vovachka.UI` renders generic backgrounds,
+  sprites, logical `86x170` hero frame playback through `HeroSpriteLayout`, transparent
+  hotspot regions, and item/verb icons without game-specific rendering logic; recovered
+  source art keeps its original pixel dimensions and is stretched/fitted into logical
+  scene units.
+- The MonoGame host draws the active cursor texture from the existing `ToolbarViewModel.CursorKey`
+  projection scaled by scene scale and shell letterboxing, keeping the OS cursor visible only
+  when no recovered cursor is active.
 
 ## Conversion commands and tool versions
 

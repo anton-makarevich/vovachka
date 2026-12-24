@@ -85,7 +85,14 @@ internal sealed class GameAssetProvider : IContentLoader, IDisposable
             return cached;
         }
 
-        var texture = TryLoadTextureFromFile(assetId) ?? PlaceholderTextureFactory.Create(_graphicsDevice, assetId);
+        var texture = TryLoadTextureFromFile(assetId);
+        if (texture is null)
+        {
+            throw new FileNotFoundException(
+                $"Recovered texture asset '{assetId}' was not found under '{Path.Combine(ContentRoot, "Textures")}'.",
+                Path.Combine(ContentRoot, "Textures", assetId + ".png"));
+        }
+
         _textures[assetId] = texture;
         return texture;
     }
@@ -114,7 +121,9 @@ internal sealed class GameAssetProvider : IContentLoader, IDisposable
                 catch (Exception exception) when (
                     exception is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
                 {
-                    // Corrupt or unsupported texture files fall back to the generated placeholder.
+                    throw new InvalidDataException(
+                        $"Failed to decode recovered texture asset '{assetId}' at '{path}'.",
+                        exception);
                 }
             }
         }

@@ -129,8 +129,22 @@ public sealed class GameScreen : BaseView<GameViewModel>, IGumViewLifecycle, IDi
     public bool HandleHotkey(GameHotkey hotkey) =>
         _isAttached && _hotkeys?.Handle(hotkey) == true;
 
-    /// <summary>Advances the bound game view model and its session clock.</summary>
-    public void Update(TimeSpan delta) => ViewModel?.Update(delta);
+    /// <summary>Advances the bound game view model, its session clock, and scene frame playback.</summary>
+    public void Update(TimeSpan delta)
+    {
+        if (ViewModel?.IsPaused != true)
+        {
+            _scene.Advance(delta);
+        }
+
+        ViewModel?.Update(delta);
+    }
+
+    /// <summary>Current cursor asset key for host-side cursor rendering.</summary>
+    public string? CursorKey => _scene.CursorKey;
+
+    /// <summary>Scale from scene-space content units to UI design units.</summary>
+    public double SceneScale => _scene.SceneScale;
 
     /// <inheritdoc />
     public void Dispose()

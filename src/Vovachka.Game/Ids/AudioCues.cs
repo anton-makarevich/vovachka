@@ -17,6 +17,9 @@ public static class AudioCues
     /// <summary>Toilet sound effect.</summary>
     public static readonly AudioCueId Toilet = new("sfx.tual");
 
+    /// <summary>Walking footstep sound effect.</summary>
+    public static readonly AudioCueId Step = new("sfx.krok");
+
     /// <summary>Hallway music theme.</summary>
     public static readonly AudioCueId MusicHall = new("music.hall");
 

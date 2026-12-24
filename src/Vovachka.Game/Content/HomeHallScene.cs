@@ -16,7 +16,8 @@ internal static class HomeHallScene
         HomeHallConnections.Create(),
         [],
         BackgroundKey: Assets.HallwayBackground,
-        AmbienceCue: AudioCues.MusicHall);
+        AmbienceCue: AudioCues.MusicHall,
+        Sprites: Act1SceneSprites.CreateHallway());
 
     private static IReadOnlyList<SpawnPointDefinition> CreateSpawns() =>
     [

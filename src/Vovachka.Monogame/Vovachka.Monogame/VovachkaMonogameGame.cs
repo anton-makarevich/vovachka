@@ -1,9 +1,11 @@
+using System.Diagnostics;
 using Gum;
 using Gum.Forms;
 using Gum.Wireframe;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 using RenderingLibrary.Content;
 using Sanet.MVVM.Core.Services;
 using Sanet.Vovachka.Presentation;
@@ -18,20 +20,26 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
 {
     private const int DesignWidth = (int)UiStyles.DesignWidth;
     private const int DesignHeight = (int)UiStyles.ShellHeight;
+    private const float CursorLogicalSize = 64f;
     private static readonly TimeSpan MaxFrameDelta = TimeSpan.FromMilliseconds(250);
     private readonly GraphicsDeviceManager _graphics;
     private readonly HostSettings _settings;
     private ServiceProvider? _services;
     private MonogameGumNavigationHost? _navigationHost;
+    private GameAssetProvider? _assets;
     private GameViewModel? _cueViewModel;
     private HostCueHandler? _cueHandler;
     private MonogameInputAdapter? _inputAdapter;
     private Task? _startupNavigationTask;
     private SpriteBatch? _spriteBatch;
     private Texture2D? _pixel;
+    private Texture2D? _cursorTexture;
     private RenderTarget2D? _renderTarget;
+    private string? _cursorTextureKey;
+    private readonly HashSet<string> _failedCursorKeys = [with(StringComparer.Ordinal)];
     private bool _contentLoaded;
     private bool _gumInitialized;
+    private bool _isCustomCursorVisible;
     private bool _synchronizationContextChanged;
     private bool _disposed;
     private SynchronizationContext? _previousSynchronizationContext;
@@ -97,7 +105,8 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
             contentRoot,
             fallbackContentLoader,
             _navigationHost);
-        loaderManager.ContentLoader = _services.GetRequiredService<GameAssetProvider>();
+        _assets = _services.GetRequiredService<GameAssetProvider>();
+        loaderManager.ContentLoader = _assets;
 
         _cueHandler = _services.GetRequiredService<HostCueHandler>();
         var navigation = _services.GetRequiredService<INavigationService>();
@@ -140,6 +149,7 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
         var activeGameScreen = _navigationHost.CurrentScreen as GameScreen;
         SyncCueSubscription(activeGameScreen?.ViewModel);
         activeGameScreen?.Update(scaledDelta);
+        UpdateCursorVisibility(activeGameScreen);
         _cueHandler.Update(delta);
         _inputAdapter.Update(activeGameScreen);
         UpdateCursorTransform();
@@ -201,6 +211,7 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
             _spriteBatch.End();
         }
 
+        DrawCustomCursor(layout);
         base.Draw(gameTime);
     }
 
@@ -263,6 +274,77 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
         cursor.TransformMatrix = layout.CreateCursorTransform();
     }
 
+    private void UpdateCursorVisibility(GameScreen? activeGameScreen)
+    {
+        var cursorKey = activeGameScreen?.CursorKey;
+        _isCustomCursorVisible = TryGetCursorTexture(cursorKey) is not null;
+        var showSystemCursor = !_isCustomCursorVisible;
+        if (IsMouseVisible != showSystemCursor)
+        {
+            IsMouseVisible = showSystemCursor;
+        }
+    }
+
+    private Texture2D? TryGetCursorTexture(string? cursorKey)
+    {
+        if (_assets is null || string.IsNullOrWhiteSpace(cursorKey) || _failedCursorKeys.Contains(cursorKey))
+        {
+            return null;
+        }
+
+        if (string.Equals(_cursorTextureKey, cursorKey, StringComparison.Ordinal) &&
+            _cursorTexture is not null)
+        {
+            return _cursorTexture;
+        }
+
+        try
+        {
+            var texture = _assets.LoadContent<Texture2D>(cursorKey);
+            _cursorTexture = texture;
+            _cursorTextureKey = cursorKey;
+            return texture;
+        }
+        catch (Exception exception)
+        {
+            Debug.WriteLine($"Cursor texture '{cursorKey}' could not be loaded: {exception.Message}");
+            _cursorTexture = null;
+            _cursorTextureKey = null;
+            _failedCursorKeys.Add(cursorKey);
+            return null;
+        }
+    }
+
+    private void DrawCustomCursor(LetterboxViewport layout)
+    {
+        if (!_isCustomCursorVisible ||
+            _cursorTexture is null ||
+            _spriteBatch is null ||
+            DesignWidth <= 0)
+        {
+            return;
+        }
+
+        var mouse = Mouse.GetState();
+        var shellScale = layout.Destination.Width / (double)DesignWidth;
+        var sceneScale = (_navigationHost?.CurrentScreen as GameScreen)?.SceneScale ?? 1d;
+        if (!double.IsFinite(sceneScale) || sceneScale <= 0)
+        {
+            sceneScale = 1d;
+        }
+
+        var width = Math.Max(1, (int)MathF.Round((float)(CursorLogicalSize * sceneScale * shellScale)));
+        var height = width;
+        _spriteBatch.Begin(
+            SpriteSortMode.Deferred,
+            Microsoft.Xna.Framework.Graphics.BlendState.AlphaBlend,
+            SamplerState.PointClamp,
+            DepthStencilState.None,
+            RasterizerState.CullNone);
+        _spriteBatch.Draw(_cursorTexture, new Rectangle(mouse.X, mouse.Y, width, height), Color.White);
+        _spriteBatch.End();
+    }
+
     private void ObserveStartupNavigation()
     {
         var navigationTask = _startupNavigationTask;
@@ -302,6 +384,12 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
 
         _cueHandler = null;
         _inputAdapter = null;
+        _isCustomCursorVisible = false;
+        IsMouseVisible = true;
+        _cursorTexture = null;
+        _cursorTextureKey = null;
+        _failedCursorKeys.Clear();
+        _assets = null;
         _renderTarget?.Dispose();
         _renderTarget = null;
         _pixel?.Dispose();

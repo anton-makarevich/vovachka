@@ -18,6 +18,8 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     private bool _isPaused;
     private bool _isEnded;
     private EndingId? _endingId;
+    internal double StepElapsedSeconds;
+    internal string? ActiveAmbienceCue;
     private string _menuTitle;
     private string _resumeLabel;
     private string _saveLoadLabel;
@@ -334,6 +336,14 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     public void OnOperationStateChanged() => RefreshBusyState();
 
     /// <inheritdoc />
+    public InteractionOutcome RejectInput()
+    {
+        var session = Quest.Session;
+        var reason = session.Status == QuestStatus.Ended ? "game ended" : "input locked";
+        return InteractionOutcome.Rejected(session.Status, session.InputLocked, reason);
+    }
+
+    /// <inheritdoc />
     public void OnOverlayStateChanged()
     {
         NotifyPropertyChanged(nameof(IsMenuOpen));
@@ -358,6 +368,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         }
 
         _projectedSession = session;
+        StepElapsedSeconds = 0;
         Menu.Reset();
         Toolbar.ResetToDefault();
         Inventory.ResetForSession();

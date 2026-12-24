@@ -6,19 +6,27 @@ using Sanet.Vovachka.UI.Styles;
 
 namespace Sanet.Vovachka.UI.Components;
 
-/// <summary>Gum scene/room component with placeholder background, hero, and hotspot regions.</summary>
+/// <summary>Gum scene/room component rendering backgrounds, sprites, the hero, and hotspot regions.</summary>
 public sealed class SceneView : ISceneVisual
 {
+    private const double HeroWalkFrameSeconds = 0.12;
     private readonly Panel _root;
     private readonly Panel _sceneCanvas;
     private readonly Image _background;
+    private readonly Panel _spriteLayer;
     private readonly Panel _hotspotLayer;
     private readonly Image _hero;
     private readonly Label _sceneName;
     private readonly Label _cursorLabel;
     private readonly List<Panel> _hotspotRegions = [];
+    private readonly List<Image> _spriteImages = [];
     private IReadOnlyList<HotspotVisualState> _hotspots = [];
+    private IReadOnlyList<SceneSpriteVisualState> _sprites = [];
     private HeroVisualState? _heroState;
+    private IReadOnlyList<string> _heroFrameKeys = [];
+    private string _heroAnimationKey = string.Empty;
+    private int _heroFrameIndex;
+    private double _heroFrameElapsed;
     private double _sceneWidth = UiStyles.DesignWidth;
     private double _sceneHeight = UiStyles.DesignHeight;
     private double _sceneScale = 1;
@@ -56,6 +64,18 @@ public sealed class SceneView : ISceneVisual
         _background.Visual.HasEvents = true;
         _background.Visual.Click += OnBackgroundClicked;
         _sceneCanvas.AddChild(_background);
+
+        _spriteLayer = new Panel
+        {
+            X = 0,
+            Y = 0,
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = UiStyles.DesignWidth,
+            HeightUnits = DimensionUnitType.Absolute,
+            Height = UiStyles.DesignHeight
+        };
+        _spriteLayer.Visual.HasEvents = false;
+        _sceneCanvas.AddChild(_spriteLayer);
 
         _hero = new Image
         {
@@ -151,8 +171,33 @@ public sealed class SceneView : ISceneVisual
     }
 
     /// <inheritdoc />
+    public void SetSceneSprites(IReadOnlyList<SceneSpriteVisualState> sprites)
+    {
+        _sprites = sprites;
+        RebuildSprites();
+    }
+
+    /// <inheritdoc />
     public void SetHero(HeroVisualState hero)
     {
+        if (!string.Equals(_heroAnimationKey, hero.AnimationKey, StringComparison.Ordinal))
+        {
+            _heroAnimationKey = hero.AnimationKey;
+            _heroFrameIndex = 0;
+            _heroFrameElapsed = 0;
+        }
+
+        _heroFrameKeys = hero.FrameKeys;
+        if (_heroFrameKeys.Count == 0)
+        {
+            _hero.Source = hero.AnimationKey;
+        }
+        else
+        {
+            _heroFrameIndex %= _heroFrameKeys.Count;
+            _hero.Source = _heroFrameKeys[_heroFrameIndex];
+        }
+
         _heroState = hero;
         ApplyHeroLayout();
     }
@@ -168,6 +213,32 @@ public sealed class SceneView : ISceneVisual
 
     /// <inheritdoc />
     public void SetInputEnabled(bool isEnabled) => _root.IsEnabled = isEnabled;
+
+    /// <summary>Advances hero frame playback for the elapsed time.</summary>
+    public void Advance(TimeSpan delta)
+    {
+        if (_heroState is not { IsVisible: true, IsMoving: true } ||
+            _heroFrameKeys.Count < 2 ||
+            delta <= TimeSpan.Zero)
+        {
+            _heroFrameElapsed = 0;
+            return;
+        }
+
+        _heroFrameElapsed += delta.TotalSeconds;
+        if (_heroFrameElapsed < HeroWalkFrameSeconds)
+        {
+            return;
+        }
+
+        while (_heroFrameElapsed >= HeroWalkFrameSeconds)
+        {
+            _heroFrameElapsed -= HeroWalkFrameSeconds;
+            _heroFrameIndex = (_heroFrameIndex + 1) % _heroFrameKeys.Count;
+        }
+
+        _hero.Source = _heroFrameKeys[_heroFrameIndex];
+    }
 
     private void ApplyProjection()
     {
@@ -187,11 +258,40 @@ public sealed class SceneView : ISceneVisual
         _sceneCanvas.Height = height;
         _background.Width = width;
         _background.Height = height;
+        _spriteLayer.Width = width;
+        _spriteLayer.Height = height;
         _hotspotLayer.Width = width;
         _hotspotLayer.Height = height;
         _cursorLabel.Y = UiStyles.DesignHeight - UiStyles.LabelHeight - UiStyles.OverlayPadding;
         RebuildHotspots();
+        RebuildSprites();
         ApplyHeroLayout();
+    }
+
+    private void RebuildSprites()
+    {
+        foreach (var image in _spriteImages)
+        {
+            _spriteLayer.RemoveChild(image);
+        }
+
+        _spriteImages.Clear();
+        foreach (var sprite in _sprites)
+        {
+            var image = new Image
+            {
+                X = (float)(sprite.Position.X * _sceneScale),
+                Y = (float)(sprite.Position.Y * _sceneScale),
+                WidthUnits = DimensionUnitType.Absolute,
+                Width = Math.Max(1f, (float)(sprite.Width * _sceneScale)),
+                HeightUnits = DimensionUnitType.Absolute,
+                Height = Math.Max(1f, (float)(sprite.Height * _sceneScale)),
+                Source = sprite.AssetKey
+            };
+            image.Visual.HasEvents = false;
+            _spriteImages.Add(image);
+            _spriteLayer.AddChild(image);
+        }
     }
 
     private void RebuildHotspots()
@@ -231,7 +331,6 @@ public sealed class SceneView : ISceneVisual
             return;
         }
 
-        _hero.Source = hero.AnimationKey;
         _hero.IsVisible = hero.IsVisible;
         var viewport = GetViewportSize();
         _hero.Width = (float)(HeroSpriteLayout.FrameWidth / _sceneWidth * viewport.Width);

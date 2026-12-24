@@ -90,6 +90,7 @@ public sealed class SceneBinder : IDisposable
         ApplyHeader();
         _visual.SetSceneExtent(_game.Scene.SceneWidth, _game.Scene.SceneHeight);
         ApplyHotspots();
+        ApplySprites();
         ApplyHero();
         ApplyCursor();
         ApplyInputEnabled();
@@ -126,8 +127,24 @@ public sealed class SceneBinder : IDisposable
             new SceneCoordinate(scene.HeroX, scene.HeroY),
             scene.HeroFacingKey,
             scene.HeroAnimationKey,
+            scene.HeroFrameKeys,
             scene.HeroVisible,
             scene.HeroIsMoving));
+    }
+
+    private void ApplySprites()
+    {
+        var sprites = new List<SceneSpriteVisualState>(_game.Scene.Sprites.Count);
+        foreach (var sprite in _game.Scene.Sprites)
+        {
+            sprites.Add(new SceneSpriteVisualState(
+                sprite.AssetKey,
+                sprite.Position,
+                sprite.Width,
+                sprite.Height));
+        }
+
+        _visual.SetSceneSprites(sprites);
     }
 
     private void ApplyCursor()
@@ -164,10 +181,17 @@ public sealed class SceneBinder : IDisposable
             return;
         }
 
+        if (e.PropertyName == nameof(SceneViewModel.Sprites))
+        {
+            ApplySprites();
+            return;
+        }
+
         if (e.PropertyName is nameof(SceneViewModel.HeroX)
             or nameof(SceneViewModel.HeroY)
             or nameof(SceneViewModel.HeroFacingKey)
             or nameof(SceneViewModel.HeroAnimationKey)
+            or nameof(SceneViewModel.HeroFrameKeys)
             or nameof(SceneViewModel.HeroVisible)
             or nameof(SceneViewModel.HeroIsMoving))
         {

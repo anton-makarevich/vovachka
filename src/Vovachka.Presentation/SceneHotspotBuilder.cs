@@ -35,4 +35,40 @@ internal static class SceneHotspotBuilder
 
         return views;
     }
+
+    internal static List<SceneSpriteViewModel> BuildSprites(
+        QuestSession session,
+        SceneDefinition scene,
+        IReadOnlyList<HotspotViewModel> hotspots)
+    {
+        var views = new List<SceneSpriteViewModel>();
+        if (scene.Sprites is null || scene.Sprites.Count == 0)
+        {
+            return views;
+        }
+
+        var hotspotsById = new Dictionary<HotspotId, HotspotViewModel>();
+        foreach (var hotspot in hotspots)
+        {
+            hotspotsById[hotspot.Id] = hotspot;
+        }
+
+        foreach (var sprite in scene.Sprites)
+        {
+            if (!QuestConditionEvaluator.EvaluateAll(session.Definition, session.State, sprite.VisibleWhen))
+            {
+                continue;
+            }
+
+            if (sprite.LinkedHotspot is { } linkedHotspot &&
+                (!hotspotsById.TryGetValue(linkedHotspot, out var hotspot) || !hotspot.IsVisible))
+            {
+                continue;
+            }
+
+            views.Add(new SceneSpriteViewModel(sprite));
+        }
+
+        return views;
+    }
 }

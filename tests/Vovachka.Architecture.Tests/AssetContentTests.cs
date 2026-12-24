@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using Sanet.Quest;
+using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Game.Ids;
 
 namespace Sanet.Vovachka.Architecture.Tests;
@@ -124,9 +125,50 @@ public class AssetContentTests
         declaredCues.ShouldContain("sfx.item");
         declaredCues.ShouldContain("sfx.bol");
         declaredCues.ShouldContain("sfx.tual");
+        declaredCues.ShouldContain("sfx.krok");
         declaredCues.ShouldContain("music.hall");
         declaredCues.ShouldContain("music.street");
         audioByCue.ShouldContainKey("sfx.krok");
+    }
+
+    [Fact]
+    public void World_DeclaredVisualAssets_ResolveToManifestTextures()
+    {
+        var world = VovachkaWorld.Create();
+        var texturesByKey = Manifest.Textures.ToDictionary(asset => asset.Key, StringComparer.Ordinal);
+        var assetKeys = new List<string>();
+        foreach (var scene in world.Scenes)
+        {
+            if (scene.BackgroundKey is not null)
+            {
+                assetKeys.Add(scene.BackgroundKey);
+            }
+
+            if (scene.Sprites is not null)
+            {
+                assetKeys.AddRange(scene.Sprites.Select(sprite => sprite.AssetKey));
+            }
+        }
+
+        assetKeys.AddRange(world.Items
+            .Select(item => item.IconKey)
+            .OfType<string>());
+        assetKeys.AddRange(world.Verbs
+            .Select(verb => verb.CursorKey)
+            .OfType<string>());
+        assetKeys.ShouldNotBeEmpty();
+        foreach (var key in assetKeys.Distinct(StringComparer.Ordinal))
+        {
+            texturesByKey.ShouldContainKey(key, $"World asset key '{key}' is not declared in the asset manifest.");
+        }
+    }
+
+    [Fact]
+    public void MonogameRenderer_DoesNotContainPlaceholderTextureFactory()
+    {
+        ArchitectureSetup.MonogameAssembly
+            .GetType("Sanet.Vovachka.Monogame.PlaceholderTextureFactory", throwOnError: false)
+            .ShouldBeNull();
     }
 
     [Fact]

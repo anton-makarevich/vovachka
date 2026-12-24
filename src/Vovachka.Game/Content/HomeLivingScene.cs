@@ -24,7 +24,8 @@ internal static class HomeLivingScene
                 TriggerHotspot: Hotspots.LivingExitHall)
         ],
         [],
-        BackgroundKey: Assets.LivingBackground);
+        BackgroundKey: Assets.LivingBackground,
+        Sprites: Act1SceneSprites.CreateLiving());
 
     private static IReadOnlyList<HotspotDefinition> CreateHotspots() =>
     [

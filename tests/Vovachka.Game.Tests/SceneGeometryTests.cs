@@ -119,6 +119,48 @@ public class SceneGeometryTests
         AssertSpawn(world, Scenes.Street, Spawns.StreetFromHall, 796, 534);
     }
 
+    [Fact]
+    public void World_Act1Scenes_DeclareRecoveredOverlaysPickupsAndAmbience()
+    {
+        var world = VovachkaWorld.Create();
+
+        var hall = world.FindScene(Scenes.HomeHall).ShouldNotBeNull();
+        AssertSprite(hall, Assets.HallWardrobeOpenOverlay, 384, 208, 594, 306);
+        AssertSprite(hall, Assets.BagIcon, 656, 448, 64, 64);
+        AssertSprite(hall, Assets.LetterIcon, 672, 576, 64, 64);
+        hall.AmbienceCue.ShouldBe(AudioCues.MusicHall);
+        hall.Sprites!.Single(sprite => sprite.AssetKey == Assets.LetterIcon)
+            .LinkedHotspot.ShouldBe(Hotspots.HallLetter);
+
+        var bedroom = world.FindScene(Scenes.HomeBedroom).ShouldNotBeNull();
+        AssertSprite(bedroom, Assets.BedroomLampOverlay, 62, 188, 84, 98);
+        AssertSprite(bedroom, Assets.HammerIcon, 320, 496, 64, 64);
+        bedroom.AmbienceCue.ShouldBeNull();
+
+        var living = world.FindScene(Scenes.HomeLiving).ShouldNotBeNull();
+        AssertSprite(living, Assets.LivingCabinetOverlay, 746, 44, 316, 464);
+        AssertSprite(living, Assets.WalletIcon, 400, 592, 64, 64);
+        AssertSprite(living, Assets.KeyIcon, 970, 444, 64, 64);
+
+        var street = world.FindScene(Scenes.Street).ShouldNotBeNull();
+        street.AmbienceCue.ShouldBe(AudioCues.MusicStreet);
+        AudioCues.Step.Value.ShouldBe("sfx.krok");
+    }
+
+    private static void AssertSprite(
+        SceneDefinition scene,
+        string assetKey,
+        double x,
+        double y,
+        double width,
+        double height)
+    {
+        var sprite = scene.Sprites.ShouldNotBeNull().Single(candidate => candidate.AssetKey == assetKey);
+        sprite.Position.ShouldBe(new ScenePoint(x, y));
+        sprite.Width.ShouldBe(width);
+        sprite.Height.ShouldBe(height);
+    }
+
     private static void AssertRect(QuestDefinition world, HotspotId id, double x, double y, double width, double height)
     {
         var hotspot = world.FindHotspot(id).ShouldNotBeNull();

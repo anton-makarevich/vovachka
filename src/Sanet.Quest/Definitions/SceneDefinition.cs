@@ -16,4 +16,5 @@ public sealed record SceneDefinition(
     string? BackgroundKey = null,
     AudioCueId? AmbienceCue = null,
     string? LightingKey = null,
-    bool IsUnused = false);
+    bool IsUnused = false,
+    IReadOnlyList<SceneSpriteDefinition>? Sprites = null);

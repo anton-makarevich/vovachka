@@ -414,6 +414,79 @@ public class GameViewModelTests
     }
 
     [Fact]
+    public void Update_InAct1Hall_EmitsHallAmbienceOnceAndStopsOnBedroomEntry()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        var cues = new List<HostCue>();
+        game.HostCueRequested += (_, cue) => cues.Add(cue);
+
+        game.Update(TimeSpan.Zero);
+        game.Update(TimeSpan.Zero);
+
+        cues.OfType<MusicHostCue>().Count(cue => cue.Cue == AudioCues.MusicHall).ShouldBe(1);
+        cues.OfType<StopMusicHostCue>().ShouldBeEmpty();
+
+        game.Toolbar.SelectVerb(Verbs.Walk);
+        game.Scene.ClickHotspot(Hotspots.HallExitBedroom);
+        game.Update(TimeSpan.FromSeconds(5));
+
+        game.Scene.CurrentSceneId.ShouldBe(Scenes.HomeBedroom);
+        cues.OfType<StopMusicHostCue>().ShouldNotBeEmpty();
+    }
+
+    [Fact]
+    public async Task OnSessionReplaced_FromMusicSceneToNoAmbienceScene_EmitsStopMusic()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        var cues = new List<HostCue>();
+        game.HostCueRequested += (_, cue) => cues.Add(cue);
+
+        game.Update(TimeSpan.Zero);
+        cues.OfType<MusicHostCue>().ShouldContain(cue => cue.Cue == AudioCues.MusicHall);
+
+        game.Session.EnterScene(Scenes.HomeBedroom, Spawns.HomeBedroomFromHall);
+        await game.SaveLoad.SaveAsync("bedroom");
+        game.Quest.NewGame();
+        game.OnSessionReplaced();
+        cues.Clear();
+
+        await game.SaveLoad.LoadAsync("bedroom");
+        game.Update(TimeSpan.Zero);
+
+        game.Scene.CurrentSceneId.ShouldBe(Scenes.HomeBedroom);
+        cues.OfType<StopMusicHostCue>().ShouldNotBeEmpty();
+    }
+
+    [Fact]
+    public void Update_WhileHeroMoves_EmitsWalkingStepCue()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        var cues = new List<HostCue>();
+        game.HostCueRequested += (_, cue) => cues.Add(cue);
+        game.Toolbar.SelectVerb(Verbs.Walk);
+        game.Scene.ClickHotspot(Hotspots.HallExitBedroom);
+
+        game.Update(TimeSpan.FromMilliseconds(300));
+
+        game.Scene.HeroIsMoving.ShouldBeTrue();
+        cues.OfType<SoundHostCue>().ShouldContain(cue =>
+            cue.Cue == AudioCues.Step &&
+            !cue.Loop);
+    }
+
+    [Fact]
+    public void Update_WhileHeroIdle_DoesNotEmitWalkingStepCue()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        var cues = new List<HostCue>();
+        game.HostCueRequested += (_, cue) => cues.Add(cue);
+
+        game.Update(TimeSpan.FromSeconds(1));
+
+        cues.OfType<SoundHostCue>().ShouldNotContain(cue => cue.Cue == AudioCues.Step);
+    }
+
+    [Fact]
     public void Update_WhileHeroMoves_RefreshesHeroWithoutRebuildingHotspots()
     {
         var game = TestGameFactory.CreateCustomGame();
