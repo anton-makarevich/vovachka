@@ -73,7 +73,7 @@ jobs:
        startsWith(github.event.comment.body, '/code-review') &&
        github.event.comment.user.type != 'Bot' &&
        contains(fromJson('["OWNER","MEMBER"]'), github.event.comment.author_association))
-    uses: anton-makarevich/Sanet.Forge/.github/workflows/pr-review.yml@b7cace8d383f79fda9ffecb5c55a6fbda66b30b0
+    uses: anton-makarevich/Sanet.Forge/.github/workflows/pr-review.yml@93d102c89fca6b00e66f5894a116a18c0bf652fb
     permissions:
       actions: read
       contents: read

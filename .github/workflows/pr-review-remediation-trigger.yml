@@ -24,7 +24,7 @@ jobs:
       contains(github.event.comment.body, '/remediate-review') &&
       github.event.comment.user.type != 'Bot' &&
       contains(fromJson('["OWNER","MEMBER"]'), github.event.comment.author_association)
-    uses: anton-makarevich/Sanet.Forge/.github/workflows/pr-review-remediation-trigger.yml@b7cace8d383f79fda9ffecb5c55a6fbda66b30b0
+    uses: anton-makarevich/Sanet.Forge/.github/workflows/pr-review-remediation-trigger.yml@93d102c89fca6b00e66f5894a116a18c0bf652fb
     permissions:
       actions: read
       contents: write
@@ -38,8 +38,10 @@ jobs:
       android_project: src/Vovachka.Avalonia/Vovachka.Avalonia.Android/Vovachka.Avalonia.Android.csproj
       browser_project: src/Vovachka.Avalonia/Vovachka.Avalonia.Browser/Vovachka.Avalonia.Browser.csproj
       ios_project: src/Vovachka.Avalonia/Vovachka.Avalonia.iOS/Vovachka.Avalonia.iOS.csproj
+      enable_avalonia_docs: true
       skills_hint: >-
         Load the relevant repository skills with the `skill` tool BEFORE changing
         an area, for example `sanet-mvvm` for ViewModels, commands, DI and
-        navigation, `generate-unit-tests` for tests, or `coverage-check` for test
-        coverage. They are installed from the trusted default branch.
+        navigation, `generate-unit-tests` for tests, `coverage-check` for test
+        coverage, or `gum-overview`/`gum-forms-controls`/`gum-layout`/`gum-styling`
+        for `src/Vovachka.UI` Gum work. They are installed from the trusted default branch.

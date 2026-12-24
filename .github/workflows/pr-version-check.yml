@@ -18,6 +18,6 @@ on:
 
 jobs:
   check-version:
-    uses: anton-makarevich/Sanet.Forge/.github/workflows/pr-version-check.yml@2ee60fbdbde86127923cadf52ec533f45d3a4c11
+    uses: anton-makarevich/Sanet.Forge/.github/workflows/pr-version-check.yml@93d102c89fca6b00e66f5894a116a18c0bf652fb
     permissions:
       contents: read
