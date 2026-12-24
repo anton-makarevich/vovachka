@@ -80,8 +80,8 @@ public class SceneViewModelTests
         var outcome = game.Scene.ClickHotspot(PresentationTestWorld.Lever);
 
         outcome.Accepted.ShouldBeTrue();
-        game.MessageLog.CurrentText.ShouldBe("loc:text.test.lever.look");
-        game.MessageLog.History.ShouldHaveSingleItem();
+        game.MessageLog.Entries[0].Text.ShouldBe("loc:text.test.lever.look");
+        game.MessageLog.Entries.ShouldHaveSingleItem();
     }
 
     [Fact]
@@ -93,7 +93,7 @@ public class SceneViewModelTests
         var outcome = game.Scene.ClickScenePoint(new ScenePoint(280, 280));
 
         outcome.Accepted.ShouldBeTrue();
-        game.MessageLog.CurrentText.ShouldBe("loc:text.test.lever.look");
+        game.MessageLog.Entries[0].Text.ShouldBe("loc:text.test.lever.look");
     }
 
     [Fact]
@@ -142,13 +142,13 @@ public class SceneViewModelTests
         var game = TestGameFactory.CreateCustomGame();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.MoveHeroChest);
-        var messageCount = game.MessageLog.History.Count;
+        var messageCount = game.MessageLog.Entries.Count;
 
         var outcome = game.Scene.ClickHotspot(PresentationTestWorld.Lever);
 
         outcome.Accepted.ShouldBeFalse();
         outcome.RejectionReason.ShouldBe("input locked");
-        game.MessageLog.History.Count.ShouldBe(messageCount);
+        game.MessageLog.Entries.Count.ShouldBe(messageCount);
     }
 
     [Fact]

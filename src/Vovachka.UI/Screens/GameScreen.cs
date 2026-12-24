@@ -14,7 +14,6 @@ public sealed class GameScreen : BaseView<GameViewModel>, IGumViewLifecycle, IDi
     private readonly SceneView _scene;
     private readonly ToolbarComponent _toolbar;
     private readonly InventoryOverlay _inventory;
-    private readonly MessageLogOverlay _messageLog;
     private readonly DialogueOverlay _dialogue;
     private readonly SaveLoadOverlay _saveLoad;
     private readonly MenuOverlay _menu;
@@ -37,14 +36,12 @@ public sealed class GameScreen : BaseView<GameViewModel>, IGumViewLifecycle, IDi
         _toolbar.Root.X = UiStyles.SceneViewportWidth;
         _toolbar.Root.Y = 0;
         _inventory = new InventoryOverlay();
-        _messageLog = new MessageLogOverlay();
         _dialogue = new DialogueOverlay();
         _saveLoad = new SaveLoadOverlay();
         _menu = new MenuOverlay();
         AddChild(_scene.Root);
         AddChild(_toolbar.Root);
         AddChild(_inventory.Root);
-        AddChild(_messageLog.Root);
         AddChild(_dialogue.Root);
         AddChild(_saveLoad.Root);
         AddChild(_menu.Root);
@@ -64,7 +61,7 @@ public sealed class GameScreen : BaseView<GameViewModel>, IGumViewLifecycle, IDi
 
     /// <summary>Snapshot of active overlays and gameplay input state.</summary>
     public GameOverlayState OverlayState =>
-        _binding?.OverlayState ?? new GameOverlayState(false, false, false, false, false, false);
+        _binding?.OverlayState ?? new GameOverlayState(false, false, false, false, false);
 
     /// <summary>Whether the game session currently accepts gameplay input.</summary>
     public bool CanAcceptGameplayInput => _binding?.CanAcceptGameplayInput ?? false;
@@ -158,6 +155,7 @@ public sealed class GameScreen : BaseView<GameViewModel>, IGumViewLifecycle, IDi
         _isDisposed = true;
         Detach();
         DisposeBinding();
+        _toolbar.Dispose();
         ViewModel = null;
         GC.SuppressFinalize(this);
     }
@@ -213,7 +211,7 @@ public sealed class GameScreen : BaseView<GameViewModel>, IGumViewLifecycle, IDi
             _scene,
             _toolbar,
             _inventory,
-            _messageLog,
+            _toolbar.EventFeed,
             _dialogue,
             _saveLoad,
             _menu);

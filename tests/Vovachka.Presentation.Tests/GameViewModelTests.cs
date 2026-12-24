@@ -25,7 +25,7 @@ public class GameViewModelTests
         game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Hall);
         game.Toolbar.ActiveVerbId.ShouldBe(PresentationTestWorld.Walk);
         game.Inventory.Items.ShouldBeEmpty();
-        game.MessageLog.HasMessage.ShouldBeFalse();
+        game.MessageLog.HasEntries.ShouldBeFalse();
         game.Dialogue.IsActive.ShouldBeFalse();
         game.SaveLoad.Slots.ShouldBeEmpty();
         game.Menu.IsOpen.ShouldBeFalse();
@@ -270,7 +270,7 @@ public class GameViewModelTests
         game.Status.ShouldBe(QuestStatus.Ended);
         game.IsEnded.ShouldBeTrue();
         game.EndingId.ShouldBe(PresentationTestWorld.EndingWin);
-        game.MessageLog.History.ShouldContain(entry => entry.Text == "loc:text.test.ending");
+        game.MessageLog.Entries.ShouldContain(entry => entry.Text == "loc:text.test.ending");
         game.Dialogue.IsActive.ShouldBeFalse();
     }
 
@@ -286,7 +286,7 @@ public class GameViewModelTests
         game.Scene.ClickHotspot(PresentationTestWorld.Door);
         game.Inventory.SelectItem(PresentationTestWorld.Coin);
         game.Inventory.Open();
-        game.MessageLog.History.ShouldNotBeEmpty();
+        game.MessageLog.Entries.ShouldNotBeEmpty();
 
         game.Quest.NewGame();
         game.OnSessionReplaced();
@@ -296,7 +296,7 @@ public class GameViewModelTests
         game.Inventory.IsOpen.ShouldBeFalse();
         game.Toolbar.ActiveVerbId.ShouldBe(PresentationTestWorld.Walk);
         game.Toolbar.ActiveToolId.ShouldBeNull();
-        game.MessageLog.History.ShouldBeEmpty();
+        game.MessageLog.Entries.ShouldBeEmpty();
         game.Dialogue.IsActive.ShouldBeFalse();
         game.Session.IsPaused.ShouldBeFalse();
         game.IsPaused.ShouldBeFalse();
@@ -326,7 +326,7 @@ public class GameViewModelTests
         game.OnSessionReplaced();
 
         cues.OfType<MusicHostCue>().ShouldContain(cue => cue.Cue == PresentationTestWorld.MusicCue);
-        game.MessageLog.History.ShouldContain(entry => entry.Text == "loc:text.test.default");
+        game.MessageLog.Entries.ShouldContain(entry => entry.Text == "loc:text.test.default");
     }
 
     [Fact]
@@ -359,7 +359,7 @@ public class GameViewModelTests
         await reader.SaveLoad.LoadAsync("slot-1");
 
         cues.OfType<MusicHostCue>().ShouldContain(cue => cue.Cue == PresentationTestWorld.MusicCue);
-        reader.MessageLog.History.ShouldContain(entry => entry.Text == "loc:text.test.default");
+        reader.MessageLog.Entries.ShouldContain(entry => entry.Text == "loc:text.test.default");
     }
 
     [Fact]
@@ -497,12 +497,12 @@ public class GameViewModelTests
         var game = new GameViewModel(quest, TestGameFactory.CreateLocalization());
         var cues = new List<HostCue>();
         game.HostCueRequested += (_, cue) => cues.Add(cue);
-        game.MessageLog.History.ShouldBeEmpty();
+        game.MessageLog.Entries.ShouldBeEmpty();
 
         game.AttachHandlers();
 
         cues.OfType<SoundHostCue>().ShouldContain(cue => cue.Cue == PresentationTestWorld.SoundCue);
-        game.MessageLog.History.ShouldContain(entry => entry.Text == "loc:text.test.default");
+        game.MessageLog.Entries.ShouldContain(entry => entry.Text == "loc:text.test.default");
         game.DetachHandlers();
         game.AttachHandlers();
         cues.OfType<SoundHostCue>().Count(cue => cue.Cue == PresentationTestWorld.SoundCue).ShouldBe(1);
@@ -735,7 +735,7 @@ public class GameViewModelTests
 
         game.Update(TimeSpan.FromSeconds(1));
         game.Inventory.Items.ShouldContain(item => item.Id == PresentationTestWorld.Key);
-        game.MessageLog.History.ShouldContain(entry => entry.Text == "loc:text.test.key.look");
+        game.MessageLog.Entries.ShouldContain(entry => entry.Text == "loc:text.test.key.look");
     }
 
     [Fact]
@@ -770,7 +770,7 @@ public class GameViewModelTests
         game.Inventory.Close();
         game.OpenMenu();
         game.CloseMenu();
-        game.MessageLog.Advance();
+        game.MessageLog.Update(TimeSpan.FromSeconds(1));
 
         game.Session.State.CurrentScene.ShouldBe(PresentationTestWorld.Hall);
         game.Session.State.Flags.ShouldBeEmpty();
@@ -807,7 +807,7 @@ public class GameViewModelTests
         cues.OfType<SoundHostCue>().ShouldContain(cue => cue.Cue == AudioCues.Door);
         game.Scene.ClickHotspot(Hotspots.HallWardrobeInterior);
         game.Session.State.Flags.ShouldContain(Flags.BagAcquired);
-        game.MessageLog.History.ShouldContain(entry => entry.Text == "I took the bag.");
+        game.MessageLog.Entries.ShouldContain(entry => entry.Text == "I took the bag.");
         game.Scene.ClickHotspot(Hotspots.HallWardrobeDoor);
         game.Session.State.Flags.ShouldNotContain(Flags.HallWardrobeOpen);
 
@@ -825,7 +825,7 @@ public class GameViewModelTests
         game.Scene.ClickHotspot(Hotspots.BedroomHammer);
         game.Update(TimeSpan.FromSeconds(5));
         game.Inventory.Items.ShouldContain(item => item.Id == Items.Hammer);
-        game.MessageLog.History.ShouldContain(entry => entry.Text == "A hammer. It might come in handy.");
+        game.MessageLog.Entries.ShouldContain(entry => entry.Text == "A hammer. It might come in handy.");
 
         game.Toolbar.SelectVerb(Verbs.Use);
         game.Scene.ClickHotspot(Hotspots.BedroomExitHall);
@@ -835,7 +835,7 @@ public class GameViewModelTests
         game.Scene.ClickHotspot(Hotspots.HallLetter);
         game.Update(TimeSpan.FromSeconds(5));
         game.Inventory.Items.ShouldContain(item => item.Id == Items.Letter);
-        game.MessageLog.History.ShouldContain(entry => entry.Text == "I picked up the letter.");
+        game.MessageLog.Entries.ShouldContain(entry => entry.Text == "I picked up the letter.");
 
         game.Inventory.Open();
         game.Toolbar.SelectVerb(Verbs.Look);

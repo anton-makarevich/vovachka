@@ -56,4 +56,22 @@ public static class UiStyles
 
     /// <summary>Small metadata font size in Gum units.</summary>
     public const float SmallFontSize = 12;
+
+    /// <summary>Height of the inline side-rail event feed beneath the toolbar controls.</summary>
+    public const float EventFeedHeight = 480;
+
+    /// <summary>Height of one event feed entry card.</summary>
+    public const float EventFeedEntryHeight = 72;
+
+    /// <summary>Vertical spacing between event feed entry cards.</summary>
+    public const float EventFeedEntrySpacing = 6;
+
+    /// <summary>Inner padding of an event feed entry card.</summary>
+    public const float EventFeedEntryPadding = 6;
+
+    /// <summary>Height reserved for a feed entry speaker line.</summary>
+    public const float EventFeedSpeakerHeight = 16;
+
+    /// <summary>Height reserved for a feed entry message body.</summary>
+    public const float EventFeedTextHeight = 42;
 }

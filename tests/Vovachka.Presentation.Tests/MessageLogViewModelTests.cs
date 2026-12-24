@@ -7,22 +7,26 @@ namespace Sanet.Vovachka.Presentation.Tests;
 public class MessageLogViewModelTests
 {
     [Fact]
-    public void ProcessEvent_ShowMessage_ResolvesTextSpeakerAndAddsHistory()
+    public void ProcessEvent_ShowMessage_AddsNewestHighlightedEntry()
     {
         var localization = TestGameFactory.CreateLocalization();
         var log = new MessageLogViewModel(localization);
 
         log.ProcessEvent(new ShowMessageEvent(PresentationTestWorld.TextLeverUse, PresentationTestWorld.TextSpeaker));
 
-        log.HasMessage.ShouldBeTrue();
-        log.CurrentText.ShouldBe("loc:text.test.lever.use");
-        log.CurrentSpeaker.ShouldBe("loc:text.test.speaker");
-        log.History.ShouldHaveSingleItem().Text.ShouldBe("loc:text.test.lever.use");
-        log.AdvanceCommand.CanExecute(null).ShouldBeTrue();
+        log.HasEntries.ShouldBeTrue();
+        var entry = log.Entries.ShouldHaveSingleItem();
+        entry.Text.ShouldBe("loc:text.test.lever.use");
+        entry.Speaker.ShouldBe("loc:text.test.speaker");
+        entry.IsNewest.ShouldBeTrue();
+        entry.AgeSeconds.ShouldBe(0d);
+        entry.Opacity.ShouldBe(1f);
+        entry.VerticalOffset.ShouldBe(0f);
+        entry.IsExpired.ShouldBeFalse();
     }
 
     [Fact]
-    public void ProcessEvent_MultipleMessages_QueuesUntilAdvanced()
+    public void ProcessEvent_MultipleMessages_OrdersNewestFirstAndHighlightsOnlyNewest()
     {
         var localization = TestGameFactory.CreateLocalization();
         var log = new MessageLogViewModel(localization);
@@ -30,64 +34,97 @@ public class MessageLogViewModelTests
         log.ProcessEvent(new ShowMessageEvent(PresentationTestWorld.TextLeverLook));
         log.ProcessEvent(new ShowMessageEvent(PresentationTestWorld.TextLeverUse, PresentationTestWorld.TextSpeaker));
 
-        log.CurrentText.ShouldBe("loc:text.test.lever.look");
-        log.History.Count.ShouldBe(2);
-        log.Advance();
-        log.CurrentText.ShouldBe("loc:text.test.lever.use");
-        log.CurrentSpeaker.ShouldBe("loc:text.test.speaker");
-        log.Advance();
-        log.HasMessage.ShouldBeFalse();
-        log.CurrentMessage.ShouldBeNull();
-        log.History.Count.ShouldBe(2);
+        log.Entries.Count.ShouldBe(2);
+        log.Entries[0].Text.ShouldBe("loc:text.test.lever.use");
+        log.Entries[0].Speaker.ShouldBe("loc:text.test.speaker");
+        log.Entries[0].IsNewest.ShouldBeTrue();
+        log.Entries[1].Text.ShouldBe("loc:text.test.lever.look");
+        log.Entries[1].IsNewest.ShouldBeFalse();
     }
 
     [Fact]
-    public void AdvanceAndContinueCommands_WhenExecuted_AdvanceQueue()
+    public void Update_ReachingFadeWindow_AgesOpacityAndSlideOffset()
+    {
+        var localization = TestGameFactory.CreateLocalization();
+        var log = new MessageLogViewModel(localization);
+        log.ProcessEvent(new ShowMessageEvent(PresentationTestWorld.TextLeverLook));
+        var entry = log.Entries[0];
+        var steadySeconds = MessageLogViewModel.EntryLifetimeSeconds - MessageLogViewModel.FadeDurationSeconds;
+
+        log.Update(TimeSpan.FromSeconds(steadySeconds));
+        entry.Opacity.ShouldBe(1f);
+        entry.VerticalOffset.ShouldBe(0f);
+
+        log.Update(TimeSpan.FromSeconds(MessageLogViewModel.FadeDurationSeconds / 2d));
+
+        entry.AgeSeconds.ShouldBeGreaterThan(steadySeconds);
+        entry.Opacity.ShouldBeLessThan(1f);
+        entry.Opacity.ShouldBeGreaterThan(0f);
+        entry.VerticalOffset.ShouldBeGreaterThan(0f);
+        log.HasEntries.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Update_WhenEntryReachesLifetime_RemovesAndDisposesEntry()
+    {
+        var localization = TestGameFactory.CreateLocalization();
+        var log = new MessageLogViewModel(localization);
+        log.ProcessEvent(new ShowMessageEvent(PresentationTestWorld.TextLeverLook));
+        var entry = log.Entries[0];
+
+        log.Update(TimeSpan.FromSeconds(MessageLogViewModel.EntryLifetimeSeconds));
+
+        log.Entries.ShouldBeEmpty();
+        log.HasEntries.ShouldBeFalse();
+        entry.IsDisposed.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void ProcessEvent_BeyondMaxVisibleEntries_DropsAndDisposesOldestWithNoHistoryGrowth()
+    {
+        var localization = TestGameFactory.CreateLocalization();
+        var log = new MessageLogViewModel(localization);
+        for (var index = 0; index < MessageLogViewModel.MaxVisibleEntries; index++)
+        {
+            log.ProcessEvent(new ShowMessageEvent(PresentationTestWorld.TextLeverLook));
+        }
+
+        var oldest = log.Entries[^1];
+        log.ProcessEvent(new ShowMessageEvent(PresentationTestWorld.TextLeverUse));
+
+        log.Entries.Count.ShouldBe(MessageLogViewModel.MaxVisibleEntries);
+        log.Entries[0].Text.ShouldBe("loc:text.test.lever.use");
+        log.Entries.ShouldNotContain(entry => ReferenceEquals(entry, oldest));
+        oldest.IsDisposed.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Clear_RemovesAndDisposesVisibleEntries()
     {
         var localization = TestGameFactory.CreateLocalization();
         var log = new MessageLogViewModel(localization);
         log.ProcessEvent(new ShowMessageEvent(PresentationTestWorld.TextLeverLook));
         log.ProcessEvent(new ShowMessageEvent(PresentationTestWorld.TextLeverUse));
-
-        log.AdvanceCommand.Execute(null);
-        log.CurrentText.ShouldBe("loc:text.test.lever.use");
-        log.ContinueCommand.Execute(null);
-        log.HasMessage.ShouldBeFalse();
-    }
-
-    [Fact]
-    public void SkipCommand_WhenExecuted_ClearsCurrentAndQueuedMessages()
-    {
-        var localization = TestGameFactory.CreateLocalization();
-        var log = new MessageLogViewModel(localization);
-        log.ProcessEvent(new ShowMessageEvent(PresentationTestWorld.TextLeverLook));
-        log.ProcessEvent(new ShowMessageEvent(PresentationTestWorld.TextLeverUse));
-
-        log.SkipCommand.Execute(null);
-
-        log.HasMessage.ShouldBeFalse();
-        log.CurrentText.ShouldBeNull();
-        log.History.Count.ShouldBe(2);
-        log.AdvanceCommand.CanExecute(null).ShouldBeFalse();
-    }
-
-    [Fact]
-    public void Clear_WhenCalled_RemovesHistoryQueueAndCurrentMessage()
-    {
-        var localization = TestGameFactory.CreateLocalization();
-        var log = new MessageLogViewModel(localization);
-        log.ProcessEvent(new ShowMessageEvent(PresentationTestWorld.TextLeverLook));
-        log.ProcessEvent(new ShowMessageEvent(PresentationTestWorld.TextLeverUse));
+        var entries = log.Entries.ToList();
 
         log.Clear();
 
-        log.HasMessage.ShouldBeFalse();
-        log.History.ShouldBeEmpty();
-        log.SkipCommand.CanExecute(null).ShouldBeFalse();
+        log.HasEntries.ShouldBeFalse();
+        log.Entries.ShouldBeEmpty();
+        entries.ShouldAllBe(entry => entry.IsDisposed);
     }
 
     [Fact]
-    public void LanguageChanged_WhenAttached_ReResolvesCurrentAndHistoryText()
+    public void Update_WhenNegative_Throws()
+    {
+        var localization = TestGameFactory.CreateLocalization();
+        var log = new MessageLogViewModel(localization);
+
+        Should.Throw<ArgumentOutOfRangeException>(() => log.Update(TimeSpan.FromSeconds(-1)));
+    }
+
+    [Fact]
+    public void LanguageChanged_WhenAttached_ReResolvesVisibleEntriesText()
     {
         var translations = new Dictionary<string, string>(StringComparer.Ordinal)
         {
@@ -97,68 +134,61 @@ public class MessageLogViewModelTests
         var localization = TestGameFactory.CreateLocalization(translations);
         var log = new MessageLogViewModel(localization);
         log.ProcessEvent(new ShowMessageEvent(PresentationTestWorld.TextLeverLook, PresentationTestWorld.TextSpeaker));
-        var changed = new List<string?>();
-        log.PropertyChanged += (_, args) => changed.Add(args.PropertyName);
 
         log.AttachHandlers();
         translations["text.test.lever.look"] = "Look-2";
         translations["text.test.speaker"] = "Speaker-2";
         TestGameFactory.RaiseLanguageChanged(localization);
 
-        log.CurrentText.ShouldBe("Look-2");
-        log.CurrentSpeaker.ShouldBe("Speaker-2");
-        log.History.Single().Text.ShouldBe("Look-2");
-        changed.ShouldContain(nameof(log.CurrentText));
+        log.Entries.Single().Text.ShouldBe("Look-2");
+        log.Entries.Single().Speaker.ShouldBe("Speaker-2");
         log.DetachHandlers();
         translations["text.test.lever.look"] = "Look-3";
         TestGameFactory.RaiseLanguageChanged(localization);
-        log.CurrentText.ShouldBe("Look-2");
+        log.Entries.Single().Text.ShouldBe("Look-2");
     }
 
     [Fact]
-    public void AttachHandlers_WhenLanguageChangedWhileDetached_RefreshesCurrentQueuedAndHistory()
+    public void AttachHandlers_WhenLanguageChangedWhileDetached_RefreshesVisibleEntries()
     {
         var translations = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["text.test.lever.look"] = "Look-1",
-            ["text.test.lever.use"] = "Use-1",
             ["text.test.speaker"] = "Speaker-1"
         };
         var localization = TestGameFactory.CreateLocalization(translations);
         var log = new MessageLogViewModel(localization);
-        log.ProcessEvent(new ShowMessageEvent(PresentationTestWorld.TextLeverLook));
-        log.ProcessEvent(new ShowMessageEvent(PresentationTestWorld.TextLeverUse, PresentationTestWorld.TextSpeaker));
+        log.ProcessEvent(new ShowMessageEvent(PresentationTestWorld.TextLeverLook, PresentationTestWorld.TextSpeaker));
         translations["text.test.lever.look"] = "Look-2";
-        translations["text.test.lever.use"] = "Use-2";
         translations["text.test.speaker"] = "Speaker-2";
         TestGameFactory.RaiseLanguageChanged(localization);
-        log.CurrentText.ShouldBe("Look-1");
-        log.History[1].Text.ShouldBe("Use-1");
+        log.Entries.Single().Text.ShouldBe("Look-1");
 
         log.AttachHandlers();
 
-        log.CurrentText.ShouldBe("Look-2");
-        log.History[1].Text.ShouldBe("Use-2");
-        log.History[1].Speaker.ShouldBe("Speaker-2");
+        log.Entries.Single().Text.ShouldBe("Look-2");
+        log.Entries.Single().Speaker.ShouldBe("Speaker-2");
         log.DetachHandlers();
-        translations["text.test.lever.look"] = "Look-3";
-        TestGameFactory.RaiseLanguageChanged(localization);
-        log.CurrentText.ShouldBe("Look-2");
     }
 
     [Fact]
-    public void SessionMessage_WhenShown_IsNonBlockingAndPresentationCanAdvanceIt()
+    public void SessionMessage_WhenShown_IsNonBlockingAndExpiresWithGameClock()
     {
         var game = TestGameFactory.CreateCustomGame();
         game.Toolbar.SelectVerb(PresentationTestWorld.Look);
 
         game.Scene.ClickHotspot(PresentationTestWorld.Lever);
 
-        game.MessageLog.CurrentText.ShouldBe("loc:text.test.lever.look");
+        game.MessageLog.Entries[0].Text.ShouldBe("loc:text.test.lever.look");
+        game.MessageLog.HasEntries.ShouldBeTrue();
         game.Session.IsPaused.ShouldBeFalse();
         game.Dialogue.IsActive.ShouldBeFalse();
-        game.MessageLog.AdvanceCommand.Execute(null);
-        game.MessageLog.HasMessage.ShouldBeFalse();
+        game.CanAcceptGameplayInput.ShouldBeTrue();
+
+        game.Update(TimeSpan.FromSeconds(MessageLogViewModel.EntryLifetimeSeconds));
+
+        game.MessageLog.Entries.ShouldBeEmpty();
         game.Session.IsPaused.ShouldBeFalse();
+        game.CanAcceptGameplayInput.ShouldBeTrue();
     }
 }

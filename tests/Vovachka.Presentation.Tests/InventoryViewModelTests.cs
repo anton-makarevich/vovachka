@@ -134,7 +134,7 @@ public class InventoryViewModelTests
         game.Inventory.Items.Single().Id.ShouldBe(PresentationTestWorld.Pills);
         game.Inventory.Items.Single().Count.ShouldBe(2);
         game.Toolbar.ActiveToolId.ShouldBeNull();
-        game.MessageLog.CurrentText.ShouldBe("loc:text.test.combined");
+        game.MessageLog.Entries[0].Text.ShouldBe("loc:text.test.combined");
     }
 
     [Fact]
@@ -151,7 +151,7 @@ public class InventoryViewModelTests
         game.Inventory.IsOpen.ShouldBeFalse();
         game.Session.IsPaused.ShouldBeFalse();
         game.Inventory.Items.ShouldNotContain(item => item.Id == PresentationTestWorld.Coin);
-        game.MessageLog.CurrentText.ShouldBe("loc:text.test.combined");
+        game.MessageLog.Entries[0].Text.ShouldBe("loc:text.test.combined");
     }
 
     [Fact]
@@ -166,7 +166,7 @@ public class InventoryViewModelTests
         var outcome = game.Inventory.InteractWithItem(PresentationTestWorld.Coin);
 
         outcome.Accepted.ShouldBeTrue();
-        game.MessageLog.CurrentText.ShouldBe("loc:text.test.coin.look");
+        game.MessageLog.Entries[0].Text.ShouldBe("loc:text.test.coin.look");
         game.Inventory.IsOpen.ShouldBeTrue();
         game.Session.IsPaused.ShouldBeTrue();
     }
@@ -186,7 +186,7 @@ public class InventoryViewModelTests
         game.Inventory.Items.ShouldNotContain(item => item.Id == PresentationTestWorld.Coin);
         game.Toolbar.ActiveToolId.ShouldBeNull();
         game.Toolbar.ActiveVerbId.ShouldBe(PresentationTestWorld.Walk);
-        game.MessageLog.CurrentText.ShouldBe("loc:text.test.combined");
+        game.MessageLog.Entries[0].Text.ShouldBe("loc:text.test.combined");
     }
 
     [Fact]

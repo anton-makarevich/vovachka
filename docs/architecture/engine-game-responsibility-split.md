@@ -119,7 +119,7 @@ rules.Add(new QuestRule(
 
 - A click in the scene maps to `Hotspots.HallWardrobe` (hit-testing can be in presentation/content helper).
 - The view model calls `session.Interact(new InteractionRequest(Verb: Verbs.Use, Target: Hotspot(...)))`.
-- The result contains `ShowMessage` and `PlaySound` events; the view model updates the message log and asks the host to play the cue.
+- The result contains `ShowMessage` and `PlaySound` events; the view model adds transient entries to the side-rail event feed and asks the host to play the cue.
 - The wardrobe visual is a scene prop whose visible state is driven by `Flags.HallWardrobeOpen`; it never decides the rule.
 
 ### Result
@@ -248,7 +248,7 @@ Add these to code review and architecture tests:
 4. **Act I vertical slice**: `scene.home.hall`, `scene.home.bedroom`, `scene.home.living`, `scene.home.corridor`; bag, letter, hammer, key, wallet, toilet, wardrobe, suicide, street transition. Headless walkthrough + save/load.
 5. **Act II**: street, shops, pharmacy, mentor/alarm, bus, wrong-destination ending. Test shop affordability and alarm sequence.
 6. **Act III**: village, Bekish, grandfather; stick, dog variants, restart, win ending. Test each dog strategy.
-7. **Presentation**: view models for scene/room, inventory, dialogue, message log, save slots; Gum UI; MonoGame host. Keep logic in game/engine.
+7. **Presentation**: view models for scene/room, inventory, dialogue, side-rail event feed, save slots; Gum UI; MonoGame host. Keep logic in game/engine.
 8. **Recovery**: import art/audio/text, replace placeholders, localize, add language switching.
 9. **Optional**: Avalonia host, legacy save importer, content editor.
 
