@@ -299,7 +299,7 @@ internal sealed class MonogameGumNavigationHost : IGumNavigationHost, IDisposabl
             StrokeWidth = style.BorderThickness,
             StrokeWidthUnits = DimensionUnitType.Absolute
         };
-        panel.Visual.Children.Insert(0, background);
+        panel.AttachBackground(background);
     }
 
     private static Color ToColor(UiColor color) => new(color.R, color.G, color.B, color.A);
