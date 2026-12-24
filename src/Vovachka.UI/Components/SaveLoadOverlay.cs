@@ -18,7 +18,7 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
     private readonly Label _statusLabel;
     private readonly Label _errorLabel;
     private readonly ScrollViewer _slotsViewport;
-    private readonly Panel _confirmationPanel;
+    private readonly OverlayPanel _confirmationPanel;
     private readonly Label _confirmationLabel;
     private readonly Button _confirmButton;
     private readonly Button _cancelButton;
@@ -30,7 +30,7 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
     /// <summary>Creates the Gum save/load overlay controls.</summary>
     public SaveLoadOverlay()
     {
-        _root = new Panel
+        _root = new OverlayPanel
         {
             WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth,
@@ -221,12 +221,12 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
         Height = UiStyles.ControlHeight
     };
 
-    private Panel BuildConfirmationPanel(
+    private OverlayPanel BuildConfirmationPanel(
         out Label confirmationLabel,
         out Button confirmButton,
         out Button cancelButton)
     {
-        var panel = new Panel
+        var panel = new OverlayPanel
         {
             X = UiStyles.OverlayPadding,
             Y = (UiStyles.OverlayHeight - 160) / 2,

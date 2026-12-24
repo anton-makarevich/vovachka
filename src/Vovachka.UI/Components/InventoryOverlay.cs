@@ -20,7 +20,7 @@ public sealed class InventoryOverlay : IInventoryVisual
     /// <summary>Creates the Gum inventory overlay controls.</summary>
     public InventoryOverlay()
     {
-        _root = new Panel
+        _root = new OverlayPanel
         {
             WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth,

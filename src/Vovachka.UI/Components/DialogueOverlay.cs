@@ -19,7 +19,7 @@ public sealed class DialogueOverlay : IDialogueVisual
     /// <summary>Creates the Gum dialogue overlay controls.</summary>
     public DialogueOverlay()
     {
-        _root = new Panel
+        _root = new OverlayPanel
         {
             WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth,

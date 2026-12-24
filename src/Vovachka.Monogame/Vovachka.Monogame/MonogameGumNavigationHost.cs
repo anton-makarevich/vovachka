@@ -9,6 +9,7 @@ using Sanet.MVVM.Core.ViewModels;
 using Sanet.MVVM.Core.Views;
 using Sanet.MVVM.Navigation.Gum;
 using Sanet.MVVM.Views.Gum;
+using Sanet.Vovachka.UI.Components;
 using Sanet.Vovachka.UI.Styles;
 
 namespace Sanet.Vovachka.Monogame;
@@ -20,6 +21,7 @@ namespace Sanet.Vovachka.Monogame;
 internal sealed class MonogameGumNavigationHost : IGumNavigationHost, IDisposable
 {
     private const int BackdropAlpha = 140;
+    private const string OverlayPanelBackgroundName = "OverlayPanelBackground";
     private readonly float _designWidth;
     private readonly float _designHeight;
     private readonly Panel _root;
@@ -81,6 +83,7 @@ internal sealed class MonogameGumNavigationHost : IGumNavigationHost, IDisposabl
             if (value is not null)
             {
                 _screenContainer.AddChild(value);
+                ApplyOverlayPanelBackgrounds(value);
                 _currentScreen = value;
             }
         }
@@ -96,6 +99,7 @@ internal sealed class MonogameGumNavigationHost : IGumNavigationHost, IDisposabl
         {
             _overlayContainer.AddChild(backdrop);
             _overlayContainer.AddChild(content);
+            ApplyOverlayPanelBackgrounds(content);
         }
         catch
         {
@@ -255,6 +259,50 @@ internal sealed class MonogameGumNavigationHost : IGumNavigationHost, IDisposabl
         backdrop.AddChild(dim);
         return backdrop;
     }
+
+    private static void ApplyOverlayPanelBackgrounds(FrameworkElement element)
+    {
+        if (element is OverlayPanel overlayPanel)
+        {
+            ApplyOverlayPanelBackground(overlayPanel);
+        }
+
+        if (element is Panel panel)
+        {
+            foreach (var child in panel.Children)
+            {
+                ApplyOverlayPanelBackgrounds(child);
+            }
+        }
+    }
+
+    private static void ApplyOverlayPanelBackground(OverlayPanel panel)
+    {
+        if (panel.Visual.Children.Any(child => child.Name == OverlayPanelBackgroundName))
+        {
+            return;
+        }
+
+        var style = OverlayPanelStyle.Default;
+        var background = new RectangleRuntime
+        {
+            Name = OverlayPanelBackgroundName,
+            X = 0,
+            Y = 0,
+            WidthUnits = DimensionUnitType.RelativeToParent,
+            Width = 0,
+            HeightUnits = DimensionUnitType.RelativeToParent,
+            Height = 0,
+            IsFilled = true,
+            FillColor = ToColor(style.Fill),
+            StrokeColor = ToColor(style.Border),
+            StrokeWidth = style.BorderThickness,
+            StrokeWidthUnits = DimensionUnitType.Absolute
+        };
+        panel.Visual.Children.Insert(0, background);
+    }
+
+    private static Color ToColor(UiColor color) => new(color.R, color.G, color.B, color.A);
 
     private static Panel CreateContainer(string name, float width, float height) =>
         new()
