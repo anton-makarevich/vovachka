@@ -3,12 +3,6 @@ namespace Sanet.Vovachka.UI.Styles;
 /// <summary>Sizing, spacing, and typography constants for the widescreen Gum UI.</summary>
 public static class UiStyles
 {
-    /// <summary>Widescreen shell design width.</summary>
-    public const float DesignWidth = 1280;
-
-    /// <summary>Widescreen shell design height.</summary>
-    public const float DesignHeight = 800;
-
     /// <summary>Logical scene content width in scene-space units; recovered source art is stretched into this extent.</summary>
     public const float SceneWidth = 1100;
 
@@ -23,6 +17,12 @@ public static class UiStyles
 
     /// <summary>Width of the right-hand toolbox/side rail.</summary>
     public const float SideRailWidth = 180;
+
+    /// <summary>Widescreen shell design width derived from the scene viewport and side rail.</summary>
+    public const float DesignWidth = SceneViewportWidth + SideRailWidth;
+
+    /// <summary>Widescreen shell design height derived from the scene viewport height.</summary>
+    public const float DesignHeight = SceneViewportHeight;
 
     /// <summary>Default overlay width.</summary>
     public const float OverlayWidth = 760;

@@ -26,9 +26,9 @@ internal static class ViewportScaler
             (int)MathF.Round((float)layout.Shell.Y),
             Math.Max(1, (int)MathF.Round((float)layout.Shell.Width)),
             Math.Max(1, (int)MathF.Round((float)layout.Shell.Height)));
-        return new LetterboxViewport(
-            destination,
-            (float)(UiStyles.DesignWidth / destination.Width),
-            (float)(UiStyles.DesignHeight / destination.Height));
+        var pointer = layout.PointerMapping;
+        var scaleX = pointer.ScaleX > 0 ? (float)(1d / pointer.ScaleX) : 1f;
+        var scaleY = pointer.ScaleY > 0 ? (float)(1d / pointer.ScaleY) : 1f;
+        return new LetterboxViewport(destination, scaleX, scaleY);
     }
 }
