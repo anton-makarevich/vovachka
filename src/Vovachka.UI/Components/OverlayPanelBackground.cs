@@ -40,16 +40,16 @@ internal sealed class OverlayPanelBackground : InteractiveGue
         }
 
         rectangle.Name = "OverlayPanelBackgroundFill";
-        rectangle.SetProperty("X", 0f);
-        rectangle.SetProperty("Y", 0f);
-        rectangle.SetProperty("WidthUnits", DimensionUnitType.RelativeToParent);
-        rectangle.SetProperty("Width", 0f);
-        rectangle.SetProperty("HeightUnits", DimensionUnitType.RelativeToParent);
-        rectangle.SetProperty("Height", 0f);
-        rectangle.SetProperty("IsFilled", true);
+        ApplyProperty(rectangle, "X", 0f);
+        ApplyProperty(rectangle, "Y", 0f);
+        ApplyProperty(rectangle, "WidthUnits", DimensionUnitType.RelativeToParent);
+        ApplyProperty(rectangle, "Width", 0f);
+        ApplyProperty(rectangle, "HeightUnits", DimensionUnitType.RelativeToParent);
+        ApplyProperty(rectangle, "Height", 0f);
+        ApplyProperty(rectangle, "IsFilled", true);
         ApplyColor(rectangle, "Fill", style.Fill);
         ApplyColor(rectangle, "Stroke", style.Border);
-        rectangle.SetProperty("StrokeWidth", style.BorderThickness);
+        ApplyProperty(rectangle, "StrokeWidth", style.BorderThickness);
         Children.Add(rectangle);
     }
 
@@ -61,9 +61,27 @@ internal sealed class OverlayPanelBackground : InteractiveGue
 
     private static void ApplyColor(GraphicalUiElement element, string prefix, UiColor color)
     {
-        element.SetProperty(prefix + "Red", (int)color.R);
-        element.SetProperty(prefix + "Green", (int)color.G);
-        element.SetProperty(prefix + "Blue", (int)color.B);
-        element.SetProperty(prefix + "Alpha", (int)color.A);
+        ApplyProperty(element, prefix + "Red", (int)color.R);
+        ApplyProperty(element, prefix + "Green", (int)color.G);
+        ApplyProperty(element, prefix + "Blue", (int)color.B);
+        ApplyProperty(element, prefix + "Alpha", (int)color.A);
+    }
+
+    private static void ApplyProperty(GraphicalUiElement element, string name, object value)
+    {
+        if (!element.TryGetProperty(name, out _))
+        {
+            throw new InvalidOperationException(
+                $"The active renderer's standard Rectangle element ('{element.GetType().Name}') does not support required Gum variable '{name}'. " +
+                "Initialize GumService with a renderer that provides the standard Rectangle element before constructing overlay panels.");
+        }
+
+        element.SetProperty(name, value);
+        if (!element.TryGetProperty(name, out var applied) || !Equals(applied, value))
+        {
+            throw new InvalidOperationException(
+                $"The active renderer's standard Rectangle element ('{element.GetType().Name}') did not apply required Gum variable '{name}' " +
+                $"(expected '{value}', applied '{applied ?? "<null>"}').");
+        }
     }
 }

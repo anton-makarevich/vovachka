@@ -36,10 +36,7 @@ internal static class HeadlessGumForms
             return false;
         };
 
-        ElementSaveExtensions.RegisterGueInstantiation(
-            "Rectangle",
-            () => new GraphicalUiElement(new InvisibleRenderable(), null),
-            overwriteIfAlreadyExists: true);
+        RegisterRectangleElement();
 
         var templates = FrameworkElement.DefaultFormsTemplates;
         templates[typeof(Label)] = CreateTextTemplate();
@@ -54,6 +51,12 @@ internal static class HeadlessGumForms
             return root;
         });
     }
+
+    internal static void RegisterRectangleElement() =>
+        ElementSaveExtensions.RegisterGueInstantiation(
+            "Rectangle",
+            () => new HeadlessRectangleElement(),
+            overwriteIfAlreadyExists: true);
 
     internal static IReadOnlyList<FrameworkElement> Descendants(FrameworkElement root)
     {

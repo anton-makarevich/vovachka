@@ -4,42 +4,26 @@ using GumRuntime;
 using RenderingLibrary.Graphics;
 using Sanet.Vovachka.UI.Components;
 using Sanet.Vovachka.UI.Styles;
+using Sanet.Vovachka.UI.Tests.Fixtures;
 
 namespace Sanet.Vovachka.UI.Tests;
 
 [Collection(GumGlobalStateCollection.Name)]
 public class OverlayPanelBackgroundTests : IDisposable
 {
-    private readonly Func<IRenderableIpso, GraphicalUiElement, string, object?, bool> _previousHook;
-    private readonly Dictionary<string, object?> _renderableProperties = new();
-
     public OverlayPanelBackgroundTests()
     {
-        _previousHook = GraphicalUiElement.SetPropertyOnRenderable
-            ?? ((_, _, _, _) => false);
-        GraphicalUiElement.SetPropertyOnRenderable = (ipso, element, propertyName, value) =>
-        {
-            if (element?.Name == "OverlayPanelBackgroundFill")
-            {
-                _renderableProperties[propertyName] = value;
-            }
-
-            return _previousHook(ipso, element!, propertyName, value);
-        };
-
-        RegisterRenderableRectangle();
+        HeadlessGumForms.RegisterRectangleElement();
     }
 
     [Fact]
     public void Constructor_WithRectangleRuntime_AddsFullSizeFilledRectangleChild()
     {
-        // Act
         var panel = new OverlayPanel();
         var background = panel.Visual.Children.Single(child => child.Name == "OverlayPanelBackground");
 
-        // Assert
         background.Children.Count.ShouldBe(1);
-        var fill = background.Children[0];
+        var fill = background.Children[0].ShouldBeOfType<HeadlessRectangleElement>();
         fill.Name.ShouldBe("OverlayPanelBackgroundFill");
         fill.RenderableComponent.ShouldNotBeNull();
         fill.TryGetProperty("X", out var x).ShouldBeTrue();
@@ -54,8 +38,12 @@ public class OverlayPanelBackgroundTests : IDisposable
         heightUnits.ShouldBe(DimensionUnitType.RelativeToParent);
         fill.TryGetProperty("Height", out var height).ShouldBeTrue();
         height.ShouldBe(0f);
-        _renderableProperties["IsFilled"].ShouldBe(true);
-        _renderableProperties["StrokeWidth"].ShouldBe(OverlayPanelStyle.Default.BorderThickness);
+        fill.TryGetProperty("IsFilled", out var isFilled).ShouldBeTrue();
+        isFilled.ShouldBe(true);
+        fill.TryGetProperty("StrokeWidth", out var strokeWidth).ShouldBeTrue();
+        strokeWidth.ShouldBe(OverlayPanelStyle.Default.BorderThickness);
+        fill.IsFilled.ShouldBeTrue();
+        fill.StrokeWidth.ShouldBe(OverlayPanelStyle.Default.BorderThickness);
     }
 
     [Theory]
@@ -64,14 +52,18 @@ public class OverlayPanelBackgroundTests : IDisposable
     public void Constructor_WithRectangleRuntime_AppliesStyleColorsToRectangle(
         string prefix, int red, int green, int blue, int alpha)
     {
-        // Act
-        _ = new OverlayPanel();
+        var panel = new OverlayPanel();
+        var background = panel.Visual.Children.Single(child => child.Name == "OverlayPanelBackground");
+        var fill = (HeadlessRectangleElement)background.Children[0];
 
-        // Assert
-        _renderableProperties[prefix + "Red"].ShouldBe(red);
-        _renderableProperties[prefix + "Green"].ShouldBe(green);
-        _renderableProperties[prefix + "Blue"].ShouldBe(blue);
-        _renderableProperties[prefix + "Alpha"].ShouldBe(alpha);
+        fill.TryGetProperty(prefix + "Red", out var appliedRed).ShouldBeTrue();
+        appliedRed.ShouldBe(red);
+        fill.TryGetProperty(prefix + "Green", out var appliedGreen).ShouldBeTrue();
+        appliedGreen.ShouldBe(green);
+        fill.TryGetProperty(prefix + "Blue", out var appliedBlue).ShouldBeTrue();
+        appliedBlue.ShouldBe(blue);
+        fill.TryGetProperty(prefix + "Alpha", out var appliedAlpha).ShouldBeTrue();
+        appliedAlpha.ShouldBe(alpha);
     }
 
     [Fact]
@@ -88,15 +80,42 @@ public class OverlayPanelBackgroundTests : IDisposable
         exception.Message.ShouldContain("GumService");
     }
 
-    public void Dispose()
+    [Fact]
+    public void Constructor_WhenRectangleDoesNotSupportRequiredVariable_ThrowsInvalidOperationException()
     {
-        GraphicalUiElement.SetPropertyOnRenderable = _previousHook;
-        RegisterRenderableRectangle();
-    }
-
-    private static void RegisterRenderableRectangle() =>
         ElementSaveExtensions.RegisterGueInstantiation(
             "Rectangle",
             () => new GraphicalUiElement(new InvisibleRenderable(), null),
             overwriteIfAlreadyExists: true);
+
+        var exception = Should.Throw<InvalidOperationException>(() => new OverlayPanel());
+
+        exception.Message.ShouldContain("Rectangle");
+        exception.Message.ShouldContain("IsFilled");
+    }
+
+    [Fact]
+    public void Constructor_WhenRectangleIgnoresRequiredVariable_ThrowsInvalidOperationException()
+    {
+        ElementSaveExtensions.RegisterGueInstantiation(
+            "Rectangle",
+            () => new IgnoredStrokeWidthRectangle(),
+            overwriteIfAlreadyExists: true);
+
+        var exception = Should.Throw<InvalidOperationException>(() => new OverlayPanel());
+
+        exception.Message.ShouldContain("Rectangle");
+        exception.Message.ShouldContain("StrokeWidth");
+        exception.Message.ShouldContain("did not apply");
+    }
+
+    public void Dispose()
+    {
+        HeadlessGumForms.RegisterRectangleElement();
+    }
+
+    private sealed class IgnoredStrokeWidthRectangle : HeadlessRectangleElement
+    {
+        public override float StrokeWidth { get => 0f; set { } }
+    }
 }
