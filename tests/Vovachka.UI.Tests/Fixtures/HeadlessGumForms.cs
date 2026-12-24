@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using Gum.Forms;
 using Gum.Forms.Controls;
@@ -14,6 +15,8 @@ namespace Sanet.Vovachka.UI.Tests.Fixtures;
 /// </summary>
 internal static class HeadlessGumForms
 {
+    private static readonly ConcurrentDictionary<IRenderableIpso, int> AppliedAlphas = new();
+
     [ModuleInitializer]
     internal static void Initialize()
     {
@@ -30,6 +33,12 @@ internal static class HeadlessGumForms
             if (propertyName == "Text" && ipso is IText text)
             {
                 text.RawText = value?.ToString();
+                return true;
+            }
+
+            if (propertyName == "Alpha" && value is int alpha)
+            {
+                AppliedAlphas[ipso] = alpha;
                 return true;
             }
 
@@ -51,6 +60,12 @@ internal static class HeadlessGumForms
             return root;
         });
     }
+
+    internal static int? GetAppliedAlpha(Label label) =>
+        label.TextComponent?.RenderableComponent is IRenderableIpso renderable &&
+        AppliedAlphas.TryGetValue(renderable, out var alpha)
+            ? alpha
+            : null;
 
     internal static void RegisterRectangleElement() =>
         ElementSaveExtensions.RegisterGueInstantiation(
