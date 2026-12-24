@@ -11,8 +11,10 @@ Use the repo-local Gum skills when adding or changing Gum controls, layout, or s
 - `gum-forms-controls` — Forms controls, `AddChild`/`RemoveChild`, `IsVisible`, states/categories,
   and WPF-convention pitfalls.
 - `gum-layout` — `X`/`Y`/`Width`/`Height` units, origins, `Anchor`/`Dock`, and stacking.
-- `gum-styling` — code-only Forms styling with `Styling.ActiveStyle`, cast `*Visual` types, and
-  states.
+- `gum-styling` — state/category concepts and general Gum styling guidance. Its
+  `Gum.Forms.DefaultVisuals.V3`, `Styling.ActiveStyle`, and cast `*Visual` examples require
+  renderer packages that are not in `Vovachka.UI`'s dependency closure; in this project style
+  through local constants in `Styles/UiStyles.cs` and `Styles/UiPalette.cs` instead.
 
 The skills are vendored in `skills/gum-*` and installed into `.agents/skills` and
 `.claude/skills` by `mise run install-skills`.

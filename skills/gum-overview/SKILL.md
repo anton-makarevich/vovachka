@@ -5,9 +5,16 @@ metadata:
   upstream: vchelaru/Gum
   source: https://github.com/vchelaru/Gum/blob/9ede3c8d00470fdb766978663c29af9da4f9e29e/gum-skills/gum-overview/SKILL.md
   license: MIT
+  license_file: LICENSE
 ---
 
 # Gum Overview
+
+> **Vovachka local copy:** this repository uses Gum in code-only mode (no `.gumx`/
+> `.gusx`/`.gucx`/`.gutx` files). The upstream companion skills `gum-file-format`,
+> `gumcli`, and `gum-theming` are not installed here; file-based workflows below are
+> context only. Runtime assets use explicit `Content` items, not wildcard globs: see
+> `docs/development/assets.md`.
 
 Gum is a UI framework and WYSIWYG editor for C# games. The **tool** (a desktop
 editor) authors UI; the **runtime** libraries load and render it at game time on
@@ -35,7 +42,8 @@ Both are laid out by the same unit system — see **gum-layout**.
 | `.gutx` | A **Standard element** (project defaults for `Text`, `Sprite`, `Container`, …). |
 | `.behx` | A **Behavior** (a contract components can implement). |
 
-These are XML. To read or hand-edit them safely, see **gum-file-format**.
+These are XML. To read or hand-edit them safely, use the upstream `gum-file-format`
+skill (not installed in this repository; Vovachka uses code-only mode).
 
 ## Three usage modes
 
@@ -47,8 +55,8 @@ Pick one up front — it shapes how code references UI:
    name (`GetGraphicalUiElementByName("Title")`). Visual editing, no codegen.
 3. **Project + codegen** — load a `.gumx` **and** generate strongly-typed C#
    classes for each screen/component (via `gumcli codegen`), so UI is referenced
-   by property instead of magic string. Recommended for larger projects. See
-   **gumcli**.
+   by property instead of magic string. Recommended for larger projects. The
+   upstream `gumcli` skill is not installed in this repository.
 
 ## Wiring Gum into a game (MonoGame)
 
@@ -75,21 +83,28 @@ expressions) are in the setup docs:
 ## Content-copy rule (do not use the MonoGame Content Pipeline)
 
 Gum content files (`.gumx`, `.gusx`, `.gucx`, `.gutx`, `.png`, `.fnt`) are
-plain files loaded from disk. They must be copied to the output directory with a
-**wildcard `None` include**, *not* added to `Content.mgcb` / the MGCB pipeline:
+plain files loaded from disk and are *not* added to `Content.mgcb` / the MGCB
+pipeline. A Gum project copies its content to the output directory with explicit
+`None` or `Content` items (or a wildcard in a dedicated Gum content folder).
+
+Vovachka has no Gum content files. Its recovered runtime textures, audio, and
+manifest are NOT Gum content files: they are copied by explicit `Content` items
+in `src/Vovachka.Monogame/Vovachka.Monogame/Vovachka.Monogame.csproj` (one item
+per manifest-declared file) and are intentionally not globbed. When adding a
+runtime asset, update `assets/manifest.json` and add its explicit `Content` item
+following `docs/development/assets.md`:
 
 ```xml
 <ItemGroup>
-  <None Update="Content\**\*.*">
-    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-  </None>
+  <Content Include="..\..\..\assets\Textures\example.png" Link="Content\Textures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
 </ItemGroup>
 ```
 
 AI assistants default to `Content.mgcb` because that is the dominant MonoGame
-pattern — for Gum it is **wrong** and the project will fail to find its UI at
-runtime. Fonts and images used by Gum go through this same `None` copy, not MGCB.
-Details: <https://docs.flatredball.com/gum/code/files-and-fonts/file-loading>.
+pattern — for Gum content and Vovachka assets it is **wrong** and the project
+will fail to find its UI or assets at runtime. Details:
+<https://docs.flatredball.com/gum/code/files-and-fonts/file-loading> and
+`docs/development/assets.md`.
 
 ## States and categories (brief)
 

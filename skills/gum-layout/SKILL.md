@@ -5,6 +5,7 @@ metadata:
   upstream: vchelaru/Gum
   source: https://github.com/vchelaru/Gum/blob/9ede3c8d00470fdb766978663c29af9da4f9e29e/gum-skills/gum-layout/SKILL.md
   license: MIT
+  license_file: LICENSE
 ---
 
 # Gum Layout
@@ -21,7 +22,8 @@ wrong place / wrong size" problems. Docs:
 - **`XUnits`, `YUnits`** — how X/Y are measured. In C# these are
   `GeneralUnitType` (`PixelsFromSmall` = from the left/top edge, `PixelsFromMiddle`
   = from center, `PixelsFromLarge` = from the right/bottom edge, `Percentage`).
-  *(On disk these are stored as a different enum — see **gum-file-format**.)*
+  *(On disk these are stored as a different enum; the upstream `gum-file-format` skill
+  is not installed in this repository because Vovachka uses code-only mode.)*
 - **`XOrigin`, `YOrigin`** — which point **on the element** is being placed
   (`HorizontalAlignment` Left/Center/Right, `VerticalAlignment` Top/Center/Bottom).
 
@@ -96,6 +98,9 @@ add children to any container with `AddChild` (see **gum-forms-controls**); the
 | Vertical menu | container `ChildrenLayout = TopToBottomStack`, set `StackSpacing` |
 
 **"Centered" is two different things.** Centering the *element* in its parent is
-the recipe above (`XOrigin/XUnits`). A `Text`/`Label`'s `HorizontalAlignment`
-only centers the *text within the element's own width* — if the element is
+the recipe above (`XOrigin/XUnits`). Text alignment is on the text visual, not on
+the `Label` control itself (`Gum.Forms.Controls.Label` does not expose
+`HorizontalAlignment`): for a Forms `Label`, set it on `label.TextComponent`, for
+example `label.TextComponent?.SetProperty("HorizontalAlignment", HorizontalAlignment.Center)`.
+That only centers the *text within the element's own width* — if the element is
 auto-width, that looks left-aligned. Pick the one you actually mean.

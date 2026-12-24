@@ -5,6 +5,7 @@ metadata:
   upstream: vchelaru/Gum
   source: https://github.com/vchelaru/Gum/blob/9ede3c8d00470fdb766978663c29af9da4f9e29e/gum-skills/gum-forms-controls/SKILL.md
   license: MIT
+  license_file: LICENSE
 ---
 
 # Gum Forms Controls
@@ -101,7 +102,8 @@ does this for you on hover/press/focus. To *customize* appearance you edit the
 states (in the tool, or via the styling APIs) or swap in a different visual —
 you do **not** look for a `Color` property on the control. Don't panic when you
 see categories and states; they are Gum's equivalent of a style sheet. How to
-restyle controls: **gum-styling**. A complete pre-built look: **gum-theming**.
+restyle controls: **gum-styling**. A complete pre-built look comes from the upstream
+`gum-theming` skill, which is not installed in this repository (no Gum theme packages).
 
 ## Default visuals
 

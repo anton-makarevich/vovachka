@@ -5,12 +5,20 @@ metadata:
   upstream: vchelaru/Gum
   source: https://github.com/vchelaru/Gum/blob/9ede3c8d00470fdb766978663c29af9da4f9e29e/gum-skills/gum-styling/SKILL.md
   license: MIT
+  license_file: LICENSE
 ---
 
 # Gum Styling
 
+> **Vovachka local copy:** `Vovachka.UI` references only `FlatRedBall.GumCommon` and
+> `Sanet.MVVM.Views.Gum`; `Gum.Forms.DefaultVisuals.V3`, `Styling.ActiveStyle`, and
+> renderer `*Visual` types are not in that dependency closure. Style `Vovachka.UI`
+> through local constants in `Styles/UiStyles.cs` and `Styles/UiPalette.cs` instead
+> (see `src/Vovachka.UI/AGENTS.md`).
+
 Styling changes how Forms controls look, either for every control at once or for one control. For
-a complete pre-built look, use a Theme instead (see **gum-theming**). The state/category model this
+a complete pre-built look, use a Theme instead (the upstream `gum-theming` skill is not installed
+in this repository; Vovachka has no Gum theme packages). The state/category model this
 builds on is introduced in **gum-forms-controls**. Docs:
 <https://docs.flatredball.com/gum/code/styling>.
 
@@ -93,7 +101,7 @@ FrameworkElement.DefaultFormsTemplates[typeof(Button)] =
 
 `MyButtonVisual` usually subclasses the V3 visual (`ButtonVisual`) and replaces its children. This
 is how Themes are built. If you are restyling most controls this way, consider starting from a
-Theme instead (**gum-theming**).
+Theme instead (the upstream `gum-theming` skill is not installed in this repository).
 
 ## In the Gum tool
 
