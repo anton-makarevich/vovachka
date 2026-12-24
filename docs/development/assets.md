@@ -95,6 +95,18 @@ the legacy form `FRX` payloads match the `GRAF` files byte-for-byte.
 | `verb.use.cursor` | `GRAF/RUKA.ICO` | `MAIN.FRX:0C28` (`Main.Command2` / `ruka`), `SUMK.FRX:0000` (`Sumk.Command3`) | Use/item action |
 | `verb.look.cursor` | `GRAF/VOKA.ICO` | `MAIN.FRX:091E` (`Main.Command3` / `Voka`), `SUMK.FRX:030A` (`Sumk.Command2`) | Look |
 
+The recovered verb cursors and item icons keep their original `32x32` pixels and transparent
+padding. Their opaque artwork bounds and pointer hotspots live in
+`Vovachka.UI.Binding.CursorLayout` / `CursorAssetLayout`: one entry for each recovered cursor
+key (the three verb cursors and all five item icons that can appear as the active tool). Each
+opaque bounds entry is the alpha bounding box of the recovered PNG, and the hotspot is the
+center of that opaque region in source `32x32` pixel coordinates, so the pointer lands on a
+visible pixel instead of the transparent top-left corner. The renderer scales the logical
+`64x64` cursor footprint by scene and shell scale and offsets the draw rectangle by the scaled
+hotspot, keeping the artwork under the actual pointer across resizing and letterboxed windows.
+The architecture asset tests verify that the registered opaque bounds match every recovered
+PNG's alpha bounds and that each hotspot pixel is opaque.
+
 ### Scene overlays
 
 | Asset key | File | Legacy source | Embedded form copy | Size |
@@ -139,9 +151,11 @@ The MonoGame host consumes the recovered content without any placeholder fallbac
   source art keeps its original pixel dimensions and is stretched/fitted into logical
   scene units.
 - The MonoGame host draws the active cursor texture from the existing `ToolbarViewModel.CursorKey`
-  projection with a logical `64x64` footprint scaled by scene/shell scale and shell letterboxing
-  (and cursor transform mapping for non-`16:10` windows), keeping the OS cursor visible only when
-  no recovered cursor is active.
+  projection using the shared `CursorLayout` opaque bounds and hotspot: the hotspot is scaled with
+  the logical `64x64` footprint and scene/shell scale, offsetting the draw rectangle so the artwork
+  aligns with the actual mouse pointer across shell letterboxing and non-`16:10` windows (while
+  cursor transform mapping keeps click coordinates aligned). The OS cursor is visible only when no
+  recovered cursor is active.
 
 ## Conversion commands and tool versions
 
@@ -197,8 +211,8 @@ exception for tests that read repository files):
 - every texture file exists, is inside `assets/`, and has the declared dimensions;
 - scene backgrounds are `550x400` with aspect `550/400` and are not upscaled;
 - hero frames cover idle plus four five-frame walk cycles (`VOV0..VOV20`);
-- item icons and verb cursors are converted `32x32` PNGs, and the three Act I overlays
-  resolve;
+- item icons and verb cursors are converted `32x32` PNGs, their `CursorLayout` opaque bounds
+  match the PNG alpha bounds with opaque hotspot pixels, and the three Act I overlays resolve;
 - every audio file is structurally valid mono PCM WAV (`8` or `16` bit) with validated
   chunk boundaries, non-empty aligned data, and loopable `11025` Hz `16`-bit PCM music;
   negative tests cover truncated/negative/zero or missing chunks, non-PCM tags, and

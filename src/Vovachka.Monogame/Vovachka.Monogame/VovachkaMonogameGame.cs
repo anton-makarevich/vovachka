@@ -10,6 +10,7 @@ using RenderingLibrary.Content;
 using Sanet.MVVM.Core.Services;
 using Sanet.Vovachka.Presentation;
 using Sanet.Vovachka.Presentation.ViewModels;
+using Sanet.Vovachka.UI.Binding;
 using Sanet.Vovachka.UI.Screens;
 using Sanet.Vovachka.UI.Styles;
 
@@ -20,7 +21,6 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
 {
     private const int DesignWidth = (int)UiStyles.DesignWidth;
     private const int DesignHeight = (int)UiStyles.DesignHeight;
-    private const float CursorLogicalSize = 64f;
     private static readonly TimeSpan MaxFrameDelta = TimeSpan.FromMilliseconds(250);
     private readonly GraphicsDeviceManager _graphics;
     private readonly HostSettings _settings;
@@ -328,20 +328,25 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
         var mouse = Mouse.GetState();
         var shellScale = layout.Destination.Width / (double)DesignWidth;
         var sceneScale = (_navigationHost?.CurrentScreen as GameScreen)?.SceneScale ?? 1d;
-        if (!double.IsFinite(sceneScale) || sceneScale <= 0)
-        {
-            sceneScale = 1d;
-        }
-
-        var width = Math.Max(1, (int)MathF.Round((float)(CursorLogicalSize * sceneScale * shellScale)));
-        var height = width;
+        var cursorBounds = CursorLayout.Resolve(_cursorTextureKey).CalculateDrawBounds(
+            mouse.X,
+            mouse.Y,
+            sceneScale,
+            shellScale);
         _spriteBatch.Begin(
             SpriteSortMode.Deferred,
             Microsoft.Xna.Framework.Graphics.BlendState.AlphaBlend,
             SamplerState.PointClamp,
             DepthStencilState.None,
             RasterizerState.CullNone);
-        _spriteBatch.Draw(_cursorTexture, new Rectangle(mouse.X, mouse.Y, width, height), Color.White);
+        _spriteBatch.Draw(
+            _cursorTexture,
+            new Rectangle(
+                (int)cursorBounds.X,
+                (int)cursorBounds.Y,
+                (int)cursorBounds.Width,
+                (int)cursorBounds.Height),
+            Color.White);
         _spriteBatch.End();
     }
 
