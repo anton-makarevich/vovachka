@@ -1,16 +1,14 @@
 using Microsoft.Xna.Framework;
+using Sanet.Vovachka.UI.Binding;
+using Sanet.Vovachka.UI.Styles;
 
 namespace Sanet.Vovachka.Monogame;
 
 internal static class ViewportScaler
 {
-    public static LetterboxViewport Calculate(
-        int backBufferWidth,
-        int backBufferHeight,
-        int designWidth,
-        int designHeight)
+    public static LetterboxViewport Calculate(int backBufferWidth, int backBufferHeight)
     {
-        if (backBufferWidth <= 0 || backBufferHeight <= 0 || designWidth <= 0 || designHeight <= 0)
+        if (backBufferWidth <= 0 || backBufferHeight <= 0)
         {
             return new LetterboxViewport(
                 new Rectangle(0, 0, Math.Max(1, backBufferWidth), Math.Max(1, backBufferHeight)),
@@ -18,17 +16,19 @@ internal static class ViewportScaler
                 1f);
         }
 
-        var scale = MathF.Min(backBufferWidth / (float)designWidth, backBufferHeight / (float)designHeight);
-        var width = Math.Max(1, (int)MathF.Round(designWidth * scale));
-        var height = Math.Max(1, (int)MathF.Round(designHeight * scale));
+        var layout = ShellLayoutProjection.Calculate(
+            backBufferWidth,
+            backBufferHeight,
+            UiStyles.SceneWidth,
+            UiStyles.SceneHeight);
         var destination = new Rectangle(
-            (backBufferWidth - width) / 2,
-            (backBufferHeight - height) / 2,
-            width,
-            height);
-        return new LetterboxViewport(
-            destination,
-            designWidth / (float)width,
-            designHeight / (float)height);
+            (int)MathF.Round((float)layout.Shell.X),
+            (int)MathF.Round((float)layout.Shell.Y),
+            Math.Max(1, (int)MathF.Round((float)layout.Shell.Width)),
+            Math.Max(1, (int)MathF.Round((float)layout.Shell.Height)));
+        var pointer = layout.PointerMapping;
+        var scaleX = pointer.ScaleX > 0 ? (float)(1d / pointer.ScaleX) : 1f;
+        var scaleY = pointer.ScaleY > 0 ? (float)(1d / pointer.ScaleY) : 1f;
+        return new LetterboxViewport(destination, scaleX, scaleY);
     }
 }

@@ -30,11 +30,12 @@ public sealed class GameScreen : BaseView<GameViewModel>, IGumViewLifecycle, IDi
         WidthUnits = DimensionUnitType.Absolute;
         Width = UiStyles.DesignWidth;
         HeightUnits = DimensionUnitType.Absolute;
-        Height = UiStyles.ShellHeight;
+        Height = UiStyles.DesignHeight;
 
         _scene = new SceneView();
         _toolbar = new ToolbarComponent();
-        _toolbar.Root.Dock(Gum.Wireframe.Dock.Bottom);
+        _toolbar.Root.X = UiStyles.SceneViewportWidth;
+        _toolbar.Root.Y = 0;
         _inventory = new InventoryOverlay();
         _messageLog = new MessageLogOverlay();
         _dialogue = new DialogueOverlay();

@@ -49,10 +49,16 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
             Height = UiStyles.LabelHeight
         };
         _root.AddChild(_titleLabel);
-        _refreshButton = CreateButton(UiStyles.OverlayWidth - 280, UiStyles.OverlayPadding, 120);
+        _refreshButton = CreateButton(
+            UiStyles.OverlayWidth - UiStyles.OverlayPadding - 120 - UiStyles.Spacing - 120,
+            UiStyles.OverlayPadding,
+            120);
         _refreshButton.Click += (_, _) => RefreshClicked?.Invoke();
         _root.AddChild(_refreshButton);
-        _closeButton = CreateButton(UiStyles.OverlayWidth - 140, UiStyles.OverlayPadding, 120);
+        _closeButton = CreateButton(
+            UiStyles.OverlayWidth - UiStyles.OverlayPadding - 120,
+            UiStyles.OverlayPadding,
+            120);
         _closeButton.Click += (_, _) => CloseClicked?.Invoke();
         _root.AddChild(_closeButton);
         _newSlotButton = CreateButton(
@@ -101,7 +107,7 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
             WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
             HeightUnits = DimensionUnitType.Absolute,
-            Height = UiStyles.OverlayHeight - 130,
+            Height = UiStyles.OverlayHeight - 182,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden
         };
         _slotsViewport.InnerPanel.StackSpacing = UiStyles.Spacing;

@@ -4,9 +4,9 @@ internal sealed class HostSettings
 {
     public string WindowTitle { get; init; } = "Vovachka";
 
-    public int WindowWidth { get; init; } = 1024;
+    public int WindowWidth { get; init; } = 1280;
 
-    public int WindowHeight { get; init; } = 768;
+    public int WindowHeight { get; init; } = 800;
 
     public float MusicVolume { get; init; } = 0.7f;
 

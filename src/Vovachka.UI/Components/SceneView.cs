@@ -27,8 +27,8 @@ public sealed class SceneView : ISceneVisual
     private string _heroAnimationKey = string.Empty;
     private int _heroFrameIndex;
     private double _heroFrameElapsed;
-    private double _sceneWidth = UiStyles.DesignWidth;
-    private double _sceneHeight = UiStyles.DesignHeight;
+    private double _sceneWidth = UiStyles.SceneWidth;
+    private double _sceneHeight = UiStyles.SceneHeight;
     private double _sceneScale = 1;
 
     /// <summary>Creates the Gum scene visuals.</summary>
@@ -37,18 +37,18 @@ public sealed class SceneView : ISceneVisual
         _root = new Panel
         {
             WidthUnits = DimensionUnitType.Absolute,
-            Width = UiStyles.DesignWidth,
+            Width = UiStyles.SceneViewportWidth,
             HeightUnits = DimensionUnitType.Absolute,
-            Height = UiStyles.DesignHeight
+            Height = UiStyles.SceneViewportHeight
         };
         _sceneCanvas = new Panel
         {
             X = 0,
             Y = 0,
             WidthUnits = DimensionUnitType.Absolute,
-            Width = UiStyles.DesignWidth,
+            Width = UiStyles.SceneViewportWidth,
             HeightUnits = DimensionUnitType.Absolute,
-            Height = UiStyles.DesignHeight
+            Height = UiStyles.SceneViewportHeight
         };
         _root.AddChild(_sceneCanvas);
 
@@ -57,9 +57,9 @@ public sealed class SceneView : ISceneVisual
             X = 0,
             Y = 0,
             WidthUnits = DimensionUnitType.Absolute,
-            Width = UiStyles.DesignWidth,
+            Width = UiStyles.SceneViewportWidth,
             HeightUnits = DimensionUnitType.Absolute,
-            Height = UiStyles.DesignHeight
+            Height = UiStyles.SceneViewportHeight
         };
         _background.Visual.HasEvents = true;
         _background.Visual.Click += OnBackgroundClicked;
@@ -70,9 +70,9 @@ public sealed class SceneView : ISceneVisual
             X = 0,
             Y = 0,
             WidthUnits = DimensionUnitType.Absolute,
-            Width = UiStyles.DesignWidth,
+            Width = UiStyles.SceneViewportWidth,
             HeightUnits = DimensionUnitType.Absolute,
-            Height = UiStyles.DesignHeight
+            Height = UiStyles.SceneViewportHeight
         };
         _spriteLayer.Visual.HasEvents = false;
         _sceneCanvas.AddChild(_spriteLayer);
@@ -95,9 +95,9 @@ public sealed class SceneView : ISceneVisual
             X = 0,
             Y = 0,
             WidthUnits = DimensionUnitType.Absolute,
-            Width = UiStyles.DesignWidth,
+            Width = UiStyles.SceneViewportWidth,
             HeightUnits = DimensionUnitType.Absolute,
-            Height = UiStyles.DesignHeight
+            Height = UiStyles.SceneViewportHeight
         };
         _hotspotLayer.Visual.HasEvents = false;
         _hotspotLayer.Visual.IsInputBlocked = true;
@@ -117,7 +117,7 @@ public sealed class SceneView : ISceneVisual
         _cursorLabel = new Label
         {
             X = UiStyles.OverlayPadding,
-            Y = UiStyles.DesignHeight - UiStyles.LabelHeight - UiStyles.OverlayPadding,
+            Y = UiStyles.SceneViewportHeight - UiStyles.LabelHeight - UiStyles.OverlayPadding,
             WidthUnits = DimensionUnitType.Absolute,
             Width = 360,
             HeightUnits = DimensionUnitType.Absolute,
@@ -242,12 +242,13 @@ public sealed class SceneView : ISceneVisual
 
     private void ApplyProjection()
     {
-        var layout = SceneViewportProjection.Fit(
+        var shell = ShellLayoutProjection.Calculate(
             UiStyles.DesignWidth,
             UiStyles.DesignHeight,
             _sceneWidth,
             _sceneHeight);
-        _sceneScale = layout.Scale;
+        var layout = shell.SceneContent;
+        _sceneScale = shell.SceneScale;
         var width = (float)layout.Width;
         var height = (float)layout.Height;
         _sceneCanvas.X = (float)layout.X;
@@ -262,7 +263,7 @@ public sealed class SceneView : ISceneVisual
         _spriteLayer.Height = height;
         _hotspotLayer.Width = width;
         _hotspotLayer.Height = height;
-        _cursorLabel.Y = UiStyles.DesignHeight - UiStyles.LabelHeight - UiStyles.OverlayPadding;
+        _cursorLabel.Y = UiStyles.SceneViewportHeight - UiStyles.LabelHeight - UiStyles.OverlayPadding;
         RebuildHotspots();
         RebuildSprites();
         ApplyHeroLayout();

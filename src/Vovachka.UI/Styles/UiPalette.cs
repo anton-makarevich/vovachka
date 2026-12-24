@@ -1,6 +1,6 @@
 namespace Sanet.Vovachka.UI.Styles;
 
-/// <summary>Color palette for the legacy 4:3 scene presentation and overlays.</summary>
+/// <summary>Color palette for the widescreen scene presentation and overlays.</summary>
 public static class UiPalette
 {
     /// <summary>Panel background color.</summary>

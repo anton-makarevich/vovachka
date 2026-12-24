@@ -27,23 +27,23 @@ public sealed class MainMenuView : IMainMenuVisual
         _titleLabel = new Label
         {
             X = 0,
-            Y = 120,
+            Y = 220,
             WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.DesignWidth,
             HeightUnits = DimensionUnitType.Absolute,
             Height = 48
         };
         _root.AddChild(_titleLabel);
-        _newGameButton = CreateMenuButton(190);
+        _newGameButton = CreateMenuButton(310);
         _newGameButton.Click += (_, _) => NewGameClicked?.Invoke();
         _root.AddChild(_newGameButton);
-        _continueButton = CreateMenuButton(240);
+        _continueButton = CreateMenuButton(372);
         _continueButton.Click += (_, _) => ContinueClicked?.Invoke();
         _root.AddChild(_continueButton);
         _statusLabel = new Label
         {
             X = 0,
-            Y = 320,
+            Y = 456,
             WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.DesignWidth,
             HeightUnits = DimensionUnitType.Absolute,
@@ -79,10 +79,10 @@ public sealed class MainMenuView : IMainMenuVisual
 
     private static Button CreateMenuButton(float y) => new()
     {
-        X = (UiStyles.DesignWidth - 260) / 2,
+        X = (UiStyles.DesignWidth - 320) / 2,
         Y = y,
         WidthUnits = DimensionUnitType.Absolute,
-        Width = 260,
+        Width = 320,
         HeightUnits = DimensionUnitType.Absolute,
         Height = UiStyles.ControlHeight + 8
     };

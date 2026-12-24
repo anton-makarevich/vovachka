@@ -68,7 +68,7 @@ public sealed class InventoryOverlay : IInventoryVisual
             WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
             HeightUnits = DimensionUnitType.Absolute,
-            Height = UiStyles.OverlayHeight - UiStyles.OverlayPadding - UiStyles.LabelHeight - (UiStyles.ControlHeight * 2),
+            Height = UiStyles.OverlayHeight - (UiStyles.OverlayPadding * 2) - UiStyles.LabelHeight - (UiStyles.ControlHeight * 2) - (UiStyles.Spacing * 2),
             Orientation = Orientation.Vertical,
             Spacing = UiStyles.Spacing
         };

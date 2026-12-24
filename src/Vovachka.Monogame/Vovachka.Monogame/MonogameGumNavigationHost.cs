@@ -33,7 +33,7 @@ internal sealed class MonogameGumNavigationHost : IGumNavigationHost, IDisposabl
 
     /// <summary>Creates the host after <see cref="GumService"/> has been initialized.</summary>
     public MonogameGumNavigationHost()
-        : this(UiStyles.DesignWidth, UiStyles.ShellHeight)
+        : this(UiStyles.DesignWidth, UiStyles.DesignHeight)
     {
     }
 
