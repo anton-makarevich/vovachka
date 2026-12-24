@@ -457,6 +457,44 @@ public class ValidationTests
         result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.InvalidDefinition);
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Validate_ChapterWithBlankAmbienceCue_ReturnsInvalidOrDuplicateId(string cue)
+    {
+        var world = ToyWorld.Create();
+        var chapters = world.Chapters
+            .Select(chapter => chapter.Id == ToyWorld.ChapterOne
+                ? chapter with { AmbienceCue = new AudioCueId(cue) }
+                : chapter)
+            .ToList();
+        var invalid = world with { Chapters = chapters };
+
+        var result = invalid.Validate();
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidOrDuplicateId &&
+            error.Message.Contains("audio cue", StringComparison.Ordinal) &&
+            error.TargetId == ToyWorld.ChapterOne.Value);
+    }
+
+    [Fact]
+    public void Validate_ChapterWithValidAmbienceCue_HasNoErrors()
+    {
+        var world = ToyWorld.Create();
+        var chapters = world.Chapters
+            .Select(chapter => chapter.Id == ToyWorld.ChapterOne
+                ? chapter with { AmbienceCue = new AudioCueId("audio.toy.chapter.one.ambience") }
+                : chapter)
+            .ToList();
+        var valid = world with { Chapters = chapters };
+
+        var result = valid.Validate();
+
+        result.IsValid.ShouldBeTrue(string.Join("; ", result.Errors.Select(error => error.Message)));
+        result.Errors.ShouldBeEmpty();
+    }
+
     private static readonly ScenePoint BlockedPoint = new(350, 450);
 
     private static QuestDefinition CreateSpawnlessChapterStartWorld()
