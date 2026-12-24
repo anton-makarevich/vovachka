@@ -105,13 +105,13 @@ public class GameScreenBindingTests
         await game.SaveLoad.SaveAsync("slot-1");
         game.Inventory.InteractWithItem(Items.Letter);
         game.Dialogue.Continue();
-        IReadOnlyList<MessageVisualState>? history = null;
+        IReadOnlyList<MessageVisualState>? entries = null;
         IReadOnlyList<InventoryItemVisualState>? items = null;
         IReadOnlyList<SaveSlotVisualState>? slots = null;
         IReadOnlyList<DialogueOptionVisualState>? options = null;
         fixture.Visuals.MessageLog.When(target =>
-                target.SetHistory(Arg.Any<IReadOnlyList<MessageVisualState>>()))
-            .Do(call => history = call.Arg<IReadOnlyList<MessageVisualState>>());
+                target.SetEntries(Arg.Any<IReadOnlyList<MessageVisualState>>()))
+            .Do(call => entries = call.Arg<IReadOnlyList<MessageVisualState>>());
         fixture.Visuals.Inventory.When(target =>
                 target.SetItems(Arg.Any<IReadOnlyList<InventoryItemVisualState>>()))
             .Do(call => items = call.Arg<IReadOnlyList<InventoryItemVisualState>>());
@@ -129,9 +129,10 @@ public class GameScreenBindingTests
         translations["document.grandfather-letter.close"] = "Close-2";
         TestUiFactory.RaiseLanguageChanged(localization);
 
-        fixture.Visuals.MessageLog.Received().SetCurrent("Bag-2", null);
-        history.ShouldNotBeNull();
-        history.ShouldContain(entry => entry.Text == "Look-2");
+        entries.ShouldNotBeNull();
+        entries.ShouldContain(entry => entry.Text == "Bag-2");
+        entries.ShouldContain(entry => entry.Text == "Look-2");
+        entries[0].IsNewest.ShouldBeTrue();
         items.ShouldNotBeNull();
         items.ShouldContain(item => item.Name == "Letter-2");
         slots.ShouldNotBeNull();
@@ -184,7 +185,7 @@ public class GameScreenBindingTests
         using var fixture = CreateFixture(game);
         fixture.Binding.Attach();
 
-        fixture.Binding.OverlayState.ShouldBe(new GameOverlayState(false, false, false, false, false, true));
+        fixture.Binding.OverlayState.ShouldBe(new GameOverlayState(false, false, false, false, true));
 
         game.OpenMenuCommand.Execute(null);
         fixture.Binding.OverlayState.MenuVisible.ShouldBeTrue();
@@ -204,6 +205,21 @@ public class GameScreenBindingTests
         game.SaveLoad.CloseCommand.Execute(null);
         fixture.Binding.OverlayState.SaveLoadVisible.ShouldBeFalse();
         fixture.Binding.OverlayState.AnyOverlayVisible.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void OverlayState_WhenEventFeedHasEntries_RemainsNonBlocking()
+    {
+        var game = TestUiFactory.CreateGame();
+        using var fixture = CreateFixture(game);
+        fixture.Binding.Attach();
+        game.Toolbar.SelectVerb(Verbs.Look);
+
+        game.Scene.ClickHotspot(Hotspots.HallWardrobe);
+
+        game.MessageLog.HasEntries.ShouldBeTrue();
+        fixture.Binding.OverlayState.AnyOverlayVisible.ShouldBeFalse();
+        fixture.Binding.OverlayState.CanAcceptGameplayInput.ShouldBeTrue();
     }
 
     private static Fixture CreateFixture(

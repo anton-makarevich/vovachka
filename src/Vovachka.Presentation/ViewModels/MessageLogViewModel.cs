@@ -1,96 +1,46 @@
 using System.Collections.ObjectModel;
-using System.Windows.Input;
 using Sanet.Localization;
 using Sanet.MVVM.Core.ViewModels;
 using Sanet.Quest;
 
 namespace Sanet.Vovachka.Presentation.ViewModels;
 
-/// <summary>Non-blocking message queue and history for session messages.</summary>
+/// <summary>Transient, non-blocking side-rail event feed projection.</summary>
 public sealed class MessageLogViewModel : BaseViewModel
 {
-    private readonly ILocalizationService _localization;
-    private readonly Queue<MessageLogEntry> _pending = new();
-    private readonly RelayCommand _advanceCommand;
-    private readonly RelayCommand _continueCommand;
-    private readonly RelayCommand _skipCommand;
-    private bool _isAttached;
-    private MessageLogEntry? _currentMessage;
-    private string _advanceLabel;
-    private string _continueLabel;
-    private string _skipLabel;
+    /// <summary>Total lifetime of a feed entry before it is removed and disposed.</summary>
+    public const double EntryLifetimeSeconds = 6d;
 
-    /// <summary>Creates a message log using the supplied localization service.</summary>
+    /// <summary>Duration of the fade-and-slide exit at the end of an entry's lifetime.</summary>
+    public const double FadeDurationSeconds = 1d;
+
+    /// <summary>Extra downward slide distance in design units while an entry exits.</summary>
+    public const float ExitSlideDistance = 140f;
+
+    /// <summary>Maximum number of entries retained in the feed at once.</summary>
+    public const int MaxVisibleEntries = 5;
+
+    private readonly ILocalizationService _localization;
+    private bool _isAttached;
+    private long _nextId;
+    private bool _hasEntries;
+
+    /// <summary>Creates an event feed using the supplied localization service.</summary>
     public MessageLogViewModel(ILocalizationService localization)
     {
         ArgumentNullException.ThrowIfNull(localization);
         _localization = localization;
-        _advanceLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MessageAdvance);
-        _continueLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MessageContinue);
-        _skipLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MessageSkip);
-        _advanceCommand = new RelayCommand(Advance, () => HasMessage);
-        _continueCommand = new RelayCommand(Advance, () => HasMessage);
-        _skipCommand = new RelayCommand(Skip, () => HasMessage);
-        AdvanceCommand = _advanceCommand;
-        ContinueCommand = _continueCommand;
-        SkipCommand = _skipCommand;
     }
 
-    /// <summary>All messages received in arrival order.</summary>
-    public ObservableCollection<MessageLogEntry> History { get; } = [];
+    /// <summary>Currently visible entries ordered newest first.</summary>
+    public ObservableCollection<MessageLogEntry> Entries { get; } = [];
 
-    /// <summary>Message currently shown to the player, if any.</summary>
-    public MessageLogEntry? CurrentMessage
+    /// <summary>Whether the feed currently has at least one visible entry.</summary>
+    public bool HasEntries
     {
-        get => _currentMessage;
-        private set
-        {
-            SetProperty(ref _currentMessage, value, nameof(CurrentMessage));
-            NotifyPropertyChanged(nameof(CurrentText));
-            NotifyPropertyChanged(nameof(CurrentSpeaker));
-            NotifyPropertyChanged(nameof(HasMessage));
-            RaiseCommandStates();
-        }
+        get => _hasEntries;
+        private set => SetProperty(ref _hasEntries, value);
     }
-
-    /// <summary>Resolved text of the current message.</summary>
-    public string? CurrentText => CurrentMessage?.Text;
-
-    /// <summary>Resolved speaker of the current message, when present.</summary>
-    public string? CurrentSpeaker => CurrentMessage?.Speaker;
-
-    /// <summary>Whether a message is currently displayed.</summary>
-    public bool HasMessage => CurrentMessage is not null;
-
-    /// <summary>Localized advance button label.</summary>
-    public string AdvanceLabel
-    {
-        get => _advanceLabel;
-        private set => SetProperty(ref _advanceLabel, value);
-    }
-
-    /// <summary>Localized continue button label.</summary>
-    public string ContinueLabel
-    {
-        get => _continueLabel;
-        private set => SetProperty(ref _continueLabel, value);
-    }
-
-    /// <summary>Localized skip button label.</summary>
-    public string SkipLabel
-    {
-        get => _skipLabel;
-        private set => SetProperty(ref _skipLabel, value);
-    }
-
-    /// <summary>Advances to the next queued message or clears the current message.</summary>
-    public ICommand AdvanceCommand { get; }
-
-    /// <summary>Continues past the current message (alias of <see cref="AdvanceCommand"/>).</summary>
-    public ICommand ContinueCommand { get; }
-
-    /// <summary>Skips the current message and all queued messages.</summary>
-    public ICommand SkipCommand { get; }
 
     /// <inheritdoc />
     public override void AttachHandlers()
@@ -118,7 +68,7 @@ public sealed class MessageLogViewModel : BaseViewModel
         base.DetachHandlers();
     }
 
-    /// <summary>Consumes a session event, enqueueing message events.</summary>
+    /// <summary>Consumes a session event, adding message events to the top of the feed.</summary>
     public void ProcessEvent(QuestEvent questEvent)
     {
         ArgumentNullException.ThrowIfNull(questEvent);
@@ -128,62 +78,75 @@ public sealed class MessageLogViewModel : BaseViewModel
         }
     }
 
-    /// <summary>Advances to the next queued message or clears the current message.</summary>
-    public void Advance()
+    /// <summary>Advances entry lifetimes by <paramref name="delta"/>, removing expired entries.</summary>
+    public void Update(TimeSpan delta)
     {
-        if (CurrentMessage is null)
+        if (delta < TimeSpan.Zero)
         {
-            return;
+            throw new ArgumentOutOfRangeException(nameof(delta), delta, "Feed update delta cannot be negative.");
         }
 
-        CurrentMessage = _pending.Count > 0 ? _pending.Dequeue() : null;
+        var seconds = delta.TotalSeconds;
+        for (var index = Entries.Count - 1; index >= 0; index--)
+        {
+            var entry = Entries[index];
+            entry.Advance(seconds);
+            if (!entry.IsExpired)
+            {
+                continue;
+            }
+
+            Entries.RemoveAt(index);
+            entry.Dispose();
+        }
+
+        UpdateNewestFlags();
+        UpdateHasEntries();
     }
 
-    /// <summary>Clears the current message and discards all queued messages.</summary>
-    public void Skip()
-    {
-        _pending.Clear();
-        CurrentMessage = null;
-    }
-
-    /// <summary>Clears the message history, queue, and current message.</summary>
+    /// <summary>Clears all visible entries and disposes them.</summary>
     public void Clear()
     {
-        _pending.Clear();
-        History.Clear();
-        CurrentMessage = null;
+        foreach (var entry in Entries)
+        {
+            entry.Dispose();
+        }
+
+        Entries.Clear();
+        UpdateHasEntries();
     }
 
     private void AddMessage(TextKey textKey, TextKey? speakerKey)
     {
-        var entry = new MessageLogEntry(textKey, speakerKey, _localization);
-        History.Add(entry);
-        _pending.Enqueue(entry);
-        if (CurrentMessage is null)
+        var entry = new MessageLogEntry(++_nextId, textKey, speakerKey, _localization);
+        Entries.Insert(0, entry);
+        while (Entries.Count > MaxVisibleEntries)
         {
-            CurrentMessage = _pending.Dequeue();
+            var oldest = Entries[^1];
+            Entries.RemoveAt(Entries.Count - 1);
+            oldest.Dispose();
+        }
+
+        UpdateNewestFlags();
+        UpdateHasEntries();
+    }
+
+    private void UpdateNewestFlags()
+    {
+        for (var index = 0; index < Entries.Count; index++)
+        {
+            Entries[index].SetNewest(index == 0);
         }
     }
 
-    private void RaiseCommandStates()
-    {
-        _advanceCommand.RaiseCanExecuteChanged();
-        _continueCommand.RaiseCanExecuteChanged();
-        _skipCommand.RaiseCanExecuteChanged();
-    }
+    private void UpdateHasEntries() => HasEntries = Entries.Count > 0;
 
     private void RefreshLocalization()
     {
-        foreach (var entry in History)
+        foreach (var entry in Entries)
         {
             entry.RefreshLocalization(_localization);
         }
-
-        AdvanceLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MessageAdvance);
-        ContinueLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MessageContinue);
-        SkipLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MessageSkip);
-        NotifyPropertyChanged(nameof(CurrentText));
-        NotifyPropertyChanged(nameof(CurrentSpeaker));
     }
 
     private void OnLanguageChanged(object? sender, EventArgs e) => RefreshLocalization();

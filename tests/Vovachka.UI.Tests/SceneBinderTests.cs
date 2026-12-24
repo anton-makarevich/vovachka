@@ -309,7 +309,7 @@ public class SceneBinderTests
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
             FitPointer(1000, 300));
 
-        game.MessageLog.CurrentText.ShouldBe("loc:hall.exit.street.look");
+        game.MessageLog.Entries[0].Text.ShouldBe("loc:hall.exit.street.look");
     }
 
     [Fact]
@@ -324,7 +324,7 @@ public class SceneBinderTests
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
             FitPointer(150, 780));
 
-        game.MessageLog.CurrentText.ShouldBe("loc:hall.exit.living.look");
+        game.MessageLog.Entries[0].Text.ShouldBe("loc:hall.exit.living.look");
     }
 
     [Fact]

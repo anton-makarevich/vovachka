@@ -21,12 +21,6 @@ public enum GameHotkey
     /// <summary>Opens the save/load overlay.</summary>
     SaveLoad,
 
-    /// <summary>Advances the current message.</summary>
-    AdvanceMessage,
-
-    /// <summary>Skips queued messages.</summary>
-    SkipMessage,
-
     /// <summary>Continues the active dialogue line.</summary>
     ContinueDialogue,
 

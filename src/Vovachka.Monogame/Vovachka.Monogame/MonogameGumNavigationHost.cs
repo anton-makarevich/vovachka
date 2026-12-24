@@ -22,6 +22,7 @@ internal sealed class MonogameGumNavigationHost : IGumNavigationHost, IDisposabl
 {
     private const int BackdropAlpha = 140;
     private const string OverlayPanelBackgroundName = "OverlayPanelBackground";
+    private const string EventFeedEntryBackgroundName = "EventFeedEntryBackground";
     private readonly float _designWidth;
     private readonly float _designHeight;
     private readonly Panel _root;
@@ -260,11 +261,18 @@ internal sealed class MonogameGumNavigationHost : IGumNavigationHost, IDisposabl
         return backdrop;
     }
 
+    /// <summary>Refreshes dynamic panel styles such as event feed highlight and fade state.</summary>
+    internal void RefreshDynamicStyles() => ApplyOverlayPanelBackgrounds(_root);
+
     private static void ApplyOverlayPanelBackgrounds(FrameworkElement element)
     {
         if (element is OverlayPanel overlayPanel)
         {
             ApplyOverlayPanelBackground(overlayPanel);
+        }
+        else if (element is EventFeedEntryPanel eventFeedEntry)
+        {
+            ApplyEventFeedEntryBackground(eventFeedEntry);
         }
 
         if (element is Panel panel)
@@ -301,6 +309,38 @@ internal sealed class MonogameGumNavigationHost : IGumNavigationHost, IDisposabl
         };
         panel.Visual.Children.Insert(0, background);
     }
+
+    private static void ApplyEventFeedEntryBackground(EventFeedEntryPanel panel)
+    {
+        var background = panel.Visual.Children
+            .OfType<RectangleRuntime>()
+            .FirstOrDefault(child => child.Name == EventFeedEntryBackgroundName);
+        if (background is null)
+        {
+            background = new RectangleRuntime
+            {
+                Name = EventFeedEntryBackgroundName,
+                X = 0,
+                Y = 0,
+                WidthUnits = DimensionUnitType.RelativeToParent,
+                Width = 0,
+                HeightUnits = DimensionUnitType.RelativeToParent,
+                Height = 0,
+                IsFilled = true,
+                StrokeWidthUnits = DimensionUnitType.Absolute
+            };
+            panel.Visual.Children.Insert(0, background);
+        }
+
+        var style = EventFeedEntryStyle.For(panel.IsNewest);
+        var opacity = Math.Clamp(panel.Opacity, 0f, 1f);
+        background.FillColor = WithOpacity(style.Fill, opacity);
+        background.StrokeColor = WithOpacity(style.Border, opacity);
+        background.StrokeWidth = style.BorderThickness;
+    }
+
+    private static Color WithOpacity(UiColor color, float opacity) =>
+        new(color.R, color.G, color.B, (byte)MathF.Round(color.A * opacity));
 
     private static Color ToColor(UiColor color) => new(color.R, color.G, color.B, color.A);
 

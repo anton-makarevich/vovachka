@@ -40,7 +40,7 @@ public sealed class GameScreenBinding : IDisposable
     /// <summary>Inventory overlay binder and input adapter.</summary>
     public InventoryBinder Inventory { get; }
 
-    /// <summary>Message log overlay binder and input adapter.</summary>
+    /// <summary>Inline side-rail event feed binder.</summary>
     public MessageLogBinder MessageLog { get; }
 
     /// <summary>Dialogue overlay binder and input adapter.</summary>
@@ -55,10 +55,9 @@ public sealed class GameScreenBinding : IDisposable
     /// <summary>Whether the screen binding is attached.</summary>
     public bool IsAttached => _isAttached;
 
-    /// <summary>Snapshot of overlay visibility and gameplay input state.</summary>
+    /// <summary>Snapshot of blocking overlay visibility and gameplay input state.</summary>
     public GameOverlayState OverlayState => new(
         _viewModel.Inventory.IsOpen,
-        _viewModel.MessageLog.HasMessage,
         _viewModel.Dialogue.IsActive,
         _viewModel.SaveLoad.IsOpen,
         _viewModel.IsMenuOpen,

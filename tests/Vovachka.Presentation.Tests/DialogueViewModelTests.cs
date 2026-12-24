@@ -148,12 +148,12 @@ public class DialogueViewModelTests
         game.StartLetterDialogue();
 
         game.Dialogue.Text.ShouldBe("loc:text.test.dialogue.line");
-        game.MessageLog.History.ShouldBeEmpty();
-        game.MessageLog.HasMessage.ShouldBeFalse();
+        game.MessageLog.Entries.ShouldBeEmpty();
+        game.MessageLog.HasEntries.ShouldBeFalse();
         game.Dialogue.Continue();
         game.Dialogue.ChooseOption("close");
-        game.MessageLog.History.ShouldBeEmpty();
-        game.MessageLog.HasMessage.ShouldBeFalse();
+        game.MessageLog.Entries.ShouldBeEmpty();
+        game.MessageLog.HasEntries.ShouldBeFalse();
     }
 
     [Fact]
@@ -195,8 +195,8 @@ public class DialogueViewModelTests
         outcome.Accepted.ShouldBeTrue();
         game.Status.ShouldBe(QuestStatus.Ended);
         game.Dialogue.IsActive.ShouldBeFalse();
-        game.MessageLog.History.Select(entry => entry.Text).ShouldBe(["loc:text.test.ending"]);
-        game.MessageLog.CurrentText.ShouldBe("loc:text.test.ending");
+        game.MessageLog.Entries.Select(entry => entry.Text).ShouldBe(["loc:text.test.ending"]);
+        game.MessageLog.Entries[0].Text.ShouldBe("loc:text.test.ending");
     }
 
     [Fact]

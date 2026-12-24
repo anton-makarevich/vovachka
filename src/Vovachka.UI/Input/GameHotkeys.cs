@@ -24,8 +24,6 @@ public sealed class GameHotkeys
         GameHotkey.Inventory => Execute(_game.Inventory.ToggleCommand),
         GameHotkey.Menu => Execute(_game.ToggleMenuCommand),
         GameHotkey.SaveLoad => OpenSaveLoad(),
-        GameHotkey.AdvanceMessage => Execute(_game.MessageLog.AdvanceCommand),
-        GameHotkey.SkipMessage => Execute(_game.MessageLog.SkipCommand),
         GameHotkey.ContinueDialogue => Execute(_game.Dialogue.ContinueCommand),
         GameHotkey.Cancel => CancelTopOverlay(),
         _ => false

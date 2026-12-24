@@ -149,6 +149,7 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
         var activeGameScreen = _navigationHost.CurrentScreen as GameScreen;
         SyncCueSubscription(activeGameScreen?.ViewModel);
         activeGameScreen?.Update(scaledDelta);
+        _navigationHost.RefreshDynamicStyles();
         UpdateCursorVisibility(activeGameScreen);
         _cueHandler.Update(delta);
         _inputAdapter.Update(activeGameScreen);

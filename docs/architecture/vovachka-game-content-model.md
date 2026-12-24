@@ -592,7 +592,7 @@ Do not copy old form code or FRX layout data mechanically. Use the art and the b
 
 These are gameplay/quality decisions, not accidental deviations:
 
-- Replace modal `MsgBox` with a message log/overlay that can be advanced and skipped.
+- Replace modal `MsgBox` with a non-blocking inline side-rail event feed whose transient entries expire automatically.
 - Replace the 500 ms street toilet timer with an explicit scene-entry event/sequence.
 - Replace "icon visibility" with inventory and flags.
 - Replace the global `zdar` counter with `variable.hammer.hits` and three ordered self-hammer rules with distinct lines.

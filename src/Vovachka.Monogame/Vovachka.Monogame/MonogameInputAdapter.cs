@@ -39,9 +39,7 @@ internal sealed class MonogameInputAdapter
         Keys.I => GameHotkey.Inventory,
         Keys.M => GameHotkey.Menu,
         Keys.F5 => GameHotkey.SaveLoad,
-        Keys.Space => GameHotkey.AdvanceMessage,
-        Keys.Back => GameHotkey.SkipMessage,
-        Keys.Enter => game.Dialogue.IsActive ? GameHotkey.ContinueDialogue : GameHotkey.AdvanceMessage,
+        Keys.Enter => game.Dialogue.IsActive ? GameHotkey.ContinueDialogue : null,
         Keys.Escape => GameHotkey.Cancel,
         _ => null
     };

@@ -77,17 +77,13 @@ public class GameHotkeysTests
     }
 
     [Fact]
-    public void Handle_MessageAndDialogueHotkeys_InvokeBoundCommands()
+    public void Handle_ContinueDialogue_WhenNoDialogueActive_ReturnsFalse()
     {
         var game = TestUiFactory.CreateGame();
-        game.Toolbar.SelectVerb(Verbs.Look);
-        game.Scene.ClickHotspot(Hotspots.HallWardrobe);
         var sut = new GameHotkeys(game);
 
-        sut.Handle(GameHotkey.SkipMessage).ShouldBeTrue();
-
-        game.MessageLog.HasMessage.ShouldBeFalse();
-        sut.Handle(GameHotkey.AdvanceMessage).ShouldBeFalse();
+        sut.Handle(GameHotkey.ContinueDialogue).ShouldBeFalse();
+        game.Dialogue.IsActive.ShouldBeFalse();
     }
 
     [Fact]
