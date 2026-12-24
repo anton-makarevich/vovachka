@@ -10,6 +10,13 @@ metadata:
 
 # Gum Forms Controls
 
+> **Vovachka local copy:** `Vovachka.UI` contains layout and bindings only. `Click`
+> handlers in UI components must only raise component events (for example
+> `NewGameClicked`) that the matching `Binding/*Binder.cs` subscribes to and forwards
+> to view-model commands; never put game rules, engine mutation, or `StartGame()`-style
+> logic directly in a Gum view. See `src/Vovachka.UI/AGENTS.md` and root `AGENTS.md`
+> hard rule 5.
+
 Forms controls are interactive UI classes whose names mirror WPF (`Button`,
 `CheckBox`, `TextBox`, …), but they are laid out and rendered by **Gum**, not
 WPF. Reach for a Forms control for anything the player clicks, types in, or
@@ -30,7 +37,8 @@ using Gum.Forms.Controls;
 var button = new Button();
 button.Text = "Play";
 button.AddToRoot();               // adds it to the screen
-button.Click += (_, _) => StartGame();
+// Vovachka.UI: raise a component event; a Binding/*Binder.cs invokes the view-model command.
+button.Click += (_, _) => PlayClicked?.Invoke();
 ```
 
 Text-bearing controls share this shape — `new Label()`, `new TextBox()`, etc.
