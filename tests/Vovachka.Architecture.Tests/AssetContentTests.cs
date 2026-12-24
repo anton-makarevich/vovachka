@@ -1,10 +1,12 @@
 using System.Buffers.Binary;
+using System.IO.Compression;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using Sanet.Quest;
 using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Game.Ids;
+using Sanet.Vovachka.UI.Binding;
 
 namespace Sanet.Vovachka.Architecture.Tests;
 
@@ -261,6 +263,33 @@ public class AssetContentTests
     }
 
     [Fact]
+    public void CursorLayoutMetadata_RecoveredCursors_MatchOpaqueArtworkBoundsAndHotspots()
+    {
+        var cursorAssets = Manifest.Textures
+            .Where(asset => asset.Kind is "item-icon" or "verb-cursor")
+            .OrderBy(asset => asset.Key, StringComparer.Ordinal)
+            .ToList();
+
+        CursorLayout.Assets.Select(asset => asset.Key)
+            .ShouldBe(cursorAssets.Select(asset => asset.Key), ignoreOrder: true);
+
+        foreach (var asset in cursorAssets)
+        {
+            var path = Path.Combine(AssetsRoot, asset.File);
+            var (width, height, rgba) = ReadPngRgba(path);
+            var expectedBounds = ReadOpaqueBounds(rgba, width, height);
+            var layout = CursorLayout.Resolve(asset.Key);
+            layout.OpaqueBounds.ShouldBe(expectedBounds);
+
+            var hotspotX = (int)Math.Floor(layout.Hotspot.X);
+            var hotspotY = (int)Math.Floor(layout.Hotspot.Y);
+            layout.OpaqueBounds.ContainsPixel(hotspotX, hotspotY).ShouldBeTrue(
+                $"{asset.Key} hotspot must fall inside opaque artwork.");
+            rgba[((hotspotY * width) + hotspotX) * 4 + 3].ShouldBeGreaterThan((byte)0);
+        }
+    }
+
+    [Fact]
     public void SceneOverlays_ResolveExpectedFrames()
     {
         var overlays = Manifest.Textures.Where(asset => asset.Kind == "scene-overlay").ToList();
@@ -475,6 +504,111 @@ public class AssetContentTests
         {
             asset.Conversion.ShouldBe("copy");
         }
+    }
+
+    private static (int Width, int Height, byte[] Rgba) ReadPngRgba(string path)
+    {
+        var bytes = File.ReadAllBytes(path);
+        bytes.AsSpan(0, 8).SequenceEqual((byte[])[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
+            .ShouldBeTrue();
+        var width = 0;
+        var height = 0;
+        using var compressed = new MemoryStream();
+        var offset = 8;
+        while (offset + 12 <= bytes.Length)
+        {
+            var length = BinaryPrimitives.ReadInt32BigEndian(bytes.AsSpan(offset, 4));
+            var chunkType = Encoding.ASCII.GetString(bytes, offset + 4, 4);
+            var dataOffset = offset + 8;
+            if (chunkType == "IHDR")
+            {
+                width = BinaryPrimitives.ReadInt32BigEndian(bytes.AsSpan(dataOffset, 4));
+                height = BinaryPrimitives.ReadInt32BigEndian(bytes.AsSpan(dataOffset + 4, 4));
+                bytes[dataOffset + 8].ShouldBe((byte)8);
+                bytes[dataOffset + 9].ShouldBe((byte)6);
+                bytes[dataOffset + 12].ShouldBe((byte)0);
+            }
+            else if (chunkType == "IDAT")
+            {
+                compressed.Write(bytes, dataOffset, length);
+            }
+            else if (chunkType == "IEND")
+            {
+                break;
+            }
+
+            offset = dataOffset + length + 4;
+        }
+
+        width.ShouldBeGreaterThan(0);
+        height.ShouldBeGreaterThan(0);
+        compressed.Position = 0;
+        using var zlib = new ZLibStream(compressed, CompressionMode.Decompress);
+        var stride = width * 4;
+        var scanlines = new byte[height * (stride + 1)];
+        zlib.ReadExactly(scanlines);
+        var rgba = new byte[height * stride];
+        for (var y = 0; y < height; y++)
+        {
+            var filter = scanlines[y * (stride + 1)];
+            for (var x = 0; x < stride; x++)
+            {
+                var current = scanlines[(y * (stride + 1)) + 1 + x];
+                var left = x >= 4 ? rgba[(y * stride) + x - 4] : (byte)0;
+                var up = y > 0 ? rgba[((y - 1) * stride) + x] : (byte)0;
+                var upLeft = x >= 4 && y > 0 ? rgba[((y - 1) * stride) + x - 4] : (byte)0;
+                rgba[(y * stride) + x] = filter switch
+                {
+                    0 => current,
+                    1 => (byte)(current + left),
+                    2 => (byte)(current + up),
+                    3 => (byte)(current + ((left + up) / 2)),
+                    4 => (byte)(current + PaethPredictor(left, up, upLeft)),
+                    _ => throw new InvalidOperationException($"Unsupported PNG filter {filter}.")
+                };
+            }
+        }
+
+        return (width, height, rgba);
+    }
+
+    private static byte PaethPredictor(byte left, byte up, byte upLeft)
+    {
+        var estimate = left + up - upLeft;
+        var leftDistance = Math.Abs(estimate - left);
+        var upDistance = Math.Abs(estimate - up);
+        var upLeftDistance = Math.Abs(estimate - upLeft);
+        if (leftDistance <= upDistance && leftDistance <= upLeftDistance)
+        {
+            return left;
+        }
+
+        return upDistance <= upLeftDistance ? up : upLeft;
+    }
+
+    private static CursorPixelBounds ReadOpaqueBounds(byte[] rgba, int width, int height)
+    {
+        var left = width;
+        var top = height;
+        var right = 0;
+        var bottom = 0;
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                if (rgba[((y * width) + x) * 4 + 3] == 0)
+                {
+                    continue;
+                }
+
+                left = Math.Min(left, x);
+                top = Math.Min(top, y);
+                right = Math.Max(right, x + 1);
+                bottom = Math.Max(bottom, y + 1);
+            }
+        }
+
+        return new CursorPixelBounds(left, top, right, bottom);
     }
 
     private static (int Width, int Height) ReadImageSize(string path)
