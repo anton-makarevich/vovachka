@@ -1,4 +1,7 @@
 using Gum.Forms.Controls;
+using Gum.Wireframe;
+using GumRuntime;
+using RenderingLibrary.Graphics;
 using Sanet.Vovachka.UI.Components;
 using Sanet.Vovachka.UI.Styles;
 using Sanet.Vovachka.UI.Tests.Fixtures;
@@ -6,8 +9,13 @@ using Sanet.Vovachka.UI.Tests.Fixtures;
 namespace Sanet.Vovachka.UI.Tests;
 
 [Collection(GumGlobalStateCollection.Name)]
-public class EventFeedEntryPanelTests
+public class EventFeedEntryPanelTests : IDisposable
 {
+    public EventFeedEntryPanelTests()
+    {
+        HeadlessGumForms.RegisterRectangleElement();
+    }
+
     [Fact]
     public void Constructor_AddsNormalBackgroundBehindChildControls()
     {
@@ -61,5 +69,58 @@ public class EventFeedEntryPanelTests
         var fill = panel.Visual.Children[0].Children[0].ShouldBeOfType<HeadlessRectangleElement>();
         fill.FillAlpha.ShouldBe((int)MathF.Round(EventFeedEntryStyle.Newest.Fill.A * 0.5f));
         fill.StrokeAlpha.ShouldBe((int)MathF.Round(EventFeedEntryStyle.Newest.Border.A * 0.5f));
+    }
+
+    [Fact]
+    public void Constructor_WithoutRectangleRenderable_ThrowsInvalidOperationException()
+    {
+        ElementSaveExtensions.RegisterGueInstantiation(
+            "Rectangle",
+            () => new GraphicalUiElement(),
+            overwriteIfAlreadyExists: true);
+
+        var exception = Should.Throw<InvalidOperationException>(() => new EventFeedEntryPanel());
+
+        exception.Message.ShouldContain("EventFeedEntryBackground requires a runtime Rectangle renderable.");
+        exception.Message.ShouldContain("GumService");
+    }
+
+    [Fact]
+    public void Constructor_WhenRectangleDoesNotSupportRequiredVariable_ThrowsInvalidOperationException()
+    {
+        ElementSaveExtensions.RegisterGueInstantiation(
+            "Rectangle",
+            () => new GraphicalUiElement(new InvisibleRenderable(), null),
+            overwriteIfAlreadyExists: true);
+
+        var exception = Should.Throw<InvalidOperationException>(() => new EventFeedEntryPanel());
+
+        exception.Message.ShouldContain("Rectangle");
+        exception.Message.ShouldContain("IsFilled");
+    }
+
+    [Fact]
+    public void Constructor_WhenRectangleIgnoresRequiredVariable_ThrowsInvalidOperationException()
+    {
+        ElementSaveExtensions.RegisterGueInstantiation(
+            "Rectangle",
+            () => new IgnoredStrokeWidthRectangle(),
+            overwriteIfAlreadyExists: true);
+
+        var exception = Should.Throw<InvalidOperationException>(() => new EventFeedEntryPanel());
+
+        exception.Message.ShouldContain("Rectangle");
+        exception.Message.ShouldContain("StrokeWidth");
+        exception.Message.ShouldContain("did not apply");
+    }
+
+    public void Dispose()
+    {
+        HeadlessGumForms.RegisterRectangleElement();
+    }
+
+    private sealed class IgnoredStrokeWidthRectangle : HeadlessRectangleElement
+    {
+        public override float StrokeWidth { get => 0f; set { } }
     }
 }
