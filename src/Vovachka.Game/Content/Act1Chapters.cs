@@ -12,10 +12,12 @@ internal static class Act1Chapters
             Chapters.Act1,
             Scenes.HomeHall,
             NextChapter: Chapters.Act2,
-            StartSpawn: Spawns.HomeHallStart),
+            StartSpawn: Spawns.HomeHallStart,
+            AmbienceCue: AudioCues.MusicHall),
         new ChapterDefinition(
             Chapters.Act2,
             Scenes.Street,
-            StartSpawn: Spawns.StreetFromHall)
+            StartSpawn: Spawns.StreetFromHall,
+            AmbienceCue: AudioCues.MusicStreet)
     ];
 }

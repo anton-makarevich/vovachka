@@ -102,7 +102,7 @@ Ids are stable, human-readable and namespaced by content (`scene.home.hall`, `ho
 ### World and chapters
 
 - `QuestDefinition` owns the world id, format version, the scene graph, definitions and validation entry point.
-- `ChapterDefinition` has an id, start scene, start effects, optional completion condition and next chapter. Vovachka's three acts are chapters, but the engine treats them generically.
+- `ChapterDefinition` has an id, start scene, start effects, optional completion condition, next chapter and an optional chapter-level ambience cue. Vovachka's three acts are chapters, but the engine treats them generically; scene-level `SceneDefinition.AmbienceCue` can override the chapter bed for a specific room.
 - `EndingDefinition` has an id, optional text sequence and a semantic kind (success, failure, restart). The host decides how to present "game over" and whether to offer restart.
 
 ### Scenes
