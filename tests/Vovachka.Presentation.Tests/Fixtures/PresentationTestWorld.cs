@@ -93,7 +93,8 @@ internal static class PresentationTestWorld
 
     internal static QuestDefinition CreateDefinition(
         IReadOnlyList<IQuestEffect>? startEffects = null,
-        AudioCueId? chapterAmbience = null)
+        AudioCueId? chapterAmbience = null,
+        AudioCueId? hallAmbience = null)
     {
         var hall = new SceneDefinition(
             Hall,
@@ -149,7 +150,8 @@ internal static class PresentationTestWorld
                     TriggerHotspot: Door)
             ],
             [],
-            BackgroundKey: "bg.test.hall");
+            BackgroundKey: "bg.test.hall",
+            AmbienceCue: hallAmbience);
         var yard = new SceneDefinition(
             Yard,
             TextYardName,

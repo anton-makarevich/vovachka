@@ -41,6 +41,12 @@ internal static class GameEventRouter
 
     internal static void UpdateSceneAmbience(GameViewModel game)
     {
+        if (!game.HasHostCueSubscribers)
+        {
+            game.ActiveAmbienceCue = null;
+            return;
+        }
+
         var definition = game.Quest.Definition;
         var state = game.Session.State;
         var scene = definition.FindScene(state.CurrentScene);

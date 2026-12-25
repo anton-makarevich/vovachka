@@ -387,6 +387,101 @@ public class GameViewModelTests
     }
 
     [Fact]
+    public void AttachHandlers_WhenRestoringMidDialogueWithoutSubscribers_PreservesChapterMusicForFirstUpdate()
+    {
+        var quest = new VovachkaQuest(
+            PresentationTestWorld.CreateDefinition(chapterAmbience: PresentationTestWorld.MusicCue),
+            new InMemorySaveStore().Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        quest.Session.Interact(new InteractionRequest(
+            PresentationTestWorld.Use,
+            null,
+            new InteractionTarget.Hotspot(PresentationTestWorld.DialogueChest)));
+        var game = new GameViewModel(quest, TestGameFactory.CreateLocalization());
+
+        game.AttachHandlers();
+        game.Dialogue.IsActive.ShouldBeTrue();
+        var cues = new List<HostCue>();
+        game.HostCueRequested += (_, cue) => cues.Add(cue);
+
+        game.Update(TimeSpan.Zero);
+        game.Update(TimeSpan.Zero);
+
+        cues.OfType<MusicHostCue>().ShouldHaveSingleItem().Cue.ShouldBe(PresentationTestWorld.MusicCue);
+        cues.OfType<StopMusicHostCue>().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void AttachHandlers_WhenSubscribedBeforeAttach_SyncsChapterMusicWithoutDuplicates()
+    {
+        var quest = new VovachkaQuest(
+            PresentationTestWorld.CreateDefinition(chapterAmbience: PresentationTestWorld.MusicCue),
+            new InMemorySaveStore().Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        var game = new GameViewModel(quest, TestGameFactory.CreateLocalization());
+        var cues = new List<HostCue>();
+        game.HostCueRequested += (_, cue) => cues.Add(cue);
+
+        game.AttachHandlers();
+        cues.OfType<MusicHostCue>().ShouldHaveSingleItem().Cue.ShouldBe(PresentationTestWorld.MusicCue);
+        cues.OfType<StopMusicHostCue>().ShouldBeEmpty();
+
+        game.Update(TimeSpan.Zero);
+        cues.OfType<MusicHostCue>().ShouldHaveSingleItem().Cue.ShouldBe(PresentationTestWorld.MusicCue);
+        cues.OfType<StopMusicHostCue>().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void AttachHandlers_WhenSubscriberResubscribes_EmitsCurrentChapterMusicAgain()
+    {
+        var quest = new VovachkaQuest(
+            PresentationTestWorld.CreateDefinition(chapterAmbience: PresentationTestWorld.MusicCue),
+            new InMemorySaveStore().Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        var game = new GameViewModel(quest, TestGameFactory.CreateLocalization());
+        var firstCues = new List<HostCue>();
+        EventHandler<HostCue> firstHandler = (_, cue) => firstCues.Add(cue);
+        game.HostCueRequested += firstHandler;
+        game.Update(TimeSpan.Zero);
+
+        game.HostCueRequested -= firstHandler;
+        var resumedCues = new List<HostCue>();
+        game.HostCueRequested += (_, cue) => resumedCues.Add(cue);
+        game.Update(TimeSpan.Zero);
+
+        firstCues.OfType<MusicHostCue>().ShouldHaveSingleItem().Cue.ShouldBe(PresentationTestWorld.MusicCue);
+        resumedCues.OfType<MusicHostCue>().ShouldHaveSingleItem().Cue.ShouldBe(PresentationTestWorld.MusicCue);
+        resumedCues.OfType<StopMusicHostCue>().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Update_WhenLeavingSceneAmbienceForNoAmbienceScene_EmitsStopMusicOnce()
+    {
+        var quest = new VovachkaQuest(
+            PresentationTestWorld.CreateDefinition(hallAmbience: PresentationTestWorld.MusicCue),
+            new InMemorySaveStore().Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        var game = new GameViewModel(quest, TestGameFactory.CreateLocalization());
+        var cues = new List<HostCue>();
+        game.HostCueRequested += (_, cue) => cues.Add(cue);
+        game.Update(TimeSpan.Zero);
+        cues.OfType<MusicHostCue>().ShouldHaveSingleItem().Cue.ShouldBe(PresentationTestWorld.MusicCue);
+
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.Door);
+        game.Update(TimeSpan.Zero);
+        game.Update(TimeSpan.Zero);
+
+        game.Scene.CurrentSceneId.ShouldBe(PresentationTestWorld.Yard);
+        cues.OfType<StopMusicHostCue>().ShouldHaveSingleItem();
+        cues.OfType<MusicHostCue>().ShouldHaveSingleItem().Cue.ShouldBe(PresentationTestWorld.MusicCue);
+    }
+
+    [Fact]
     public void AttachHandlers_WhenInitialSessionHasStartupEffects_RoutesStartupEventsOnce()
     {
         var definition = PresentationTestWorld.CreateDefinition(

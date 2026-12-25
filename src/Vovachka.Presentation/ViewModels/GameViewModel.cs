@@ -59,8 +59,23 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         RefreshFromSession();
     }
 
+    private EventHandler<HostCue>? _hostCueRequested;
+
     /// <summary>Raised when the host should perform an audio, animation, or transition cue.</summary>
-    public event EventHandler<HostCue>? HostCueRequested;
+    public event EventHandler<HostCue>? HostCueRequested
+    {
+        add => _hostCueRequested += value;
+        remove
+        {
+            _hostCueRequested -= value;
+            if (_hostCueRequested is null)
+            {
+                ActiveAmbienceCue = null;
+            }
+        }
+    }
+
+    internal bool HasHostCueSubscribers => _hostCueRequested is not null;
 
     /// <inheritdoc />
     public VovachkaQuest Quest { get; }
@@ -296,6 +311,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         RouteStartupEvents();
         Dialogue.SyncFromSession();
         RefreshFromSession();
+        GameEventRouter.UpdateSceneAmbience(this);
     }
 
     /// <inheritdoc />
@@ -392,7 +408,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     /// <summary>Advances the session clock and routes timed events into presentation state.</summary>
     public void Update(TimeSpan delta) => GameEventRouter.Update(this, delta);
 
-    internal void RaiseHostCue(HostCue cue) => HostCueRequested?.Invoke(this, cue);
+    internal void RaiseHostCue(HostCue cue) => _hostCueRequested?.Invoke(this, cue);
 
     private void RouteStartupEvents()
     {
