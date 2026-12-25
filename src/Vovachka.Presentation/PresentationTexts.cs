@@ -77,15 +77,6 @@ public static class PresentationTexts
     /// <summary>Inventory item tool-selection label.</summary>
     public static readonly TextKey InventorySelectTool = new("ui.inventory.select-tool");
 
-    /// <summary>Message log advance button label.</summary>
-    public static readonly TextKey MessageAdvance = new("ui.message.advance");
-
-    /// <summary>Message log continue button label.</summary>
-    public static readonly TextKey MessageContinue = new("ui.message.continue");
-
-    /// <summary>Message log skip button label.</summary>
-    public static readonly TextKey MessageSkip = new("ui.message.skip");
-
     /// <summary>Dialogue continue button label.</summary>
     public static readonly TextKey DialogueContinue = new("ui.dialogue.continue");
 

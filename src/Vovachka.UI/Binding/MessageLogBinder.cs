@@ -1,18 +1,19 @@
+using System.Collections.Specialized;
 using System.ComponentModel;
 using Sanet.Vovachka.Presentation.ViewModels;
 
 namespace Sanet.Vovachka.UI.Binding;
 
-/// <summary>Binds message log state and actions to an <see cref="IMessageLogVisual"/>.</summary>
+/// <summary>Binds side-rail event feed state to an <see cref="IMessageLogVisual"/>.</summary>
 public sealed class MessageLogBinder : IDisposable
 {
     private readonly MessageLogViewModel _viewModel;
     private readonly IMessageLogVisual _visual;
     private readonly BindingScope _scope = new();
-    private readonly BindingScope _historyScope = new();
+    private readonly Dictionary<long, MessageLogEntry> _subscribedEntries = [];
     private bool _isAttached;
 
-    /// <summary>Creates a message log binder for the supplied view model and visual target.</summary>
+    /// <summary>Creates a message feed binder for the supplied view model and visual target.</summary>
     public MessageLogBinder(MessageLogViewModel viewModel, IMessageLogVisual visual)
     {
         ArgumentNullException.ThrowIfNull(viewModel);
@@ -24,7 +25,7 @@ public sealed class MessageLogBinder : IDisposable
     /// <summary>Whether this binder is attached to the view model and visual target.</summary>
     public bool IsAttached => _isAttached;
 
-    /// <summary>Subscribes to view-model and visual input events and applies the current state.</summary>
+    /// <summary>Subscribes to view-model changes and applies the current feed state.</summary>
     public void Attach()
     {
         if (_isAttached)
@@ -33,15 +34,12 @@ public sealed class MessageLogBinder : IDisposable
         }
 
         _isAttached = true;
-        _scope.AddPropertyChanged(_viewModel, OnPropertyChanged);
-        _scope.AddCollectionChanged(_viewModel.History, OnHistoryChanged);
-        _visual.AdvanceClicked += Advance;
-        _visual.ContinueClicked += Continue;
-        _visual.SkipClicked += Skip;
+        _scope.AddPropertyChanged(_viewModel, OnViewModelPropertyChanged);
+        _scope.AddCollectionChanged(_viewModel.Entries, OnEntriesChanged);
         ApplyAll();
     }
 
-    /// <summary>Unsubscribes all view-model and visual input events.</summary>
+    /// <summary>Unsubscribes all view-model subscriptions.</summary>
     public void Detach()
     {
         if (!_isAttached)
@@ -50,21 +48,9 @@ public sealed class MessageLogBinder : IDisposable
         }
 
         _isAttached = false;
-        _visual.AdvanceClicked -= Advance;
-        _visual.ContinueClicked -= Continue;
-        _visual.SkipClicked -= Skip;
         _scope.Clear();
-        _historyScope.Clear();
+        UnsubscribeAllEntries();
     }
-
-    /// <summary>Advances to the next message.</summary>
-    public void Advance() => _viewModel.AdvanceCommand.Execute(null);
-
-    /// <summary>Continues past the current message.</summary>
-    public void Continue() => _viewModel.ContinueCommand.Execute(null);
-
-    /// <summary>Skips the current message and queued messages.</summary>
-    public void Skip() => _viewModel.SkipCommand.Execute(null);
 
     /// <inheritdoc />
     public void Dispose()
@@ -75,34 +61,83 @@ public sealed class MessageLogBinder : IDisposable
 
     private void ApplyAll()
     {
-        _visual.SetVisible(_viewModel.HasMessage);
-        _visual.SetCurrent(_viewModel.CurrentText, _viewModel.CurrentSpeaker);
-        _visual.SetCanAdvance(_viewModel.AdvanceCommand.CanExecute(null));
-        _visual.SetCanSkip(_viewModel.SkipCommand.CanExecute(null));
-        _visual.SetLabels(new MessageLogLabels(
-            _viewModel.AdvanceLabel,
-            _viewModel.ContinueLabel,
-            _viewModel.SkipLabel));
-        ApplyHistory();
+        _visual.SetVisible(_viewModel.HasEntries);
+        ApplyEntries();
     }
 
-    private void ApplyHistory()
+    private void ApplyEntries()
     {
-        _historyScope.Clear();
-        var history = new List<MessageVisualState>(_viewModel.History.Count);
-        foreach (var entry in _viewModel.History)
+        ReconcileEntrySubscriptions();
+        var entries = new List<MessageVisualState>(_viewModel.Entries.Count);
+        foreach (var entry in _viewModel.Entries)
         {
-            _historyScope.AddPropertyChanged(entry, OnHistoryEntryChanged);
-            history.Add(new MessageVisualState(entry.Text, entry.Speaker));
+            entries.Add(CreateState(entry));
         }
 
-        _visual.SetHistory(history);
+        _visual.SetEntries(entries);
     }
 
-    private void OnPropertyChanged(object? sender, PropertyChangedEventArgs e) => ApplyAll();
+    private void ReconcileEntrySubscriptions()
+    {
+        var activeIds = new HashSet<long>();
+        foreach (var entry in _viewModel.Entries)
+        {
+            activeIds.Add(entry.Id);
+            if (_subscribedEntries.TryAdd(entry.Id, entry))
+            {
+                entry.PropertyChanged += OnEntryPropertyChanged;
+            }
+        }
 
-    private void OnHistoryChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) =>
-        ApplyHistory();
+        List<long>? removedIds = null;
+        foreach (var id in _subscribedEntries.Keys)
+        {
+            if (!activeIds.Contains(id))
+            {
+                (removedIds ??= []).Add(id);
+            }
+        }
 
-    private void OnHistoryEntryChanged(object? sender, PropertyChangedEventArgs e) => ApplyHistory();
+        if (removedIds is null)
+        {
+            return;
+        }
+
+        foreach (var id in removedIds)
+        {
+            _subscribedEntries[id].PropertyChanged -= OnEntryPropertyChanged;
+            _subscribedEntries.Remove(id);
+        }
+    }
+
+    private void UnsubscribeAllEntries()
+    {
+        foreach (var entry in _subscribedEntries.Values)
+        {
+            entry.PropertyChanged -= OnEntryPropertyChanged;
+        }
+
+        _subscribedEntries.Clear();
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e) => ApplyAll();
+
+    private void OnEntriesChanged(object? sender, NotifyCollectionChangedEventArgs e) => ApplyAll();
+
+    private void OnEntryPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (sender is MessageLogEntry entry)
+        {
+            _visual.UpdateEntry(CreateState(entry));
+        }
+    }
+
+    private static MessageVisualState CreateState(MessageLogEntry entry) => new(
+        entry.Id,
+        entry.Text,
+        entry.Speaker,
+        entry.IsNewest,
+        entry.VerticalOffset,
+        entry.Opacity,
+        entry.AgeSeconds);
 }

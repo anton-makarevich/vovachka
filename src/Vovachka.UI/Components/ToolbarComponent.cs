@@ -6,12 +6,12 @@ using Sanet.Vovachka.UI.Styles;
 namespace Sanet.Vovachka.UI.Components;
 
 /// <summary>Gum toolbar component with verb buttons and overlay toggles.</summary>
-public sealed class ToolbarComponent : IToolbarVisual
+public sealed class ToolbarComponent : IToolbarVisual, IDisposable
 {
-    private const float RailContentWidth = UiStyles.SideRailWidth - (UiStyles.SideRailPadding * 2);
     private readonly Panel _root;
     private readonly StackPanel _verbsPanel;
     private readonly StackPanel _actionsPanel;
+    private readonly SideRailEventFeed _eventFeed;
     private readonly ToggleButton _inventoryButton;
     private readonly ToggleButton _menuButton;
     private readonly ToggleButton _saveButton;
@@ -39,7 +39,7 @@ public sealed class ToolbarComponent : IToolbarVisual
             Orientation = Orientation.Vertical,
             Spacing = UiStyles.SideRailSpacing,
             WidthUnits = DimensionUnitType.Absolute,
-            Width = RailContentWidth,
+            Width = UiStyles.SideRailContentWidth,
             HeightUnits = DimensionUnitType.RelativeToChildren,
             Height = 0
         };
@@ -48,7 +48,7 @@ public sealed class ToolbarComponent : IToolbarVisual
             Orientation = Orientation.Vertical,
             Spacing = UiStyles.Spacing,
             WidthUnits = DimensionUnitType.Absolute,
-            Width = RailContentWidth,
+            Width = UiStyles.SideRailContentWidth,
             HeightUnits = DimensionUnitType.RelativeToChildren,
             Height = 0
         };
@@ -57,10 +57,11 @@ public sealed class ToolbarComponent : IToolbarVisual
             Orientation = Orientation.Vertical,
             Spacing = UiStyles.Spacing,
             WidthUnits = DimensionUnitType.Absolute,
-            Width = RailContentWidth,
+            Width = UiStyles.SideRailContentWidth,
             HeightUnits = DimensionUnitType.RelativeToChildren,
             Height = 0
         };
+        _eventFeed = new SideRailEventFeed();
         _inventoryButton = CreateActionButton();
         _menuButton = CreateActionButton();
         _saveButton = CreateActionButton();
@@ -84,11 +85,15 @@ public sealed class ToolbarComponent : IToolbarVisual
         _actionsPanel.AddChild(_saveButton);
         contentPanel.AddChild(_verbsPanel);
         contentPanel.AddChild(_actionsPanel);
+        contentPanel.AddChild(_eventFeed.Root);
         _root.AddChild(contentPanel);
     }
 
     /// <summary>Root Gum element for host composition.</summary>
     public FrameworkElement Root => _root;
+
+    /// <summary>Inline event feed visual placed beneath the side-rail actions.</summary>
+    public IMessageLogVisual EventFeed => _eventFeed;
 
     /// <inheritdoc />
     public event Action<string>? VerbClicked;
@@ -119,7 +124,7 @@ public sealed class ToolbarComponent : IToolbarVisual
                 Orientation = Orientation.Horizontal,
                 Spacing = 4,
                 WidthUnits = DimensionUnitType.Absolute,
-                Width = RailContentWidth,
+                Width = UiStyles.SideRailContentWidth,
                 HeightUnits = DimensionUnitType.Absolute,
                 Height = UiStyles.ControlHeight
             };
@@ -142,7 +147,7 @@ public sealed class ToolbarComponent : IToolbarVisual
                 Text = verb.Text,
                 IsChecked = verb.IsSelected,
                 WidthUnits = DimensionUnitType.Absolute,
-                Width = RailContentWidth - 32 - 4,
+                Width = UiStyles.SideRailContentWidth - 32 - 4,
                 HeightUnits = DimensionUnitType.Absolute,
                 Height = UiStyles.ControlHeight
             };
@@ -179,6 +184,13 @@ public sealed class ToolbarComponent : IToolbarVisual
         RestoreOverlayState();
     }
 
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        _eventFeed.Dispose();
+        GC.SuppressFinalize(this);
+    }
+
     private void RestoreOverlayState()
     {
         _inventoryButton.IsChecked = _inventoryOpen;
@@ -189,7 +201,7 @@ public sealed class ToolbarComponent : IToolbarVisual
     private static ToggleButton CreateActionButton() => new()
     {
         WidthUnits = DimensionUnitType.Absolute,
-        Width = RailContentWidth,
+        Width = UiStyles.SideRailContentWidth,
         HeightUnits = DimensionUnitType.Absolute,
         Height = UiStyles.ControlHeight
     };

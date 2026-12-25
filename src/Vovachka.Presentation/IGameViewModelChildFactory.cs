@@ -15,7 +15,7 @@ public interface IGameViewModelChildFactory
     /// <summary>Creates the inventory view model.</summary>
     InventoryViewModel CreateInventory(IGameSessionHost host, ILocalizationService localization);
 
-    /// <summary>Creates the message log view model.</summary>
+    /// <summary>Creates the side-rail event feed view model.</summary>
     MessageLogViewModel CreateMessageLog(ILocalizationService localization);
 
     /// <summary>Creates the dialogue view model.</summary>

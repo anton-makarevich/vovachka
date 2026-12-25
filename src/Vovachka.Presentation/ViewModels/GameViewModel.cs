@@ -95,7 +95,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     /// <summary>Inventory and item combination state.</summary>
     public InventoryViewModel Inventory { get; }
 
-    /// <summary>Non-blocking message log state.</summary>
+    /// <summary>Non-blocking side-rail event feed state.</summary>
     public MessageLogViewModel MessageLog { get; }
 
     /// <summary>Dialogue and choice state.</summary>

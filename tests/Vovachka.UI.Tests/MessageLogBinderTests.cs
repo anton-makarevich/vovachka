@@ -1,4 +1,5 @@
 using Sanet.Vovachka.Game.Ids;
+using Sanet.Vovachka.Presentation.ViewModels;
 using Sanet.Vovachka.UI.Binding;
 using Sanet.Vovachka.UI.Tests.Fixtures;
 
@@ -7,7 +8,7 @@ namespace Sanet.Vovachka.UI.Tests;
 public class MessageLogBinderTests
 {
     [Fact]
-    public void Attach_ProjectsHiddenEmptyMessageState()
+    public void Attach_ProjectsHiddenEmptyFeed()
     {
         var game = TestUiFactory.CreateGame();
         var visual = Substitute.For<IMessageLogVisual>();
@@ -16,65 +17,76 @@ public class MessageLogBinderTests
         sut.Attach();
 
         visual.Received(1).SetVisible(false);
-        visual.Received(1).SetCurrent(null, null);
-        visual.Received(1).SetHistory(Arg.Is<IReadOnlyList<MessageVisualState>>(history => history.Count == 0));
-        visual.Received(1).SetCanAdvance(false);
-        visual.Received(1).SetCanSkip(false);
-        visual.Received(1).SetLabels(new MessageLogLabels(
-            "loc:ui.message.advance",
-            "loc:ui.message.continue",
-            "loc:ui.message.skip"));
+        visual.Received(1).SetEntries(Arg.Is<IReadOnlyList<MessageVisualState>>(entries => entries.Count == 0));
     }
 
     [Fact]
-    public void MessageReceived_ProjectsCurrentSpeakerHistoryAndCommands()
+    public void MessageReceived_ProjectsNewestHighlightedEntry()
     {
         var game = TestUiFactory.CreateGame();
         game.Toolbar.SelectVerb(Verbs.Look);
         var visual = Substitute.For<IMessageLogVisual>();
-        IReadOnlyList<MessageVisualState>? history = null;
-        visual.When(target => target.SetHistory(Arg.Any<IReadOnlyList<MessageVisualState>>()))
-            .Do(call => history = call.Arg<IReadOnlyList<MessageVisualState>>());
+        var entries = TrackProjection(visual);
         using var sut = new MessageLogBinder(game.MessageLog, visual);
         sut.Attach();
 
         game.Scene.ClickHotspot(Hotspots.HallWardrobe);
 
         visual.Received().SetVisible(true);
-        visual.Received().SetCurrent("loc:hall.wardrobe.look", null);
-        history.ShouldNotBeNull();
-        history.ShouldHaveSingleItem().Text.ShouldBe("loc:hall.wardrobe.look");
-        visual.Received().SetCanAdvance(true);
-        visual.Received().SetCanSkip(true);
+        var entry = entries.ShouldHaveSingleItem();
+        entry.Text.ShouldBe("loc:hall.wardrobe.look");
+        entry.Speaker.ShouldBeNull();
+        entry.IsNewest.ShouldBeTrue();
+        entry.VerticalOffset.ShouldBe(0f);
+        entry.Opacity.ShouldBe(1f);
+        entry.AgeSeconds.ShouldBe(0d);
     }
 
     [Fact]
-    public void QueuedMessages_AdvanceAndSkipThroughVisualEvents()
+    public void MultipleMessages_ProjectNewestFirstAndHighlightOnlyNewest()
     {
         var game = TestUiFactory.CreateGame();
         game.Toolbar.SelectVerb(Verbs.Look);
         var visual = Substitute.For<IMessageLogVisual>();
+        var entries = TrackProjection(visual);
         using var sut = new MessageLogBinder(game.MessageLog, visual);
         sut.Attach();
         game.Scene.ClickHotspot(Hotspots.HallWardrobe);
-        game.Update(TimeSpan.FromSeconds(1));
         game.Toolbar.SelectVerb(Verbs.Look);
         game.Scene.ClickHotspot(Hotspots.HallLetter);
-        game.MessageLog.History.Count.ShouldBe(2);
 
-        visual.AdvanceClicked += Raise.Event<Action>();
-
-        game.MessageLog.CurrentText.ShouldBe("loc:hall.letter.look");
-        visual.ClearReceivedCalls();
-
-        visual.SkipClicked += Raise.Event<Action>();
-
-        game.MessageLog.HasMessage.ShouldBeFalse();
-        visual.Received().SetVisible(false);
+        entries.Count.ShouldBe(2);
+        entries[0].Text.ShouldBe("loc:hall.letter.look");
+        entries[0].IsNewest.ShouldBeTrue();
+        entries[1].Text.ShouldBe("loc:hall.wardrobe.look");
+        entries[1].IsNewest.ShouldBeFalse();
+        entries[0].Id.ShouldNotBe(entries[1].Id);
     }
 
     [Fact]
-    public void Detach_StopsMessageSubscriptionsAndVisualInput()
+    public void AgingAndExpiration_UpdatesProjectionAndRemovesEntryWithoutManualInteraction()
+    {
+        var game = TestUiFactory.CreateGame();
+        game.Toolbar.SelectVerb(Verbs.Look);
+        var visual = Substitute.For<IMessageLogVisual>();
+        var entries = TrackProjection(visual);
+        using var sut = new MessageLogBinder(game.MessageLog, visual);
+        sut.Attach();
+        game.Scene.ClickHotspot(Hotspots.HallWardrobe);
+
+        game.Update(TimeSpan.FromSeconds(MessageLogViewModel.FadeDurationSeconds));
+
+        entries[0].AgeSeconds.ShouldBeGreaterThan(0d);
+        visual.Received().UpdateEntry(Arg.Is<MessageVisualState>(entry => entry.AgeSeconds > 0d));
+
+        game.Update(TimeSpan.FromSeconds(MessageLogViewModel.EntryLifetimeSeconds));
+        visual.Received().SetVisible(false);
+        entries.ShouldBeEmpty();
+        game.MessageLog.Entries.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Detach_StopsFeedSubscriptions()
     {
         var game = TestUiFactory.CreateGame();
         game.Toolbar.SelectVerb(Verbs.Look);
@@ -85,9 +97,31 @@ public class MessageLogBinderTests
         visual.ClearReceivedCalls();
 
         game.Scene.ClickHotspot(Hotspots.HallWardrobe);
-        visual.AdvanceClicked += Raise.Event<Action>();
 
-        visual.DidNotReceive().SetCurrent(Arg.Any<string?>(), Arg.Any<string?>());
-        game.MessageLog.HasMessage.ShouldBeTrue();
+        visual.DidNotReceive().SetEntries(Arg.Any<IReadOnlyList<MessageVisualState>>());
+        visual.DidNotReceive().UpdateEntry(Arg.Any<MessageVisualState>());
+        game.MessageLog.HasEntries.ShouldBeTrue();
+    }
+
+    private static List<MessageVisualState> TrackProjection(IMessageLogVisual visual)
+    {
+        var entries = new List<MessageVisualState>();
+        visual.When(target => target.SetEntries(Arg.Any<IReadOnlyList<MessageVisualState>>()))
+            .Do(call =>
+            {
+                entries.Clear();
+                entries.AddRange(call.Arg<IReadOnlyList<MessageVisualState>>());
+            });
+        visual.When(target => target.UpdateEntry(Arg.Any<MessageVisualState>()))
+            .Do(call =>
+            {
+                var updated = call.Arg<MessageVisualState>();
+                var index = entries.FindIndex(entry => entry.Id == updated.Id);
+                if (index >= 0)
+                {
+                    entries[index] = updated;
+                }
+            });
+        return entries;
     }
 }

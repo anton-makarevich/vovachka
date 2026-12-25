@@ -118,9 +118,6 @@
   <data name="ui.inventory.close" xml:space="preserve"><value>Close</value></data>
   <data name="ui.inventory.clear-tool" xml:space="preserve"><value>Clear Tool</value></data>
   <data name="ui.inventory.select-tool" xml:space="preserve"><value>Select Tool</value></data>
-  <data name="ui.message.advance" xml:space="preserve"><value>Next</value></data>
-  <data name="ui.message.continue" xml:space="preserve"><value>Continue</value></data>
-  <data name="ui.message.skip" xml:space="preserve"><value>Skip</value></data>
   <data name="ui.dialogue.continue" xml:space="preserve"><value>Continue</value></data>
   <data name="ui.saveload.title" xml:space="preserve"><value>Save / Load</value></data>
   <data name="ui.saveload.save" xml:space="preserve"><value>Save</value></data>
