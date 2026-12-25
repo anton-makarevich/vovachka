@@ -8,7 +8,6 @@ namespace Sanet.Vovachka.UI.Components;
 /// <summary>Inline side-rail event feed that renders transient message entries without scrolling or controls.</summary>
 public sealed class SideRailEventFeed : IMessageLogVisual, IDisposable
 {
-    private const float RailContentWidth = UiStyles.SideRailWidth - (UiStyles.SideRailPadding * 2);
     private readonly Panel _root;
     private readonly Dictionary<long, EntryRow> _rows = [];
 
@@ -18,7 +17,7 @@ public sealed class SideRailEventFeed : IMessageLogVisual, IDisposable
         _root = new Panel
         {
             WidthUnits = DimensionUnitType.Absolute,
-            Width = RailContentWidth,
+            Width = UiStyles.SideRailContentWidth,
             HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.EventFeedHeight,
             IsVisible = false
@@ -69,8 +68,18 @@ public sealed class SideRailEventFeed : IMessageLogVisual, IDisposable
                 _root.AddChild(row.Root);
             }
 
-            var y = (index * (UiStyles.EventFeedEntryHeight + UiStyles.EventFeedEntrySpacing)) + entry.VerticalOffset;
-            row.Apply(entry, y);
+            var baseY = index * (UiStyles.EventFeedEntryHeight + UiStyles.EventFeedEntrySpacing);
+            row.Apply(entry, baseY);
+        }
+    }
+
+    /// <inheritdoc />
+    public void UpdateEntry(MessageVisualState entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        if (_rows.TryGetValue(entry.Id, out var row))
+        {
+            row.Apply(entry, row.BaseY);
         }
     }
 
@@ -96,12 +105,12 @@ public sealed class SideRailEventFeed : IMessageLogVisual, IDisposable
 
         public EntryRow()
         {
-            var contentWidth = RailContentWidth - (UiStyles.EventFeedEntryPadding * 2);
+            var contentWidth = UiStyles.SideRailContentWidth - (UiStyles.EventFeedEntryPadding * 2);
             _panel = new EventFeedEntryPanel
             {
                 X = 0,
                 WidthUnits = DimensionUnitType.Absolute,
-                Width = RailContentWidth,
+                Width = UiStyles.SideRailContentWidth,
                 HeightUnits = DimensionUnitType.Absolute,
                 Height = UiStyles.EventFeedEntryHeight
             };
@@ -132,9 +141,12 @@ public sealed class SideRailEventFeed : IMessageLogVisual, IDisposable
 
         public FrameworkElement Root => _panel;
 
-        public void Apply(MessageVisualState entry, float y)
+        public float BaseY { get; private set; }
+
+        public void Apply(MessageVisualState entry, float baseY)
         {
-            _panel.Y = y;
+            BaseY = baseY;
+            _panel.Y = baseY + entry.VerticalOffset;
             _panel.IsNewest = entry.IsNewest;
             _panel.Opacity = entry.Opacity;
             var hasSpeaker = !string.IsNullOrEmpty(entry.Speaker);

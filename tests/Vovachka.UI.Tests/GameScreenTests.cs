@@ -54,7 +54,7 @@ public class GameScreenTests
         game.Scene.ClickHotspot(Hotspots.HallWardrobe);
         var eventFeedRoot = sut.Descendants().OfType<Panel>().Single(panel =>
             panel.Height == UiStyles.EventFeedHeight &&
-            panel.Width == UiStyles.SideRailWidth - (UiStyles.SideRailPadding * 2));
+            panel.Width == UiStyles.SideRailContentWidth);
         eventFeedRoot.IsVisible.ShouldBeTrue();
         eventFeedRoot.Descendants().OfType<EventFeedEntryPanel>().ShouldHaveSingleItem();
 

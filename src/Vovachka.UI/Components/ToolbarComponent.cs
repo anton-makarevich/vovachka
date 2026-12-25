@@ -8,7 +8,6 @@ namespace Sanet.Vovachka.UI.Components;
 /// <summary>Gum toolbar component with verb buttons and overlay toggles.</summary>
 public sealed class ToolbarComponent : IToolbarVisual, IDisposable
 {
-    private const float RailContentWidth = UiStyles.SideRailWidth - (UiStyles.SideRailPadding * 2);
     private readonly Panel _root;
     private readonly StackPanel _verbsPanel;
     private readonly StackPanel _actionsPanel;
@@ -40,7 +39,7 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
             Orientation = Orientation.Vertical,
             Spacing = UiStyles.SideRailSpacing,
             WidthUnits = DimensionUnitType.Absolute,
-            Width = RailContentWidth,
+            Width = UiStyles.SideRailContentWidth,
             HeightUnits = DimensionUnitType.RelativeToChildren,
             Height = 0
         };
@@ -49,7 +48,7 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
             Orientation = Orientation.Vertical,
             Spacing = UiStyles.Spacing,
             WidthUnits = DimensionUnitType.Absolute,
-            Width = RailContentWidth,
+            Width = UiStyles.SideRailContentWidth,
             HeightUnits = DimensionUnitType.RelativeToChildren,
             Height = 0
         };
@@ -58,7 +57,7 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
             Orientation = Orientation.Vertical,
             Spacing = UiStyles.Spacing,
             WidthUnits = DimensionUnitType.Absolute,
-            Width = RailContentWidth,
+            Width = UiStyles.SideRailContentWidth,
             HeightUnits = DimensionUnitType.RelativeToChildren,
             Height = 0
         };
@@ -125,7 +124,7 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
                 Orientation = Orientation.Horizontal,
                 Spacing = 4,
                 WidthUnits = DimensionUnitType.Absolute,
-                Width = RailContentWidth,
+                Width = UiStyles.SideRailContentWidth,
                 HeightUnits = DimensionUnitType.Absolute,
                 Height = UiStyles.ControlHeight
             };
@@ -148,7 +147,7 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
                 Text = verb.Text,
                 IsChecked = verb.IsSelected,
                 WidthUnits = DimensionUnitType.Absolute,
-                Width = RailContentWidth - 32 - 4,
+                Width = UiStyles.SideRailContentWidth - 32 - 4,
                 HeightUnits = DimensionUnitType.Absolute,
                 Height = UiStyles.ControlHeight
             };
@@ -202,7 +201,7 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
     private static ToggleButton CreateActionButton() => new()
     {
         WidthUnits = DimensionUnitType.Absolute,
-        Width = RailContentWidth,
+        Width = UiStyles.SideRailContentWidth,
         HeightUnits = DimensionUnitType.Absolute,
         Height = UiStyles.ControlHeight
     };

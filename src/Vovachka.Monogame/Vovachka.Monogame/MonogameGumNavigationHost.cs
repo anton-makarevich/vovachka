@@ -9,7 +9,6 @@ using Sanet.MVVM.Core.ViewModels;
 using Sanet.MVVM.Core.Views;
 using Sanet.MVVM.Navigation.Gum;
 using Sanet.MVVM.Views.Gum;
-using Sanet.Vovachka.UI.Components;
 using Sanet.Vovachka.UI.Styles;
 
 namespace Sanet.Vovachka.Monogame;
@@ -21,7 +20,6 @@ namespace Sanet.Vovachka.Monogame;
 internal sealed class MonogameGumNavigationHost : IGumNavigationHost, IDisposable
 {
     private const int BackdropAlpha = 140;
-    private const string EventFeedEntryBackgroundName = "EventFeedEntryBackground";
     private readonly float _designWidth;
     private readonly float _designHeight;
     private readonly Panel _root;
@@ -257,57 +255,6 @@ internal sealed class MonogameGumNavigationHost : IGumNavigationHost, IDisposabl
         backdrop.AddChild(dim);
         return backdrop;
     }
-
-    /// <summary>Refreshes dynamic feed entry styles such as newest highlight and fade state.</summary>
-    internal void RefreshDynamicStyles() => ApplyEventFeedEntryStyles(_root);
-
-    private static void ApplyEventFeedEntryStyles(FrameworkElement element)
-    {
-        if (element is EventFeedEntryPanel eventFeedEntry)
-        {
-            ApplyEventFeedEntryBackground(eventFeedEntry);
-        }
-
-        if (element is Panel panel)
-        {
-            foreach (var child in panel.Children)
-            {
-                ApplyEventFeedEntryStyles(child);
-            }
-        }
-    }
-
-    private static void ApplyEventFeedEntryBackground(EventFeedEntryPanel panel)
-    {
-        var background = panel.Visual.Children
-            .OfType<RectangleRuntime>()
-            .FirstOrDefault(child => child.Name == EventFeedEntryBackgroundName);
-        if (background is null)
-        {
-            background = new RectangleRuntime
-            {
-                Name = EventFeedEntryBackgroundName,
-                X = 0,
-                Y = 0,
-                WidthUnits = DimensionUnitType.RelativeToParent,
-                Width = 0,
-                HeightUnits = DimensionUnitType.RelativeToParent,
-                Height = 0,
-                IsFilled = true,
-                StrokeWidthUnits = DimensionUnitType.Absolute
-            };
-            panel.Visual.Children.Insert(0, background);
-        }
-
-        var style = EventFeedEntryStyle.For(panel.IsNewest);
-        var opacity = Math.Clamp(panel.Opacity, 0f, 1f);
-        background.FillColor = WithOpacity(style.Fill, opacity);
-        background.StrokeColor = WithOpacity(style.Border, opacity);
-        background.StrokeWidth = style.BorderThickness;
-    }
-
-    private static Color WithOpacity(UiColor color, float opacity) =>
-        new(color.R, color.G, color.B, (byte)MathF.Round(color.A * opacity));
 
     private static Panel CreateContainer(string name, float width, float height) =>
         new()

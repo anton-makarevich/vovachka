@@ -45,6 +45,9 @@ public static class UiStyles
     /// <summary>Inner padding of the toolbox side rail.</summary>
     public const float SideRailPadding = 12;
 
+    /// <summary>Usable width inside the side rail after horizontal padding.</summary>
+    public const float SideRailContentWidth = SideRailWidth - (SideRailPadding * 2);
+
     /// <summary>Spacing between toolbar groups in the side rail.</summary>
     public const float SideRailSpacing = 12;
 

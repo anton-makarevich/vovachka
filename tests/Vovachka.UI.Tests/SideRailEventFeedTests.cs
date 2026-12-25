@@ -19,7 +19,7 @@ public class SideRailEventFeedTests
         var root = sut.Root.ShouldBeOfType<Panel>();
 
         root.IsVisible.ShouldBeFalse();
-        root.Width.ShouldBe(UiStyles.SideRailWidth - (UiStyles.SideRailPadding * 2));
+        root.Width.ShouldBe(UiStyles.SideRailContentWidth);
         root.Height.ShouldBe(UiStyles.EventFeedHeight);
         root.WidthUnits.ShouldBe(DimensionUnitType.Absolute);
         root.HeightUnits.ShouldBe(DimensionUnitType.Absolute);
@@ -63,7 +63,7 @@ public class SideRailEventFeedTests
 
         var newestRow = rows[0];
         newestRow.Y.ShouldBe(12f);
-        newestRow.Width.ShouldBe(UiStyles.SideRailWidth - (UiStyles.SideRailPadding * 2));
+        newestRow.Width.ShouldBe(UiStyles.SideRailContentWidth);
         newestRow.Height.ShouldBe(UiStyles.EventFeedEntryHeight);
         newestRow.IsNewest.ShouldBeTrue();
         newestRow.Opacity.ShouldBe(0.5f);
@@ -73,7 +73,7 @@ public class SideRailEventFeedTests
         newestLabels[0].Text.ShouldBe("Speaker");
         newestLabels[0].IsVisible.ShouldBeTrue();
         newestLabels[0].Y.ShouldBe(UiStyles.EventFeedEntryPadding);
-        newestLabels[0].Width.ShouldBe(UiStyles.SideRailWidth - (UiStyles.SideRailPadding * 2) - (UiStyles.EventFeedEntryPadding * 2));
+        newestLabels[0].Width.ShouldBe(UiStyles.SideRailContentWidth - (UiStyles.EventFeedEntryPadding * 2));
         newestLabels[0].Height.ShouldBe(UiStyles.EventFeedSpeakerHeight);
         newestLabels[1].Text.ShouldBe("newest text");
         newestLabels[1].Y.ShouldBe(UiStyles.EventFeedEntryPadding + UiStyles.EventFeedSpeakerHeight);
@@ -133,6 +133,40 @@ public class SideRailEventFeedTests
         removedRow.IsVisible.ShouldBeFalse();
         var removedLabels = removedRow.Descendants().OfType<Label>().ToList();
         removedLabels.ShouldAllBe(label => label.Text == string.Empty && !label.IsVisible);
+    }
+
+    [Fact]
+    public void UpdateEntry_WithKnownId_UpdatesExistingRowInPlace()
+    {
+        var sut = new SideRailEventFeed();
+        sut.SetEntries([new MessageVisualState(1, "old text", null, true, 0f, 1f, 0.1)]);
+        var row = sut.Root.Descendants().OfType<EventFeedEntryPanel>().Single();
+        var background = row.Visual.Children[0];
+
+        sut.UpdateEntry(new MessageVisualState(1, "new text", "Speaker", false, 6f, 0.5f, 0.2));
+
+        sut.Root.Descendants().OfType<EventFeedEntryPanel>().ShouldHaveSingleItem().ShouldBeSameAs(row);
+        row.Y.ShouldBe(6f);
+        row.IsNewest.ShouldBeFalse();
+        row.Opacity.ShouldBe(0.5f);
+        row.Visual.Children[0].ShouldBeSameAs(background);
+        var labels = row.Descendants().OfType<Label>().ToList();
+        labels[0].Text.ShouldBe("Speaker");
+        labels[0].IsVisible.ShouldBeTrue();
+        labels[1].Text.ShouldBe("new text");
+    }
+
+    [Fact]
+    public void UpdateEntry_WithUnknownId_DoesNotAddOrChangeRows()
+    {
+        var sut = new SideRailEventFeed();
+        sut.SetEntries([new MessageVisualState(1, "text", null, true, 0f, 1f, 0.1)]);
+
+        sut.UpdateEntry(new MessageVisualState(2, "unknown", null, false, 0f, 0f, 0.2));
+
+        var row = sut.Root.Descendants().OfType<EventFeedEntryPanel>().ShouldHaveSingleItem();
+        row.IsNewest.ShouldBeTrue();
+        row.Descendants().OfType<Label>().Last().Text.ShouldBe("text");
     }
 
     [Fact]

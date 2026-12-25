@@ -99,19 +99,34 @@ public class GameScreenBindingTests
         using var fixture = CreateFixture(game);
         game.AttachHandlers();
         fixture.Binding.Attach();
+        var entries = new List<MessageVisualState>();
+        fixture.Visuals.MessageLog.When(target =>
+                target.SetEntries(Arg.Any<IReadOnlyList<MessageVisualState>>()))
+            .Do(call =>
+            {
+                entries.Clear();
+                entries.AddRange(call.Arg<IReadOnlyList<MessageVisualState>>());
+            });
+        fixture.Visuals.MessageLog.When(target =>
+                target.UpdateEntry(Arg.Any<MessageVisualState>()))
+            .Do(call =>
+            {
+                var updated = call.Arg<MessageVisualState>();
+                var index = entries.FindIndex(entry => entry.Id == updated.Id);
+                if (index >= 0)
+                {
+                    entries[index] = updated;
+                }
+            });
         TestUiFactory.TakeHallLetterAndCloseWardrobe(game);
         game.Toolbar.SelectVerb(Verbs.Look);
         game.Scene.ClickHotspot(Hotspots.HallWardrobe);
         await game.SaveLoad.SaveAsync("slot-1");
         game.Inventory.InteractWithItem(Items.Letter);
         game.Dialogue.Continue();
-        IReadOnlyList<MessageVisualState>? entries = null;
         IReadOnlyList<InventoryItemVisualState>? items = null;
         IReadOnlyList<SaveSlotVisualState>? slots = null;
         IReadOnlyList<DialogueOptionVisualState>? options = null;
-        fixture.Visuals.MessageLog.When(target =>
-                target.SetEntries(Arg.Any<IReadOnlyList<MessageVisualState>>()))
-            .Do(call => entries = call.Arg<IReadOnlyList<MessageVisualState>>());
         fixture.Visuals.Inventory.When(target =>
                 target.SetItems(Arg.Any<IReadOnlyList<InventoryItemVisualState>>()))
             .Do(call => items = call.Arg<IReadOnlyList<InventoryItemVisualState>>());
@@ -129,7 +144,6 @@ public class GameScreenBindingTests
         translations["document.grandfather-letter.close"] = "Close-2";
         TestUiFactory.RaiseLanguageChanged(localization);
 
-        entries.ShouldNotBeNull();
         entries.ShouldContain(entry => entry.Text == "Bag-2");
         entries.ShouldContain(entry => entry.Text == "Look-2");
         entries[0].IsNewest.ShouldBeTrue();

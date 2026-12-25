@@ -191,4 +191,40 @@ public class MessageLogViewModelTests
         game.Session.IsPaused.ShouldBeFalse();
         game.CanAcceptGameplayInput.ShouldBeTrue();
     }
+
+    [Fact]
+    public void SessionMessage_WhileMenuPaused_DoesNotAgeOrExpireFeedEntries()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Look);
+        game.Scene.ClickHotspot(PresentationTestWorld.Lever);
+        var entry = game.MessageLog.Entries.Single();
+
+        game.OpenMenu();
+        game.Update(TimeSpan.FromSeconds(MessageLogViewModel.EntryLifetimeSeconds));
+
+        game.MessageLog.Entries.ShouldHaveSingleItem().ShouldBeSameAs(entry);
+        entry.AgeSeconds.ShouldBe(0d);
+
+        game.CloseMenu();
+        game.Update(TimeSpan.FromSeconds(MessageLogViewModel.EntryLifetimeSeconds));
+
+        game.MessageLog.Entries.ShouldBeEmpty();
+        entry.IsDisposed.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void SessionMessage_WhenGameEnded_DoesNotAgeOrExpireFeedEntries()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.EndingChest);
+        var entry = game.MessageLog.Entries.ShouldHaveSingleItem();
+
+        game.Update(TimeSpan.FromSeconds(MessageLogViewModel.EntryLifetimeSeconds));
+
+        game.Status.ShouldBe(QuestStatus.Ended);
+        game.MessageLog.Entries.ShouldHaveSingleItem().ShouldBeSameAs(entry);
+        entry.AgeSeconds.ShouldBe(0d);
+    }
 }

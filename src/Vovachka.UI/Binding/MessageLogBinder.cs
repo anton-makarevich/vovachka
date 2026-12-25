@@ -10,7 +10,7 @@ public sealed class MessageLogBinder : IDisposable
     private readonly MessageLogViewModel _viewModel;
     private readonly IMessageLogVisual _visual;
     private readonly BindingScope _scope = new();
-    private readonly BindingScope _entryScope = new();
+    private readonly Dictionary<long, MessageLogEntry> _subscribedEntries = [];
     private bool _isAttached;
 
     /// <summary>Creates a message feed binder for the supplied view model and visual target.</summary>
@@ -49,7 +49,7 @@ public sealed class MessageLogBinder : IDisposable
 
         _isAttached = false;
         _scope.Clear();
-        _entryScope.Clear();
+        UnsubscribeAllEntries();
     }
 
     /// <inheritdoc />
@@ -67,27 +67,77 @@ public sealed class MessageLogBinder : IDisposable
 
     private void ApplyEntries()
     {
-        _entryScope.Clear();
+        ReconcileEntrySubscriptions();
         var entries = new List<MessageVisualState>(_viewModel.Entries.Count);
         foreach (var entry in _viewModel.Entries)
         {
-            _entryScope.AddPropertyChanged(entry, OnEntryPropertyChanged);
-            entries.Add(new MessageVisualState(
-                entry.Id,
-                entry.Text,
-                entry.Speaker,
-                entry.IsNewest,
-                entry.VerticalOffset,
-                entry.Opacity,
-                entry.AgeSeconds));
+            entries.Add(CreateState(entry));
         }
 
         _visual.SetEntries(entries);
+    }
+
+    private void ReconcileEntrySubscriptions()
+    {
+        var activeIds = new HashSet<long>();
+        foreach (var entry in _viewModel.Entries)
+        {
+            activeIds.Add(entry.Id);
+            if (_subscribedEntries.TryAdd(entry.Id, entry))
+            {
+                entry.PropertyChanged += OnEntryPropertyChanged;
+            }
+        }
+
+        List<long>? removedIds = null;
+        foreach (var id in _subscribedEntries.Keys)
+        {
+            if (!activeIds.Contains(id))
+            {
+                (removedIds ??= []).Add(id);
+            }
+        }
+
+        if (removedIds is null)
+        {
+            return;
+        }
+
+        foreach (var id in removedIds)
+        {
+            _subscribedEntries[id].PropertyChanged -= OnEntryPropertyChanged;
+            _subscribedEntries.Remove(id);
+        }
+    }
+
+    private void UnsubscribeAllEntries()
+    {
+        foreach (var entry in _subscribedEntries.Values)
+        {
+            entry.PropertyChanged -= OnEntryPropertyChanged;
+        }
+
+        _subscribedEntries.Clear();
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e) => ApplyAll();
 
     private void OnEntriesChanged(object? sender, NotifyCollectionChangedEventArgs e) => ApplyAll();
 
-    private void OnEntryPropertyChanged(object? sender, PropertyChangedEventArgs e) => ApplyEntries();
+    private void OnEntryPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (sender is MessageLogEntry entry)
+        {
+            _visual.UpdateEntry(CreateState(entry));
+        }
+    }
+
+    private static MessageVisualState CreateState(MessageLogEntry entry) => new(
+        entry.Id,
+        entry.Text,
+        entry.Speaker,
+        entry.IsNewest,
+        entry.VerticalOffset,
+        entry.Opacity,
+        entry.AgeSeconds);
 }

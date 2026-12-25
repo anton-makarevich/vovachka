@@ -23,7 +23,11 @@ internal static class GameEventRouter
         var session = game.Quest.Session;
         var sequenceProgress = ComputeSequenceProgress(session.State);
         var events = session.Update(delta);
-        game.MessageLog.Update(delta);
+        if (!session.IsPaused && session.Status != QuestStatus.Ended)
+        {
+            game.MessageLog.Update(delta);
+        }
+
         var requiresFullRefresh = events.Count > 0 ||
                                   sequenceProgress != ComputeSequenceProgress(session.State);
         ProcessEvents(game, events);

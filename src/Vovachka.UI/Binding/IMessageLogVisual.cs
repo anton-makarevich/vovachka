@@ -8,4 +8,7 @@ public interface IMessageLogVisual
 
     /// <summary>Applies the currently visible feed entries, ordered newest first.</summary>
     void SetEntries(IReadOnlyList<MessageVisualState> entries);
+
+    /// <summary>Updates one visible feed entry in place without rebuilding the full feed.</summary>
+    void UpdateEntry(MessageVisualState entry);
 }
