@@ -49,6 +49,20 @@ public class SceneViewModelTests
     }
 
     [Fact]
+    public void FindHotspotCursorKeyAt_ClickableAndEmptyPoints_ReturnsExpectedCursorKey()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        var overlap = game.Scene.FindHotspotAt(new ScenePoint(210, 210));
+
+        var cursorKey = game.Scene.FindHotspotCursorKeyAt(210, 210);
+        var missing = game.Scene.FindHotspotCursorKeyAt(700, 100);
+
+        overlap.ShouldNotBeNull().CursorKey.ShouldBeNull();
+        cursorKey.ShouldBeNull();
+        missing.ShouldBeNull();
+    }
+
+    [Fact]
     public void BuildRequest_WithActiveVerbAndTool_ContainsVerbToolTargetPositionAndAutoApproach()
     {
         var game = TestGameFactory.CreateCustomGame();

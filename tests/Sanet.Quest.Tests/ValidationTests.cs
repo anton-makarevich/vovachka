@@ -529,6 +529,29 @@ public class ValidationTests
             error.Message.Contains("walkable", StringComparison.Ordinal));
     }
 
+    [Fact]
+    public void Validate_DialogueSayWithEmptyContinueText_ReturnsMissingTextKey()
+    {
+        var world = ToyWorld.Create();
+        var dialogue = world.FindDialogue(ToyWorld.ShopDialogue)!;
+        var nodes = dialogue.Nodes
+            .Select(node => node is SayNode say && say.Id == "start"
+                ? say with { ContinueText = new TextKey("") }
+                : node)
+            .ToList();
+        var replacement = dialogue with { Nodes = nodes };
+        var dialogues = world.Dialogues
+            .Select(candidate => candidate.Id == ToyWorld.ShopDialogue ? replacement : candidate)
+            .ToList();
+        var invalid = world with { Dialogues = dialogues };
+
+        var result = invalid.Validate();
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.MissingTextKey &&
+            error.Message.Contains("continue label", StringComparison.Ordinal));
+    }
+
     private static void AssertDialogueCycle(QuestDefinition world)
     {
         var result = world.Validate();
