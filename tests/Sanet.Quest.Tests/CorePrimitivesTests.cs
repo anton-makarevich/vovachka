@@ -36,6 +36,18 @@ public class CorePrimitivesTests
     }
 
     [Fact]
+    public void IdValueTypes_ToString_ReturnWrappedValue()
+    {
+        new AnimationCueId("anim.wave").ToString().ShouldBe("anim.wave");
+        new AudioCueId("audio.chime").ToString().ShouldBe("audio.chime");
+        new FlagId("flag.secret").ToString().ShouldBe("flag.secret");
+        new SceneRegionId("region.floor").ToString().ShouldBe("region.floor");
+        new TextKey("text.hello").ToString().ShouldBe("text.hello");
+        new VariableId("var.money").ToString().ShouldBe("var.money");
+        new VerbId("verb.look").ToString().ShouldBe("verb.look");
+    }
+
+    [Fact]
     public void ScenePoint_DistanceTo_ComputesEuclideanDistance()
     {
         var start = new ScenePoint(0, 0);
@@ -72,6 +84,14 @@ public class CorePrimitivesTests
         polygon.Contains(new ScenePoint(0, 50)).ShouldBeTrue();
         polygon.Contains(new ScenePoint(150, 50)).ShouldBeFalse();
         polygon.Contains(new ScenePoint(-10, -10)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void ScenePolygon_Contains_WhenPolygonHasFewerThanThreePoints_ReturnsFalse()
+    {
+        var polygon = new ScenePolygon([new ScenePoint(0, 0), new ScenePoint(10, 0)]);
+
+        polygon.Contains(new ScenePoint(0, 0)).ShouldBeFalse();
     }
 
     [Fact]

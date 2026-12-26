@@ -112,6 +112,33 @@ public class SaveValidationTests
     }
 
     [Fact]
+    public void TryRestore_WhenSaveIsNull_ReturnsInvalidSnapshot()
+    {
+        var session = ToyWorld.CreateSession();
+
+        var restored = session.TryRestore(null!, out var error);
+
+        restored.ShouldBeFalse();
+        error.ShouldNotBeNull();
+        error!.Code.ShouldBe(SaveGameErrorCode.InvalidSnapshot);
+        error.Message.ShouldContain("null");
+    }
+
+    [Fact]
+    public void TryRestore_WhenChapterCheckpointIsNull_RestoresWithoutCheckpoint()
+    {
+        var session = ToyWorld.CreateSession();
+        var save = session.CreateSave() with { ChapterCheckpoint = null };
+        var restored = ToyWorld.CreateSession();
+
+        var result = restored.TryRestore(save, out var error);
+
+        result.ShouldBeTrue();
+        error.ShouldBeNull();
+        restored.State.ChapterStart.ShouldBeNull();
+    }
+
+    [Fact]
     public void TryRestore_InvalidInventoryOrSceneRuntimeReference_ReturnsInvalidSnapshot()
     {
         var save = NewSave();

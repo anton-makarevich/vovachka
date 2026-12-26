@@ -31,6 +31,26 @@ public class SaveLoadAndWalkthroughTests
     }
 
     [Fact]
+    public void Restore_WhenCheckpointContainsJournal_RestoresCheckpointJournal()
+    {
+        var session = ToyWorld.CreateSession();
+        session.State.ChapterStart.ShouldNotBeNull();
+        session.State.ChapterStart!.Journal.Add(new TextKey("text.toy.journal.one"));
+        session.State.ChapterStart.Journal.Add(new TextKey("text.toy.journal.two"));
+        var save = session.CreateSave();
+
+        var restored = ToyWorld.CreateSession();
+        restored.Restore(save);
+
+        restored.State.ChapterStart.ShouldNotBeNull();
+        restored.State.ChapterStart!.Journal.Entries.ShouldBe(
+        [
+            new TextKey("text.toy.journal.one"),
+            new TextKey("text.toy.journal.two")
+        ]);
+    }
+
+    [Fact]
     public void Restore_MidMovement_ResumesFromSamePositionAndTarget()
     {
         var session = ToyWorld.CreateSession();
