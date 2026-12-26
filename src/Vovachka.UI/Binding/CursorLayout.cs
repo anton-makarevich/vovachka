@@ -19,7 +19,8 @@ public static class CursorLayout
         new("item.key.icon", new CursorPixelBounds(7, 1, 31, 24)),
         new("verb.walk.cursor", new CursorPixelBounds(1, 0, 32, 30)),
         new("verb.use.cursor", new CursorPixelBounds(0, 3, 32, 32)),
-        new("verb.look.cursor", new CursorPixelBounds(0, 4, 32, 27))
+        new("verb.look.cursor", new CursorPixelBounds(0, 4, 32, 27)),
+        new("cursor.pipe", new CursorPixelBounds(2, 0, 32, 32))
     ];
 
     /// <summary>Fallback centered layout for a cursor key without dedicated metadata.</summary>

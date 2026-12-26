@@ -23,15 +23,12 @@ public class DialogueBinderTests
     }
 
     [Fact]
-    public void DialogueFlow_BindsLineOptionsAndCommands()
+    public void DialogueFlow_BindsLetterLineAndSingleCloseContinuation()
     {
         var game = TestUiFactory.CreateGame();
         TestUiFactory.TakeHallLetterAndCloseWardrobe(game);
         game.Toolbar.SelectVerb(Verbs.Look);
         var visual = Substitute.For<IDialogueVisual>();
-        IReadOnlyList<DialogueOptionVisualState>? options = null;
-        visual.When(target => target.SetOptions(Arg.Any<IReadOnlyList<DialogueOptionVisualState>>()))
-            .Do(call => options = call.Arg<IReadOnlyList<DialogueOptionVisualState>>());
         using var sut = new DialogueBinder(game.Dialogue, visual);
         sut.Attach();
 
@@ -40,16 +37,13 @@ public class DialogueBinderTests
         visual.Received().SetVisible(true);
         visual.Received().SetLine(Arg.Any<string?>(), "loc:document.grandfather-letter");
         visual.Received().SetCanContinue(true);
+        visual.Received().SetContinueLabel("loc:document.grandfather-letter.close");
+        visual.ClearReceivedCalls();
 
         visual.ContinueClicked += Raise.Event<Action>();
 
-        options.ShouldNotBeNull();
-        options.ShouldContain(option => option.Id == "close");
-        visual.ClearReceivedCalls();
-
-        visual.OptionClicked += Raise.Event<Action<string>>("close");
-
         game.Dialogue.IsActive.ShouldBeFalse();
+        game.Dialogue.Options.ShouldBeEmpty();
         visual.Received().SetVisible(false);
     }
 
@@ -69,6 +63,7 @@ public class DialogueBinderTests
         visual.ContinueClicked += Raise.Event<Action>();
 
         visual.DidNotReceive().SetVisible(Arg.Any<bool>());
-        game.Dialogue.Options.Count.ShouldBe(0);
+        game.Dialogue.IsActive.ShouldBeTrue();
+        game.Dialogue.ContinueLabel.ShouldBe("loc:document.grandfather-letter.close");
     }
 }

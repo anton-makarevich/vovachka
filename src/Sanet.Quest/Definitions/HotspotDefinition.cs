@@ -11,4 +11,5 @@ public sealed record HotspotDefinition(
     IReadOnlyList<IQuestCondition>? EnabledWhen = null,
     int Priority = 0,
     IReadOnlyList<QuestRule>? DefaultRules = null,
-    TextKey? Name = null);
+    TextKey? Name = null,
+    string? CursorKey = null);

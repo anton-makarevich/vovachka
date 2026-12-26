@@ -35,6 +35,20 @@ public class LocalizationResourceTests
     }
 
     [Fact]
+    public void Resources_GrandfatherLetter_ContainsFullLegacyTranslation()
+    {
+        var assembly = typeof(LocalizationResourcesAnchor).Assembly;
+        var provider = new EmbeddedResourcesProvider(assembly, LocalizationResourcesAnchor.ResourceBaseName);
+        var defaultLanguage = provider.GetAvailableLanguages().Single(language => language.IsDefault);
+        var strings = provider.GetStrings(defaultLanguage);
+
+        var letter = strings[Texts.DocumentGrandfatherLetter.Value];
+        letter.ShouldContain("Bekish");
+        letter.ShouldContain("KILL THIS BITCH");
+        letter.ShouldContain("Grandfather and grandmother");
+    }
+
+    [Fact]
     public void Resources_EveryTextKeyEmittedByAct1Content_Exists()
     {
         var world = VovachkaWorld.Create();
@@ -132,6 +146,11 @@ public class LocalizationResourceTests
                         if (say.Speaker is not null)
                         {
                             keys.Add(say.Speaker.Value);
+                        }
+
+                        if (say.ContinueText is not null)
+                        {
+                            keys.Add(say.ContinueText.Value);
                         }
 
                         break;

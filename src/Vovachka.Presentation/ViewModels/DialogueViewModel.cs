@@ -20,6 +20,7 @@ public sealed class DialogueViewModel : BaseViewModel
     private string? _text;
     private string? _speaker;
     private string _continueLabel;
+    private TextKey? _continueTextKey;
 
     /// <summary>Creates a dialogue view model for the supplied host.</summary>
     public DialogueViewModel(IGameSessionHost host, ILocalizationService localization)
@@ -187,7 +188,7 @@ public sealed class DialogueViewModel : BaseViewModel
         switch (node)
         {
             case SayNode say:
-                HandleShowLine(say.Text, say.Speaker);
+                HandleShowLine(say.Text, say.Speaker, say.ContinueText);
                 canResolve = true;
                 break;
             case ChoiceNode:
@@ -221,16 +222,18 @@ public sealed class DialogueViewModel : BaseViewModel
         Speaker = null;
         Options.Clear();
         _isAwaitingContinuation = false;
+        SetContinueText(null);
         NotifyChoiceState();
         _host.Execute(session => session.Pause(PauseReason.Dialogue));
     }
 
-    internal void HandleShowLine(TextKey textKey, TextKey? speakerKey)
+    internal void HandleShowLine(TextKey textKey, TextKey? speakerKey, TextKey? continueTextKey = null)
     {
         TextKey = textKey;
         SpeakerKey = speakerKey;
         Text = LocalizationHelper.Resolve(_localization, textKey);
         Speaker = LocalizationHelper.ResolveNullable(_localization, speakerKey);
+        SetContinueText(continueTextKey);
         _isAwaitingContinuation = true;
         Options.Clear();
         NotifyChoiceState();
@@ -249,6 +252,7 @@ public sealed class DialogueViewModel : BaseViewModel
         }
 
         _isAwaitingContinuation = false;
+        SetContinueText(null);
         NotifyChoiceState();
     }
 
@@ -275,6 +279,7 @@ public sealed class DialogueViewModel : BaseViewModel
         Text = null;
         Speaker = null;
         Options.Clear();
+        SetContinueText(null);
         NotifyChoiceState();
     }
 
@@ -326,7 +331,17 @@ public sealed class DialogueViewModel : BaseViewModel
             option.RefreshLocalization(_localization);
         }
 
-        ContinueLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.DialogueContinue);
+        ContinueLabel = LocalizationHelper.Resolve(
+            _localization,
+            _continueTextKey ?? PresentationTexts.DialogueContinue);
+    }
+
+    private void SetContinueText(TextKey? continueTextKey)
+    {
+        _continueTextKey = continueTextKey;
+        ContinueLabel = LocalizationHelper.Resolve(
+            _localization,
+            _continueTextKey ?? PresentationTexts.DialogueContinue);
     }
 
     private void OnLanguageChanged(object? sender, EventArgs e) => RefreshLocalization();

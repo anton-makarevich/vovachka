@@ -506,14 +506,14 @@ The old game has no branching conversation system, but it has modal shops, a bus
 ```text
 DialogueDefinition
 └── Nodes
-    ├── Say(speaker, textKey, next)
+    ├── Say(speaker, textKey, next, continueText?)
     ├── Choice(options[textKey, condition, effects, next])
     ├── Condition(condition, thenNode, elseNode)
     ├── Effects(effects, next)
     └── End
 ```
 
-`DialogueRunner` advances one node at a time and emits `ShowMessage`/`ShowChoices` outcomes. Presentation calls `Choose(optionId)` and `Continue()`. Shops are dialogues whose options use `VariableAtLeast(variable.money, price)` and `HasItem` conditions with `GiveItem`/`AddVariable(-price)` effects. This turns `Krama`, `Aptek`, `Pryp` and `Dedlist` into content rather than forms.
+`DialogueRunner` advances one node at a time and emits `ShowMessage`/`ShowChoices` outcomes. A `Say` node may carry an optional continue-button label (used by the single-click `Dedlist` letter close). Presentation calls `Choose(optionId)` and `Continue()`. Shops are dialogues whose options use `VariableAtLeast(variable.money, price)` and `HasItem` conditions with `GiveItem`/`AddVariable(-price)` effects. This turns `Krama`, `Aptek`, `Pryp` and `Dedlist` into content rather than forms.
 
 ## 9. Chapters and endings
 

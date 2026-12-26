@@ -77,6 +77,7 @@ public class SceneBinderTests
 
         game.Toolbar.SelectVerb(Verbs.Use);
         game.Scene.ClickHotspot(Hotspots.HallWardrobe);
+        game.Update(TimeSpan.FromSeconds(5));
 
         visual.Received().SetCursorFeedback(Arg.Is<CursorFeedback>(feedback =>
             feedback.CursorKey == Assets.UseCursor &&
@@ -159,6 +160,7 @@ public class SceneBinderTests
         game.Toolbar.SelectVerb(Verbs.Use);
 
         sut.ClickHotspot(Hotspots.HallWardrobe.Value);
+        game.Update(TimeSpan.FromSeconds(5));
 
         game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
     }
@@ -174,6 +176,7 @@ public class SceneBinderTests
 
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
             FitPointer(600, 209));
+        game.Update(TimeSpan.FromSeconds(5));
 
         game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
     }
@@ -189,6 +192,7 @@ public class SceneBinderTests
 
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
             FitPointer(600, 300));
+        game.Update(TimeSpan.FromSeconds(5));
 
         game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
     }
@@ -200,8 +204,12 @@ public class SceneBinderTests
 
         game.Scene.HitTestHotspot(new ScenePoint(600, 209)).ShouldBe(Hotspots.HallWardrobe);
         game.Scene.HitTestHotspot(new ScenePoint(600, 300)).ShouldBe(Hotspots.HallWardrobe);
+        game.Toolbar.SelectVerb(Verbs.Use);
+        game.Scene.ClickHotspot(Hotspots.HallWardrobe);
+        game.Update(TimeSpan.FromSeconds(5));
         game.Scene.HitTestHotspot(new ScenePoint(400, 300)).ShouldBe(Hotspots.HallWardrobeDoor);
         game.Scene.HitTestHotspot(new ScenePoint(900, 300)).ShouldBe(Hotspots.HallWardrobeDoor);
+        game.Scene.HitTestHotspot(new ScenePoint(600, 300)).ShouldBeNull();
         game.Scene.HitTestHotspot(new ScenePoint(700, 600)).ShouldBe(Hotspots.HallLetter);
     }
 
@@ -216,6 +224,7 @@ public class SceneBinderTests
 
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
             FitPointer(600, 300));
+        game.Update(TimeSpan.FromSeconds(5));
         game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
 
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
@@ -224,6 +233,7 @@ public class SceneBinderTests
 
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
             FitPointer(600, 300));
+        game.Update(TimeSpan.FromSeconds(5));
         game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
 
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
@@ -245,6 +255,7 @@ public class SceneBinderTests
 
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
             FitPointer(600, 300));
+        game.Update(TimeSpan.FromSeconds(5));
 
         game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
         sprites.ShouldNotBeNull();
@@ -286,6 +297,7 @@ public class SceneBinderTests
 
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
             FitPointer(600, 300));
+        game.Update(TimeSpan.FromSeconds(5));
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
             FitPointer(688, 480));
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
@@ -409,6 +421,100 @@ public class SceneBinderTests
         visual.Received().SetInputEnabled(true);
     }
 
+    [Fact]
+    public void CursorFeedback_WhenHoveringToiletSeat_UsesPipeCursorAndOverlaysUseDefaultArrow()
+    {
+        var game = TestUiFactory.CreateGame();
+        game.Session.State.Flags.Add(Flags.CorridorToiletOpen);
+        game.Execute(session => session.EnterScene(Scenes.HomeCorridor, Spawns.HomeCorridorFromHall));
+        var visual = Substitute.For<ISceneVisual>();
+        CursorFeedback? feedback = null;
+        visual.When(target => target.SetCursorFeedback(Arg.Any<CursorFeedback>()))
+            .Do(call => feedback = call.Arg<CursorFeedback>());
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+
+        sut.Attach();
+        var viewport = SceneViewportProjection.Fit(
+            UiStyles.SceneViewportWidth,
+            UiStyles.SceneViewportHeight,
+            UiStyles.SceneWidth,
+            UiStyles.SceneHeight);
+        visual.ScenePointerMoved += Raise.Event<Action<ScenePointer>>(
+            new ScenePointer(280, 417, viewport.Width, viewport.Height));
+
+        feedback.ShouldNotBeNull();
+        feedback.CursorKey.ShouldBe(Assets.PipeCursor);
+
+        visual.ScenePointerMoved += Raise.Event<Action<ScenePointer>>(
+            new ScenePointer(700, 700, viewport.Width, viewport.Height));
+        feedback.CursorKey.ShouldBe(Assets.WalkCursor);
+
+        visual.ScenePointerMoved += Raise.Event<Action<ScenePointer>>(
+            new ScenePointer(280, 417, viewport.Width, viewport.Height));
+        feedback.CursorKey.ShouldBe(Assets.PipeCursor);
+
+        game.Inventory.OpenCommand.Execute(null);
+        feedback.CursorKey.ShouldBeNull();
+        game.Inventory.CloseCommand.Execute(null);
+        feedback.CursorKey.ShouldBe(Assets.PipeCursor);
+
+        game.OpenMenuCommand.Execute(null);
+        feedback.CursorKey.ShouldBeNull();
+        game.CloseMenuCommand.Execute(null);
+        feedback.CursorKey.ShouldBe(Assets.PipeCursor);
+
+        game.SaveLoad.Open();
+        feedback.CursorKey.ShouldBeNull();
+        game.SaveLoad.Close();
+        feedback.CursorKey.ShouldBe(Assets.PipeCursor);
+
+        visual.ScenePointerMoved += Raise.Event<Action<ScenePointer>>(
+            new ScenePointer(viewport.Width + 20, 417, viewport.Width, viewport.Height));
+        feedback.CursorKey.ShouldBeNull();
+    }
+
+    [Fact]
+    public void CursorFeedback_WhenCorridorToiletSequenceLocksInput_UsesDefaultArrow()
+    {
+        var game = TestUiFactory.CreateGame();
+        game.Execute(session => session.EnterScene(Scenes.HomeCorridor, Spawns.HomeCorridorFromHall));
+        game.Toolbar.SelectVerb(Verbs.Use);
+        var visual = Substitute.For<ISceneVisual>();
+        CursorFeedback? feedback = null;
+        visual.When(target => target.SetCursorFeedback(Arg.Any<CursorFeedback>()))
+            .Do(call => feedback = call.Arg<CursorFeedback>());
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+        sut.Attach();
+        var viewport = SceneViewportProjection.Fit(
+            UiStyles.SceneViewportWidth,
+            UiStyles.SceneViewportHeight,
+            UiStyles.SceneWidth,
+            UiStyles.SceneHeight);
+
+        game.Scene.ClickHotspot(Hotspots.CorridorToilet);
+        game.Update(TimeSpan.FromSeconds(5));
+        game.Scene.ClickHotspot(Hotspots.CorridorToiletSeat);
+        game.Update(TimeSpan.FromSeconds(4));
+        game.CanAcceptGameplayInput.ShouldBeFalse();
+
+        visual.ScenePointerMoved += Raise.Event<Action<ScenePointer>>(
+            new ScenePointer(280, 417, viewport.Width, viewport.Height));
+
+        feedback.ShouldNotBeNull();
+        feedback.CursorKey.ShouldBeNull();
+    }
+
+    [Fact]
+    public void HitTest_WalletAndHammerOverlapForegroundObjects_SelectPickups()
+    {
+        var game = TestUiFactory.CreateGame();
+        game.Execute(session => session.EnterScene(Scenes.HomeBedroom, Spawns.HomeBedroomFromHall));
+        game.Scene.HitTestHotspot(new ScenePoint(350, 500)).ShouldBe(Hotspots.BedroomHammer);
+
+        game.Execute(session => session.EnterScene(Scenes.HomeLiving, Spawns.HomeLivingFromHall));
+        game.Scene.HitTestHotspot(new ScenePoint(420, 640)).ShouldBe(Hotspots.LivingWallet);
+    }
+
     private static ScenePointer FitPointer(double sceneX, double sceneY) =>
         new(sceneX * Viewport.Scale, sceneY * Viewport.Scale, Viewport.Width, Viewport.Height);
 
@@ -417,6 +523,7 @@ public class SceneBinderTests
         var game = TestUiFactory.CreateGame();
         game.Toolbar.SelectVerb(Verbs.Use);
         game.Scene.ClickHotspot(Hotspots.HallWardrobe);
+        game.Update(TimeSpan.FromSeconds(5));
         game.Scene.ClickHotspot(Hotspots.HallWardrobeInterior);
         game.Scene.ClickHotspot(Hotspots.HallWardrobeDoor);
         game.Scene.ClickHotspot(Hotspots.HallExitLiving);

@@ -147,6 +147,11 @@ internal static class DialogueDefinitionValidator
             ValidationHelpers.RequireText(say.Speaker, "dialogue speaker", errors, owner);
         }
 
+        if (say.ContinueText is not null)
+        {
+            ValidationHelpers.RequireText(say.ContinueText, "dialogue continue label", errors, owner);
+        }
+
         RequireNextNode(say.Next, nodeIds, errors, owner, say.Id);
     }
 

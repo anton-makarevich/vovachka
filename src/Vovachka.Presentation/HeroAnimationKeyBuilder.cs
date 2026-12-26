@@ -6,7 +6,9 @@ namespace Sanet.Vovachka.Presentation;
 internal static class HeroAnimationKeyBuilder
 {
     private const string IdleAnimationKey = "actor.hero.idle";
+    private const string IdleFacingUpAnimationKey = "actor.hero.idle.up";
     private static readonly string[] IdleFrames = [Assets.HeroIdleFrame];
+    private static readonly string[] IdleFacingUpFrames = [Assets.HeroWalkUpFrame3];
     private static readonly string[] WalkLeftFrames =
     [
         Assets.HeroWalkLeftFrame1,
@@ -43,15 +45,21 @@ internal static class HeroAnimationKeyBuilder
     internal static string Build(ActorState hero)
     {
         ArgumentNullException.ThrowIfNull(hero);
-        return hero.MovementTarget is null
-            ? IdleAnimationKey
-            : $"actor.hero.walk.{Direction(hero.Facing)}";
+        if (hero.MovementTarget is not null)
+        {
+            return $"actor.hero.walk.{Direction(hero.Facing)}";
+        }
+
+        return hero.IsActing && hero.Facing == Facing.Up
+            ? IdleFacingUpAnimationKey
+            : IdleAnimationKey;
     }
 
     internal static IReadOnlyList<string> BuildFrames(string animationKey) =>
         animationKey switch
         {
             IdleAnimationKey => IdleFrames,
+            IdleFacingUpAnimationKey => IdleFacingUpFrames,
             "actor.hero.walk.left" => WalkLeftFrames,
             "actor.hero.walk.right" => WalkRightFrames,
             "actor.hero.walk.up" => WalkUpFrames,

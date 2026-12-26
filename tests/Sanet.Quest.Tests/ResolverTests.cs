@@ -432,6 +432,43 @@ public class ResolverTests
     }
 
     [Fact]
+    public void Interact_PureWalkOnScenePoint_SkipsDefaultRulesAndMoves()
+    {
+        var session = ToyWorld.CreateSession();
+        var target = new ScenePoint(300, 100);
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Walk,
+            null,
+            new InteractionTarget.Scene(target)));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<MoveActorEvent>()
+            .ShouldContain(item => item.Actor == ToyWorld.Hero && item.Target == target);
+        outcome.Events.OfType<ShowMessageEvent>().ShouldBeEmpty();
+        session.State.VisitedHotspots.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Interact_PureWalkOnHotspotWithPosition_WalksToPositionWithoutApplyingDefaultRule()
+    {
+        var session = ToyWorld.CreateSession();
+        var position = new ScenePoint(340, 120);
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Walk,
+            null,
+            new InteractionTarget.Hotspot(ToyWorld.Sign),
+            position));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<MoveActorEvent>()
+            .ShouldContain(item => item.Actor == ToyWorld.Hero && item.Target == position);
+        outcome.Events.OfType<ShowMessageEvent>().ShouldBeEmpty();
+        session.State.VisitedHotspots.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void Interact_WhileInputLocked_IsRejectedWithoutChangingState()
     {
         var session = ToyWorld.CreateSession();
@@ -503,6 +540,21 @@ public class ResolverTests
         outcome.RejectionReason.ShouldBe("cannot move to target");
         outcome.Events.ShouldBeEmpty();
         session.State.HeroState.Position.ShouldBe(position);
+        session.InputLocked.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void WalkTo_OutOfBoundsPoint_IsRejectedWithoutMovingHero()
+    {
+        var session = ToyWorld.CreateSession();
+        var startPosition = session.State.HeroState.Position;
+
+        var outcome = session.WalkTo(new ScenePoint(900, 100));
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("scene point is out of bounds");
+        outcome.Events.ShouldBeEmpty();
+        session.State.HeroState.Position.ShouldBe(startPosition);
         session.InputLocked.ShouldBeFalse();
     }
 

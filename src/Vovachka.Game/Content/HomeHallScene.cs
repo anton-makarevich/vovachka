@@ -12,11 +12,24 @@ internal static class HomeHallScene
         SceneGeometry.DefaultExtent,
         CreateSpawns(),
         HomeHallHotspots.Create(),
-        [new WalkAreaDefinition(SceneGeometry.FullBounds)],
+        [HallFloor()],
         HomeHallConnections.Create(),
         [],
         BackgroundKey: Assets.HallwayBackground,
         Sprites: Act1SceneSprites.CreateHallway());
+
+    private static WalkAreaDefinition HallFloor() =>
+        SceneGeometry.WalkArea(
+            (252, 420),
+            (408, 420),
+            (480, 440),
+            (500, 480),
+            (512, 510),
+            (976, 514),
+            (1086, 770),
+            (8, 770),
+            (164, 516),
+            (188, 440));
 
     private static IReadOnlyList<SpawnPointDefinition> CreateSpawns() =>
     [

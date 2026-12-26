@@ -64,4 +64,73 @@ public static class Hotspots
 
     /// <summary>Corridor exit to the hallway.</summary>
     public static readonly HotspotId CorridorExitHall = new("hotspot.corridor.exit.hall");
+
+    /// <summary>Closed hallway wardrobe right panel.</summary>
+    public static readonly HotspotId HallWardrobePanel = new("hotspot.hall.wardrobe.panel");
+
+    /// <summary>Hallway shelf and boxes above the wardrobe.</summary>
+    public static readonly HotspotId HallShelf = new("hotspot.hall.shelf");
+
+    /// <summary>Hallway floor.</summary>
+    public static readonly HotspotId HallFloor = new("hotspot.hall.floor");
+
+    /// <summary>Hanger inside the open hallway wardrobe.</summary>
+    public static readonly HotspotId HallWardrobeHanger = new("hotspot.hall.wardrobe.hanger");
+
+    /// <summary>Mirror inside the open hallway wardrobe.</summary>
+    public static readonly HotspotId HallWardrobeMirror = new("hotspot.hall.wardrobe.mirror");
+
+    /// <summary>Bedroom wardrobe with clothes.</summary>
+    public static readonly HotspotId BedroomWardrobe = new("hotspot.bedroom.wardrobe");
+
+    /// <summary>Bedroom table.</summary>
+    public static readonly HotspotId BedroomTable = new("hotspot.bedroom.table");
+
+    /// <summary>Bedroom lamp switch.</summary>
+    public static readonly HotspotId BedroomLampSwitch = new("hotspot.bedroom.lamp.switch");
+
+    /// <summary>Book on the bedroom table.</summary>
+    public static readonly HotspotId BedroomBook = new("hotspot.bedroom.book");
+
+    /// <summary>Bedroom floor.</summary>
+    public static readonly HotspotId BedroomFloor = new("hotspot.bedroom.floor");
+
+    /// <summary>Father's portrait on the living-room wall.</summary>
+    public static readonly HotspotId LivingPortrait = new("hotspot.living.portrait");
+
+    /// <summary>Living-room clock.</summary>
+    public static readonly HotspotId LivingClock = new("hotspot.living.clock");
+
+    /// <summary>Living-room TV.</summary>
+    public static readonly HotspotId LivingTv = new("hotspot.living.tv");
+
+    /// <summary>Living-room foreground table.</summary>
+    public static readonly HotspotId LivingTable = new("hotspot.living.table");
+
+    /// <summary>Living-room table-book.</summary>
+    public static readonly HotspotId LivingTableBook = new("hotspot.living.table-book");
+
+    /// <summary>Living-room floor.</summary>
+    public static readonly HotspotId LivingFloor = new("hotspot.living.floor");
+
+    /// <summary>Living-room foreground floor on the left.</summary>
+    public static readonly HotspotId LivingForegroundLeft = new("hotspot.living.foreground.left");
+
+    /// <summary>Living-room foreground floor on the right.</summary>
+    public static readonly HotspotId LivingForegroundRight = new("hotspot.living.foreground.right");
+
+    /// <summary>Hero reflection in the open living-room cabinet.</summary>
+    public static readonly HotspotId LivingCabinetMirror = new("hotspot.living.cabinet.mirror");
+
+    /// <summary>Open corridor toilet door.</summary>
+    public static readonly HotspotId CorridorToiletDoor = new("hotspot.corridor.toilet.door");
+
+    /// <summary>Corridor toilet seat inside the open toilet.</summary>
+    public static readonly HotspotId CorridorToiletSeat = new("hotspot.corridor.toilet.seat");
+
+    /// <summary>Corridor light switch.</summary>
+    public static readonly HotspotId CorridorLightSwitch = new("hotspot.corridor.light-switch");
+
+    /// <summary>Corridor floor.</summary>
+    public static readonly HotspotId CorridorFloor = new("hotspot.corridor.floor");
 }

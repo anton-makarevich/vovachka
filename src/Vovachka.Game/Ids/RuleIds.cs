@@ -250,4 +250,217 @@ public static class RuleIds
 
     /// <summary>Third self-hammer hit rule.</summary>
     public static readonly RuleId SelfHammerHit3 = new("self.hammer.hit3");
+
+    /// <summary>Key-used-on-self joke rule.</summary>
+    public static readonly RuleId SelfKeyJoke = new("self.key-joke");
+
+    /// <summary>Hammer-on-hallway-wardrobe rule.</summary>
+    public static readonly RuleId HallWardrobeHammer = new("hall.wardrobe.hammer");
+
+    /// <summary>Hallway wardrobe right panel look rule.</summary>
+    public static readonly RuleId HallWardrobePanelLook = new("hall.wardrobe.panel.look");
+
+    /// <summary>Hallway wardrobe right panel use rule.</summary>
+    public static readonly RuleId HallWardrobePanelUse = new("hall.wardrobe.panel.use");
+
+    /// <summary>Hammer-on-wardrobe-panel rule.</summary>
+    public static readonly RuleId HallWardrobePanelHammer = new("hall.wardrobe.panel.hammer");
+
+    /// <summary>Hallway open-wardrobe hanger look rule.</summary>
+    public static readonly RuleId HallWardrobeHangerLook = new("hall.wardrobe.hanger.look");
+
+    /// <summary>Hallway open-wardrobe hanger use rule.</summary>
+    public static readonly RuleId HallWardrobeHangerUse = new("hall.wardrobe.hanger.use");
+
+    /// <summary>Hallway open-wardrobe mirror look rule.</summary>
+    public static readonly RuleId HallWardrobeMirrorLook = new("hall.wardrobe.mirror.look");
+
+    /// <summary>Hallway open-wardrobe mirror use rule.</summary>
+    public static readonly RuleId HallWardrobeMirrorUse = new("hall.wardrobe.mirror.use");
+
+    /// <summary>First hallway mirror hammer hit rule.</summary>
+    public static readonly RuleId HallWardrobeMirrorHammerHit1 = new("hall.wardrobe.mirror.hammer.hit1");
+
+    /// <summary>Second hallway mirror hammer hit rule.</summary>
+    public static readonly RuleId HallWardrobeMirrorHammerHit2 = new("hall.wardrobe.mirror.hammer.hit2");
+
+    /// <summary>Third hallway mirror hammer hit rule.</summary>
+    public static readonly RuleId HallWardrobeMirrorHammerHit3 = new("hall.wardrobe.mirror.hammer.hit3");
+
+    /// <summary>Key-on-hallway-mirror joke rule.</summary>
+    public static readonly RuleId HallWardrobeMirrorKeyJoke = new("hall.wardrobe.mirror.key-joke");
+
+    /// <summary>Hallway shelf look rule.</summary>
+    public static readonly RuleId HallShelfLook = new("hall.shelf.look");
+
+    /// <summary>Hallway shelf use rule.</summary>
+    public static readonly RuleId HallShelfUse = new("hall.shelf.use");
+
+    /// <summary>Hallway floor look rule.</summary>
+    public static readonly RuleId HallFloorLook = new("hall.floor.look");
+
+    /// <summary>Hallway floor use rule.</summary>
+    public static readonly RuleId HallFloorUse = new("hall.floor.use");
+
+    /// <summary>Key-on-bedroom-door joke rule.</summary>
+    public static readonly RuleId HallExitBedroomKey = new("hall.exit.bedroom.key");
+
+    /// <summary>Hammer-on-street-door joke rule.</summary>
+    public static readonly RuleId HallExitStreetHammer = new("hall.exit.street.hammer");
+
+    /// <summary>Bedroom lamp hand-use no-op rule.</summary>
+    public static readonly RuleId BedroomLampUse = new("bedroom.lamp.use");
+
+    /// <summary>Hammer-on-bedroom-lamp rule.</summary>
+    public static readonly RuleId BedroomLampHammer = new("bedroom.lamp.hammer");
+
+    /// <summary>Bedroom lamp switch look no-op rule.</summary>
+    public static readonly RuleId BedroomLampSwitchLook = new("bedroom.lamp-switch.look");
+
+    /// <summary>Bedroom lamp switch turn-on rule.</summary>
+    public static readonly RuleId BedroomLampSwitchUse = new("bedroom.lamp-switch.use");
+
+    /// <summary>Bedroom lamp switch already-on fallback.</summary>
+    public static readonly RuleId BedroomLampSwitchAlreadyOn = new("bedroom.lamp-switch.already-on");
+
+    /// <summary>Bedroom wardrobe look rule.</summary>
+    public static readonly RuleId BedroomWardrobeLook = new("bedroom.wardrobe.look");
+
+    /// <summary>Bedroom wardrobe use rule.</summary>
+    public static readonly RuleId BedroomWardrobeUse = new("bedroom.wardrobe.use");
+
+    /// <summary>Hammer-on-bedroom-wardrobe rule.</summary>
+    public static readonly RuleId BedroomWardrobeHammer = new("bedroom.wardrobe.hammer");
+
+    /// <summary>Bedroom table look rule.</summary>
+    public static readonly RuleId BedroomTableLook = new("bedroom.table.look");
+
+    /// <summary>Bedroom table use rule.</summary>
+    public static readonly RuleId BedroomTableUse = new("bedroom.table.use");
+
+    /// <summary>Hammer-on-bedroom-table rule.</summary>
+    public static readonly RuleId BedroomTableHammer = new("bedroom.table.hammer");
+
+    /// <summary>Bedroom book look rule.</summary>
+    public static readonly RuleId BedroomBookLook = new("bedroom.book.look");
+
+    /// <summary>Bedroom book use rule.</summary>
+    public static readonly RuleId BedroomBookUse = new("bedroom.book.use");
+
+    /// <summary>Bedroom floor look rule.</summary>
+    public static readonly RuleId BedroomFloorLook = new("bedroom.floor.look");
+
+    /// <summary>Bedroom floor use rule.</summary>
+    public static readonly RuleId BedroomFloorUse = new("bedroom.floor.use");
+
+    /// <summary>Living-room portrait look rule.</summary>
+    public static readonly RuleId LivingPortraitLook = new("living.portrait.look");
+
+    /// <summary>Living-room portrait use rule.</summary>
+    public static readonly RuleId LivingPortraitUse = new("living.portrait.use");
+
+    /// <summary>Hammer-on-living-room-portrait rule.</summary>
+    public static readonly RuleId LivingPortraitHammer = new("living.portrait.hammer");
+
+    /// <summary>Living-room clock look rule.</summary>
+    public static readonly RuleId LivingClockLook = new("living.clock.look");
+
+    /// <summary>Living-room clock hand-use no-op rule.</summary>
+    public static readonly RuleId LivingClockUse = new("living.clock.use");
+
+    /// <summary>Living-room TV look rule.</summary>
+    public static readonly RuleId LivingTvLook = new("living.tv.look");
+
+    /// <summary>Living-room TV use rule.</summary>
+    public static readonly RuleId LivingTvUse = new("living.tv.use");
+
+    /// <summary>Hammer-on-living-room-TV rule.</summary>
+    public static readonly RuleId LivingTvHammer = new("living.tv.hammer");
+
+    /// <summary>Living-room foreground table look rule.</summary>
+    public static readonly RuleId LivingTableLook = new("living.table.look");
+
+    /// <summary>Living-room foreground table use rule.</summary>
+    public static readonly RuleId LivingTableUse = new("living.table.use");
+
+    /// <summary>Living-room table-book look rule.</summary>
+    public static readonly RuleId LivingTableBookLook = new("living.table-book.look");
+
+    /// <summary>Living-room table-book use rule.</summary>
+    public static readonly RuleId LivingTableBookUse = new("living.table-book.use");
+
+    /// <summary>Living-room floor look rule.</summary>
+    public static readonly RuleId LivingFloorLook = new("living.floor.look");
+
+    /// <summary>Living-room floor use rule.</summary>
+    public static readonly RuleId LivingFloorUse = new("living.floor.use");
+
+    /// <summary>Living-room left foreground floor look rule.</summary>
+    public static readonly RuleId LivingForegroundLeftLook = new("living.foreground.left.look");
+
+    /// <summary>Living-room left foreground floor use rule.</summary>
+    public static readonly RuleId LivingForegroundLeftUse = new("living.foreground.left.use");
+
+    /// <summary>Living-room left foreground floor walk joke rule.</summary>
+    public static readonly RuleId LivingForegroundLeftWalk = new("living.foreground.left.walk");
+
+    /// <summary>Living-room right foreground floor look rule.</summary>
+    public static readonly RuleId LivingForegroundRightLook = new("living.foreground.right.look");
+
+    /// <summary>Living-room right foreground floor use rule.</summary>
+    public static readonly RuleId LivingForegroundRightUse = new("living.foreground.right.use");
+
+    /// <summary>Living-room right foreground floor walk joke rule.</summary>
+    public static readonly RuleId LivingForegroundRightWalk = new("living.foreground.right.walk");
+
+    /// <summary>Living-room cabinet mirror look rule.</summary>
+    public static readonly RuleId LivingCabinetMirrorLook = new("living.cabinet.mirror.look");
+
+    /// <summary>Living-room cabinet mirror use rule.</summary>
+    public static readonly RuleId LivingCabinetMirrorUse = new("living.cabinet.mirror.use");
+
+    /// <summary>First living-room mirror hammer hit rule.</summary>
+    public static readonly RuleId LivingCabinetMirrorHammerHit1 = new("living.cabinet.mirror.hammer.hit1");
+
+    /// <summary>Second living-room mirror hammer hit rule.</summary>
+    public static readonly RuleId LivingCabinetMirrorHammerHit2 = new("living.cabinet.mirror.hammer.hit2");
+
+    /// <summary>Third living-room mirror hammer hit rule.</summary>
+    public static readonly RuleId LivingCabinetMirrorHammerHit3 = new("living.cabinet.mirror.hammer.hit3");
+
+    /// <summary>Key-on-living-room-mirror joke rule.</summary>
+    public static readonly RuleId LivingCabinetMirrorKeyJoke = new("living.cabinet.mirror.key-joke");
+
+    /// <summary>Key-on-corridor-toilet joke rule.</summary>
+    public static readonly RuleId CorridorToiletKeyJoke = new("corridor.toilet.key-joke");
+
+    /// <summary>Open corridor toilet door look rule.</summary>
+    public static readonly RuleId CorridorToiletDoorLook = new("corridor.toilet.door.look");
+
+    /// <summary>Open corridor toilet door close rule.</summary>
+    public static readonly RuleId CorridorToiletDoorClose = new("corridor.toilet.door.close");
+
+    /// <summary>Corridor toilet seat look no-op rule.</summary>
+    public static readonly RuleId CorridorToiletSeatLook = new("corridor.toilet.seat.look");
+
+    /// <summary>Corridor toilet seat use rule.</summary>
+    public static readonly RuleId CorridorToiletSeatUse = new("corridor.toilet.seat.use");
+
+    /// <summary>Key-on-corridor-bath joke rule.</summary>
+    public static readonly RuleId CorridorBathKeyJoke = new("corridor.bath.key-joke");
+
+    /// <summary>Key-on-corridor-kitchen joke rule.</summary>
+    public static readonly RuleId CorridorKitchenKeyJoke = new("corridor.kitchen.key-joke");
+
+    /// <summary>Corridor light-switch look rule.</summary>
+    public static readonly RuleId CorridorLightSwitchLook = new("corridor.light-switch.look");
+
+    /// <summary>Corridor light-switch hand-use no-op rule.</summary>
+    public static readonly RuleId CorridorLightSwitchUse = new("corridor.light-switch.use");
+
+    /// <summary>Corridor floor look rule.</summary>
+    public static readonly RuleId CorridorFloorLook = new("corridor.floor.look");
+
+    /// <summary>Corridor floor use rule.</summary>
+    public static readonly RuleId CorridorFloorUse = new("corridor.floor.use");
 }

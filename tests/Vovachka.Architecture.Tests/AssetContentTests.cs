@@ -253,8 +253,10 @@ public class AssetContentTests
         cursors.Select(asset => asset.Key).ShouldBe(
             ["verb.walk.cursor", "verb.use.cursor", "verb.look.cursor"],
             ignoreOrder: true);
+        var hotspotCursors = Manifest.Textures.Where(asset => asset.Kind == "hotspot-cursor").ToList();
+        hotspotCursors.Select(asset => asset.Key).ShouldBe(["cursor.pipe"]);
 
-        foreach (var icon in itemIcons.Concat(cursors))
+        foreach (var icon in itemIcons.Concat(cursors).Concat(hotspotCursors))
         {
             icon.Width.ShouldBe(32);
             icon.Height.ShouldBe(32);
@@ -266,7 +268,7 @@ public class AssetContentTests
     public void CursorLayoutMetadata_RecoveredCursors_MatchOpaqueArtworkBoundsAndHotspots()
     {
         var cursorAssets = Manifest.Textures
-            .Where(asset => asset.Kind is "item-icon" or "verb-cursor")
+            .Where(asset => asset.Kind is "item-icon" or "verb-cursor" or "hotspot-cursor")
             .OrderBy(asset => asset.Key, StringComparer.Ordinal)
             .ToList();
 
@@ -297,7 +299,8 @@ public class AssetContentTests
             [
                 "scene.home.hall.wardrobe-open",
                 "scene.home.bedroom.lamp-on",
-                "scene.home.living.cabinet-open"
+                "scene.home.living.cabinet-open",
+                "scene.home.corridor.toilet-open"
             ],
             ignoreOrder: true);
         foreach (var overlay in overlays)

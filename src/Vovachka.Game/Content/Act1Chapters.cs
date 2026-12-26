@@ -13,6 +13,7 @@ internal static class Act1Chapters
             Scenes.HomeHall,
             NextChapter: Chapters.Act2,
             StartSpawn: Spawns.HomeHallStart,
+            StartEffects: [new StartDialogue(Dialogues.GrandfatherLetter)],
             AmbienceCue: AudioCues.MusicHall),
         new ChapterDefinition(
             Chapters.Act2,

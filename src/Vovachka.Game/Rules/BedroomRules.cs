@@ -12,19 +12,28 @@ internal static class BedroomRules
         HammerTakeRule(),
         HammerNeedBagRule(),
         LampLookRule(),
-        LampOnRule(),
-        LampOffRule(),
+        LampUseRule(),
+        LampHammerRule(),
+        LampSwitchLookRule(),
+        LampSwitchUseRule(),
+        LampSwitchAlreadyOnRule(),
+        WardrobeLookRule(),
+        WardrobeUseRule(),
+        WardrobeHammerRule(),
+        TableLookRule(),
+        TableUseRule(),
+        TableHammerRule(),
+        BookLookRule(),
+        BookUseRule(),
+        FloorLookRule(),
+        FloorUseRule(),
         ExitLookRule(),
         ExitUseRule(),
         ExitWalkRule()
     ];
 
     private static QuestRule HammerLookRule() =>
-        new(
-            RuleIds.BedroomHammerLook,
-            RuleMatch.ForHotspot(Hotspots.BedroomHammer, Verbs.Look),
-            Effects: [new ShowMessage(Texts.BedroomHammerLook)],
-            Approach: InteractionApproach.Immediate);
+        HotspotRuleHelpers.MessageRule(RuleIds.BedroomHammerLook, Hotspots.BedroomHammer, Verbs.Look, Texts.BedroomHammerLook);
 
     private static QuestRule HammerTakeRule() =>
         new(
@@ -43,34 +52,65 @@ internal static class BedroomRules
             Approach: InteractionApproach.Immediate);
 
     private static QuestRule LampLookRule() =>
-        new(
-            RuleIds.BedroomLampLook,
-            RuleMatch.ForHotspot(Hotspots.BedroomLamp, Verbs.Look),
-            Effects: [new ShowMessage(Texts.BedroomLampLook)],
-            Approach: InteractionApproach.Immediate);
+        HotspotRuleHelpers.MessageRule(RuleIds.BedroomLampLook, Hotspots.BedroomLamp, Verbs.Look, Texts.BedroomLampLook);
 
-    private static QuestRule LampOnRule() =>
+    private static QuestRule LampUseRule() =>
+        HotspotRuleHelpers.NoOpRule(RuleIds.BedroomLampUse, Hotspots.BedroomLamp, Verbs.Use);
+
+    private static QuestRule LampHammerRule() =>
+        HotspotRuleHelpers.ToolMessageRule(RuleIds.BedroomLampHammer, Hotspots.BedroomLamp, Items.Hammer, Texts.BedroomLampHammer);
+
+    private static QuestRule LampSwitchLookRule() =>
+        HotspotRuleHelpers.NoOpRule(RuleIds.BedroomLampSwitchLook, Hotspots.BedroomLampSwitch, Verbs.Look);
+
+    private static QuestRule LampSwitchUseRule() =>
         new(
-            RuleIds.BedroomLampOn,
-            RuleMatch.ForHotspot(Hotspots.BedroomLamp, Verbs.Use),
+            RuleIds.BedroomLampSwitchUse,
+            RuleMatch.ForHotspot(Hotspots.BedroomLampSwitch, Verbs.Use),
             Conditions: [new FlagClear(Flags.BedroomLampOn)],
             Effects: [new StartSequence(Sequences.BedroomLamp)],
             Approach: InteractionApproach.WalkThenApply);
 
-    private static QuestRule LampOffRule() =>
+    private static QuestRule LampSwitchAlreadyOnRule() =>
         new(
-            RuleIds.BedroomLampOff,
-            RuleMatch.ForHotspot(Hotspots.BedroomLamp, Verbs.Use),
+            RuleIds.BedroomLampSwitchAlreadyOn,
+            RuleMatch.ForHotspot(Hotspots.BedroomLampSwitch, Verbs.Use),
             Conditions: [new FlagSet(Flags.BedroomLampOn)],
-            Effects: [new ClearFlag(Flags.BedroomLampOn), new ShowMessage(Texts.BedroomLampOff)],
+            Effects: [new ShowMessage(Texts.BedroomLampAlreadyOn)],
             Approach: InteractionApproach.Immediate);
 
+    private static QuestRule WardrobeLookRule() =>
+        HotspotRuleHelpers.MessageRule(RuleIds.BedroomWardrobeLook, Hotspots.BedroomWardrobe, Verbs.Look, Texts.BedroomWardrobeLook);
+
+    private static QuestRule WardrobeUseRule() =>
+        HotspotRuleHelpers.MessageRule(RuleIds.BedroomWardrobeUse, Hotspots.BedroomWardrobe, Verbs.Use, Texts.BedroomWardrobeUse);
+
+    private static QuestRule WardrobeHammerRule() =>
+        HotspotRuleHelpers.ToolMessageRule(RuleIds.BedroomWardrobeHammer, Hotspots.BedroomWardrobe, Items.Hammer, Texts.WardrobeHammer);
+
+    private static QuestRule TableLookRule() =>
+        HotspotRuleHelpers.MessageRule(RuleIds.BedroomTableLook, Hotspots.BedroomTable, Verbs.Look, Texts.BedroomTableLook);
+
+    private static QuestRule TableUseRule() =>
+        HotspotRuleHelpers.MessageRule(RuleIds.BedroomTableUse, Hotspots.BedroomTable, Verbs.Use, Texts.BedroomTableUse);
+
+    private static QuestRule TableHammerRule() =>
+        HotspotRuleHelpers.ToolMessageRule(RuleIds.BedroomTableHammer, Hotspots.BedroomTable, Items.Hammer, Texts.BedroomTableHammer);
+
+    private static QuestRule BookLookRule() =>
+        HotspotRuleHelpers.MessageRule(RuleIds.BedroomBookLook, Hotspots.BedroomBook, Verbs.Look, Texts.BedroomBookLook);
+
+    private static QuestRule BookUseRule() =>
+        HotspotRuleHelpers.MessageRule(RuleIds.BedroomBookUse, Hotspots.BedroomBook, Verbs.Use, Texts.BedroomBookUse);
+
+    private static QuestRule FloorLookRule() =>
+        HotspotRuleHelpers.MessageRule(RuleIds.BedroomFloorLook, Hotspots.BedroomFloor, Verbs.Look, Texts.FloorLook);
+
+    private static QuestRule FloorUseRule() =>
+        HotspotRuleHelpers.MessageRule(RuleIds.BedroomFloorUse, Hotspots.BedroomFloor, Verbs.Use, Texts.FloorUse);
+
     private static QuestRule ExitLookRule() =>
-        new(
-            RuleIds.BedroomExitHallLook,
-            RuleMatch.ForHotspot(Hotspots.BedroomExitHall, Verbs.Look),
-            Effects: [new ShowMessage(Texts.BedroomExitHallLook)],
-            Approach: InteractionApproach.Immediate);
+        HotspotRuleHelpers.MessageRule(RuleIds.BedroomExitHallLook, Hotspots.BedroomExitHall, Verbs.Look, Texts.BedroomExitHallLook);
 
     private static QuestRule ExitUseRule() =>
         new(
@@ -85,4 +125,5 @@ internal static class BedroomRules
             RuleMatch.ForHotspot(Hotspots.BedroomExitHall, Verbs.Walk),
             Effects: [new NavigateScene(Connections.BedroomToHall)],
             Approach: InteractionApproach.WalkThenApply);
+
 }

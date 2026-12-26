@@ -19,6 +19,11 @@ internal static class SelfRules
             Effects: [new ShowMessage(Texts.SelfUse)],
             Approach: InteractionApproach.Immediate),
         new QuestRule(
+            RuleIds.SelfKeyJoke,
+            RuleMatch.ForActor(Actors.Hero, tool: Items.Key),
+            Effects: [new ShowMessage(Texts.SelfKeyJoke)],
+            Approach: InteractionApproach.Immediate),
+        new QuestRule(
             RuleIds.SelfHammerHit1,
             RuleMatch.ForActor(Actors.Hero, tool: Items.Hammer),
             Conditions: [new VariableEquals(Variables.HammerHits, 0)],

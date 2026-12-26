@@ -415,6 +415,18 @@
       ]
     },
     {
+      "key": "cursor.pipe",
+      "file": "Textures/cursor.pipe.png",
+      "kind": "hotspot-cursor",
+      "width": 32,
+      "height": 32,
+      "source": "references/Old/Vovachka/GRAF/PIPE.ICO",
+      "conversion": "ico-to-png",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM4.FRX:906E"
+      ]
+    },
+    {
       "key": "scene.home.hall.wardrobe-open",
       "file": "Textures/scene.home.hall.wardrobe-open.jpg",
       "kind": "scene-overlay",
@@ -448,6 +460,18 @@
       "conversion": "copy",
       "legacyCopies": [
         "references/Old/Vovachka/DATA/FORM3.FRX:6BF8"
+      ]
+    },
+    {
+      "key": "scene.home.corridor.toilet-open",
+      "file": "Textures/scene.home.corridor.toilet-open.jpg",
+      "kind": "scene-overlay",
+      "width": 127,
+      "height": 234,
+      "source": "references/Old/Vovachka/GRAF/TUAL.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM4.FRX:9378"
       ]
     }
   ],

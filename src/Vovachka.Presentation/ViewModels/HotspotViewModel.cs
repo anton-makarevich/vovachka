@@ -21,6 +21,7 @@ public sealed class HotspotViewModel
         InteractionRange = definition.InteractionRange;
         Priority = definition.Priority;
         NameKey = definition.Name;
+        CursorKey = definition.CursorKey;
         IsVisible = isVisible;
         IsEnabled = isEnabled;
         Name = name;
@@ -58,6 +59,9 @@ public sealed class HotspotViewModel
 
     /// <summary>Localized hotspot name, when content declares one.</summary>
     public string? Name { get; }
+
+    /// <summary>Optional cursor asset key shown while hovering this hotspot.</summary>
+    public string? CursorKey { get; }
 
     /// <summary>Whether the hotspot is currently visible.</summary>
     public bool IsVisible { get; }

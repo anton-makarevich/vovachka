@@ -123,19 +123,15 @@ public class GameScreenBindingTests
         game.Scene.ClickHotspot(Hotspots.HallWardrobe);
         await game.SaveLoad.SaveAsync("slot-1");
         game.Inventory.InteractWithItem(Items.Letter);
-        game.Dialogue.Continue();
+        game.Dialogue.ContinueLabel.ShouldBe("Close-1");
         IReadOnlyList<InventoryItemVisualState>? items = null;
         IReadOnlyList<SaveSlotVisualState>? slots = null;
-        IReadOnlyList<DialogueOptionVisualState>? options = null;
         fixture.Visuals.Inventory.When(target =>
                 target.SetItems(Arg.Any<IReadOnlyList<InventoryItemVisualState>>()))
             .Do(call => items = call.Arg<IReadOnlyList<InventoryItemVisualState>>());
         fixture.Visuals.SaveLoad.When(target =>
                 target.SetSlots(Arg.Any<IReadOnlyList<SaveSlotVisualState>>()))
             .Do(call => slots = call.Arg<IReadOnlyList<SaveSlotVisualState>>());
-        fixture.Visuals.Dialogue.When(target =>
-                target.SetOptions(Arg.Any<IReadOnlyList<DialogueOptionVisualState>>()))
-            .Do(call => options = call.Arg<IReadOnlyList<DialogueOptionVisualState>>());
 
         translations["scene.home.hall.name"] = "Hall-2";
         translations["hall.bag.taken"] = "Bag-2";
@@ -151,8 +147,7 @@ public class GameScreenBindingTests
         items.ShouldContain(item => item.Name == "Letter-2");
         slots.ShouldNotBeNull();
         slots.ShouldContain(slot => slot.Title == "Hall-2");
-        options.ShouldNotBeNull();
-        options.ShouldContain(option => option.Text == "Close-2");
+        game.Dialogue.ContinueLabel.ShouldBe("Close-2");
         game.DetachHandlers();
     }
 

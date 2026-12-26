@@ -57,14 +57,7 @@ internal static class Act1Sequences
                     new ShowMessage(Texts.LivingWalletTaken)
                 ])
             ]),
-        new SequenceDefinition(
-            Sequences.CorridorToilet,
-            SequenceScope.Scene,
-            [
-                new PlaySoundStep(AudioCues.Toilet),
-                new ApplyEffectsStep([new SetFlag(Flags.ToiletDone)]),
-                new ShowMessageStep(Texts.CorridorToiletDone)
-            ]),
+        CorridorToiletSequence.Create(),
         new SequenceDefinition(
             Sequences.BedroomLamp,
             SequenceScope.Scene,

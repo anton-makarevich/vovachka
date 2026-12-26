@@ -11,21 +11,33 @@ internal static class HallwayRules
         WardrobeLookRule(),
         WardrobeOpenRule(),
         WardrobeAlreadyOpenRule(),
+        WardrobeHammerRule(),
+        WardrobePanelLookRule(),
+        WardrobePanelUseRule(),
+        WardrobePanelHammerRule(),
         WardrobeDoorLookRule(),
         WardrobeCloseRule(),
         WardrobeDoorAlreadyClosedRule(),
         WardrobeInteriorLookRule(),
+        WardrobeHangerLookRule(),
+        WardrobeHangerUseRule(),
+        .. HallwayMirrorRules.Create(),
         BagTakeRule(),
         BagAlreadyTakenRule(),
         LetterLookRule(),
         LetterTakeRule(),
         LetterCloseWardrobeRule(),
         LetterNeedBagRule(),
+        ShelfLookRule(),
+        ShelfUseRule(),
+        FloorLookRule(),
+        FloorUseRule(),
         ExitBedroomLookRule(),
         ExitBedroomWalkRule(),
         ExitBedroomUseRule(),
         ExitBedroomWalkBlockedRule(),
         ExitBedroomUseBlockedRule(),
+        ExitBedroomKeyRule(),
         ExitLivingLookRule(),
         ExitLivingWalkRule(),
         ExitLivingUseRule(),
@@ -39,16 +51,13 @@ internal static class HallwayRules
         ExitStreetLookRule(),
         ExitStreetUseLockedRule(),
         ExitStreetWalkLockedRule(),
+        ExitStreetHammerRule(),
         ExitStreetKeyBlockedRule(),
         ExitStreetKeyRule()
     ];
 
     private static QuestRule WardrobeLookRule() =>
-        new(
-            RuleIds.HallWardrobeLook,
-            RuleMatch.ForHotspot(Hotspots.HallWardrobe, Verbs.Look),
-            Effects: [new ShowMessage(Texts.HallWardrobeLook)],
-            Approach: InteractionApproach.Immediate);
+        HotspotRuleHelpers.MessageRule(RuleIds.HallWardrobeLook, Hotspots.HallWardrobe, Verbs.Look, Texts.HallWardrobeLook);
 
     private static QuestRule WardrobeOpenRule() =>
         new(
@@ -61,7 +70,7 @@ internal static class HallwayRules
                 new EnableHotspot(Hotspots.HallWardrobeInterior),
                 new PlaySound(AudioCues.Door)
             ],
-            Approach: InteractionApproach.Immediate);
+            Approach: InteractionApproach.WalkThenApply);
 
     private static QuestRule WardrobeAlreadyOpenRule() =>
         new(
@@ -71,12 +80,20 @@ internal static class HallwayRules
             Effects: [new ShowMessage(Texts.HallWardrobeAlreadyOpen)],
             Approach: InteractionApproach.Immediate);
 
+    private static QuestRule WardrobeHammerRule() =>
+        HotspotRuleHelpers.ToolMessageRule(RuleIds.HallWardrobeHammer, Hotspots.HallWardrobe, Items.Hammer, Texts.WardrobeHammer);
+
+    private static QuestRule WardrobePanelLookRule() =>
+        HotspotRuleHelpers.MessageRule(RuleIds.HallWardrobePanelLook, Hotspots.HallWardrobePanel, Verbs.Look, Texts.HallWardrobePanelLook);
+
+    private static QuestRule WardrobePanelUseRule() =>
+        HotspotRuleHelpers.MessageRule(RuleIds.HallWardrobePanelUse, Hotspots.HallWardrobePanel, Verbs.Use, Texts.HallWardrobePanelUse);
+
+    private static QuestRule WardrobePanelHammerRule() =>
+        HotspotRuleHelpers.ToolMessageRule(RuleIds.HallWardrobePanelHammer, Hotspots.HallWardrobePanel, Items.Hammer, Texts.WardrobeHammer);
+
     private static QuestRule WardrobeDoorLookRule() =>
-        new(
-            RuleIds.HallWardrobeDoorLook,
-            RuleMatch.ForHotspot(Hotspots.HallWardrobeDoor, Verbs.Look),
-            Effects: [new ShowMessage(Texts.HallWardrobeDoorLook)],
-            Approach: InteractionApproach.Immediate);
+        HotspotRuleHelpers.MessageRule(RuleIds.HallWardrobeDoorLook, Hotspots.HallWardrobeDoor, Verbs.Look, Texts.HallWardrobeDoorLook);
 
     private static QuestRule WardrobeCloseRule() =>
         new(
@@ -89,7 +106,7 @@ internal static class HallwayRules
                 new DisableHotspot(Hotspots.HallWardrobeInterior),
                 new PlaySound(AudioCues.Door)
             ],
-            Approach: InteractionApproach.Immediate);
+            Approach: InteractionApproach.WalkThenApply);
 
     private static QuestRule WardrobeDoorAlreadyClosedRule() =>
         new(
@@ -100,11 +117,13 @@ internal static class HallwayRules
             Approach: InteractionApproach.Immediate);
 
     private static QuestRule WardrobeInteriorLookRule() =>
-        new(
-            RuleIds.HallWardrobeInteriorLook,
-            RuleMatch.ForHotspot(Hotspots.HallWardrobeInterior, Verbs.Look),
-            Effects: [new ShowMessage(Texts.HallWardrobeInteriorLook)],
-            Approach: InteractionApproach.Immediate);
+        HotspotRuleHelpers.MessageRule(RuleIds.HallWardrobeInteriorLook, Hotspots.HallWardrobeInterior, Verbs.Look, Texts.HallWardrobeInteriorLook);
+
+    private static QuestRule WardrobeHangerLookRule() =>
+        HotspotRuleHelpers.MessageRule(RuleIds.HallWardrobeHangerLook, Hotspots.HallWardrobeHanger, Verbs.Look, Texts.HallHangerLook);
+
+    private static QuestRule WardrobeHangerUseRule() =>
+        HotspotRuleHelpers.MessageRule(RuleIds.HallWardrobeHangerUse, Hotspots.HallWardrobeHanger, Verbs.Use, Texts.HallHangerUse);
 
     private static QuestRule BagTakeRule() =>
         new(
@@ -118,7 +137,7 @@ internal static class HallwayRules
                 new PlaySound(AudioCues.Item),
                 new ShowMessage(Texts.HallBagTaken)
             ],
-            Approach: InteractionApproach.Immediate);
+            Approach: InteractionApproach.WalkThenApply);
 
     private static QuestRule BagAlreadyTakenRule() =>
         new(
@@ -129,11 +148,7 @@ internal static class HallwayRules
             Approach: InteractionApproach.Immediate);
 
     private static QuestRule LetterLookRule() =>
-        new(
-            RuleIds.HallLetterLook,
-            RuleMatch.ForHotspot(Hotspots.HallLetter, Verbs.Look),
-            Effects: [new ShowMessage(Texts.HallLetterLook)],
-            Approach: InteractionApproach.Immediate);
+        HotspotRuleHelpers.MessageRule(RuleIds.HallLetterLook, Hotspots.HallLetter, Verbs.Look, Texts.HallLetterLook);
 
     private static QuestRule LetterTakeRule() =>
         new(
@@ -159,8 +174,20 @@ internal static class HallwayRules
             Effects: [new ShowMessage(Texts.HallLetterNeedBag)],
             Approach: InteractionApproach.Immediate);
 
+    private static QuestRule ShelfLookRule() =>
+        HotspotRuleHelpers.MessageRule(RuleIds.HallShelfLook, Hotspots.HallShelf, Verbs.Look, Texts.HallShelfLook);
+
+    private static QuestRule ShelfUseRule() =>
+        HotspotRuleHelpers.MessageRule(RuleIds.HallShelfUse, Hotspots.HallShelf, Verbs.Use, Texts.HallShelfUse);
+
+    private static QuestRule FloorLookRule() =>
+        HotspotRuleHelpers.MessageRule(RuleIds.HallFloorLook, Hotspots.HallFloor, Verbs.Look, Texts.FloorLook);
+
+    private static QuestRule FloorUseRule() =>
+        HotspotRuleHelpers.MessageRule(RuleIds.HallFloorUse, Hotspots.HallFloor, Verbs.Use, Texts.FloorUse);
+
     private static QuestRule ExitBedroomLookRule() =>
-        LookRule(RuleIds.HallExitBedroomLook, Hotspots.HallExitBedroom, Texts.HallExitBedroomLook);
+        HotspotRuleHelpers.MessageRule(RuleIds.HallExitBedroomLook, Hotspots.HallExitBedroom, Verbs.Look, Texts.HallExitBedroomLook);
 
     private static QuestRule ExitBedroomWalkRule() =>
         ExitRule(RuleIds.HallExitBedroomWalk, Hotspots.HallExitBedroom, Verbs.Walk, Connections.HallToBedroom);
@@ -174,8 +201,11 @@ internal static class HallwayRules
     private static QuestRule ExitBedroomUseBlockedRule() =>
         WardrobeBlockedRule(RuleIds.HallExitBedroomUseBlocked, Hotspots.HallExitBedroom, Verbs.Use);
 
+    private static QuestRule ExitBedroomKeyRule() =>
+        HotspotRuleHelpers.ToolMessageRule(RuleIds.HallExitBedroomKey, Hotspots.HallExitBedroom, Items.Key, Texts.DoorWithoutLock);
+
     private static QuestRule ExitLivingLookRule() =>
-        LookRule(RuleIds.HallExitLivingLook, Hotspots.HallExitLiving, Texts.HallExitLivingLook);
+        HotspotRuleHelpers.MessageRule(RuleIds.HallExitLivingLook, Hotspots.HallExitLiving, Verbs.Look, Texts.HallExitLivingLook);
 
     private static QuestRule ExitLivingWalkRule() =>
         ExitRule(RuleIds.HallExitLivingWalk, Hotspots.HallExitLiving, Verbs.Walk, Connections.HallToLiving);
@@ -190,7 +220,7 @@ internal static class HallwayRules
         WardrobeBlockedRule(RuleIds.HallExitLivingUseBlocked, Hotspots.HallExitLiving, Verbs.Use);
 
     private static QuestRule ExitCorridorLookRule() =>
-        LookRule(RuleIds.HallExitCorridorLook, Hotspots.HallExitCorridor, Texts.HallExitCorridorLook);
+        HotspotRuleHelpers.MessageRule(RuleIds.HallExitCorridorLook, Hotspots.HallExitCorridor, Verbs.Look, Texts.HallExitCorridorLook);
 
     private static QuestRule ExitCorridorWalkRule() =>
         ExitRule(RuleIds.HallExitCorridorWalk, Hotspots.HallExitCorridor, Verbs.Walk, Connections.HallToCorridor);
@@ -205,21 +235,16 @@ internal static class HallwayRules
         WardrobeBlockedRule(RuleIds.HallExitCorridorUseBlocked, Hotspots.HallExitCorridor, Verbs.Use);
 
     private static QuestRule ExitStreetLookRule() =>
-        LookRule(RuleIds.HallExitStreetLook, Hotspots.HallExitStreet, Texts.HallExitStreetLook);
+        HotspotRuleHelpers.MessageRule(RuleIds.HallExitStreetLook, Hotspots.HallExitStreet, Verbs.Look, Texts.HallExitStreetLook);
 
     private static QuestRule ExitStreetUseLockedRule() =>
-        new(
-            RuleIds.HallExitStreetUseLocked,
-            RuleMatch.ForHotspot(Hotspots.HallExitStreet, Verbs.Use),
-            Effects: [new ShowMessage(Texts.HallExitStreetLocked)],
-            Approach: InteractionApproach.Immediate);
+        HotspotRuleHelpers.MessageRule(RuleIds.HallExitStreetUseLocked, Hotspots.HallExitStreet, Verbs.Use, Texts.HallExitStreetLocked);
 
     private static QuestRule ExitStreetWalkLockedRule() =>
-        new(
-            RuleIds.HallExitStreetWalkLocked,
-            RuleMatch.ForHotspot(Hotspots.HallExitStreet, Verbs.Walk),
-            Effects: [new ShowMessage(Texts.HallExitStreetLocked)],
-            Approach: InteractionApproach.Immediate);
+        HotspotRuleHelpers.MessageRule(RuleIds.HallExitStreetWalkLocked, Hotspots.HallExitStreet, Verbs.Walk, Texts.HallExitStreetLocked);
+
+    private static QuestRule ExitStreetHammerRule() =>
+        HotspotRuleHelpers.ToolMessageRule(RuleIds.HallExitStreetHammer, Hotspots.HallExitStreet, Items.Hammer, Texts.HallExitStreetHammer);
 
     private static QuestRule ExitStreetKeyBlockedRule() =>
         new(
@@ -237,12 +262,6 @@ internal static class HallwayRules
             Effects: [new NavigateScene(Connections.HallToStreet)],
             Approach: InteractionApproach.WalkThenApply);
 
-    private static QuestRule LookRule(RuleId id, HotspotId hotspot, TextKey text) =>
-        new(
-            id,
-            RuleMatch.ForHotspot(hotspot, Verbs.Look),
-            Effects: [new ShowMessage(text)],
-            Approach: InteractionApproach.Immediate);
 
     private static QuestRule ExitRule(
         RuleId id,

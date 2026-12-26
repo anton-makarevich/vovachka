@@ -94,11 +94,12 @@ the legacy form `FRX` payloads match the `GRAF` files byte-for-byte.
 | `verb.walk.cursor` | `GRAF/NAGA.ICO` | `MAIN.FRX:0F32` (`Main.Command1` / `Naga`) | Walk |
 | `verb.use.cursor` | `GRAF/RUKA.ICO` | `MAIN.FRX:0C28` (`Main.Command2` / `ruka`), `SUMK.FRX:0000` (`Sumk.Command3`) | Use/item action |
 | `verb.look.cursor` | `GRAF/VOKA.ICO` | `MAIN.FRX:091E` (`Main.Command3` / `Voka`), `SUMK.FRX:030A` (`Sumk.Command2`) | Look |
+| `cursor.pipe` | `GRAF/PIPE.ICO` | `FORM4.FRX:906E` (`FORM4.Label8` `MouseIcon`) | Hover cursor on the open toilet seat |
 
-The recovered verb cursors and item icons keep their original `32x32` pixels and transparent
-padding. Their opaque artwork bounds and pointer hotspots live in
+The recovered verb cursors, the pipe hotspot cursor, and item icons keep their original `32x32`
+pixels and transparent padding. Their opaque artwork bounds and pointer hotspots live in
 `Vovachka.UI.Binding.CursorLayout` / `CursorAssetLayout`: one entry for each recovered cursor
-key (the three verb cursors and all five item icons that can appear as the active tool). Each
+key (the three verb cursors, the pipe hotspot cursor, and all five item icons that can appear as the active tool). Each
 opaque bounds entry is the alpha bounding box of the recovered PNG, and the hotspot is the
 center of that opaque region in source `32x32` pixel coordinates, so the pointer lands on a
 visible pixel instead of the transparent top-left corner. The renderer scales the logical
@@ -114,8 +115,9 @@ PNG's alpha bounds and that each hotspot pixel is opaque.
 | `scene.home.hall.wardrobe-open` | `Textures/scene.home.hall.wardrobe-open.jpg` | `GRAF/SHAFA.JPG` | `FORM1.FRX:6E79` (`Form1.Picture1`) | `294x149` |
 | `scene.home.bedroom.lamp-on` | `Textures/scene.home.bedroom.lamp-on.jpg` | `GRAF/LAMP.JPG` | `FORM2.FRX:92C1` (`Form2.Image2`) | `42x49` |
 | `scene.home.living.cabinet-open` | `Textures/scene.home.living.cabinet-open.jpg` | `GRAF/PORT.JPG` | `FORM3.FRX:6BF8` (`Form3.Picture1`) | `158x232` |
+| `scene.home.corridor.toilet-open` | `Textures/scene.home.corridor.toilet-open.jpg` | `GRAF/TUAL.JPG` | `FORM4.FRX:9378` (`FORM4.Image1`) | `127x234` |
 
-The logical scene-space placements of these overlays and of the in-room pickup sprites are mapped from the same legacy form controls and rendered at runtime as scene sprites through `SceneDefinition.Sprites`, with presentation-projected visibility tied to scene flags and hotspot visibility. Logical scene units use 2 units per recovered source pixel and are clamped to the `1100x800` logical extent; source overlay assets keep their original pixel dimensions (`294x149`, `42x49`, `158x232`) and are stretched/fitted into the logical rectangles. `Form1.Picture1` maps to logical `(384, 208, 594, 306)` at the hallway wardrobe, `Form2.Image2` to `(62, 188, 84, 98)` at the bedroom lamp, and `Form3.Picture1` to `(746, 44, 316, 464)` at the living-room cabinet/door. The in-room sprites use the converted pickup control rectangles: bag `Form1.Picture1.Image1` `(656, 448, 64, 64)`, letter `Form1.Image2` `(672, 576, 64, 64)`, hammer `Form2.Image1` `(320, 496, 64, 64)`, wallet `Form3.Image2` `(400, 592, 64, 64)` and key `Form3.Picture1.Image1` `(970, 444, 64, 64)`. They reuse the `item.*.icon` keys, so no additional texture keys are needed for the Act I slice. The hotspot/spawn/approach table lives in [`docs/architecture/vovachka-game-content-model.md`](../architecture/vovachka-game-content-model.md#scene-geometry-and-legacy-coordinate-mapping).
+The logical scene-space placements of these overlays and of the in-room pickup sprites are mapped from the same legacy form controls and rendered at runtime as scene sprites through `SceneDefinition.Sprites`, with presentation-projected visibility tied to scene flags and hotspot visibility. Logical scene units use 2 units per recovered source pixel and are clamped to the `1100x800` logical extent; source overlay assets keep their original pixel dimensions (`294x149`, `42x49`, `158x232`, `127x234`) and are stretched/fitted into the logical rectangles. `Form1.Picture1` maps to logical `(384, 208, 594, 306)` at the hallway wardrobe, `Form2.Image2` to `(62, 188, 84, 98)` at the bedroom lamp, `Form3.Picture1` to `(746, 44, 316, 464)` at the living-room cabinet/door, and `FORM4.Image1` to `(115, 141, 254, 468)` for the open corridor toilet. The in-room sprites use the converted pickup control rectangles: bag `Form1.Picture1.Image1` `(656, 448, 64, 64)`, letter `Form1.Image2` `(672, 576, 64, 64)`, hammer `Form2.Image1` `(320, 496, 64, 64)`, wallet `Form3.Image2` `(400, 592, 64, 64)` and key `Form3.Picture1.Image1` `(970, 444, 64, 64)`. They reuse the `item.*.icon` keys, so no additional texture keys are needed for the Act I slice. The hotspot/spawn/approach table lives in [`docs/architecture/vovachka-game-content-model.md`](../architecture/vovachka-game-content-model.md#scene-geometry-and-legacy-coordinate-mapping).
 
 ### Audio
 
@@ -135,8 +137,8 @@ The logical scene-space placements of these overlays and of the in-room pickup s
 
 The MonoGame host consumes the recovered content without any placeholder fallback:
 
-- `GameAssetProvider` resolves any recovered key (`scene.*`, `actor.*`, `item.*`, `verb.*`)
-  from `Content/Textures/<key>.jpg` or `.png`; missing or undecodable recovered files throw
+- `GameAssetProvider` resolves any recovered key (`scene.*`, `actor.*`, `item.*`, `verb.*`,
+  `cursor.*`) from `Content/Textures/<key>.jpg` or `.png`; missing or undecodable recovered files throw
   instead of generating stand-in graphics. `PlaceholderTextureFactory` has been retired.
 - `HostAudioService` resolves `Audio/<cue>.wav` for every `AudioCues` value (SFX and looped
   music), ignoring missing cues and audio-device/OpenAL failures without interrupting play.
@@ -151,12 +153,13 @@ The MonoGame host consumes the recovered content without any placeholder fallbac
   hotspot regions, and item/verb icons without game-specific rendering logic; recovered
   source art keeps its original pixel dimensions and is stretched/fitted into logical
   scene units.
-- The MonoGame host draws the active cursor texture from the existing `ToolbarViewModel.CursorKey`
-  projection using the shared `CursorLayout` opaque bounds and hotspot: the hotspot is scaled with
-  the logical `64x64` footprint and scene/shell scale, offsetting the draw rectangle so the artwork
-  aligns with the actual mouse pointer across shell letterboxing and non-`16:10` windows (while
-  cursor transform mapping keeps click coordinates aligned). The OS cursor is visible only when no
-  recovered cursor is active.
+- The MonoGame host draws the active cursor texture from the `ToolbarViewModel.CursorKey`
+  projection, overridden by a hovered hotspot cursor key (`cursor.pipe` on the open toilet seat),
+  using the shared `CursorLayout` opaque bounds and hotspot: the hotspot is scaled with the logical
+  `64x64` footprint and scene/shell scale, offsetting the draw rectangle so the artwork aligns with
+  the actual mouse pointer across shell letterboxing and non-`16:10` windows (while cursor transform
+  mapping keeps click coordinates aligned). When an overlay/menu is open, or the pointer is outside
+  the scene viewport, no custom cursor key is projected so the standard system arrow is shown.
 
 ## Conversion commands and tool versions
 
@@ -212,8 +215,8 @@ exception for tests that read repository files):
 - every texture file exists, is inside `assets/`, and has the declared dimensions;
 - scene backgrounds are `550x400` with aspect `550/400` and are not upscaled;
 - hero frames cover idle plus four five-frame walk cycles (`VOV0..VOV20`);
-- item icons and verb cursors are converted `32x32` PNGs, their `CursorLayout` opaque bounds
-  match the PNG alpha bounds with opaque hotspot pixels, and the three Act I overlays resolve;
+- item icons, verb cursors and hotspot cursors are converted `32x32` PNGs, their `CursorLayout` opaque bounds
+  match the PNG alpha bounds with opaque hotspot pixels, and the four Act I overlays resolve;
 - every audio file is structurally valid mono PCM WAV (`8` or `16` bit) with validated
   chunk boundaries, non-empty aligned data, and loopable `11025` Hz `16`-bit PCM music;
   negative tests cover truncated/negative/zero or missing chunks, non-PCM tags, and

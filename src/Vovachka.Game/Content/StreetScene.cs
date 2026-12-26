@@ -12,7 +12,17 @@ internal static class StreetScene
         SceneGeometry.DefaultExtent,
         [new SpawnPointDefinition(Spawns.StreetFromHall, new ScenePoint(796, 534), Facing.Right)],
         [],
-        [new WalkAreaDefinition(SceneGeometry.FullBounds)],
+        [
+            SceneGeometry.WalkArea(
+                (0, 544),
+                (680, 544),
+                (680, 520),
+                (900, 520),
+                (900, 544),
+                (1100, 544),
+                (1100, 800),
+                (0, 800))
+        ],
         [],
         [
             new SceneEventDefinition(

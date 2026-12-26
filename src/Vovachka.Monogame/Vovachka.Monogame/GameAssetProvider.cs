@@ -135,7 +135,8 @@ internal sealed class GameAssetProvider : IContentLoader, IDisposable
         assetId.StartsWith("scene.", StringComparison.Ordinal) ||
         assetId.StartsWith("actor.", StringComparison.Ordinal) ||
         assetId.StartsWith("item.", StringComparison.Ordinal) ||
-        assetId.StartsWith("verb.", StringComparison.Ordinal);
+        assetId.StartsWith("verb.", StringComparison.Ordinal) ||
+        assetId.StartsWith("cursor.", StringComparison.Ordinal);
 
     private static string NormalizeAssetId(string contentName)
     {

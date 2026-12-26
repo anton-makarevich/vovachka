@@ -113,6 +113,7 @@ public class PersistenceTests
         var store = new InMemorySaveStore();
         var time = new ManualTimeProvider(WrittenNow);
         var quest = new VovachkaQuest(store, Act1TestDriver.FixedNow, time);
+        Act1TestDriver.DismissIntro(quest.Session);
         Act1TestDriver.AcquireBagAndCloseWardrobe(quest.Session);
         Act1TestDriver.Act(quest.Session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallLetter));
         quest.Session.State.Inventory.Contains(Items.Letter).ShouldBeTrue();
@@ -172,6 +173,7 @@ public class PersistenceTests
         var first = await quest.SaveAsync("slot-1");
         var firstMetadata = store.GetMetadata("slot-1")!;
         var firstSave = store.Saves["slot-1"];
+        Act1TestDriver.DismissIntro(quest.Session);
         Act1TestDriver.AcquireBagAndCloseWardrobe(quest.Session);
         time.Advance(TimeSpan.FromMinutes(1));
 
@@ -296,6 +298,7 @@ public class PersistenceTests
         var quest = new VovachkaQuest(store, Act1TestDriver.FixedNow, time);
         var first = await quest.SaveAsync("slot-1");
 
+        Act1TestDriver.DismissIntro(quest.Session);
         Act1TestDriver.AcquireBagAndCloseWardrobe(quest.Session);
         time.Advance(TimeSpan.FromMinutes(1));
         var second = await quest.SaveAsync("slot-1");
@@ -473,6 +476,7 @@ public class PersistenceTests
     {
         var store = new InMemorySaveStore();
         var quest = new VovachkaQuest(store, Act1TestDriver.FixedNow);
+        Act1TestDriver.DismissIntro(quest.Session);
         Act1TestDriver.AcquireBagAndCloseWardrobe(quest.Session);
         quest.Session.State.Flags.ShouldContain(Flags.BagAcquired);
 
@@ -481,6 +485,7 @@ public class PersistenceTests
         definition.WorldId.ShouldBe("vovachka");
         quest.Session.State.Flags.ShouldNotContain(Flags.BagAcquired);
         quest.Session.State.CurrentScene.ShouldBe(Scenes.HomeHall);
+        Act1TestDriver.DismissIntro(quest.Session);
         Act1TestDriver.Act(quest.Session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallWardrobe));
         quest.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
 
@@ -542,6 +547,7 @@ public class PersistenceTests
     {
         var world = VovachkaWorld.Create();
         var session = new QuestSession(world, new QuestClock(Act1TestDriver.FixedNow));
+        Act1TestDriver.DismissIntro(session);
         session.Navigation.NavigateTo(
             Scenes.HomeBedroom,
             Spawns.HomeBedroomFromHall,
@@ -553,7 +559,7 @@ public class PersistenceTests
         var outcome = session.Interact(new InteractionRequest(
             Verbs.Use,
             null,
-            new InteractionTarget.Hotspot(Hotspots.BedroomLamp)));
+            new InteractionTarget.Hotspot(Hotspots.BedroomLampSwitch)));
         outcome.Accepted.ShouldBeTrue();
         outcome.PendingSequence.ShouldBe(Sequences.BedroomLamp);
         session.Update(TimeSpan.Zero);
@@ -576,17 +582,18 @@ public class PersistenceTests
     }
 
     [Fact]
-    public void Snapshot_MidDialogue_RestoresChoiceAndCompletes()
+    public void Snapshot_MidDialogue_RestoresLetterAndSingleContinueCompletes()
     {
         var world = VovachkaWorld.Create();
         var session = new QuestSession(world, new QuestClock(Act1TestDriver.FixedNow));
+        Act1TestDriver.DismissIntro(session);
         Act1TestDriver.AcquireBagAndCloseWardrobe(session);
         Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallLetter));
         session.Interact(new InteractionRequest(
             Verbs.Look,
             null,
             new InteractionTarget.InventoryItem(Items.Letter)));
-        session.ContinueDialogue();
+        session.State.ActiveDialogue!.NodeId.ShouldBe("page");
         var save = session.CreateSave();
 
         var restored = new QuestSession(world, new QuestClock(Act1TestDriver.FixedNow));
@@ -594,11 +601,92 @@ public class PersistenceTests
 
         restored.State.ActiveDialogue.ShouldNotBeNull();
         restored.State.ActiveDialogue!.Dialogue.ShouldBe(Dialogues.GrandfatherLetter);
-        restored.State.ActiveDialogue.NodeId.ShouldBe("close");
-        var outcome = restored.ChooseDialogueOption("close");
+        restored.State.ActiveDialogue.NodeId.ShouldBe("page");
+        var outcome = restored.ContinueDialogue();
         outcome.Accepted.ShouldBeTrue();
         outcome.Events.OfType<DialogueEndedEvent>()
             .ShouldContain(item => item.Dialogue == Dialogues.GrandfatherLetter);
         restored.State.ActiveDialogue.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Facade_NewGameAndLoad_NewGameStartsWithLetterButLoadedSessionDoesNotReplayIt()
+    {
+        var store = new InMemorySaveStore();
+        var time = new ManualTimeProvider(WrittenNow);
+        var quest = new VovachkaQuest(store, Act1TestDriver.FixedNow, time);
+
+        quest.Session.State.ActiveDialogue.ShouldNotBeNull();
+        quest.Session.State.ActiveDialogue!.Dialogue.ShouldBe(Dialogues.GrandfatherLetter);
+        Act1TestDriver.DismissIntro(quest.Session);
+        await quest.SaveAsync("slot-1");
+
+        var newSession = quest.NewGame();
+        newSession.State.ActiveDialogue.ShouldNotBeNull();
+        newSession.State.ActiveDialogue!.Dialogue.ShouldBe(Dialogues.GrandfatherLetter);
+
+        var loaded = await quest.LoadGameAsync("slot-1");
+
+        loaded.ShouldBe(QuestLoadResult.Loaded);
+        quest.Session.State.ActiveDialogue.ShouldBeNull();
+        quest.Session.StartupEvents.ShouldBeEmpty();
+        quest.Session.InputLocked.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Snapshot_MidToiletSequence_RestoresFiveSecondWaitAndCompletesReturn()
+    {
+        var world = VovachkaWorld.Create();
+        var session = new QuestSession(world, new QuestClock(Act1TestDriver.FixedNow));
+        Act1TestDriver.DismissIntro(session);
+        session.EnterScene(Scenes.HomeCorridor, Spawns.HomeCorridorFromHall);
+
+        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.CorridorToilet));
+        session.State.Flags.ShouldContain(Flags.CorridorToiletOpen);
+        var closeEvents = new List<QuestEvent>();
+        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.CorridorToiletDoor), events: closeEvents);
+        session.State.Flags.ShouldNotContain(Flags.CorridorToiletOpen);
+        closeEvents.OfType<PlaySoundEvent>().ShouldContain(item => item.Cue == AudioCues.Door);
+        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.CorridorToilet));
+        session.State.Flags.ShouldContain(Flags.CorridorToiletOpen);
+
+        var seatOutcome = session.Interact(new InteractionRequest(
+            Verbs.Use,
+            null,
+            new InteractionTarget.Hotspot(Hotspots.CorridorToiletSeat)));
+        seatOutcome.Accepted.ShouldBeTrue();
+        session.State.PendingInteraction.ShouldNotBeNull();
+        session.Update(TimeSpan.FromSeconds(1));
+        session.State.HeroState.Position.ShouldBe(new ScenePoint(267, 507));
+        session.State.HeroState.Facing.ShouldBe(Facing.Up);
+        session.State.HeroState.IsActing.ShouldBeTrue();
+        session.State.ActiveSequences[Sequences.CorridorToilet].StepIndex.ShouldBe(1);
+        session.State.ActiveSequences[Sequences.CorridorToilet].StepElapsed.ShouldBe(TimeSpan.FromSeconds(1));
+        session.State.Flags.ShouldNotContain(Flags.ToiletDone);
+        var save = session.CreateSave();
+
+        var restored = new QuestSession(world, new QuestClock(Act1TestDriver.FixedNow));
+        restored.Restore(save);
+
+        restored.State.ActiveSequences[Sequences.CorridorToilet].StepIndex.ShouldBe(1);
+        restored.State.ActiveSequences[Sequences.CorridorToilet].StepElapsed.ShouldBe(TimeSpan.FromSeconds(1));
+        restored.State.HeroState.Facing.ShouldBe(Facing.Up);
+        restored.State.HeroState.IsActing.ShouldBeTrue();
+        var waitEvents = restored.Update(TimeSpan.FromSeconds(3));
+        waitEvents.OfType<PlaySoundEvent>().ShouldNotContain(sound => sound.Cue == AudioCues.Door);
+        restored.State.Flags.ShouldNotContain(Flags.ToiletDone);
+        restored.Update(TimeSpan.FromSeconds(1));
+        restored.State.Flags.ShouldNotContain(Flags.ToiletDone);
+        restored.State.ActiveSequences.ShouldContainKey(Sequences.CorridorToilet);
+
+        var completion = restored.Update(TimeSpan.FromSeconds(2));
+        completion.OfType<PlaySoundEvent>().ShouldContain(item => item.Cue == AudioCues.Door);
+        completion.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.CorridorToiletDone);
+        restored.State.Flags.ShouldContain(Flags.ToiletDone);
+        restored.State.Flags.ShouldNotContain(Flags.CorridorToiletOpen);
+        restored.State.HeroState.IsActing.ShouldBeFalse();
+        restored.State.HeroState.Position.ShouldBe(new ScenePoint(267, 627));
+        restored.State.HeroState.Facing.ShouldBe(Facing.Down);
+        restored.State.ActiveSequences.ShouldBeEmpty();
     }
 }

@@ -12,13 +12,10 @@ internal static class Act1Dialogues
             Dialogues.GrandfatherLetter,
             "page",
             [
-                new SayNode("page", Texts.DocumentGrandfatherLetter, Next: "close"),
-                new ChoiceNode(
-                    "close",
-                    [
-                        new DialogueChoice("close", Texts.DocumentGrandfatherLetterClose, Next: "end")
-                    ]),
-                new EndNode("end")
+                new SayNode(
+                    "page",
+                    Texts.DocumentGrandfatherLetter,
+                    ContinueText: Texts.DocumentGrandfatherLetterClose)
             ])
     ];
 }

@@ -7,4 +7,5 @@ public sealed record SaveActor(
     ScenePoint Position,
     Facing Facing = Facing.Down,
     bool Visible = true,
-    ScenePoint? MovementTarget = null);
+    ScenePoint? MovementTarget = null,
+    bool IsActing = false);

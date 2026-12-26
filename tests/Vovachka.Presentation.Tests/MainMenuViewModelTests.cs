@@ -489,8 +489,11 @@ public class MainMenuViewModelTests
             TestGameFactory.FixedNow,
             new ManualTimeProvider(TestGameFactory.FixedNow));
         var writer = new GameViewModel(quest, localization);
+        writer.AttachHandlers();
+        TestGameFactory.DismissIntroDialogue(writer);
         writer.Toolbar.SelectVerb(Verbs.Use);
         writer.Scene.ClickHotspot(Hotspots.HallWardrobe);
+        writer.Update(TimeSpan.FromSeconds(5));
         await writer.SaveLoad.SaveAsync("slot-1");
         quest.NewGame();
         writer.OnSessionReplaced();
