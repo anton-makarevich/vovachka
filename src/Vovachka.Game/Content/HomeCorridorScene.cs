@@ -12,12 +12,51 @@ internal static class HomeCorridorScene
         SceneGeometry.DefaultExtent,
         [new SpawnPointDefinition(Spawns.HomeCorridorFromHall, new ScenePoint(876, 758), Facing.Down)],
         [
-            SceneGeometry.NewHotspot(Hotspots.CorridorToilet, Scenes.HomeCorridor, 160, 160, 210, 402, 352, 576),
+            new HotspotDefinition(
+                Hotspots.CorridorToilet,
+                Scenes.HomeCorridor,
+                SceneGeometry.Rect(160, 160, 210, 402),
+                new ScenePoint(352, 576),
+                40,
+                VisibleWhen: [new FlagClear(Flags.CorridorToiletOpen)]),
+            new HotspotDefinition(
+                Hotspots.CorridorToiletDoor,
+                Scenes.HomeCorridor,
+                SceneGeometry.Rect(112, 144, 66, 466),
+                new ScenePoint(352, 576),
+                40,
+                VisibleWhen: [new FlagSet(Flags.CorridorToiletOpen)],
+                Priority: 1),
+            new HotspotDefinition(
+                Hotspots.CorridorToiletSeat,
+                Scenes.HomeCorridor,
+                SceneGeometry.Rect(240, 400, 82, 34),
+                new ScenePoint(267, 507),
+                40,
+                VisibleWhen: [new FlagSet(Flags.CorridorToiletOpen)],
+                Priority: 2),
             SceneGeometry.NewHotspot(Hotspots.CorridorBath, Scenes.HomeCorridor, 576, 160, 210, 402, 680, 600),
-            SceneGeometry.NewHotspot(Hotspots.CorridorKitchen, Scenes.HomeCorridor, 0, 144, 114, 450, 58, 600),
-            SceneGeometry.NewHotspot(Hotspots.CorridorExitHall, Scenes.HomeCorridor, 704, 768, 370, 32, 894, 766)
+            SceneGeometry.NewHotspot(Hotspots.CorridorKitchen, Scenes.HomeCorridor, 0, 144, 114, 450, 110, 600),
+            SceneGeometry.NewHotspot(Hotspots.CorridorExitHall, Scenes.HomeCorridor, 704, 768, 370, 32, 894, 766),
+            SceneGeometry.NewHotspot(Hotspots.CorridorLightSwitch, Scenes.HomeCorridor, 448, 256, 50, 82, 473, 600),
+            SceneGeometry.NewHotspot(Hotspots.CorridorFloor, Scenes.HomeCorridor, 64, 576, 930, 194, 500, 650, priority: -10)
         ],
-        [new WalkAreaDefinition(SceneGeometry.FullBounds)],
+        [
+            SceneGeometry.WalkArea(
+                (122, 576),
+                (934, 576),
+                (952, 600),
+                (1066, 770),
+                (4, 770),
+                (96, 600)),
+            SceneGeometry.WalkArea(
+                (210, 460),
+                (320, 460),
+                (360, 520),
+                (360, 620),
+                (200, 620),
+                (200, 520))
+        ],
         [
             new SceneConnectionDefinition(
                 Connections.CorridorToHall,
@@ -29,5 +68,6 @@ internal static class HomeCorridorScene
                 TriggerHotspot: Hotspots.CorridorExitHall)
         ],
         [],
-        BackgroundKey: Assets.CorridorBackground);
+        BackgroundKey: Assets.CorridorBackground,
+        Sprites: Act1SceneSprites.CreateCorridor());
 }

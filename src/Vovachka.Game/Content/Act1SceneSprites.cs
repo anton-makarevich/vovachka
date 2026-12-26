@@ -44,6 +44,16 @@ internal static class Act1SceneSprites
             LinkedHotspot: Hotspots.BedroomHammer)
     ];
 
+    internal static IReadOnlyList<SceneSpriteDefinition> CreateCorridor() =>
+    [
+        new SceneSpriteDefinition(
+            Assets.CorridorToiletOpenOverlay,
+            new ScenePoint(115, 141),
+            254,
+            468,
+            VisibleWhen: [new FlagSet(Flags.CorridorToiletOpen)])
+    ];
+
     internal static IReadOnlyList<SceneSpriteDefinition> CreateLiving() =>
     [
         new SceneSpriteDefinition(

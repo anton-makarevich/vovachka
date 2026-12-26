@@ -330,7 +330,7 @@ public class GameViewModelTests
     }
 
     [Fact]
-    public async Task LoadAsync_WhenLoadedSessionHasStartupEvents_RoutesStartupEvents()
+    public async Task LoadAsync_WhenLoadedSessionHasStartupEffects_DoesNotReplayStartupEvents()
     {
         var definition = PresentationTestWorld.CreateDefinition(
         [
@@ -358,8 +358,9 @@ public class GameViewModelTests
 
         await reader.SaveLoad.LoadAsync("slot-1");
 
-        cues.OfType<MusicHostCue>().ShouldContain(cue => cue.Cue == PresentationTestWorld.MusicCue);
-        reader.MessageLog.Entries.ShouldContain(entry => entry.Text == "loc:text.test.default");
+        cues.OfType<MusicHostCue>().ShouldBeEmpty();
+        reader.MessageLog.Entries.ShouldBeEmpty();
+        reader.Quest.Session.StartupEvents.ShouldBeEmpty();
     }
 
     [Fact]
@@ -796,13 +797,21 @@ public class GameViewModelTests
             localization);
         var cues = new List<HostCue>();
         game.HostCueRequested += (_, cue) => cues.Add(cue);
+        game.AttachHandlers();
         game.Scene.SceneName.ShouldBe("Hallway");
         game.Scene.BackgroundKey.ShouldBe(Assets.HallwayBackground);
         game.Scene.HeroPosition.ShouldBe(new ScenePoint(588, 646));
         game.Toolbar.Verbs.Select(verb => verb.Name).ShouldBe(["Walk", "Use", "Look"]);
+        game.Dialogue.IsActive.ShouldBeTrue();
+        game.Dialogue.DialogueId.ShouldBe(Dialogues.GrandfatherLetter);
+        game.Dialogue.Text.ShouldBe(localization.GetString(Texts.DocumentGrandfatherLetter.Value));
+        TestGameFactory.DismissIntroDialogue(game);
+        game.Dialogue.IsActive.ShouldBeFalse();
+        game.Session.IsPaused.ShouldBeFalse();
 
         game.Toolbar.SelectVerb(Verbs.Use);
         game.Scene.ClickHotspot(Hotspots.HallWardrobe);
+        game.Update(TimeSpan.FromSeconds(5));
         game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
         cues.OfType<SoundHostCue>().ShouldContain(cue => cue.Cue == AudioCues.Door);
         game.Scene.ClickHotspot(Hotspots.HallWardrobeInterior);
@@ -862,6 +871,8 @@ public class GameViewModelTests
         game.OnSessionReplaced();
         game.Inventory.Items.ShouldBeEmpty();
         game.Scene.CurrentSceneId.ShouldBe(Scenes.HomeHall);
+        game.Dialogue.IsActive.ShouldBeTrue();
+        TestGameFactory.DismissIntroDialogue(game);
 
         await game.SaveLoad.LoadCommand.ExecuteAsync("slot-1");
 
@@ -869,6 +880,24 @@ public class GameViewModelTests
         game.Inventory.Items.ShouldContain(item => item.Id == Items.Hammer);
         game.Inventory.Items.ShouldContain(item => item.Id == Items.Letter);
         game.SaveLoad.StatusMessage.ShouldBe("The saved game was loaded.");
+    }
+
+    [Fact]
+    public void AttachHandlers_OnNewAct1Game_ShowsGrandfatherLetterDialogueImmediately()
+    {
+        var game = TestGameFactory.CreateAct1Game(dismissIntro: false);
+
+        game.AttachHandlers();
+
+        game.Dialogue.IsActive.ShouldBeTrue();
+        game.Dialogue.DialogueId.ShouldBe(Dialogues.GrandfatherLetter);
+        game.Dialogue.TextKey.ShouldBe(Texts.DocumentGrandfatherLetter);
+        game.Session.IsPaused.ShouldBeTrue();
+        game.Dialogue.Continue();
+        game.Dialogue.Options.ShouldHaveSingleItem().Id.ShouldBe("close");
+        game.Dialogue.ChooseOption("close");
+        game.Dialogue.IsActive.ShouldBeFalse();
+        game.Session.IsPaused.ShouldBeFalse();
     }
 
     private sealed class TestGameViewModelChildFactory : IGameViewModelChildFactory

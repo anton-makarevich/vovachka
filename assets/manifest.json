@@ -449,6 +449,18 @@
       "legacyCopies": [
         "references/Old/Vovachka/DATA/FORM3.FRX:6BF8"
       ]
+    },
+    {
+      "key": "scene.home.corridor.toilet-open",
+      "file": "Textures/scene.home.corridor.toilet-open.jpg",
+      "kind": "scene-overlay",
+      "width": 127,
+      "height": 234,
+      "source": "references/Old/Vovachka/GRAF/TUAL.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM4.FRX:9378"
+      ]
     }
   ],
   "audio": [

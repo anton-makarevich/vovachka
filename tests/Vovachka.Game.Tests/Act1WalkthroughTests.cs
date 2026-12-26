@@ -86,13 +86,13 @@ public class Act1WalkthroughTests
         Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.BedroomHammer), events: events);
         session.State.Inventory.Contains(Items.Hammer).ShouldBeTrue();
 
-        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.BedroomLamp), events: events);
+        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.BedroomLampSwitch), events: events);
         session.State.Flags.ShouldContain(Flags.BedroomLampOn);
         events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.BedroomLampOn);
 
-        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.BedroomLamp), events: events);
-        session.State.Flags.ShouldNotContain(Flags.BedroomLampOn);
-        events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.BedroomLampOff);
+        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.BedroomLampSwitch), events: events);
+        session.State.Flags.ShouldContain(Flags.BedroomLampOn);
+        events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.BedroomLampAlreadyOn);
 
         Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.BedroomExitHall), events: events);
         session.State.CurrentScene.ShouldBe(Scenes.HomeHall);
@@ -127,9 +127,16 @@ public class Act1WalkthroughTests
         session.State.CurrentScene.ShouldBe(Scenes.HomeCorridor);
 
         Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.CorridorToilet), events: events);
+        session.State.Flags.ShouldContain(Flags.CorridorToiletOpen);
+        session.State.Flags.ShouldNotContain(Flags.ToiletDone);
+        events.OfType<PlaySoundEvent>().ShouldContain(item => item.Cue == AudioCues.Door);
+
+        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.CorridorToiletSeat), events: events);
         session.State.Flags.ShouldContain(Flags.ToiletDone);
+        session.State.Flags.ShouldNotContain(Flags.CorridorToiletOpen);
         events.OfType<PlaySoundEvent>().ShouldContain(item => item.Cue == AudioCues.Toilet);
         events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.CorridorToiletDone);
+        session.State.HeroState.Position.ShouldBe(new ScenePoint(267, 627));
 
         var repeatToilet = Act1TestDriver.Act(
             session,
@@ -295,8 +302,8 @@ public class Act1WalkthroughTests
             Verbs.Use,
             new InteractionTarget.Hotspot(Hotspots.HallWardrobe),
             events: events);
-        openAgain.Events.OfType<ShowMessageEvent>()
-            .ShouldContain(item => item.Text == Texts.HallWardrobeAlreadyOpen);
+        openAgain.Accepted.ShouldBeFalse();
+        openAgain.RejectionReason.ShouldBe("hotspot is hidden");
     }
 
     [Fact]
@@ -340,5 +347,119 @@ public class Act1WalkthroughTests
             .ShouldContain(item => item.Text == Texts.InventoryLetterKeyJoke);
         session.State.Inventory.Contains(Items.Key).ShouldBeTrue();
         session.State.Inventory.Contains(Items.Letter).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void NewGame_StartsWithGrandfatherLetterDialogueAndClosingResumesInput()
+    {
+        var session = new QuestSession(
+            VovachkaWorld.Create(),
+            new QuestClock(Act1TestDriver.FixedNow));
+
+        session.State.ActiveDialogue.ShouldNotBeNull();
+        session.State.ActiveDialogue!.Dialogue.ShouldBe(Dialogues.GrandfatherLetter);
+        session.State.ActiveDialogue.NodeId.ShouldBe("page");
+        session.InputLocked.ShouldBeTrue();
+        session.StartupEvents.OfType<StartDialogueEvent>()
+            .ShouldContain(item => item.Dialogue == Dialogues.GrandfatherLetter);
+        session.StartupEvents.OfType<ShowMessageEvent>()
+            .ShouldContain(item => item.Text == Texts.DocumentGrandfatherLetter);
+
+        var continueOutcome = session.ContinueDialogue();
+        continueOutcome.Accepted.ShouldBeTrue();
+        continueOutcome.Events.OfType<ShowChoicesEvent>().ShouldHaveSingleItem()
+            .Options.ShouldHaveSingleItem().Id.ShouldBe("close");
+
+        var closeOutcome = session.ChooseDialogueOption("close");
+        closeOutcome.Accepted.ShouldBeTrue();
+        closeOutcome.Events.OfType<DialogueEndedEvent>()
+            .ShouldContain(item => item.Dialogue == Dialogues.GrandfatherLetter);
+        session.State.ActiveDialogue.ShouldBeNull();
+        session.InputLocked.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void NewHotspots_BookPortraitAndLegacyToolResponses_ReturnExpectedTexts()
+    {
+        var session = Act1TestDriver.NewSession();
+        session.State.Inventory.Add(Items.Hammer);
+        session.State.Inventory.Add(Items.Key);
+
+        void ExpectHotspot(VerbId verb, HotspotId hotspot, TextKey text, ItemId? tool = null)
+        {
+            var local = new List<QuestEvent>();
+            var outcome = Act1TestDriver.Act(
+                session,
+                verb,
+                new InteractionTarget.Hotspot(hotspot),
+                tool,
+                local);
+            outcome.Accepted.ShouldBeTrue($"Interaction {hotspot}/{verb} should be accepted.");
+            local.OfType<ShowMessageEvent>().ShouldContain(
+                item => item.Text == text,
+                $"Interaction {hotspot}/{verb} should show {text}.");
+        }
+
+        ExpectHotspot(Verbs.Look, Hotspots.HallWardrobePanel, Texts.HallWardrobePanelLook);
+        ExpectHotspot(Verbs.Use, Hotspots.HallWardrobePanel, Texts.HallWardrobePanelUse);
+        ExpectHotspot(Verbs.Use, Hotspots.HallWardrobePanel, Texts.WardrobeHammer, Items.Hammer);
+        ExpectHotspot(Verbs.Look, Hotspots.HallShelf, Texts.HallShelfLook);
+        ExpectHotspot(Verbs.Use, Hotspots.HallShelf, Texts.HallShelfUse);
+        ExpectHotspot(Verbs.Look, Hotspots.HallFloor, Texts.FloorLook);
+        ExpectHotspot(Verbs.Use, Hotspots.HallFloor, Texts.FloorUse);
+        ExpectHotspot(Verbs.Use, Hotspots.HallExitBedroom, Texts.DoorWithoutLock, Items.Key);
+        ExpectHotspot(Verbs.Use, Hotspots.HallExitStreet, Texts.HallExitStreetHammer, Items.Hammer);
+        ExpectHotspot(Verbs.Use, Hotspots.HallWardrobe, Texts.WardrobeHammer, Items.Hammer);
+
+        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallWardrobe));
+        session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
+        ExpectHotspot(Verbs.Look, Hotspots.HallWardrobeHanger, Texts.HallHangerLook);
+        ExpectHotspot(Verbs.Use, Hotspots.HallWardrobeHanger, Texts.HallHangerUse);
+        ExpectHotspot(Verbs.Look, Hotspots.HallWardrobeMirror, Texts.SelfLook);
+        ExpectHotspot(Verbs.Use, Hotspots.HallWardrobeMirror, Texts.SelfUse);
+        ExpectHotspot(Verbs.Use, Hotspots.HallWardrobeMirror, Texts.SelfKeyJoke, Items.Key);
+        ExpectHotspot(Verbs.Use, Hotspots.HallWardrobeMirror, Texts.SelfHammerHit1, Items.Hammer);
+        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallWardrobeDoor));
+
+        session.EnterScene(Scenes.HomeBedroom, Spawns.HomeBedroomFromHall);
+        ExpectHotspot(Verbs.Look, Hotspots.BedroomBook, Texts.BedroomBookLook);
+        ExpectHotspot(Verbs.Use, Hotspots.BedroomBook, Texts.BedroomBookUse);
+        ExpectHotspot(Verbs.Look, Hotspots.BedroomLamp, Texts.BedroomLampLook);
+        ExpectHotspot(Verbs.Use, Hotspots.BedroomLamp, Texts.BedroomLampHammer, Items.Hammer);
+        ExpectHotspot(Verbs.Look, Hotspots.BedroomWardrobe, Texts.BedroomWardrobeLook);
+        ExpectHotspot(Verbs.Use, Hotspots.BedroomWardrobe, Texts.BedroomWardrobeUse);
+        ExpectHotspot(Verbs.Use, Hotspots.BedroomWardrobe, Texts.WardrobeHammer, Items.Hammer);
+        ExpectHotspot(Verbs.Look, Hotspots.BedroomTable, Texts.BedroomTableLook);
+        ExpectHotspot(Verbs.Use, Hotspots.BedroomTable, Texts.BedroomTableUse);
+        ExpectHotspot(Verbs.Use, Hotspots.BedroomTable, Texts.BedroomTableHammer, Items.Hammer);
+        ExpectHotspot(Verbs.Look, Hotspots.BedroomFloor, Texts.FloorLook);
+        ExpectHotspot(Verbs.Use, Hotspots.BedroomFloor, Texts.FloorUse);
+
+        session.EnterScene(Scenes.HomeLiving, Spawns.HomeLivingFromHall);
+        ExpectHotspot(Verbs.Look, Hotspots.LivingPortrait, Texts.LivingPortraitLook);
+        ExpectHotspot(Verbs.Use, Hotspots.LivingPortrait, Texts.LivingPortraitUse);
+        ExpectHotspot(Verbs.Use, Hotspots.LivingPortrait, Texts.LivingPortraitHammer, Items.Hammer);
+        ExpectHotspot(Verbs.Look, Hotspots.LivingClock, Texts.LivingClockLook);
+        ExpectHotspot(Verbs.Look, Hotspots.LivingTv, Texts.LivingTvLook);
+        ExpectHotspot(Verbs.Use, Hotspots.LivingTv, Texts.LivingTvUse);
+        ExpectHotspot(Verbs.Use, Hotspots.LivingTv, Texts.LivingTvHammer, Items.Hammer);
+        ExpectHotspot(Verbs.Look, Hotspots.LivingTable, Texts.LivingTableLook);
+        ExpectHotspot(Verbs.Use, Hotspots.LivingTable, Texts.LivingTableUse);
+        ExpectHotspot(Verbs.Look, Hotspots.LivingTableBook, Texts.LivingTableBookLook);
+        ExpectHotspot(Verbs.Use, Hotspots.LivingTableBook, Texts.LivingTableBookUse);
+        ExpectHotspot(Verbs.Look, Hotspots.LivingFloor, Texts.FloorLook);
+        ExpectHotspot(Verbs.Use, Hotspots.LivingFloor, Texts.FloorUse);
+        ExpectHotspot(Verbs.Look, Hotspots.LivingForegroundLeft, Texts.FloorLook);
+        ExpectHotspot(Verbs.Use, Hotspots.LivingForegroundLeft, Texts.FloorUse);
+        ExpectHotspot(Verbs.Walk, Hotspots.LivingForegroundLeft, Texts.LivingForegroundWalk);
+        ExpectHotspot(Verbs.Walk, Hotspots.LivingForegroundRight, Texts.LivingForegroundWalk);
+
+        session.EnterScene(Scenes.HomeCorridor, Spawns.HomeCorridorFromHall);
+        ExpectHotspot(Verbs.Look, Hotspots.CorridorLightSwitch, Texts.CorridorLightSwitchLook);
+        ExpectHotspot(Verbs.Look, Hotspots.CorridorFloor, Texts.FloorLook);
+        ExpectHotspot(Verbs.Use, Hotspots.CorridorFloor, Texts.FloorUse);
+        ExpectHotspot(Verbs.Use, Hotspots.CorridorToilet, Texts.CorridorToiletKeyJoke, Items.Key);
+        ExpectHotspot(Verbs.Use, Hotspots.CorridorBath, Texts.CorridorBathKeyJoke, Items.Key);
+        ExpectHotspot(Verbs.Use, Hotspots.CorridorKitchen, Texts.CorridorKitchenKeyJoke, Items.Key);
     }
 }

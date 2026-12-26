@@ -69,7 +69,7 @@ public sealed class QuestSession
     public bool IsPaused => _pauseReasons.Count > 0;
 
     /// <summary>Events produced by initial chapter start effects when the session was created.</summary>
-    public IReadOnlyList<QuestEvent> StartupEvents { get; }
+    public IReadOnlyList<QuestEvent> StartupEvents { get; private set; }
 
     /// <summary>Movement service.</summary>
     public MovementService Movement { get; }
@@ -190,6 +190,7 @@ public sealed class QuestSession
         }
 
         _state = restoredState!;
+        StartupEvents = [];
         _pauseReasons.Clear();
         Flow.ResetAfterRestore(_state);
         Dialogues.DiscardUnresolvableRestoredDialogue();

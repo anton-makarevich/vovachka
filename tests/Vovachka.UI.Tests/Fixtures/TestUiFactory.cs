@@ -38,7 +38,29 @@ internal static class TestUiFactory
             store ?? new InMemorySaveStore().Store,
             FixedNow,
             timeProvider ?? new ManualTimeProvider(FixedNow));
-        return new GameViewModel(quest, localization ?? CreateLocalization());
+        var game = new GameViewModel(quest, localization ?? CreateLocalization());
+        game.AttachHandlers();
+        DismissIntroDialogue(game);
+        game.DetachHandlers();
+        return game;
+    }
+
+    internal static void DismissIntroDialogue(GameViewModel game)
+    {
+        if (!game.Dialogue.IsActive)
+        {
+            return;
+        }
+
+        if (game.Dialogue.HasText)
+        {
+            game.Dialogue.Continue();
+        }
+
+        if (game.Dialogue.HasChoices)
+        {
+            game.Dialogue.ChooseOption("close");
+        }
     }
 
     internal static MainMenuViewModel CreateMainMenu(
@@ -66,6 +88,7 @@ internal static class TestUiFactory
     {
         game.Toolbar.SelectVerb(Verbs.Use);
         game.Scene.ClickHotspot(Hotspots.HallWardrobe);
+        game.Update(TimeSpan.FromSeconds(5));
         game.Scene.ClickHotspot(Hotspots.HallWardrobeInterior);
     }
 

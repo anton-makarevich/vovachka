@@ -19,4 +19,7 @@ public static class Flags
 
     /// <summary>Whether the living-room cabinet overlay is open.</summary>
     public static readonly FlagId LivingCabinetOpen = new("flag.living.cabinet.open");
+
+    /// <summary>Whether the corridor toilet door is open.</summary>
+    public static readonly FlagId CorridorToiletOpen = new("flag.corridor.toilet.open");
 }

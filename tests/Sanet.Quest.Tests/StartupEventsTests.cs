@@ -36,6 +36,21 @@ public class StartupEventsTests
         presenter.Received(1).Present(new PlaySoundEvent(ToyWorld.SoundChime));
     }
 
+    [Fact]
+    public void QuestSession_Restore_ClearsStartupEventsSoLoadedSessionsDoNotReplayThem()
+    {
+        var world = CreateWorldWithStartupEffects();
+        var source = new QuestSession(world, new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+        source.StartupEvents.ShouldNotBeEmpty();
+        var save = source.CreateSave();
+        var restored = new QuestSession(world, new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+        restored.StartupEvents.ShouldNotBeEmpty();
+
+        restored.Restore(save);
+
+        restored.StartupEvents.ShouldBeEmpty();
+    }
+
     private static QuestDefinition CreateWorldWithStartupEffects()
     {
         var world = ToyWorld.Create();

@@ -7,8 +7,27 @@ internal static class Act1TestDriver
 {
     internal static readonly DateTimeOffset FixedNow = new(2026, 2, 3, 4, 5, 6, TimeSpan.Zero);
 
-    internal static QuestSession NewSession(DateTimeOffset? now = null) =>
-        new(VovachkaWorld.Create(), new QuestClock(now ?? FixedNow));
+    internal static QuestSession NewSession(DateTimeOffset? now = null, bool dismissIntro = true)
+    {
+        var session = new QuestSession(VovachkaWorld.Create(), new QuestClock(now ?? FixedNow));
+        if (dismissIntro)
+        {
+            DismissIntro(session);
+        }
+
+        return session;
+    }
+
+    internal static void DismissIntro(QuestSession session)
+    {
+        if (session.State.ActiveDialogue?.Dialogue != Dialogues.GrandfatherLetter)
+        {
+            return;
+        }
+
+        session.ContinueDialogue();
+        session.ChooseDialogueOption("close");
+    }
 
     internal static InteractionOutcome Act(
         QuestSession session,

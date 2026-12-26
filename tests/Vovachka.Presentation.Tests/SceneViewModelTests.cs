@@ -237,6 +237,7 @@ public class SceneViewModelTests
 
         game.Toolbar.SelectVerb(Verbs.Use);
         game.Scene.ClickHotspot(Hotspots.HallWardrobe);
+        game.Update(TimeSpan.FromSeconds(5));
 
         game.Scene.Sprites.ShouldContain(sprite =>
             sprite.AssetKey == Assets.HallWardrobeOpenOverlay &&
@@ -263,6 +264,7 @@ public class SceneViewModelTests
         var game = TestGameFactory.CreateAct1Game();
         game.Toolbar.SelectVerb(Verbs.Use);
         game.Scene.ClickHotspot(Hotspots.HallWardrobe);
+        game.Update(TimeSpan.FromSeconds(5));
         game.Scene.ClickHotspot(Hotspots.HallWardrobeInterior);
         game.Scene.ClickHotspot(Hotspots.HallWardrobeDoor);
         game.Toolbar.SelectVerb(Verbs.Walk);
@@ -276,7 +278,7 @@ public class SceneViewModelTests
         game.Scene.Sprites.ShouldNotContain(sprite => sprite.AssetKey == Assets.BedroomLampOverlay);
 
         game.Toolbar.SelectVerb(Verbs.Use);
-        game.Scene.ClickHotspot(Hotspots.BedroomLamp);
+        game.Scene.ClickHotspot(Hotspots.BedroomLampSwitch);
         game.Update(TimeSpan.FromSeconds(5));
         game.Update(TimeSpan.FromMilliseconds(300));
 
@@ -298,6 +300,7 @@ public class SceneViewModelTests
         var game = TestGameFactory.CreateAct1Game();
         game.Toolbar.SelectVerb(Verbs.Use);
         game.Scene.ClickHotspot(Hotspots.HallWardrobe);
+        game.Update(TimeSpan.FromSeconds(5));
         game.Scene.ClickHotspot(Hotspots.HallWardrobeInterior);
         game.Scene.ClickHotspot(Hotspots.HallWardrobeDoor);
         game.Toolbar.SelectVerb(Verbs.Walk);
@@ -360,5 +363,112 @@ public class SceneViewModelTests
         translations["text.test.scene.hall"] = "Hall-3";
         TestGameFactory.RaiseLanguageChanged(localization);
         game.Scene.SceneName.ShouldBe("Hall-2");
+    }
+
+    [Fact]
+    public void VisualSprites_ProjectCorridorToiletOverlayAndStateGatedHotspots()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        game.Execute(session => session.EnterScene(Scenes.HomeCorridor, Spawns.HomeCorridorFromHall));
+
+        game.Scene.Hotspots.Single(hotspot => hotspot.Id == Hotspots.CorridorToilet)
+            .IsClickable.ShouldBeTrue();
+        game.Scene.Hotspots.Single(hotspot => hotspot.Id == Hotspots.CorridorToiletDoor)
+            .IsClickable.ShouldBeFalse();
+        game.Scene.Hotspots.Single(hotspot => hotspot.Id == Hotspots.CorridorToiletSeat)
+            .IsClickable.ShouldBeFalse();
+        game.Scene.Sprites.ShouldNotContain(sprite => sprite.AssetKey == Assets.CorridorToiletOpenOverlay);
+
+        game.Toolbar.SelectVerb(Verbs.Use);
+        game.Scene.ClickHotspot(Hotspots.CorridorToilet);
+        game.Update(TimeSpan.FromSeconds(5));
+
+        game.Scene.Sprites.ShouldContain(sprite =>
+            sprite.AssetKey == Assets.CorridorToiletOpenOverlay &&
+            sprite.Position == new SceneCoordinate(115, 141) &&
+            sprite.Width == 254 &&
+            sprite.Height == 468);
+        game.Scene.Hotspots.Single(hotspot => hotspot.Id == Hotspots.CorridorToilet)
+            .IsClickable.ShouldBeFalse();
+        game.Scene.Hotspots.Single(hotspot => hotspot.Id == Hotspots.CorridorToiletDoor)
+            .IsClickable.ShouldBeTrue();
+        game.Scene.Hotspots.Single(hotspot => hotspot.Id == Hotspots.CorridorToiletSeat)
+            .IsClickable.ShouldBeTrue();
+
+        game.Scene.ClickHotspot(Hotspots.CorridorToiletDoor);
+
+        game.Scene.Sprites.ShouldNotContain(sprite => sprite.AssetKey == Assets.CorridorToiletOpenOverlay);
+        game.Scene.Hotspots.Single(hotspot => hotspot.Id == Hotspots.CorridorToilet)
+            .IsClickable.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void ClickScenePoint_OnOpenWardrobeDoor_ClosesWardrobeInsteadOfReportingAlreadyOpen()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        game.Toolbar.SelectVerb(Verbs.Use);
+        game.Scene.ClickHotspot(Hotspots.HallWardrobe);
+        game.Update(TimeSpan.FromSeconds(5));
+        game.Session.State.Flags.ShouldContain(Flags.HallWardrobeOpen);
+
+        game.Scene.HitTestHotspot(new ScenePoint(400, 300)).ShouldBe(Hotspots.HallWardrobeDoor);
+        var outcome = game.Scene.ClickScenePoint(new ScenePoint(400, 300));
+
+        outcome.Accepted.ShouldBeTrue();
+        game.Session.State.Flags.ShouldNotContain(Flags.HallWardrobeOpen);
+        game.MessageLog.Entries.ShouldNotContain(entry =>
+            entry.TextKey == Texts.HallWardrobeAlreadyOpen);
+    }
+
+    [Fact]
+    public void ClickScenePoint_WithWalkVerb_WalksOnFloorAndRejectsWallsInRoomsAndStreet()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        game.Toolbar.SelectVerb(Verbs.Walk);
+        var start = game.Scene.HeroPosition;
+
+        var wallOutcome = game.Scene.ClickScenePoint(new ScenePoint(100, 100));
+        wallOutcome.Accepted.ShouldBeFalse();
+        wallOutcome.RejectionReason.ShouldBe("scene point is not walkable");
+        game.Scene.HeroPosition.ShouldBe(start);
+        game.Scene.HeroIsMoving.ShouldBeFalse();
+
+        var floorOutcome = game.Scene.ClickScenePoint(new ScenePoint(300, 700));
+        floorOutcome.Accepted.ShouldBeTrue();
+        game.Scene.HeroIsMoving.ShouldBeTrue();
+        game.Update(TimeSpan.FromSeconds(5));
+        game.Scene.HeroPosition.ShouldBe(new ScenePoint(300, 700));
+
+        game.Session.State.Flags.Add(Flags.ToiletDone);
+        game.Session.State.Inventory.Add(Items.Key);
+        game.Execute(session => session.EnterScene(Scenes.Street, Spawns.StreetFromHall));
+        game.Update(TimeSpan.Zero);
+        var streetStart = game.Scene.HeroPosition;
+        var facadeOutcome = game.Scene.ClickScenePoint(new ScenePoint(200, 300));
+        facadeOutcome.Accepted.ShouldBeFalse();
+        facadeOutcome.RejectionReason.ShouldBe("scene point is not walkable");
+        game.Scene.HeroPosition.ShouldBe(streetStart);
+
+        var sidewalkOutcome = game.Scene.ClickScenePoint(new ScenePoint(200, 650));
+        sidewalkOutcome.Accepted.ShouldBeTrue();
+        game.Update(TimeSpan.FromSeconds(5));
+        game.Scene.HeroPosition.ShouldBe(new ScenePoint(200, 650));
+    }
+
+    [Fact]
+    public void ClickScenePoint_OnBedroomBookAndLivingPortrait_ResolvesMissingLegacyHotspots()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        game.Toolbar.SelectVerb(Verbs.Look);
+
+        game.Execute(session => session.EnterScene(Scenes.HomeBedroom, Spawns.HomeBedroomFromHall));
+        game.Scene.HitTestHotspot(new ScenePoint(330, 360)).ShouldBe(Hotspots.BedroomBook);
+        game.Scene.ClickScenePoint(new ScenePoint(330, 360));
+        game.MessageLog.Entries.First().TextKey.ShouldBe(Texts.BedroomBookLook);
+
+        game.Execute(session => session.EnterScene(Scenes.HomeLiving, Spawns.HomeLivingFromHall));
+        game.Scene.HitTestHotspot(new ScenePoint(650, 200)).ShouldBe(Hotspots.LivingPortrait);
+        game.Scene.ClickScenePoint(new ScenePoint(650, 200));
+        game.MessageLog.Entries.First().TextKey.ShouldBe(Texts.LivingPortraitLook);
     }
 }

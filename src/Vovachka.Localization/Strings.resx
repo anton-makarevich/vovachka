@@ -94,6 +94,44 @@
   <data name="self.hammer.hit2" xml:space="preserve"><value>Ouch!!! I feel really bad.</value></data>
   <data name="self.hammer.death" xml:space="preserve"><value>Vovachka committed suicide.</value></data>
   <data name="inventory.letter.key-joke" xml:space="preserve"><value>Interesting, what did I unlock there?</value></data>
+  <data name="floor.look" xml:space="preserve"><value>The floor.</value></data>
+  <data name="floor.use" xml:space="preserve"><value>The linoleum will not peel off.</value></data>
+  <data name="wardrobe.hammer" xml:space="preserve"><value>Why break my own wardrobe?</value></data>
+  <data name="door.without-lock" xml:space="preserve"><value>These doors have no lock.</value></data>
+  <data name="hall.wardrobe.panel.look" xml:space="preserve"><value>It looks like there is nothing in this wardrobe.</value></data>
+  <data name="hall.wardrobe.panel.use" xml:space="preserve"><value>Why climb into an empty wardrobe?</value></data>
+  <data name="hall.shelf.look" xml:space="preserve"><value>Various boxes, old shoes and other junk.</value></data>
+  <data name="hall.shelf.use" xml:space="preserve"><value>...too high, and not needed anyway.</value></data>
+  <data name="hall.hanger.look" xml:space="preserve"><value>A hanger.</value></data>
+  <data name="hall.hanger.use" xml:space="preserve"><value>What do I need it for?</value></data>
+  <data name="hall.exit.street.hammer" xml:space="preserve"><value>The lock is strong. Better use the key.</value></data>
+  <data name="self.key-joke" xml:space="preserve"><value>Interesting, what did I unlock there?</value></data>
+  <data name="bedroom.wardrobe.look" xml:space="preserve"><value>A wardrobe with clothes.</value></data>
+  <data name="bedroom.wardrobe.use" xml:space="preserve"><value>I am not naked.</value></data>
+  <data name="bedroom.table.look" xml:space="preserve"><value>Our table with Sashka.</value></data>
+  <data name="bedroom.table.use" xml:space="preserve"><value>Drag the table to Varoni!? I cannot manage.</value></data>
+  <data name="bedroom.table.hammer" xml:space="preserve"><value>We have one table, and there is still a lot of studying to do.</value></data>
+  <data name="bedroom.lamp.hammer" xml:space="preserve"><value>I should be careful: this thing is made of glass.</value></data>
+  <data name="bedroom.lamp.already-on" xml:space="preserve"><value>Why turn on the lamp when going to the village?</value></data>
+  <data name="bedroom.book.look" xml:space="preserve"><value>Sashka likes books.</value></data>
+  <data name="bedroom.book.use" xml:space="preserve"><value>What, what, I am not going to read, especially this one.</value></data>
+  <data name="living.portrait.look" xml:space="preserve"><value>My father.</value></data>
+  <data name="living.portrait.use" xml:space="preserve"><value>I will not drag him around.</value></data>
+  <data name="living.portrait.hammer" xml:space="preserve"><value>A hammer is not for hitting my father.</value></data>
+  <data name="living.clock.look" xml:space="preserve"><value>A clock.</value></data>
+  <data name="living.tv.look" xml:space="preserve"><value>A TV.</value></data>
+  <data name="living.tv.use" xml:space="preserve"><value>No time to watch cartoons.</value></data>
+  <data name="living.tv.hammer" xml:space="preserve"><value>I like the TV better in one piece.</value></data>
+  <data name="living.table.look" xml:space="preserve"><value>This is a table (they sit on it), isn't it?</value></data>
+  <data name="living.table.use" xml:space="preserve"><value>What do I need a table for?</value></data>
+  <data name="living.table-book.look" xml:space="preserve"><value>Book-table.</value></data>
+  <data name="living.table-book.use" xml:space="preserve"><value>Let it stay here.</value></data>
+  <data name="living.foreground.walk" xml:space="preserve"><value>What have I forgotten here?</value></data>
+  <data name="corridor.toilet.key-joke" xml:space="preserve"><value>It is not locked.</value></data>
+  <data name="corridor.toilet.door.look" xml:space="preserve"><value>The door.</value></data>
+  <data name="corridor.bath.key-joke" xml:space="preserve"><value>It is not locked, but I am NOT going to wash my hands.</value></data>
+  <data name="corridor.kitchen.key-joke" xml:space="preserve"><value>It is not locked, but I do not feel like eating.</value></data>
+  <data name="corridor.light-switch.look" xml:space="preserve"><value>The light switch.</value></data>
   <data name="ui.action.failed" xml:space="preserve"><value>The action could not be completed.</value></data>
   <data name="ui.continue.no-save" xml:space="preserve"><value>There is no saved game to continue.</value></data>
   <data name="ui.delete.confirm" xml:space="preserve"><value>Delete this saved game?</value></data>

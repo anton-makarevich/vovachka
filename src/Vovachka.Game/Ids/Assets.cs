@@ -27,6 +27,9 @@ public static class Assets
     /// <summary>Living-room open-cabinet overlay id.</summary>
     public const string LivingCabinetOverlay = "scene.home.living.cabinet-open";
 
+    /// <summary>Corridor open-toilet overlay id.</summary>
+    public const string CorridorToiletOpenOverlay = "scene.home.corridor.toilet-open";
+
     /// <summary>Idle hero frame id.</summary>
     public const string HeroIdleFrame = "actor.hero.idle";
 

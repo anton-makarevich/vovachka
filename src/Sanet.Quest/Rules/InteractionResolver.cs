@@ -46,19 +46,7 @@ public sealed class InteractionResolver
             return _session.CompleteOutcome([], false, "input locked");
         }
 
-        var scene = _session.Definition.FindScene(_session.State.CurrentScene);
-        if (scene is null || !scene.Extent.Contains(point))
-        {
-            return _session.CompleteOutcome([], false, "scene point is out of bounds");
-        }
-
-        var events = new List<QuestEvent>();
-        if (!_session.Actors.MoveHeroTo(point, events))
-        {
-            return _session.CompleteOutcome([], false, "cannot move to target");
-        }
-
-        return _session.CompleteOutcome(events, true);
+        return MoveToPoint(point);
     }
 
     private InteractionOutcome ResolveValidated(InteractionRequest request)
@@ -78,9 +66,17 @@ public sealed class InteractionResolver
         var selected = _selector.Select(request, hotspot, pureWalk);
         if (selected is null)
         {
-            return pureWalk && request.Target is InteractionTarget.Scene sceneTarget
-                ? MoveToPoint(sceneTarget.Point)
-                : _session.CompleteOutcome([], false, "no matching rule");
+            if (!pureWalk)
+            {
+                return _session.CompleteOutcome([], false, "no matching rule");
+            }
+
+            return request.Target switch
+            {
+                InteractionTarget.Scene sceneTarget => MoveToPoint(sceneTarget.Point),
+                InteractionTarget.Hotspot when request.Position is { } position => MoveToPoint(position),
+                _ => _session.CompleteOutcome([], false, "no matching rule")
+            };
         }
 
         return ApplySelected(request, selected, verb, hotspot, actorDefinition, actorState);
@@ -130,9 +126,17 @@ public sealed class InteractionResolver
         return _session.State.Inventory.Contains(request.Tool.Value) ? null : "tool item is not owned";
     }
 
-    private static bool IsPureWalk(InteractionRequest request, VerbDefinition? verb) =>
-        request.Target is InteractionTarget.Scene &&
-        (request.Verb is null || verb?.AcceptsScenePosition == true);
+    private static bool IsPureWalk(InteractionRequest request, VerbDefinition? verb)
+    {
+        if (request.Tool is not null ||
+            (request.Verb is not null && verb?.AcceptsScenePosition != true))
+        {
+            return false;
+        }
+
+        return request.Target is InteractionTarget.Scene ||
+               (request.Target is InteractionTarget.Hotspot && request.Position is not null);
+    }
 
     private InteractionOutcome ApplySelected(
         InteractionRequest request,
@@ -283,6 +287,17 @@ public sealed class InteractionResolver
 
     private InteractionOutcome MoveToPoint(ScenePoint point)
     {
+        var scene = _session.Definition.FindScene(_session.State.CurrentScene);
+        if (scene is null || !scene.Extent.Contains(point))
+        {
+            return _session.CompleteOutcome([], false, "scene point is out of bounds");
+        }
+
+        if (!SceneWalkability.IsWalkable(scene, point))
+        {
+            return _session.CompleteOutcome([], false, "scene point is not walkable");
+        }
+
         var events = new List<QuestEvent>();
         if (!_session.Actors.MoveHeroTo(point, events))
         {

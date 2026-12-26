@@ -44,14 +44,40 @@ internal static class TestGameFactory
     internal static GameViewModel CreateAct1Game(
         ILocalizationService? localization = null,
         ISaveStore? store = null,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        bool dismissIntro = true)
     {
         var loc = localization ?? CreateLocalization();
         var quest = new VovachkaQuest(
             store ?? new InMemorySaveStore().Store,
             FixedNow,
             timeProvider ?? new ManualTimeProvider(FixedNow));
-        return new GameViewModel(quest, loc);
+        var game = new GameViewModel(quest, loc);
+        if (dismissIntro)
+        {
+            game.AttachHandlers();
+            DismissIntroDialogue(game);
+        }
+
+        return game;
+    }
+
+    internal static void DismissIntroDialogue(GameViewModel game)
+    {
+        if (!game.Dialogue.IsActive)
+        {
+            return;
+        }
+
+        if (game.Dialogue.HasText)
+        {
+            game.Dialogue.Continue();
+        }
+
+        if (game.Dialogue.HasChoices)
+        {
+            game.Dialogue.ChooseOption("close");
+        }
     }
 
     internal static void RaiseLanguageChanged(ILocalizationService localization) =>

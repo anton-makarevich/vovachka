@@ -117,14 +117,21 @@ public class WorldValidationTests
     {
         var world = VovachkaWorld.Create();
 
-        world.FindRule(RuleIds.HallBagTake)!.Approach.ShouldBe(InteractionApproach.Immediate);
         foreach (var ruleId in new[]
                  {
+                     RuleIds.HallWardrobeOpen,
+                     RuleIds.HallWardrobeClose,
+                     RuleIds.HallBagTake,
                      RuleIds.HallLetterTake,
                      RuleIds.BedroomHammerTake,
+                     RuleIds.BedroomLampSwitchUse,
+                     RuleIds.LivingCabinetOpen,
+                     RuleIds.LivingCabinetClose,
                      RuleIds.LivingKeyTake,
                      RuleIds.LivingWalletTake,
                      RuleIds.CorridorToiletUse,
+                     RuleIds.CorridorToiletDoorClose,
+                     RuleIds.CorridorToiletSeatUse,
                      RuleIds.HallExitStreetKey
                  })
         {
@@ -133,9 +140,10 @@ public class WorldValidationTests
 
         foreach (var ruleId in new[]
                  {
-                     RuleIds.HallWardrobeOpen,
-                     RuleIds.HallWardrobeClose,
+                     RuleIds.HallWardrobeLook,
+                     RuleIds.HallWardrobePanelUse,
                      RuleIds.HallExitBedroomWalkBlocked,
+                     RuleIds.LivingCabinetAlreadyOpen,
                      RuleIds.SelfHammerHit1,
                      RuleIds.SelfHammerHit2,
                      RuleIds.SelfHammerHit3

@@ -247,4 +247,118 @@ public static class Texts
 
     /// <summary>Key-used-on-letter joke.</summary>
     public static readonly TextKey InventoryLetterKeyJoke = new("inventory.letter.key-joke");
+
+    /// <summary>Shared floor look text.</summary>
+    public static readonly TextKey FloorLook = new("floor.look");
+
+    /// <summary>Shared floor hand-use text.</summary>
+    public static readonly TextKey FloorUse = new("floor.use");
+
+    /// <summary>Shared hammer-on-wardrobe refusal.</summary>
+    public static readonly TextKey WardrobeHammer = new("wardrobe.hammer");
+
+    /// <summary>Shared door-without-lock refusal.</summary>
+    public static readonly TextKey DoorWithoutLock = new("door.without-lock");
+
+    /// <summary>Hallway wardrobe right panel look text.</summary>
+    public static readonly TextKey HallWardrobePanelLook = new("hall.wardrobe.panel.look");
+
+    /// <summary>Hallway wardrobe right panel use text.</summary>
+    public static readonly TextKey HallWardrobePanelUse = new("hall.wardrobe.panel.use");
+
+    /// <summary>Hallway shelf look text.</summary>
+    public static readonly TextKey HallShelfLook = new("hall.shelf.look");
+
+    /// <summary>Hallway shelf use text.</summary>
+    public static readonly TextKey HallShelfUse = new("hall.shelf.use");
+
+    /// <summary>Hallway hanger look text.</summary>
+    public static readonly TextKey HallHangerLook = new("hall.hanger.look");
+
+    /// <summary>Hallway hanger use text.</summary>
+    public static readonly TextKey HallHangerUse = new("hall.hanger.use");
+
+    /// <summary>Hammer-on-street-door text.</summary>
+    public static readonly TextKey HallExitStreetHammer = new("hall.exit.street.hammer");
+
+    /// <summary>Key-used-on-self joke.</summary>
+    public static readonly TextKey SelfKeyJoke = new("self.key-joke");
+
+    /// <summary>Bedroom wardrobe look text.</summary>
+    public static readonly TextKey BedroomWardrobeLook = new("bedroom.wardrobe.look");
+
+    /// <summary>Bedroom wardrobe use text.</summary>
+    public static readonly TextKey BedroomWardrobeUse = new("bedroom.wardrobe.use");
+
+    /// <summary>Bedroom table look text.</summary>
+    public static readonly TextKey BedroomTableLook = new("bedroom.table.look");
+
+    /// <summary>Bedroom table use text.</summary>
+    public static readonly TextKey BedroomTableUse = new("bedroom.table.use");
+
+    /// <summary>Hammer-on-bedroom-table text.</summary>
+    public static readonly TextKey BedroomTableHammer = new("bedroom.table.hammer");
+
+    /// <summary>Hammer-on-bedroom-lamp text.</summary>
+    public static readonly TextKey BedroomLampHammer = new("bedroom.lamp.hammer");
+
+    /// <summary>Bedroom lamp switch already-on text.</summary>
+    public static readonly TextKey BedroomLampAlreadyOn = new("bedroom.lamp.already-on");
+
+    /// <summary>Bedroom book look text.</summary>
+    public static readonly TextKey BedroomBookLook = new("bedroom.book.look");
+
+    /// <summary>Bedroom book use text.</summary>
+    public static readonly TextKey BedroomBookUse = new("bedroom.book.use");
+
+    /// <summary>Living-room portrait look text.</summary>
+    public static readonly TextKey LivingPortraitLook = new("living.portrait.look");
+
+    /// <summary>Living-room portrait use text.</summary>
+    public static readonly TextKey LivingPortraitUse = new("living.portrait.use");
+
+    /// <summary>Hammer-on-living-room-portrait text.</summary>
+    public static readonly TextKey LivingPortraitHammer = new("living.portrait.hammer");
+
+    /// <summary>Living-room clock look text.</summary>
+    public static readonly TextKey LivingClockLook = new("living.clock.look");
+
+    /// <summary>Living-room TV look text.</summary>
+    public static readonly TextKey LivingTvLook = new("living.tv.look");
+
+    /// <summary>Living-room TV use text.</summary>
+    public static readonly TextKey LivingTvUse = new("living.tv.use");
+
+    /// <summary>Hammer-on-living-room-TV text.</summary>
+    public static readonly TextKey LivingTvHammer = new("living.tv.hammer");
+
+    /// <summary>Living-room foreground table look text.</summary>
+    public static readonly TextKey LivingTableLook = new("living.table.look");
+
+    /// <summary>Living-room foreground table use text.</summary>
+    public static readonly TextKey LivingTableUse = new("living.table.use");
+
+    /// <summary>Living-room table-book look text.</summary>
+    public static readonly TextKey LivingTableBookLook = new("living.table-book.look");
+
+    /// <summary>Living-room table-book use text.</summary>
+    public static readonly TextKey LivingTableBookUse = new("living.table-book.use");
+
+    /// <summary>Living-room foreground walk joke.</summary>
+    public static readonly TextKey LivingForegroundWalk = new("living.foreground.walk");
+
+    /// <summary>Key-on-corridor-toilet joke text.</summary>
+    public static readonly TextKey CorridorToiletKeyJoke = new("corridor.toilet.key-joke");
+
+    /// <summary>Open corridor toilet door look text.</summary>
+    public static readonly TextKey CorridorToiletDoorLook = new("corridor.toilet.door.look");
+
+    /// <summary>Key-on-corridor-bath joke text.</summary>
+    public static readonly TextKey CorridorBathKeyJoke = new("corridor.bath.key-joke");
+
+    /// <summary>Key-on-corridor-kitchen joke text.</summary>
+    public static readonly TextKey CorridorKitchenKeyJoke = new("corridor.kitchen.key-joke");
+
+    /// <summary>Corridor light-switch look text.</summary>
+    public static readonly TextKey CorridorLightSwitchLook = new("corridor.light-switch.look");
 }

@@ -159,4 +159,72 @@ public class MovementAndPauseTests
         session.IsPaused.ShouldBeFalse();
         session.InputLocked.ShouldBeFalse();
     }
+
+    [Fact]
+    public void WalkTo_OutsideWalkableArea_IsRejectedWithoutMoving()
+    {
+        var world = ToyWorld.Create();
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var restricted = hall with
+        {
+            WalkAreas = [new WalkAreaDefinition(Rect(0, 0, 300, 300))]
+        };
+        var session = new QuestSession(
+            ToyWorld.ReplaceScene(world, restricted),
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+        var position = session.State.HeroState.Position;
+
+        var outcome = session.WalkTo(new ScenePoint(500, 500));
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("scene point is not walkable");
+        outcome.Events.ShouldBeEmpty();
+        session.State.HeroState.Position.ShouldBe(position);
+        session.InputLocked.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Interact_WalkVerbOnHotspotWithPosition_WalksToClickedPosition()
+    {
+        var session = ToyWorld.CreateSession();
+        var target = new ScenePoint(340, 120);
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Walk,
+            null,
+            new InteractionTarget.Hotspot(ToyWorld.Sign),
+            target));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<MoveActorEvent>()
+            .ShouldContain(item => item.Actor == ToyWorld.Hero && item.Target == target);
+        session.State.HeroState.MovementTarget.ShouldBe(target);
+    }
+
+    [Fact]
+    public void Interact_WalkVerbOnHotspotWithBlockedPosition_IsRejected()
+    {
+        var session = ToyWorld.CreateSession();
+        var position = session.State.HeroState.Position;
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Walk,
+            null,
+            new InteractionTarget.Hotspot(ToyWorld.Sign),
+            new ScenePoint(350, 450)));
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("scene point is not walkable");
+        session.State.HeroState.Position.ShouldBe(position);
+        session.State.HeroState.MovementTarget.ShouldBeNull();
+    }
+
+    private static ScenePolygon Rect(double x, double y, double width, double height) =>
+        new(
+        [
+            new ScenePoint(x, y),
+            new ScenePoint(x + width, y),
+            new ScenePoint(x + width, y + height),
+            new ScenePoint(x, y + height)
+        ]);
 }

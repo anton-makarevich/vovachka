@@ -92,7 +92,7 @@ Movement is a click-to-walk animation, not a navigation model:
 - `klm = 20` blocks input until arrival.
 - Arrival fires a room-specific timer (`Timer4` … `Timer9`) that performs the pending action: pick up, open, transition, start a cutscene.
 
-All rooms duplicate this code. The global `cnum` is shared by all rooms, so leaving a room mid-step can desynchronise another room's animation. The walk loop also has no walkable-area test; the game is built from single-screen rooms where this is acceptable.
+All rooms duplicate this code. The global `cnum` is shared by all rooms, so leaving a room mid-step can desynchronise another room's animation. The walk loop also has no walkable-area test; only each room's floor control has a `MouseDown` handler that initiates walking, while wall/ceiling/furniture controls do not set a walk target. The rebuild keeps the floor art as precise walkable polygons and rejects walk clicks outside them; it is still built from single-screen rooms.
 
 ## 5. Interaction model
 

@@ -150,9 +150,9 @@ Navigation notes:
 ### Scene entry/exit notes
 
 - `scene.home.hall`: the wardrobe must be closed before some exits and before taking the letter. This is a game condition on those hotspots/exits, not a global movement block.
-- `scene.home.bedroom`: lamp switch is a state toggle with a timed joke message. The hammer is inside the scene and requires the bag.
-- `scene.home.living`: key and wallet are found here. `scene.home.living` has a cabinet overlay; model it as a hotspot/door state, not a nested form.
-- `scene.home.corridor`: the toilet sequence sets `flag.toilet.done`; the kitchen/bath are mostly flavour.
+- `scene.home.bedroom`: the lamp switch is a one-way legacy switch with a timed joke message; looking at the lamp and hammering it are separate responses. The hammer is inside the scene and requires the bag.
+- `scene.home.living`: key and wallet are found here. `scene.home.living` has a cabinet overlay; model it as a hotspot/door state, not a nested form. The foreground floor strips are non-walkable look/use controls that answer the walk verb with a joke.
+- `scene.home.corridor`: the toilet is a two-stage state (`flag.corridor.toilet.open`): opening the closed door shows the recovered overlay and enables the door/seat controls; using the seat walks inside, waits 5 seconds, walks back out, plays the door sound, sets `flag.toilet.done` and clears the open flag. The kitchen/bath are mostly flavour.
 - `scene.street`: entering without `flag.toilet.done` triggers the accident ending (in the legacy game via a 500 ms timer). Model this as an explicit street-entry rule/sequence, not a hidden timer.
 - `scene.shop.exterior` / `scene.pharmacy.exterior`: breakable windows set the alarm state and spawn the mentor.
 - `scene.shop.interior` / `scene.pharmacy.interior`: shop stock and cashier dialogues.
@@ -176,7 +176,8 @@ Hotspot polygons come from the clickable form controls in logical units; approac
 | `scene.home.hall` | `hotspot.hall.exit.corridor` | `Form1.Label5` | `(176, 208, 338, 306)` | `(334, 512)` from `VovX=2500, VovY=3840` |
 | `scene.home.hall` | `hotspot.hall.exit.street` | `Form1.Label4` | `(992, 160, 98, 386)` | `(978, 666)` from `VovX=7340, VovY=5000` |
 | `scene.home.bedroom` | `hotspot.bedroom.hammer` | `Form2.Image1` | `(320, 496, 64, 64)` | `(386, 576)` from `VovX=2900, VovY=4320` |
-| `scene.home.bedroom` | `hotspot.bedroom.lamp` | `Form2.Label3` (lamp) + `Form2.Label6` (switch); mapped overlay key `scene.home.bedroom.lamp-on` | `(64, 192, 98, 130)` | `(146, 576)` from `VovX=1100, VovY=4320` |
+| `scene.home.bedroom` | `hotspot.bedroom.lamp` | `Form2.Label3` (lamp); mapped overlay key `scene.home.bedroom.lamp-on` | `(64, 192, 66, 98)` | `(146, 576)` from `VovX=1100, VovY=4320` |
+| `scene.home.bedroom` | `hotspot.bedroom.lamp.switch` | `Form2.Label6` (lamp switch) | `(128, 288, 34, 34)` | `(146, 576)` from `VovX=1100, VovY=4320` |
 | `scene.home.bedroom` | `hotspot.bedroom.exit.hall` | `Form2.Label5` | `(1008, 208, 92, 434)` clamped from `7560+735` twips | `(1004, 734)` from `VovX=7535, VovY=5500` |
 | `scene.home.living` | `hotspot.living.cabinet` | `Form3.Label8` | `(960, 48, 98, 450)` | `(856, 498)` from `VovX=6420, VovY=3740` |
 | `scene.home.living` | `hotspot.living.cabinet.close` | `Form3.Picture1.Label9`; mapped overlay key `scene.home.living.cabinet-open` | `(746, 76, 226, 386)` | `(856, 498)` from `VovX=6420, VovY=3740` |
@@ -185,10 +186,33 @@ Hotspot polygons come from the clickable form controls in logical units; approac
 | `scene.home.living` | `hotspot.living.exit.hall` | `Form3.Label1` | `(768, 96, 178, 402)` | `(856, 494)` from `VovX=6420, VovY=3700` |
 | `scene.home.corridor` | `hotspot.corridor.toilet` | `FORM4.Label3` | `(160, 160, 210, 402)` | `(352, 576)` from `VovX=2640, VovY=4320` |
 | `scene.home.corridor` | `hotspot.corridor.bath` | `FORM4.Label2` | `(576, 160, 210, 402)` | `(680, 600)` floor in front of the bath door |
-| `scene.home.corridor` | `hotspot.corridor.kitchen` | `FORM4.Label4` | `(0, 144, 114, 450)` | `(58, 600)` floor in front of the kitchen doorway |
+| `scene.home.corridor` | `hotspot.corridor.kitchen` | `FORM4.Label4` | `(0, 144, 114, 450)` | `(110, 600)` floor in front of the kitchen doorway |
 | `scene.home.corridor` | `hotspot.corridor.exit.hall` | `FORM4.Label1` | `(704, 768, 370, 32)` | `(894, 766)` from `VovX=6700, VovY=5740` |
+| `scene.home.hall` | `hotspot.hall.wardrobe.panel` | `Form1.Label2` (closed right panel; visible while closed) | `(816, 208, 162, 306)` | `(856, 540)` floor in front |
+| `scene.home.hall` | `hotspot.hall.shelf` | `Form1.Label3` | `(160, 48, 818, 162)` | `(600, 512)` wardrobe front |
+| `scene.home.hall` | `hotspot.hall.floor` | `Form1.Label1` | `(128, 512, 866, 258)` | `(588, 646)` floor center |
+| `scene.home.hall` | `hotspot.hall.wardrobe.hanger` | `Form1.Picture1.Label11` (visible while open) | `(688, 256, 82, 50)` | `(600, 512)` wardrobe front |
+| `scene.home.hall` | `hotspot.hall.wardrobe.mirror` | `Form1.Picture1.Image4` (visible while open; self handler) | `(560, 368, 86, 166)` | `(600, 512)` wardrobe front |
+| `scene.home.bedroom` | `hotspot.bedroom.wardrobe` | `Form2.Label1` | `(496, 96, 466, 482)` | `(600, 590)` floor in front |
+| `scene.home.bedroom` | `hotspot.bedroom.table` | `Form2.Label2` | `(160, 336, 290, 178)` | `(386, 576)` floor in front |
+| `scene.home.bedroom` | `hotspot.bedroom.book` | `Form2.Label7` (priority over table) | `(288, 336, 98, 50)` | `(430, 590)` floor in front |
+| `scene.home.bedroom` | `hotspot.bedroom.floor` | `Form2.Label4` (height clamped to extent) | `(32, 576, 978, 224)` | `(550, 650)` floor center |
+| `scene.home.living` | `hotspot.living.portrait` | `Form3.Label2` | `(608, 144, 98, 130)` | `(656, 500)` floor in front |
+| `scene.home.living` | `hotspot.living.clock` | `Form3.Label3` | `(320, 64, 98, 98)` | `(368, 520)` floor in front |
+| `scene.home.living` | `hotspot.living.tv` | `Form3.Label4` | `(0, 240, 130, 130)` | `(80, 540)` floor in front |
+| `scene.home.living` | `hotspot.living.table` | `Form3.Label6` (foreground table) | `(384, 624, 226, 98)` | `(500, 600)` floor in front |
+| `scene.home.living` | `hotspot.living.table-book` | `Form3.Label7` | `(368, 304, 258, 178)` | `(500, 520)` floor in front |
+| `scene.home.living` | `hotspot.living.floor` | `Form3.Label5` | `(16, 496, 1074, 114)` | `(550, 560)` floor center |
+| `scene.home.living` | `hotspot.living.foreground.left` | `Form3.Label10` (non-walkable foreground) | `(0, 608, 178, 192)` | `(80, 600)` floor in front |
+| `scene.home.living` | `hotspot.living.foreground.right` | `Form3.Label11` (non-walkable foreground) | `(816, 608, 242, 192)` | `(900, 600)` floor in front |
+| `scene.home.living` | `hotspot.living.cabinet.mirror` | `Form3.Picture1.Image4` (visible while open; self handler) | `(815, 348, 86, 166)` | `(856, 498)` from `VovX=6420, VovY=3740` |
+| `scene.home.corridor` | `hotspot.corridor.toilet` | `FORM4.Label3` (closed toilet; visible while closed) | `(160, 160, 210, 402)` | `(352, 576)` from `VovX=2640, VovY=4320` |
+| `scene.home.corridor` | `hotspot.corridor.toilet.door` | `FORM4.Label6` (open door; visible while open) | `(112, 144, 66, 466)` | `(352, 576)` from `VovX=2640, VovY=4320` |
+| `scene.home.corridor` | `hotspot.corridor.toilet.seat` | `FORM4.Label8` (open seat; visible while open) | `(240, 400, 82, 34)` | `(267, 507)` from `VovX=2000, VovY=3800` |
+| `scene.home.corridor` | `hotspot.corridor.light-switch` | `FORM4.Label7` | `(448, 256, 50, 82)` | `(473, 600)` floor in front |
+| `scene.home.corridor` | `hotspot.corridor.floor` | `FORM4.Label5` | `(64, 576, 930, 194)` | `(500, 650)` floor center |
 
-Walk areas keep the legacy room-level click-to-walk behaviour: each Act I and street scene has a single full-extent walk polygon `(0, 0, 1100, 800)`. The original forms have no collision polygons; their floor/hotspot controls simply receive clicks.
+Walkable geometry is authored as precise `ScenePolygon` walk areas traced to the recovered backgrounds' actual floor and sidewalk art in logical `1100x800` coordinates, not as full-extent rectangles. The hallway polygon follows the floor, corridor doorway alcove and right-floor diagonal; the bedroom polygon covers the floor below the furniture; the living-room band covers the floor between the wall furniture and foreground seating with the table notch and open doorway threshold; the corridor has a main floor polygon plus a doorway/fixture polygon covering the open-toilet interior target `(267, 507)`; and the street polygon covers the sidewalk with a doorstep notch around the spawn `(796, 534)`. The legacy floor control rectangles are kept only as coarse compatibility bounds, not as walkable geometry. Clicking outside the authored walkable polygons with the walk verb (walls, ceiling, furniture or building facade) is rejected with no movement rather than clipped to the polygon edge; clicking a floor hotspot with the walk verb still walks to the clicked floor position. Spawns, hotspot approach points and scripted walk targets must all lie inside a walkable polygon.
 
 | Spawn | Legacy source | Logical scene position `(x, y)` |
 | --- | --- | --- |
@@ -201,7 +225,7 @@ Walk areas keep the legacy room-level click-to-walk behaviour: each Act I and st
 | `spawn.home.corridor.from-hall` | `FORM4.Image3` anchor `(6240 + 645/2, 4560 + 0.9*1245)` twips | `(876, 758)` |
 | `spawn.street.from-hall` | `FORM5.Image3` anchor `(5640 + 645/2, 2880 + 0.9*1245)` twips | `(796, 534)` |
 
-The recovered overlay and in-room pickup asset keys from the asset recovery pass stay unchanged, map onto these logical rectangles (2 logical units per recovered source pixel), and are rendered at runtime as scene sprites through `SceneDefinition.Sprites` (see below): `scene.home.hall.wardrobe-open` covers the hallway open-wardrobe polygon, `scene.home.bedroom.lamp-on` covers the lamp control, `scene.home.living.cabinet-open` covers the living-room overlay control, and the `item.*.icon` keys are the mapped in-room pickup sprites for the bag, letter, hammer, wallet and key controls. Recovered source overlay and icon files keep their original pixel dimensions (`294x149`, `42x49`, `158x232`, `32x32`) and are stretched/fitted into their logical scene rectangles; runtime sizes are not derived from source image pixel dimensions. The presentation layer projects sprite visibility from the existing flags and hotspot visibility, and the Gum scene view renders the visible sprite rectangles above the background and below the hero.
+The recovered overlay and in-room pickup asset keys from the asset recovery pass stay unchanged, map onto these logical rectangles (2 logical units per recovered source pixel), and are rendered at runtime as scene sprites through `SceneDefinition.Sprites` (see below): `scene.home.hall.wardrobe-open` covers the hallway open-wardrobe polygon, `scene.home.bedroom.lamp-on` covers the lamp control, `scene.home.living.cabinet-open` covers the living-room overlay control, `scene.home.corridor.toilet-open` covers `FORM4.Image1` at `(115, 141, 254, 468)`, and the `item.*.icon` keys are the mapped in-room pickup sprites for the bag, letter, hammer, wallet and key controls. Recovered source overlay and icon files keep their original pixel dimensions (`294x149`, `42x49`, `158x232`, `127x234`, `32x32`) and are stretched/fitted into their logical scene rectangles; runtime sizes are not derived from source image pixel dimensions. The presentation layer projects sprite visibility from the existing flags and hotspot visibility, and the Gum scene view renders the visible sprite rectangles above the background and below the hero.
 
 #### Runtime scene sprites, animation and audio
 
@@ -217,6 +241,7 @@ The recovered overlay and in-room pickup asset keys from the asset recovery pass
 | `scene.home.living` | `scene.home.living.cabinet-open` | `(746, 44, 316, 464)` | `flag.living.cabinet.open` |
 | `scene.home.living` | `item.wallet.icon` | `(400, 592, 64, 64)` | linked to `hotspot.living.wallet` visibility |
 | `scene.home.living` | `item.key.icon` | `(970, 444, 64, 64)` | linked to `hotspot.living.key` visibility |
+| `scene.home.corridor` | `scene.home.corridor.toilet-open` | `(115, 141, 254, 468)` | `flag.corridor.toilet.open` |
 
 Presentation projects only currently visible sprites, semantic hero animation state (`actor.hero.idle` or `actor.hero.walk.{left,right,up,down}`) together with the ordered recovered frame keys (`actor.hero.idle` / `actor.hero.walk.<direction>.1..5`), Act/chapter ambience (`AudioCues.MusicHall` for Act I, `AudioCues.MusicStreet` for Act II), optional scene-level ambience overrides, and the `AudioCues.Step` (`sfx.krok`) walking footstep cue. Chapter definitions own the Act soundtrack (`ChapterDefinition.AmbienceCue`); Act I home rooms inherit `music.hall` so walking between hall, bedroom, living room and corridor keeps the same track playing, and entering the street switches to Act II's `music.street`. `Vovachka.UI` remains renderer-neutral: it renders generic sprite rectangles at logical scene-space coordinates mapped 1:1 into the `1100x800` scene viewport on the base shell, cycles provided hero frames, lays out the logical `86x170` hero through `HeroSpriteLayout`, shows recovered icons on inventory items and toolbar verbs, and renders no debug hotspot labels. `ShellLayoutProjection` computes the letterboxed `1280x800` shell, `1100x800` scene viewport, `180x800` side rail, scene fit scale (1 on the base shell), and pointer mapping for non-base windows. Its transparent hotspot regions remain non-interactive/input-blocked so all scene clicks route through the background hit region to `SceneBinder.ClickViewport` and polygon-aware `SceneViewModel.ClickScenePoint`/`FindHotspotAt` hit-testing (preserving the wardrobe U-shaped cutout and overlapping hotspot priority). The MonoGame host owns texture/audio file loading, renders the active cursor texture from the toolbar cursor key with a logical `64x64` footprint scaled by scene/shell scale and letterbox mapping, loops music, and treats audio-device failures gracefully. Missing recovered textures are surfaced instead of falling back to generated placeholder art.
 
@@ -316,7 +341,7 @@ A readable document dialogue with one text page and a close option. The text its
 ### Act I — "Непрыемныя навіны" (Unpleasant news)
 
 - Start scene: `scene.home.hall`.
-- Start state: no bag, no key, no money, `flag.toilet.done = false`.
+- Start state: no bag, no key, no money, `flag.toilet.done = false`. A fresh Act I session starts with the grandfather-letter dialogue active (Act I chapter `StartEffects`); restored sessions clear startup events so loading a save never replays the letter.
 - Core objectives:
   - Acquire the bag (`flag.bag.acquired`), which is required before taking the key, wallet, hammer and letter. The bag itself is taken immediately; the other pickups check it.
   - Acquire the key (required to leave) and the wallet/money (required for Act II purchases).
