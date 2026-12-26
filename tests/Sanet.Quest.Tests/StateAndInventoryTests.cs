@@ -193,6 +193,40 @@ public class StateAndInventoryTests
     }
 
     [Fact]
+    public void PlaceActor_WhenActorMissing_DoesNotThrowOrEmitEvent()
+    {
+        var session = ToyWorld.CreateSessionWithEffects(
+        [
+            new PlaceActor(new ActorId("actor.toy.missing"), ToyWorld.Yard, new ScenePoint(10, 10)),
+            new SetFlag(ToyWorld.Secret)
+        ]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<PlaceActorEvent>().ShouldBeEmpty();
+        session.State.Flags.ShouldContain(ToyWorld.Secret);
+    }
+
+    [Fact]
+    public void SetActorVisible_WhenActorMissing_DoesNotThrowOrEmitEvent()
+    {
+        var session = ToyWorld.CreateSessionWithEffects(
+        [
+            new SetActorVisible(new ActorId("actor.toy.missing"), false),
+            new SetFlag(ToyWorld.Power)
+        ]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<SetActorVisibleEvent>().ShouldBeEmpty();
+        session.State.Flags.ShouldContain(ToyWorld.Power);
+    }
+
+    [Fact]
     public void SetActorActingEffect_UpdatesActorActingState()
     {
         var session = ToyWorld.CreateSessionWithEffects(
@@ -268,6 +302,22 @@ public class StateAndInventoryTests
         trueSession.State.Flags.ShouldNotContain(ToyWorld.Power);
         falseSession.State.Flags.ShouldContain(ToyWorld.Power);
         falseSession.State.Flags.ShouldNotContain(ToyWorld.BoxOpen);
+    }
+
+    [Fact]
+    public void ConditionalEffect_WhenConditionFalseAndNoElse_DoesNothing()
+    {
+        var session = ToyWorld.CreateSessionWithEffects(
+        [
+            new Conditional(new FlagSet(ToyWorld.Secret), [new SetFlag(ToyWorld.Power)])
+        ]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        session.State.Flags.ShouldNotContain(ToyWorld.Power);
+        session.State.Flags.ShouldNotContain(ToyWorld.Secret);
     }
 
     [Fact]

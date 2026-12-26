@@ -202,6 +202,7 @@ public class ResolverTests
     {
         var session = ToyWorld.CreateSession();
         var context = new QuestConditionContext(session.Definition, session.State);
+        context.Definition.ShouldBe(session.Definition);
         session.State.Inventory.Add(ToyWorld.Key, 2);
 
         new HasItem(ToyWorld.Key, 2).Evaluate(context).ShouldBeTrue();
@@ -212,6 +213,7 @@ public class ResolverTests
         new ChapterIs(ToyWorld.ChapterOne).Evaluate(context).ShouldBeTrue();
         new ChapterIs(ToyWorld.ChapterTwo).Evaluate(context).ShouldBeFalse();
         Visited.ForScene(ToyWorld.Hall).Evaluate(context).ShouldBeTrue();
+        Visited.ForScene(ToyWorld.Yard).Evaluate(context).ShouldBeFalse();
         Visited.ForHotspot(ToyWorld.Sign).Evaluate(context).ShouldBeFalse();
         session.State.VisitedHotspots.Add(ToyWorld.Sign);
         Visited.ForHotspot(ToyWorld.Sign).Evaluate(context).ShouldBeTrue();
