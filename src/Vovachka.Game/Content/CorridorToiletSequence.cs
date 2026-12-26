@@ -18,9 +18,11 @@ internal static class CorridorToiletSequence
                         Scenes.HomeCorridor,
                         HomeCorridorScene.ToiletSeatStandPoint,
                         Facing.Up),
-                    new PlaySound(AudioCues.Toilet)
+                    new PlaySound(AudioCues.Toilet),
+                    new SetActorActing(Actors.Hero, true)
                 ]),
                 new WaitStep(TimeSpan.FromSeconds(5)),
+                new ApplyEffectsStep([new SetActorActing(Actors.Hero, false)]),
                 new MoveActorStep(Actors.Hero, HomeCorridorScene.ToiletExitStandPoint),
                 new WaitUntilArrivedStep(),
                 new PlaySoundStep(AudioCues.Door),

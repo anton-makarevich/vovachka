@@ -366,6 +366,21 @@ public class ValidationTests
     }
 
     [Fact]
+    public void Validate_SetActorActingEffectWithUnknownActor_ReturnsUnknownReference()
+    {
+        var world = ToyWorld.Create();
+        var rule = world.FindRule(ToyWorld.RuleChestDefault)!;
+        var effects = (rule.Effects ?? [])
+            .Concat([new SetActorActing(new ActorId("actor.toy.missing"), true)])
+            .ToList();
+        var invalid = ToyWorld.ReplaceRule(world, ToyWorld.RuleChestDefault, rule with { Effects = effects });
+
+        var result = invalid.Validate();
+
+        result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.UnknownReference);
+    }
+
+    [Fact]
     public void Validate_SequenceMoveActorInBlockedArea_ReturnsInvalidDefinition()
     {
         var world = ToyWorld.Create();

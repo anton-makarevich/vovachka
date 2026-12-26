@@ -18,6 +18,9 @@ public sealed class ActorState
     /// <summary>Active movement target, if the actor is moving.</summary>
     public ScenePoint? MovementTarget { get; set; }
 
+    /// <summary>Whether the actor is in a scripted acting pose.</summary>
+    public bool IsActing { get; set; }
+
     /// <summary>Creates an independent copy of this state.</summary>
     public ActorState Clone() => new()
     {
@@ -25,6 +28,7 @@ public sealed class ActorState
         Position = Position,
         Facing = Facing,
         Visible = Visible,
-        MovementTarget = MovementTarget
+        MovementTarget = MovementTarget,
+        IsActing = IsActing
     };
 }

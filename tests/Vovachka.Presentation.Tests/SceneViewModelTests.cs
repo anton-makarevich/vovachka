@@ -430,6 +430,7 @@ public class SceneViewModelTests
 
         game.Scene.HeroPosition.ShouldBe(new ScenePoint(267, 507));
         game.Scene.HeroFacing.ShouldBe(Facing.Up);
+        game.Session.State.HeroState.IsActing.ShouldBeTrue();
         game.Scene.HeroAnimationKey.ShouldBe("actor.hero.idle.up");
         game.Scene.HeroFrameKeys.ShouldBe([Assets.HeroWalkUpFrame3]);
 
@@ -439,60 +440,31 @@ public class SceneViewModelTests
         game.Update(TimeSpan.FromSeconds(5));
         game.Scene.HeroPosition.ShouldBe(new ScenePoint(267, 627));
         game.Scene.HeroFacing.ShouldBe(Facing.Down);
+        game.Session.State.HeroState.IsActing.ShouldBeFalse();
         game.Scene.HeroAnimationKey.ShouldBe("actor.hero.idle");
         game.Scene.HeroFrameKeys.ShouldBe([Assets.HeroIdleFrame]);
     }
 
     [Fact]
-    public void RefreshFromSession_WhenUnrelatedSequenceWaitsAndHeroFacesUp_UsesRegularIdleAnimation()
+    public void RefreshFromSession_WhenHeroIsActingAndFacesUp_UsesIdleFacingUpAnimation()
     {
         var game = TestGameFactory.CreateAct1Game();
         game.Session.State.HeroState.Facing = Facing.Up;
-        game.Session.State.ActiveSequences[Sequences.BedroomLamp] = new ActiveSequenceState
-        {
-            Id = Sequences.BedroomLamp,
-            Scope = SequenceScope.Scene,
-            StepIndex = 1
-        };
+        game.Session.State.HeroState.IsActing = true;
 
         game.Scene.RefreshFromSession();
 
         game.Scene.HeroFacing.ShouldBe(Facing.Up);
-        game.Scene.HeroAnimationKey.ShouldBe("actor.hero.idle");
-        game.Scene.HeroFrameKeys.ShouldBe([Assets.HeroIdleFrame]);
+        game.Scene.HeroAnimationKey.ShouldBe("actor.hero.idle.up");
+        game.Scene.HeroFrameKeys.ShouldBe([Assets.HeroWalkUpFrame3]);
     }
 
     [Fact]
-    public void RefreshFromSession_WhenCorridorToiletStepIndexIsAtEndAndHeroFacesUp_UsesRegularIdleAnimation()
-    {
-        var game = TestGameFactory.CreateAct1Game();
-        var stepCount = game.Session.Definition.FindSequence(Sequences.CorridorToilet)!.Steps.Count;
-        game.Session.State.HeroState.Facing = Facing.Up;
-        game.Session.State.ActiveSequences[Sequences.CorridorToilet] = new ActiveSequenceState
-        {
-            Id = Sequences.CorridorToilet,
-            Scope = SequenceScope.Scene,
-            StepIndex = stepCount
-        };
-
-        game.Scene.RefreshFromSession();
-
-        game.Scene.HeroFacing.ShouldBe(Facing.Up);
-        game.Scene.HeroAnimationKey.ShouldBe("actor.hero.idle");
-        game.Scene.HeroFrameKeys.ShouldBe([Assets.HeroIdleFrame]);
-    }
-
-    [Fact]
-    public void RefreshFromSession_WhenCorridorToiletStepIndexIsNegativeAndHeroFacesUp_UsesRegularIdleAnimation()
+    public void RefreshFromSession_WhenHeroFacesUpWithoutActing_UsesRegularIdleAnimation()
     {
         var game = TestGameFactory.CreateAct1Game();
         game.Session.State.HeroState.Facing = Facing.Up;
-        game.Session.State.ActiveSequences[Sequences.CorridorToilet] = new ActiveSequenceState
-        {
-            Id = Sequences.CorridorToilet,
-            Scope = SequenceScope.Scene,
-            StepIndex = -1
-        };
+        game.Session.State.HeroState.IsActing = false;
 
         game.Scene.RefreshFromSession();
 
@@ -502,20 +474,15 @@ public class SceneViewModelTests
     }
 
     [Fact]
-    public void RefreshFromSession_WhenCorridorToiletSequenceIsUndefinedAndHeroFacesUp_UsesRegularIdleAnimation()
+    public void RefreshFromSession_WhenHeroIsActingAndFacesDown_UsesRegularIdleAnimation()
     {
-        var game = TestGameFactory.CreateCustomGame();
-        game.Session.State.HeroState.Facing = Facing.Up;
-        game.Session.State.ActiveSequences[Sequences.CorridorToilet] = new ActiveSequenceState
-        {
-            Id = Sequences.CorridorToilet,
-            Scope = SequenceScope.Scene,
-            StepIndex = 1
-        };
+        var game = TestGameFactory.CreateAct1Game();
+        game.Session.State.HeroState.Facing = Facing.Down;
+        game.Session.State.HeroState.IsActing = true;
 
         game.Scene.RefreshFromSession();
 
-        game.Scene.HeroFacing.ShouldBe(Facing.Up);
+        game.Scene.HeroFacing.ShouldBe(Facing.Down);
         game.Scene.HeroAnimationKey.ShouldBe("actor.hero.idle");
         game.Scene.HeroFrameKeys.ShouldBe([Assets.HeroIdleFrame]);
     }

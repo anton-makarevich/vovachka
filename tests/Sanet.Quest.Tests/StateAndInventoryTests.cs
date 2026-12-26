@@ -186,6 +186,21 @@ public class StateAndInventoryTests
     }
 
     [Fact]
+    public void SetActorActingEffect_UpdatesActorActingState()
+    {
+        var session = ToyWorld.CreateSessionWithEffects(
+        [
+            new SetActorActing(ToyWorld.Merchant, true)
+        ]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        session.State.Actors[ToyWorld.Merchant].IsActing.ShouldBeTrue();
+        session.State.Actors[ToyWorld.Cat].IsActing.ShouldBeFalse();
+    }
+
+    [Fact]
     public void PresentationEffects_EmitCorrespondingEvents()
     {
         var session = ToyWorld.CreateSessionWithEffects(

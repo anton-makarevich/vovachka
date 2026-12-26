@@ -26,6 +26,9 @@ internal static class WorldEffectValidator
             case SetActorVisible actor:
                 EffectValidationHelpers.RequireActor(actor.Actor, definition, errors, owner);
                 return true;
+            case SetActorActing actor:
+                EffectValidationHelpers.RequireActor(actor.Actor, definition, errors, owner);
+                return true;
             case MoveActor actor:
                 ValidateMoveActor(actor, definition, errors, owner);
                 return true;

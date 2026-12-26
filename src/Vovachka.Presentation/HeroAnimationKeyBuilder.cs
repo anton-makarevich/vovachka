@@ -42,16 +42,15 @@ internal static class HeroAnimationKeyBuilder
         Assets.HeroWalkDownFrame5
     ];
 
-    internal static string Build(ActorState hero, QuestSession session)
+    internal static string Build(ActorState hero)
     {
         ArgumentNullException.ThrowIfNull(hero);
-        ArgumentNullException.ThrowIfNull(session);
         if (hero.MovementTarget is not null)
         {
             return $"actor.hero.walk.{Direction(hero.Facing)}";
         }
 
-        return IsHeroActing(session) && hero.Facing == Facing.Up
+        return hero.IsActing && hero.Facing == Facing.Up
             ? IdleFacingUpAnimationKey
             : IdleAnimationKey;
     }
@@ -67,24 +66,6 @@ internal static class HeroAnimationKeyBuilder
             "actor.hero.walk.down" => WalkDownFrames,
             _ => []
         };
-
-    private static bool IsHeroActing(QuestSession session)
-    {
-        if (!session.State.ActiveSequences.TryGetValue(Sequences.CorridorToilet, out var active))
-        {
-            return false;
-        }
-
-        var sequence = session.Definition.FindSequence(Sequences.CorridorToilet);
-        if (sequence is null ||
-            active.StepIndex < 0 ||
-            active.StepIndex >= sequence.Steps.Count)
-        {
-            return false;
-        }
-
-        return sequence.Steps[active.StepIndex] is WaitStep;
-    }
 
     private static string Direction(Facing facing) =>
         facing switch

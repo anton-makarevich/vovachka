@@ -659,6 +659,7 @@ public class PersistenceTests
         session.Update(TimeSpan.FromSeconds(1));
         session.State.HeroState.Position.ShouldBe(new ScenePoint(267, 507));
         session.State.HeroState.Facing.ShouldBe(Facing.Up);
+        session.State.HeroState.IsActing.ShouldBeTrue();
         session.State.ActiveSequences[Sequences.CorridorToilet].StepIndex.ShouldBe(1);
         session.State.ActiveSequences[Sequences.CorridorToilet].StepElapsed.ShouldBe(TimeSpan.FromSeconds(1));
         session.State.Flags.ShouldNotContain(Flags.ToiletDone);
@@ -670,6 +671,7 @@ public class PersistenceTests
         restored.State.ActiveSequences[Sequences.CorridorToilet].StepIndex.ShouldBe(1);
         restored.State.ActiveSequences[Sequences.CorridorToilet].StepElapsed.ShouldBe(TimeSpan.FromSeconds(1));
         restored.State.HeroState.Facing.ShouldBe(Facing.Up);
+        restored.State.HeroState.IsActing.ShouldBeTrue();
         var waitEvents = restored.Update(TimeSpan.FromSeconds(3));
         waitEvents.OfType<PlaySoundEvent>().ShouldNotContain(sound => sound.Cue == AudioCues.Door);
         restored.State.Flags.ShouldNotContain(Flags.ToiletDone);
@@ -682,6 +684,7 @@ public class PersistenceTests
         completion.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.CorridorToiletDone);
         restored.State.Flags.ShouldContain(Flags.ToiletDone);
         restored.State.Flags.ShouldNotContain(Flags.CorridorToiletOpen);
+        restored.State.HeroState.IsActing.ShouldBeFalse();
         restored.State.HeroState.Position.ShouldBe(new ScenePoint(267, 627));
         restored.State.HeroState.Facing.ShouldBe(Facing.Down);
         restored.State.ActiveSequences.ShouldBeEmpty();

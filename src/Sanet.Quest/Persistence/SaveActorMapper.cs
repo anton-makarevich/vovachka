@@ -4,7 +4,7 @@ namespace Sanet.Quest;
 internal static class SaveActorMapper
 {
     internal static SaveActor ToSave(ActorId id, ActorState state) =>
-        new(id, state.Scene, state.Position, state.Facing, state.Visible, state.MovementTarget);
+        new(id, state.Scene, state.Position, state.Facing, state.Visible, state.MovementTarget, state.IsActing);
 
     internal static ActorState ToState(SaveActor save) => new()
     {
@@ -12,6 +12,7 @@ internal static class SaveActorMapper
         Position = save.Position,
         Facing = save.Facing,
         Visible = save.Visible,
-        MovementTarget = save.MovementTarget
+        MovementTarget = save.MovementTarget,
+        IsActing = save.IsActing
     };
 }

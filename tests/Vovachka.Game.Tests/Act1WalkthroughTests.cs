@@ -133,6 +133,7 @@ public class Act1WalkthroughTests
         events.OfType<PlaySoundEvent>().ShouldContain(item => item.Cue == AudioCues.Toilet);
         events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.CorridorToiletDone);
         session.State.HeroState.Position.ShouldBe(new ScenePoint(267, 627));
+        session.State.HeroState.IsActing.ShouldBeFalse();
 
         var repeatToilet = Act1TestDriver.Act(
             session,
