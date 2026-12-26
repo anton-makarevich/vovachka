@@ -580,4 +580,208 @@ public class ValidationTests
             error.Code == QuestValidationErrorCode.InvalidDefinition &&
             error.Message.Contains("cycle", StringComparison.OrdinalIgnoreCase));
     }
+
+    [Fact]
+    public void QuestValidationException_WithErrors_CarriesMessageAndErrors()
+    {
+        var errors = new[]
+        {
+            new QuestValidationError(QuestValidationErrorCode.InvalidDefinition, "invalid world", "world")
+        };
+
+        var exception = new QuestValidationException(errors);
+
+        exception.Message.ShouldBe("Quest definition validation failed with 1 error(s).");
+        exception.Errors.ShouldBe(errors);
+    }
+
+    [Fact]
+    public void Validate_SequenceWithNullStepsOrInvalidScope_ReturnsInvalidDefinitionErrors()
+    {
+        var world = ToyWorld.Create();
+        var nullSteps = new SequenceDefinition(new SequenceId("sequence.test.null-steps"), SequenceScope.Scene, null!);
+        var invalidScope = new SequenceDefinition(new SequenceId("sequence.test.invalid-scope"), (SequenceScope)99, []);
+
+        var result = (world with { Sequences = [.. world.Sequences, nullSteps, invalidScope] }).Validate();
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidDefinition &&
+            error.Message.Contains("has no steps", StringComparison.Ordinal));
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidDefinition &&
+            error.Message.Contains("unknown scope", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Validate_SequenceWithNullOrUnknownStep_ReturnsInvalidDefinitionErrors()
+    {
+        var result = ValidateWithSequence(null!, new UnknownSequenceStep());
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidDefinition &&
+            error.Message.Contains("contains a null step", StringComparison.Ordinal));
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidDefinition &&
+            error.Message.Contains("contains an unknown step type", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Validate_SequenceWithInvalidActionStepReferences_ReturnsUnknownReferenceErrors()
+    {
+        var missingDialogue = new DialogueId("dialogue.toy.missing");
+        var missingConnection = new SceneConnectionId("connection.toy.missing");
+        var missingScene = new SceneId("scene.toy.missing");
+        var missingSpawn = new SpawnId("spawn.toy.missing");
+        var missingChapter = new ChapterId("chapter.toy.missing");
+        var missingEnding = new EndingId("ending.toy.missing");
+        var missingActor = new ActorId("actor.toy.missing");
+
+        var result = ValidateWithSequence(
+            new RunDialogueStep(missingDialogue),
+            new NavigateSceneStep(missingConnection),
+            new ChangeSceneStep(missingScene, missingSpawn),
+            new StartChapterStep(missingChapter),
+            new EndGameStep(missingEnding),
+            new SetActorVisibleStep(missingActor, false));
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.UnknownReference &&
+            error.Message.Contains($"unknown dialogue '{missingDialogue}'", StringComparison.Ordinal));
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.UnknownReference &&
+            error.Message.Contains($"unknown connection '{missingConnection}'", StringComparison.Ordinal));
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.UnknownReference &&
+            error.Message.Contains($"unknown scene '{missingScene}'", StringComparison.Ordinal));
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.UnknownReference &&
+            error.Message.Contains($"unknown chapter '{missingChapter}'", StringComparison.Ordinal));
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.UnknownReference &&
+            error.Message.Contains($"unknown ending '{missingEnding}'", StringComparison.Ordinal));
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.UnknownReference &&
+            error.Message.Contains($"unknown actor '{missingActor}'", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Validate_ChangeSceneStepWithUnknownStyleOrCause_ReturnsInvalidDefinitionError()
+    {
+        var result = ValidateWithSequence(
+            new ChangeSceneStep(
+                ToyWorld.Hall,
+                ToyWorld.HallStart,
+                (SceneTransitionStyle)99,
+                SceneNavigationCause.Scripted));
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidDefinition &&
+            error.Message.Contains("unknown transition style or cause", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Validate_SequenceWithValidActionSteps_HasNoErrors()
+    {
+        var result = ValidateWithSequence(
+            new RunDialogueStep(ToyWorld.ShopDialogue),
+            new NavigateSceneStep(ToyWorld.HallToYard),
+            new ChangeSceneStep(ToyWorld.Yard, ToyWorld.YardGate),
+            new StartChapterStep(ToyWorld.ChapterOne),
+            new EndGameStep(ToyWorld.SuccessEnding),
+            new EndChapterStep(),
+            new RestartChapterStep(),
+            new SetActorVisibleStep(ToyWorld.Hero, true));
+
+        result.IsValid.ShouldBeTrue(string.Join("; ", result.Errors.Select(error => error.Message)));
+        result.Errors.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Validate_ApplyEffectsStepWithNullEffect_ReturnsInvalidDefinitionError()
+    {
+        var result = ValidateWithSequence(new ApplyEffectsStep([null!]));
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidDefinition &&
+            error.Message.Contains("effect is null", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Validate_ApplyEffectsStepWithInvalidEffectReferences_ReturnsExpectedErrors()
+    {
+        var missingRule = new RuleId("rule.toy.missing");
+        var missingConnection = new SceneConnectionId("connection.toy.missing");
+        var missingHotspot = new HotspotId("hotspot.toy.missing");
+        var missingScene = new SceneId("scene.toy.missing");
+        var missingItem = new ItemId("item.toy.missing");
+
+        IQuestEffect[] effects =
+        [
+            new NavigateScene(missingConnection),
+            new ChangeScene(ToyWorld.Hall, ToyWorld.HallStart, (SceneTransitionStyle)99, (SceneNavigationCause)99),
+            new Conditional(new FlagSet(ToyWorld.Secret), [null!], [new PlaySound(new AudioCueId(""))]),
+            new PlayMusic(new AudioCueId("")),
+            new ShakeScreen(-1),
+            new SetVariable(new VariableId(""), 1),
+            new GiveItem(missingItem, 0),
+            new ShowHotspot(missingHotspot),
+            new PlaceActor(ToyWorld.Hero, missingScene, new ScenePoint(10, 10)),
+            new RunRule(missingRule),
+            new RunRules([missingRule])
+        ];
+
+        var result = ValidateWithSequence(new ApplyEffectsStep(effects));
+
+        void AssertError(QuestValidationErrorCode code, string fragment) =>
+            result.Errors.ShouldContain(error =>
+                error.Code == code &&
+                error.Message.Contains(fragment, StringComparison.Ordinal));
+
+        AssertError(QuestValidationErrorCode.UnknownReference, $"unknown connection '{missingConnection}'");
+        AssertError(QuestValidationErrorCode.InvalidDefinition, "unknown scene transition style");
+        AssertError(QuestValidationErrorCode.InvalidDefinition, "unknown navigation cause");
+        AssertError(QuestValidationErrorCode.InvalidDefinition, "effect is null");
+        AssertError(QuestValidationErrorCode.InvalidOrDuplicateId, "audio cue id is empty");
+        AssertError(QuestValidationErrorCode.InvalidDefinition, "ShakeScreen duration cannot be negative");
+        AssertError(QuestValidationErrorCode.InvalidOrDuplicateId, "variable id is empty");
+        AssertError(QuestValidationErrorCode.UnknownReference, $"unknown item '{missingItem}'");
+        AssertError(QuestValidationErrorCode.InvalidDefinition, "item count must be positive");
+        AssertError(QuestValidationErrorCode.UnknownReference, $"unknown hotspot '{missingHotspot}'");
+        AssertError(QuestValidationErrorCode.UnknownReference, $"unknown scene '{missingScene}'");
+        AssertError(QuestValidationErrorCode.UnknownReference, $"unknown rule '{missingRule}'");
+    }
+
+    [Fact]
+    public void Validate_ApplyEffectsStepWithValidEffects_HasNoErrors()
+    {
+        IQuestEffect[] effects =
+        [
+            new NavigateScene(ToyWorld.HallToYard),
+            new ChangeScene(ToyWorld.Yard, ToyWorld.YardGate),
+            new Conditional(new FlagSet(ToyWorld.Secret), [new AddScore(1)], [new StopMusic()]),
+            new PlaySound(new AudioCueId("audio.toy.test")),
+            new ShakeScreen(0.25),
+            new RunRule(ToyWorld.RuleChestLook),
+            new EndChapter(),
+            new RestartChapter()
+        ];
+
+        var result = ValidateWithSequence(new ApplyEffectsStep(effects));
+
+        result.IsValid.ShouldBeTrue(string.Join("; ", result.Errors.Select(error => error.Message)));
+        result.Errors.ShouldBeEmpty();
+    }
+
+    private static QuestValidationResult ValidateWithSequence(params SequenceStep[] steps)
+    {
+        var world = ToyWorld.Create();
+        var sequence = new SequenceDefinition(
+            new SequenceId("sequence.test.validation"),
+            SequenceScope.Scene,
+            steps);
+
+        return (world with { Sequences = [.. world.Sequences, sequence] }).Validate();
+    }
+
+    private sealed record UnknownSequenceStep : SequenceStep;
 }
