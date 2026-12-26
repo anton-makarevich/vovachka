@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Definitions;
+
+namespace Sanet.Quest.Persistence;
 
 /// <summary>Validates the nested chapter checkpoint in a save snapshot.</summary>
 internal static class SaveCheckpointValidator

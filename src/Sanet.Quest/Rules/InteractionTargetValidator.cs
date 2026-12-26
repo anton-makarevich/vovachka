@@ -1,4 +1,8 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Runtime;
+using Sanet.Quest.State;
+
+namespace Sanet.Quest.Rules;
 
 /// <summary>Validates interaction request targets before rule resolution.</summary>
 internal static class InteractionTargetValidator

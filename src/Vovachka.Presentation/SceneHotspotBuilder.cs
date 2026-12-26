@@ -1,5 +1,8 @@
 using Sanet.Localization;
-using Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Rules.Conditions;
+using Sanet.Quest.Runtime;
 using Sanet.Vovachka.Presentation.ViewModels;
 
 namespace Sanet.Vovachka.Presentation;

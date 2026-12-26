@@ -1,4 +1,4 @@
-using Sanet.Quest;
+using Sanet.Quest.Core;
 using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Presentation;
 using Sanet.Vovachka.Presentation.ViewModels;

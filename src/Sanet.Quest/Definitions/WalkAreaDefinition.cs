@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.Definitions;
 
 /// <summary>Describes walkable polygons and optional blocked zones in a scene.</summary>
 public sealed record WalkAreaDefinition(

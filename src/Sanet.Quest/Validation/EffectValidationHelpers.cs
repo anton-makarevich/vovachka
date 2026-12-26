@@ -1,4 +1,7 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+
+namespace Sanet.Quest.Validation;
 
 /// <summary>Shared reference checks for effect validators.</summary>
 internal static class EffectValidationHelpers

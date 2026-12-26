@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.Rules.Conditions;
 
 /// <summary>Succeeds when the flag is set.</summary>
 public sealed record FlagSet(FlagId Flag) : IQuestCondition

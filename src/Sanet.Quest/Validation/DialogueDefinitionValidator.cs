@@ -1,4 +1,7 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+
+namespace Sanet.Quest.Validation;
 
 /// <summary>Validates dialogue graphs and their node references.</summary>
 internal static class DialogueDefinitionValidator

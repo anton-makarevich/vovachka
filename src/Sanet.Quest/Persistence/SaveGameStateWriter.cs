@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.State;
+
+namespace Sanet.Quest.Persistence;
 
 /// <summary>Writes flags, variables, inventory, journal and visited sets into a snapshot.</summary>
 internal static class SaveGameStateWriter

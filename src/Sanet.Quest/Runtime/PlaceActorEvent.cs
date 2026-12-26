@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.Runtime;
 
 /// <summary>Reports that an actor was placed in a scene.</summary>
 public sealed record PlaceActorEvent(

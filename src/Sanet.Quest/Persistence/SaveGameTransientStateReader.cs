@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.State;
+
+namespace Sanet.Quest.Persistence;
 
 /// <summary>Reads dialogue and pending-interaction snapshot records into state.</summary>
 internal static class SaveGameTransientStateReader

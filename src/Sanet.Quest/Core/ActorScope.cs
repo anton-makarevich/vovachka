@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Core;
 
 /// <summary>Lifetime of an actor definition.</summary>
 public enum ActorScope

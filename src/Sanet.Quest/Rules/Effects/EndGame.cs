@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.Rules.Effects;
 
 /// <summary>Ends the game with an ending.</summary>
 public sealed record EndGame(EndingId Ending) : IQuestEffect

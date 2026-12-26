@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.State;
 
 /// <summary>Ordered text-key entries recorded in the quest journal.</summary>
 public sealed class JournalState

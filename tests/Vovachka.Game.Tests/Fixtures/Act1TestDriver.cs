@@ -1,4 +1,6 @@
-using Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Rules;
+using Sanet.Quest.Runtime;
 using Sanet.Vovachka.Game.Ids;
 
 namespace Sanet.Vovachka.Game.Tests.Fixtures;

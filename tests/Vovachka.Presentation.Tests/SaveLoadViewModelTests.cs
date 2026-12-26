@@ -1,4 +1,7 @@
-using Sanet.Quest;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Persistence;
+using Sanet.Quest.Rules.Conditions;
+using Sanet.Quest.State;
 using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Game.Persistence;
 using Sanet.Vovachka.Presentation.Tests.Fixtures;

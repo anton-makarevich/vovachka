@@ -1,4 +1,7 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Runtime;
+
+namespace Sanet.Quest.Rules.Effects;
 
 /// <summary>Emits an animation cue event.</summary>
 public sealed record PlayAnimation(AnimationCueId Cue, ActorId? Actor = null) : IQuestEffect

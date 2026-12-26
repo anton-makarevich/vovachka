@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Persistence;
 
 /// <summary>Thrown when a save snapshot cannot be restored.</summary>
 public sealed class SaveGameValidationException : Exception

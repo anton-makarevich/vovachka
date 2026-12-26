@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Rules;
 
 /// <summary>Specificity levels from most specific target rule to world default.</summary>
 internal enum RuleSpecificity

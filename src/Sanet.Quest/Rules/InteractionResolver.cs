@@ -1,4 +1,9 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Runtime;
+using Sanet.Quest.State;
+
+namespace Sanet.Quest.Rules;
 
 /// <summary>Validates interaction requests and resolves them to the first matching rule.</summary>
 public sealed class InteractionResolver

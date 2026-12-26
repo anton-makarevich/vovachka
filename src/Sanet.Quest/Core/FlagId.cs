@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Core;
 
 /// <summary>Identifies a boolean story flag.</summary>
 public readonly record struct FlagId(string Value)

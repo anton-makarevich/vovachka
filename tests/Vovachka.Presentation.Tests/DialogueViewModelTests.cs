@@ -1,4 +1,8 @@
-using Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Rules.Conditions;
+using Sanet.Quest.Runtime;
+using Sanet.Quest.State;
 using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Presentation.Tests.Fixtures;
 using Sanet.Vovachka.Presentation.ViewModels;

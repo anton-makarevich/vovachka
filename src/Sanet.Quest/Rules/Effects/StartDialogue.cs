@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.Rules.Effects;
 
 /// <summary>Starts a dialogue.</summary>
 public sealed record StartDialogue(DialogueId Dialogue) : IQuestEffect

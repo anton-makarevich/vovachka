@@ -1,4 +1,8 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Runtime;
+using Sanet.Quest.State;
+
+namespace Sanet.Quest.Persistence;
 
 /// <summary>Creates and reads save snapshots for a session.</summary>
 internal static class SessionSnapshotService

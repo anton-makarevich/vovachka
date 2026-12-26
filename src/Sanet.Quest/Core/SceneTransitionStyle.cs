@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Core;
 
 /// <summary>Presentation hint for how a scene transition should be shown.</summary>
 public enum SceneTransitionStyle

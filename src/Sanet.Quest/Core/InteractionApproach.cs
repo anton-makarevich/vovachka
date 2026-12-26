@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Core;
 
 /// <summary>How an interaction approaches its target.</summary>
 public enum InteractionApproach

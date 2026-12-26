@@ -1,4 +1,3 @@
-using Sanet.Localization;
 using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.UI.Binding;
 using Sanet.Vovachka.UI.Styles;

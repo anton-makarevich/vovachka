@@ -1,7 +1,7 @@
 using System.Windows.Input;
 using Sanet.Localization;
 using Sanet.MVVM.Core.ViewModels;
-using Sanet.Quest;
+using Sanet.Quest.Core;
 using VerbIds = Sanet.Vovachka.Game.Ids.Verbs;
 
 namespace Sanet.Vovachka.Presentation.ViewModels;

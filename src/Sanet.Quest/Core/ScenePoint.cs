@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Core;
 
 /// <summary>A position in scene-space content units.</summary>
 public readonly record struct ScenePoint(double X, double Y)

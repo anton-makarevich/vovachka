@@ -1,4 +1,5 @@
-using Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Rules;
 using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Presentation.Tests.Fixtures;
 

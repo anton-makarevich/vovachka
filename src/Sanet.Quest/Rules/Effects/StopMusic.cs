@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Runtime;
+
+namespace Sanet.Quest.Rules.Effects;
 
 /// <summary>Emits a stop-music event.</summary>
 public sealed record StopMusic : IQuestEffect

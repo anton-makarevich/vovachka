@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Core;
 
 /// <summary>Identifies a deterministic sequence definition.</summary>
 public readonly record struct SequenceId(string Value)

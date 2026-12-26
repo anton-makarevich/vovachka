@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.State;
+
+namespace Sanet.Quest.Runtime;
 
 /// <summary>Captures and restores chapter checkpoint state.</summary>
 internal static class ChapterCheckpointStore

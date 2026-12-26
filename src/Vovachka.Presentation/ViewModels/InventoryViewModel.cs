@@ -2,7 +2,9 @@ using System.Collections.ObjectModel;
 using System.Windows.Input;
 using Sanet.Localization;
 using Sanet.MVVM.Core.ViewModels;
-using Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Rules;
+using Sanet.Quest.Runtime;
 
 namespace Sanet.Vovachka.Presentation.ViewModels;
 

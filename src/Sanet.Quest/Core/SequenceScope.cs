@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Core;
 
 /// <summary>Lifetime of a running sequence.</summary>
 public enum SequenceScope

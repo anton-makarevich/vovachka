@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Definitions;
+
+namespace Sanet.Quest.Persistence;
 
 /// <summary>Validates save snapshot version, world compatibility and snapshot integrity.</summary>
 internal static class SaveGameValidator

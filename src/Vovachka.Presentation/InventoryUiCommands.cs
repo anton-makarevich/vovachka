@@ -1,5 +1,5 @@
 using System.Windows.Input;
-using Sanet.Quest;
+using Sanet.Quest.Core;
 using Sanet.Vovachka.Presentation.ViewModels;
 
 namespace Sanet.Vovachka.Presentation;

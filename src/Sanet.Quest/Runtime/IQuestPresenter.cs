@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Runtime;
 
 /// <summary>Optional presentation port invoked by a session.</summary>
 public interface IQuestPresenter

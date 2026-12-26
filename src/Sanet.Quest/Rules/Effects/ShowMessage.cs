@@ -1,4 +1,7 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Runtime;
+
+namespace Sanet.Quest.Rules.Effects;
 
 /// <summary>Emits a message event.</summary>
 public sealed record ShowMessage(TextKey Text, TextKey? Speaker = null) : IQuestEffect

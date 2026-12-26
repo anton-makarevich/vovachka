@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.State;
+
+namespace Sanet.Quest.Persistence;
 
 /// <summary>Writes the pending walk-then-act interaction into a snapshot.</summary>
 internal static class SavePendingInteractionWriter

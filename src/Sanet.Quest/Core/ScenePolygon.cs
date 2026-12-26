@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Core;
 
 /// <summary>A closed polygon in scene-space content units.</summary>
 public sealed record ScenePolygon(IReadOnlyList<ScenePoint> Points)

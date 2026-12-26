@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.State;
+
+namespace Sanet.Quest.Persistence;
 
 /// <summary>Maps inventory state into snapshot entries.</summary>
 internal static class SaveInventoryWriter

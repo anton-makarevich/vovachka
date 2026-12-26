@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Core;
 
 /// <summary>How a scene connection can be triggered.</summary>
 public enum SceneConnectionTrigger

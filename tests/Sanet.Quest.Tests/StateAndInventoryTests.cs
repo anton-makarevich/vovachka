@@ -1,3 +1,10 @@
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Rules;
+using Sanet.Quest.Rules.Conditions;
+using Sanet.Quest.Rules.Effects;
+using Sanet.Quest.Runtime;
+using Sanet.Quest.State;
 using Sanet.Quest.Tests.Fixtures;
 
 namespace Sanet.Quest.Tests;
@@ -361,5 +368,45 @@ public class StateAndInventoryTests
         session.State.ActiveSequences.ShouldBeEmpty();
         session.State.ActiveDialogue.ShouldBeNull();
         session.State.Flags.ShouldContain(ToyWorld.ChapterOneStarted);
+    }
+
+    [Fact]
+    public void EndChapterEffect_WhenChapterHasSuccessor_StartsNextChapter()
+    {
+        var session = ToyWorld.CreateSessionWithEffects([new EndChapter()]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        session.State.Chapter.ShouldBe(ToyWorld.ChapterTwo);
+        session.State.CurrentScene.ShouldBe(ToyWorld.Yard);
+        session.State.CurrentSpawn.ShouldBe(ToyWorld.YardGate);
+        session.State.Flags.ShouldContain(ToyWorld.ChapterTwoStarted);
+    }
+
+    [Fact]
+    public void RestartChapterEffect_RestoresChapterStartCheckpoint()
+    {
+        var session = ToyWorld.CreateSessionWithEffects([new RestartChapter()]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+        session.State.Inventory.Add(ToyWorld.Key);
+        session.State.Score = 17;
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        session.State.Chapter.ShouldBe(ToyWorld.ChapterOne);
+        session.State.CurrentScene.ShouldBe(ToyWorld.Hall);
+        session.State.CurrentSpawn.ShouldBe(ToyWorld.HallStart);
+        session.State.Inventory.Contains(ToyWorld.Key).ShouldBeFalse();
+        session.State.Inventory.Contains(ToyWorld.Letter).ShouldBeFalse();
+        session.State.Score.ShouldBe(0);
     }
 }

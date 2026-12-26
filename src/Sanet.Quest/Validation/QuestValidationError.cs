@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Validation;
 
 /// <summary>One content validation error.</summary>
 public sealed record QuestValidationError(

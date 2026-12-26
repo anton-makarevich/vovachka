@@ -1,4 +1,9 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Rules.Conditions;
+using Sanet.Quest.Runtime;
+using Sanet.Quest.State;
+
+namespace Sanet.Quest.Rules.Effects;
 
 /// <summary>Context supplied to effects during application.</summary>
 public sealed class QuestEffectContext

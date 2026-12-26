@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Core;
 
 /// <summary>Host hint for how much of a scene to load.</summary>
 public enum SceneLoadHint

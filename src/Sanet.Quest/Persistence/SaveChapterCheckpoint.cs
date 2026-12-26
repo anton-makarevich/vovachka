@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.Persistence;
 
 /// <summary>Snapshot representation of the chapter-start checkpoint.</summary>
 public sealed record SaveChapterCheckpoint(

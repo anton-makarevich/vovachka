@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.State;
+
+namespace Sanet.Quest.Persistence;
 
 /// <summary>Creates the identity and navigation fields of a snapshot.</summary>
 internal static class SaveGameMetadataWriter

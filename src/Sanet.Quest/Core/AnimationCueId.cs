@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Core;
 
 /// <summary>Identifies an animation cue emitted to presentation.</summary>
 public readonly record struct AnimationCueId(string Value)

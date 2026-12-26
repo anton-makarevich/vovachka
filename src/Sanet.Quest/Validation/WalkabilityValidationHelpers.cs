@@ -1,4 +1,8 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Runtime;
+
+namespace Sanet.Quest.Validation;
 
 /// <summary>Validates that spawn, placement and movement positions are walkable.</summary>
 internal static class WalkabilityValidationHelpers

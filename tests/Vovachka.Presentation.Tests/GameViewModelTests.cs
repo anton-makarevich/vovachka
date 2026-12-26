@@ -1,6 +1,8 @@
 using Sanet.Localization;
 using Sanet.Localization.Providers;
-using Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Rules;
+using Sanet.Quest.Rules.Effects;
 using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Localization;

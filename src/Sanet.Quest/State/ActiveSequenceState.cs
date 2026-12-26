@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.State;
 
 /// <summary>Serialisable progress of one active sequence.</summary>
 public sealed class ActiveSequenceState

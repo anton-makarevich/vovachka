@@ -1,3 +1,5 @@
+using Sanet.Quest.Core;
+
 namespace Sanet.Quest.Tests;
 
 public class CorePrimitivesTests
