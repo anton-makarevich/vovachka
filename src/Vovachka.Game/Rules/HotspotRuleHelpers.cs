@@ -1,5 +1,4 @@
 using Sanet.Quest;
-using Sanet.Vovachka.Game.Ids;
 
 namespace Sanet.Vovachka.Game.Rules;
 
