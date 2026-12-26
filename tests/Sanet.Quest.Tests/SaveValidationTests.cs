@@ -271,4 +271,12 @@ public class SaveValidationTests
         session.State.CurrentScene.ShouldBe(scene);
         session.State.HeroState.Position.ShouldBe(position);
     }
+
+    [Fact]
+    public void TryRestore_UnknownScene_ReturnsInvalidSnapshot()
+    {
+        var save = NewSave();
+
+        AssertRejected(save with { Scene = new SceneId("scene.toy.missing") });
+    }
 }
