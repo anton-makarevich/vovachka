@@ -164,7 +164,7 @@ public sealed class SceneBinder : IDisposable
 
     private string? ResolveCursorKey()
     {
-        if (_game.HasBlockingOverlay || _pointerOutsideScene)
+        if (!_game.CanAcceptGameplayInput || _pointerOutsideScene)
         {
             return null;
         }
@@ -197,7 +197,7 @@ public sealed class SceneBinder : IDisposable
                      pointer.X <= pointer.ViewportWidth &&
                      pointer.Y <= pointer.ViewportHeight;
         _pointerOutsideScene = !inside;
-        if (!inside || _game.HasBlockingOverlay)
+        if (!inside || !_game.CanAcceptGameplayInput)
         {
             _hoverCursorKey = null;
             return;

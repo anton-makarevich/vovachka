@@ -444,6 +444,25 @@ public class SceneViewModelTests
     }
 
     [Fact]
+    public void RefreshFromSession_WhenUnrelatedSequenceWaitsAndHeroFacesUp_UsesRegularIdleAnimation()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        game.Session.State.HeroState.Facing = Facing.Up;
+        game.Session.State.ActiveSequences[Sequences.BedroomLamp] = new ActiveSequenceState
+        {
+            Id = Sequences.BedroomLamp,
+            Scope = SequenceScope.Scene,
+            StepIndex = 1
+        };
+
+        game.Scene.RefreshFromSession();
+
+        game.Scene.HeroFacing.ShouldBe(Facing.Up);
+        game.Scene.HeroAnimationKey.ShouldBe("actor.hero.idle");
+        game.Scene.HeroFrameKeys.ShouldBe([Assets.HeroIdleFrame]);
+    }
+
+    [Fact]
     public void ClickScenePoint_OnOpenWardrobeDoor_ClosesWardrobeInsteadOfReportingAlreadyOpen()
     {
         var game = TestGameFactory.CreateAct1Game();

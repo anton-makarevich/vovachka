@@ -32,7 +32,7 @@ internal static class CorridorRules
     ];
 
     private static QuestRule ToiletLookRule() =>
-        MessageRule(RuleIds.CorridorToiletLook, Hotspots.CorridorToilet, Verbs.Look, Texts.CorridorToiletLook);
+        HotspotRuleHelpers.MessageRule(RuleIds.CorridorToiletLook, Hotspots.CorridorToilet, Verbs.Look, Texts.CorridorToiletLook);
 
     private static QuestRule ToiletUseRule() =>
         new(
@@ -51,10 +51,10 @@ internal static class CorridorRules
             Approach: InteractionApproach.Immediate);
 
     private static QuestRule ToiletKeyJokeRule() =>
-        ToolMessageRule(RuleIds.CorridorToiletKeyJoke, Hotspots.CorridorToilet, Items.Key, Texts.CorridorToiletKeyJoke);
+        HotspotRuleHelpers.ToolMessageRule(RuleIds.CorridorToiletKeyJoke, Hotspots.CorridorToilet, Items.Key, Texts.CorridorToiletKeyJoke);
 
     private static QuestRule ToiletDoorLookRule() =>
-        MessageRule(RuleIds.CorridorToiletDoorLook, Hotspots.CorridorToiletDoor, Verbs.Look, Texts.CorridorToiletDoorLook);
+        HotspotRuleHelpers.MessageRule(RuleIds.CorridorToiletDoorLook, Hotspots.CorridorToiletDoor, Verbs.Look, Texts.CorridorToiletDoorLook);
 
     private static QuestRule ToiletDoorCloseRule() =>
         new(
@@ -79,37 +79,37 @@ internal static class CorridorRules
             Approach: InteractionApproach.WalkThenApply);
 
     private static QuestRule BathLookRule() =>
-        MessageRule(RuleIds.CorridorBathLook, Hotspots.CorridorBath, Verbs.Look, Texts.CorridorBathLook);
+        HotspotRuleHelpers.MessageRule(RuleIds.CorridorBathLook, Hotspots.CorridorBath, Verbs.Look, Texts.CorridorBathLook);
 
     private static QuestRule BathUseRule() =>
-        MessageRule(RuleIds.CorridorBathUse, Hotspots.CorridorBath, Verbs.Use, Texts.CorridorBathUse);
+        HotspotRuleHelpers.MessageRule(RuleIds.CorridorBathUse, Hotspots.CorridorBath, Verbs.Use, Texts.CorridorBathUse);
 
     private static QuestRule BathKeyJokeRule() =>
-        ToolMessageRule(RuleIds.CorridorBathKeyJoke, Hotspots.CorridorBath, Items.Key, Texts.CorridorBathKeyJoke);
+        HotspotRuleHelpers.ToolMessageRule(RuleIds.CorridorBathKeyJoke, Hotspots.CorridorBath, Items.Key, Texts.CorridorBathKeyJoke);
 
     private static QuestRule KitchenLookRule() =>
-        MessageRule(RuleIds.CorridorKitchenLook, Hotspots.CorridorKitchen, Verbs.Look, Texts.CorridorKitchenLook);
+        HotspotRuleHelpers.MessageRule(RuleIds.CorridorKitchenLook, Hotspots.CorridorKitchen, Verbs.Look, Texts.CorridorKitchenLook);
 
     private static QuestRule KitchenUseRule() =>
-        MessageRule(RuleIds.CorridorKitchenUse, Hotspots.CorridorKitchen, Verbs.Use, Texts.CorridorKitchenUse);
+        HotspotRuleHelpers.MessageRule(RuleIds.CorridorKitchenUse, Hotspots.CorridorKitchen, Verbs.Use, Texts.CorridorKitchenUse);
 
     private static QuestRule KitchenKeyJokeRule() =>
-        ToolMessageRule(RuleIds.CorridorKitchenKeyJoke, Hotspots.CorridorKitchen, Items.Key, Texts.CorridorKitchenKeyJoke);
+        HotspotRuleHelpers.ToolMessageRule(RuleIds.CorridorKitchenKeyJoke, Hotspots.CorridorKitchen, Items.Key, Texts.CorridorKitchenKeyJoke);
 
     private static QuestRule LightSwitchLookRule() =>
-        MessageRule(RuleIds.CorridorLightSwitchLook, Hotspots.CorridorLightSwitch, Verbs.Look, Texts.CorridorLightSwitchLook);
+        HotspotRuleHelpers.MessageRule(RuleIds.CorridorLightSwitchLook, Hotspots.CorridorLightSwitch, Verbs.Look, Texts.CorridorLightSwitchLook);
 
     private static QuestRule LightSwitchUseRule() =>
-        NoOpRule(RuleIds.CorridorLightSwitchUse, Hotspots.CorridorLightSwitch, Verbs.Use);
+        HotspotRuleHelpers.NoOpRule(RuleIds.CorridorLightSwitchUse, Hotspots.CorridorLightSwitch, Verbs.Use);
 
     private static QuestRule FloorLookRule() =>
-        MessageRule(RuleIds.CorridorFloorLook, Hotspots.CorridorFloor, Verbs.Look, Texts.FloorLook);
+        HotspotRuleHelpers.MessageRule(RuleIds.CorridorFloorLook, Hotspots.CorridorFloor, Verbs.Look, Texts.FloorLook);
 
     private static QuestRule FloorUseRule() =>
-        MessageRule(RuleIds.CorridorFloorUse, Hotspots.CorridorFloor, Verbs.Use, Texts.FloorUse);
+        HotspotRuleHelpers.MessageRule(RuleIds.CorridorFloorUse, Hotspots.CorridorFloor, Verbs.Use, Texts.FloorUse);
 
     private static QuestRule ExitLookRule() =>
-        MessageRule(RuleIds.CorridorExitHallLook, Hotspots.CorridorExitHall, Verbs.Look, Texts.CorridorExitHallLook);
+        HotspotRuleHelpers.MessageRule(RuleIds.CorridorExitHallLook, Hotspots.CorridorExitHall, Verbs.Look, Texts.CorridorExitHallLook);
 
     private static QuestRule ExitUseRule() =>
         new(
@@ -125,24 +125,4 @@ internal static class CorridorRules
             Effects: [new NavigateScene(Connections.CorridorToHall)],
             Approach: InteractionApproach.WalkThenApply);
 
-    private static QuestRule MessageRule(RuleId id, HotspotId hotspot, VerbId verb, TextKey text) =>
-        new(
-            id,
-            RuleMatch.ForHotspot(hotspot, verb),
-            Effects: [new ShowMessage(text)],
-            Approach: InteractionApproach.Immediate);
-
-    private static QuestRule ToolMessageRule(RuleId id, HotspotId hotspot, ItemId tool, TextKey text) =>
-        new(
-            id,
-            RuleMatch.ForHotspot(hotspot, tool: tool),
-            Effects: [new ShowMessage(text)],
-            Approach: InteractionApproach.Immediate);
-
-    private static QuestRule NoOpRule(RuleId id, HotspotId hotspot, VerbId verb) =>
-        new(
-            id,
-            RuleMatch.ForHotspot(hotspot, verb),
-            Effects: [],
-            Approach: InteractionApproach.Immediate);
 }

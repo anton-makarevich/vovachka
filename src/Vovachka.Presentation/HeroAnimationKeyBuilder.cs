@@ -70,23 +70,20 @@ internal static class HeroAnimationKeyBuilder
 
     private static bool IsHeroActing(QuestSession session)
     {
-        foreach (var active in session.State.ActiveSequences.Values)
+        if (!session.State.ActiveSequences.TryGetValue(Sequences.CorridorToilet, out var active))
         {
-            var sequence = session.Definition.FindSequence(active.Id);
-            if (sequence is null ||
-                active.StepIndex < 0 ||
-                active.StepIndex >= sequence.Steps.Count)
-            {
-                continue;
-            }
-
-            if (sequence.Steps[active.StepIndex] is WaitStep)
-            {
-                return true;
-            }
+            return false;
         }
 
-        return false;
+        var sequence = session.Definition.FindSequence(Sequences.CorridorToilet);
+        if (sequence is null ||
+            active.StepIndex < 0 ||
+            active.StepIndex >= sequence.Steps.Count)
+        {
+            return false;
+        }
+
+        return sequence.Steps[active.StepIndex] is WaitStep;
     }
 
     private static string Direction(Facing facing) =>

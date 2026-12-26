@@ -47,7 +47,7 @@ internal static class LivingRules
     ];
 
     private static QuestRule CabinetLookRule() =>
-        MessageRule(RuleIds.LivingCabinetLook, Hotspots.LivingCabinet, Verbs.Look, Texts.LivingCabinetLook);
+        HotspotRuleHelpers.MessageRule(RuleIds.LivingCabinetLook, Hotspots.LivingCabinet, Verbs.Look, Texts.LivingCabinetLook);
 
     private static QuestRule CabinetOpenRule() =>
         new(
@@ -66,7 +66,7 @@ internal static class LivingRules
             Approach: InteractionApproach.Immediate);
 
     private static QuestRule CabinetCloseLookRule() =>
-        MessageRule(RuleIds.LivingCabinetCloseLook, Hotspots.LivingCabinetClose, Verbs.Look, Texts.LivingCabinetOpenLook);
+        HotspotRuleHelpers.MessageRule(RuleIds.LivingCabinetCloseLook, Hotspots.LivingCabinetClose, Verbs.Look, Texts.LivingCabinetOpenLook);
 
     private static QuestRule CabinetCloseRule() =>
         new(
@@ -85,7 +85,7 @@ internal static class LivingRules
             Approach: InteractionApproach.Immediate);
 
     private static QuestRule KeyLookRule() =>
-        MessageRule(RuleIds.LivingKeyLook, Hotspots.LivingKey, Verbs.Look, Texts.LivingKeyLook);
+        HotspotRuleHelpers.MessageRule(RuleIds.LivingKeyLook, Hotspots.LivingKey, Verbs.Look, Texts.LivingKeyLook);
 
     private static QuestRule KeyTakeRule() =>
         new(
@@ -104,7 +104,7 @@ internal static class LivingRules
             Approach: InteractionApproach.Immediate);
 
     private static QuestRule WalletLookRule() =>
-        MessageRule(RuleIds.LivingWalletLook, Hotspots.LivingWallet, Verbs.Look, Texts.LivingWalletLook);
+        HotspotRuleHelpers.MessageRule(RuleIds.LivingWalletLook, Hotspots.LivingWallet, Verbs.Look, Texts.LivingWalletLook);
 
     private static QuestRule WalletTakeRule() =>
         new(
@@ -123,67 +123,67 @@ internal static class LivingRules
             Approach: InteractionApproach.Immediate);
 
     private static QuestRule PortraitLookRule() =>
-        MessageRule(RuleIds.LivingPortraitLook, Hotspots.LivingPortrait, Verbs.Look, Texts.LivingPortraitLook);
+        HotspotRuleHelpers.MessageRule(RuleIds.LivingPortraitLook, Hotspots.LivingPortrait, Verbs.Look, Texts.LivingPortraitLook);
 
     private static QuestRule PortraitUseRule() =>
-        MessageRule(RuleIds.LivingPortraitUse, Hotspots.LivingPortrait, Verbs.Use, Texts.LivingPortraitUse);
+        HotspotRuleHelpers.MessageRule(RuleIds.LivingPortraitUse, Hotspots.LivingPortrait, Verbs.Use, Texts.LivingPortraitUse);
 
     private static QuestRule PortraitHammerRule() =>
-        ToolMessageRule(RuleIds.LivingPortraitHammer, Hotspots.LivingPortrait, Items.Hammer, Texts.LivingPortraitHammer);
+        HotspotRuleHelpers.ToolMessageRule(RuleIds.LivingPortraitHammer, Hotspots.LivingPortrait, Items.Hammer, Texts.LivingPortraitHammer);
 
     private static QuestRule ClockLookRule() =>
-        MessageRule(RuleIds.LivingClockLook, Hotspots.LivingClock, Verbs.Look, Texts.LivingClockLook);
+        HotspotRuleHelpers.MessageRule(RuleIds.LivingClockLook, Hotspots.LivingClock, Verbs.Look, Texts.LivingClockLook);
 
     private static QuestRule ClockUseRule() =>
-        NoOpRule(RuleIds.LivingClockUse, Hotspots.LivingClock, Verbs.Use);
+        HotspotRuleHelpers.NoOpRule(RuleIds.LivingClockUse, Hotspots.LivingClock, Verbs.Use);
 
     private static QuestRule TvLookRule() =>
-        MessageRule(RuleIds.LivingTvLook, Hotspots.LivingTv, Verbs.Look, Texts.LivingTvLook);
+        HotspotRuleHelpers.MessageRule(RuleIds.LivingTvLook, Hotspots.LivingTv, Verbs.Look, Texts.LivingTvLook);
 
     private static QuestRule TvUseRule() =>
-        MessageRule(RuleIds.LivingTvUse, Hotspots.LivingTv, Verbs.Use, Texts.LivingTvUse);
+        HotspotRuleHelpers.MessageRule(RuleIds.LivingTvUse, Hotspots.LivingTv, Verbs.Use, Texts.LivingTvUse);
 
     private static QuestRule TvHammerRule() =>
-        ToolMessageRule(RuleIds.LivingTvHammer, Hotspots.LivingTv, Items.Hammer, Texts.LivingTvHammer);
+        HotspotRuleHelpers.ToolMessageRule(RuleIds.LivingTvHammer, Hotspots.LivingTv, Items.Hammer, Texts.LivingTvHammer);
 
     private static QuestRule TableLookRule() =>
-        MessageRule(RuleIds.LivingTableLook, Hotspots.LivingTable, Verbs.Look, Texts.LivingTableLook);
+        HotspotRuleHelpers.MessageRule(RuleIds.LivingTableLook, Hotspots.LivingTable, Verbs.Look, Texts.LivingTableLook);
 
     private static QuestRule TableUseRule() =>
-        MessageRule(RuleIds.LivingTableUse, Hotspots.LivingTable, Verbs.Use, Texts.LivingTableUse);
+        HotspotRuleHelpers.MessageRule(RuleIds.LivingTableUse, Hotspots.LivingTable, Verbs.Use, Texts.LivingTableUse);
 
     private static QuestRule TableBookLookRule() =>
-        MessageRule(RuleIds.LivingTableBookLook, Hotspots.LivingTableBook, Verbs.Look, Texts.LivingTableBookLook);
+        HotspotRuleHelpers.MessageRule(RuleIds.LivingTableBookLook, Hotspots.LivingTableBook, Verbs.Look, Texts.LivingTableBookLook);
 
     private static QuestRule TableBookUseRule() =>
-        MessageRule(RuleIds.LivingTableBookUse, Hotspots.LivingTableBook, Verbs.Use, Texts.LivingTableBookUse);
+        HotspotRuleHelpers.MessageRule(RuleIds.LivingTableBookUse, Hotspots.LivingTableBook, Verbs.Use, Texts.LivingTableBookUse);
 
     private static QuestRule FloorLookRule() =>
-        MessageRule(RuleIds.LivingFloorLook, Hotspots.LivingFloor, Verbs.Look, Texts.FloorLook);
+        HotspotRuleHelpers.MessageRule(RuleIds.LivingFloorLook, Hotspots.LivingFloor, Verbs.Look, Texts.FloorLook);
 
     private static QuestRule FloorUseRule() =>
-        MessageRule(RuleIds.LivingFloorUse, Hotspots.LivingFloor, Verbs.Use, Texts.FloorUse);
+        HotspotRuleHelpers.MessageRule(RuleIds.LivingFloorUse, Hotspots.LivingFloor, Verbs.Use, Texts.FloorUse);
 
     private static QuestRule ForegroundLeftLookRule() =>
-        MessageRule(RuleIds.LivingForegroundLeftLook, Hotspots.LivingForegroundLeft, Verbs.Look, Texts.FloorLook);
+        HotspotRuleHelpers.MessageRule(RuleIds.LivingForegroundLeftLook, Hotspots.LivingForegroundLeft, Verbs.Look, Texts.FloorLook);
 
     private static QuestRule ForegroundLeftUseRule() =>
-        MessageRule(RuleIds.LivingForegroundLeftUse, Hotspots.LivingForegroundLeft, Verbs.Use, Texts.FloorUse);
+        HotspotRuleHelpers.MessageRule(RuleIds.LivingForegroundLeftUse, Hotspots.LivingForegroundLeft, Verbs.Use, Texts.FloorUse);
 
     private static QuestRule ForegroundLeftWalkRule() =>
-        MessageRule(RuleIds.LivingForegroundLeftWalk, Hotspots.LivingForegroundLeft, Verbs.Walk, Texts.LivingForegroundWalk);
+        HotspotRuleHelpers.MessageRule(RuleIds.LivingForegroundLeftWalk, Hotspots.LivingForegroundLeft, Verbs.Walk, Texts.LivingForegroundWalk);
 
     private static QuestRule ForegroundRightLookRule() =>
-        MessageRule(RuleIds.LivingForegroundRightLook, Hotspots.LivingForegroundRight, Verbs.Look, Texts.FloorLook);
+        HotspotRuleHelpers.MessageRule(RuleIds.LivingForegroundRightLook, Hotspots.LivingForegroundRight, Verbs.Look, Texts.FloorLook);
 
     private static QuestRule ForegroundRightUseRule() =>
-        MessageRule(RuleIds.LivingForegroundRightUse, Hotspots.LivingForegroundRight, Verbs.Use, Texts.FloorUse);
+        HotspotRuleHelpers.MessageRule(RuleIds.LivingForegroundRightUse, Hotspots.LivingForegroundRight, Verbs.Use, Texts.FloorUse);
 
     private static QuestRule ForegroundRightWalkRule() =>
-        MessageRule(RuleIds.LivingForegroundRightWalk, Hotspots.LivingForegroundRight, Verbs.Walk, Texts.LivingForegroundWalk);
+        HotspotRuleHelpers.MessageRule(RuleIds.LivingForegroundRightWalk, Hotspots.LivingForegroundRight, Verbs.Walk, Texts.LivingForegroundWalk);
 
     private static QuestRule ExitLookRule() =>
-        MessageRule(RuleIds.LivingExitHallLook, Hotspots.LivingExitHall, Verbs.Look, Texts.LivingExitHallLook);
+        HotspotRuleHelpers.MessageRule(RuleIds.LivingExitHallLook, Hotspots.LivingExitHall, Verbs.Look, Texts.LivingExitHallLook);
 
     private static QuestRule ExitUseRule() =>
         new(
@@ -199,24 +199,4 @@ internal static class LivingRules
             Effects: [new NavigateScene(Connections.LivingToHall)],
             Approach: InteractionApproach.WalkThenApply);
 
-    private static QuestRule MessageRule(RuleId id, HotspotId hotspot, VerbId verb, TextKey text) =>
-        new(
-            id,
-            RuleMatch.ForHotspot(hotspot, verb),
-            Effects: [new ShowMessage(text)],
-            Approach: InteractionApproach.Immediate);
-
-    private static QuestRule ToolMessageRule(RuleId id, HotspotId hotspot, ItemId tool, TextKey text) =>
-        new(
-            id,
-            RuleMatch.ForHotspot(hotspot, tool: tool),
-            Effects: [new ShowMessage(text)],
-            Approach: InteractionApproach.Immediate);
-
-    private static QuestRule NoOpRule(RuleId id, HotspotId hotspot, VerbId verb) =>
-        new(
-            id,
-            RuleMatch.ForHotspot(hotspot, verb),
-            Effects: [],
-            Approach: InteractionApproach.Immediate);
 }

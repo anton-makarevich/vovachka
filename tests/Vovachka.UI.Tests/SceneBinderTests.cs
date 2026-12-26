@@ -474,6 +474,37 @@ public class SceneBinderTests
     }
 
     [Fact]
+    public void CursorFeedback_WhenCorridorToiletSequenceLocksInput_UsesDefaultArrow()
+    {
+        var game = TestUiFactory.CreateGame();
+        game.Execute(session => session.EnterScene(Scenes.HomeCorridor, Spawns.HomeCorridorFromHall));
+        game.Toolbar.SelectVerb(Verbs.Use);
+        var visual = Substitute.For<ISceneVisual>();
+        CursorFeedback? feedback = null;
+        visual.When(target => target.SetCursorFeedback(Arg.Any<CursorFeedback>()))
+            .Do(call => feedback = call.Arg<CursorFeedback>());
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+        sut.Attach();
+        var viewport = SceneViewportProjection.Fit(
+            UiStyles.SceneViewportWidth,
+            UiStyles.SceneViewportHeight,
+            UiStyles.SceneWidth,
+            UiStyles.SceneHeight);
+
+        game.Scene.ClickHotspot(Hotspots.CorridorToilet);
+        game.Update(TimeSpan.FromSeconds(5));
+        game.Scene.ClickHotspot(Hotspots.CorridorToiletSeat);
+        game.Update(TimeSpan.FromSeconds(4));
+        game.CanAcceptGameplayInput.ShouldBeFalse();
+
+        visual.ScenePointerMoved += Raise.Event<Action<ScenePointer>>(
+            new ScenePointer(280, 417, viewport.Width, viewport.Height));
+
+        feedback.ShouldNotBeNull();
+        feedback.CursorKey.ShouldBeNull();
+    }
+
+    [Fact]
     public void HitTest_WalletAndHammerOverlapForegroundObjects_SelectPickups()
     {
         var game = TestUiFactory.CreateGame();
