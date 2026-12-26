@@ -1,4 +1,5 @@
 using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
 using Sanet.Quest.Rules;
 using Sanet.Quest.Rules.Effects;
 using Sanet.Quest.Runtime;

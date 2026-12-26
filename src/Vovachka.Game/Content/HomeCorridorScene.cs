@@ -1,5 +1,6 @@
 using Sanet.Quest.Core;
 using Sanet.Quest.Definitions;
+using Sanet.Quest.Rules.Conditions;
 using Sanet.Vovachka.Game.Ids;
 
 namespace Sanet.Vovachka.Game.Content;
