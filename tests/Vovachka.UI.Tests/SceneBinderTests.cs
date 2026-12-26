@@ -421,6 +421,69 @@ public class SceneBinderTests
         visual.Received().SetInputEnabled(true);
     }
 
+    [Fact]
+    public void CursorFeedback_WhenHoveringToiletSeat_UsesPipeCursorAndOverlaysUseDefaultArrow()
+    {
+        var game = TestUiFactory.CreateGame();
+        game.Session.State.Flags.Add(Flags.CorridorToiletOpen);
+        game.Execute(session => session.EnterScene(Scenes.HomeCorridor, Spawns.HomeCorridorFromHall));
+        var visual = Substitute.For<ISceneVisual>();
+        CursorFeedback? feedback = null;
+        visual.When(target => target.SetCursorFeedback(Arg.Any<CursorFeedback>()))
+            .Do(call => feedback = call.Arg<CursorFeedback>());
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+
+        sut.Attach();
+        var viewport = SceneViewportProjection.Fit(
+            UiStyles.SceneViewportWidth,
+            UiStyles.SceneViewportHeight,
+            UiStyles.SceneWidth,
+            UiStyles.SceneHeight);
+        visual.ScenePointerMoved += Raise.Event<Action<ScenePointer>>(
+            new ScenePointer(280, 417, viewport.Width, viewport.Height));
+
+        feedback.ShouldNotBeNull();
+        feedback.CursorKey.ShouldBe(Assets.PipeCursor);
+
+        visual.ScenePointerMoved += Raise.Event<Action<ScenePointer>>(
+            new ScenePointer(700, 700, viewport.Width, viewport.Height));
+        feedback.CursorKey.ShouldBe(Assets.WalkCursor);
+
+        visual.ScenePointerMoved += Raise.Event<Action<ScenePointer>>(
+            new ScenePointer(280, 417, viewport.Width, viewport.Height));
+        feedback.CursorKey.ShouldBe(Assets.PipeCursor);
+
+        game.Inventory.OpenCommand.Execute(null);
+        feedback.CursorKey.ShouldBeNull();
+        game.Inventory.CloseCommand.Execute(null);
+        feedback.CursorKey.ShouldBe(Assets.PipeCursor);
+
+        game.OpenMenuCommand.Execute(null);
+        feedback.CursorKey.ShouldBeNull();
+        game.CloseMenuCommand.Execute(null);
+        feedback.CursorKey.ShouldBe(Assets.PipeCursor);
+
+        game.SaveLoad.Open();
+        feedback.CursorKey.ShouldBeNull();
+        game.SaveLoad.Close();
+        feedback.CursorKey.ShouldBe(Assets.PipeCursor);
+
+        visual.ScenePointerMoved += Raise.Event<Action<ScenePointer>>(
+            new ScenePointer(viewport.Width + 20, 417, viewport.Width, viewport.Height));
+        feedback.CursorKey.ShouldBeNull();
+    }
+
+    [Fact]
+    public void HitTest_WalletAndHammerOverlapForegroundObjects_SelectPickups()
+    {
+        var game = TestUiFactory.CreateGame();
+        game.Execute(session => session.EnterScene(Scenes.HomeBedroom, Spawns.HomeBedroomFromHall));
+        game.Scene.HitTestHotspot(new ScenePoint(350, 500)).ShouldBe(Hotspots.BedroomHammer);
+
+        game.Execute(session => session.EnterScene(Scenes.HomeLiving, Spawns.HomeLivingFromHall));
+        game.Scene.HitTestHotspot(new ScenePoint(420, 640)).ShouldBe(Hotspots.LivingWallet);
+    }
+
     private static ScenePointer FitPointer(double sceneX, double sceneY) =>
         new(sceneX * Viewport.Scale, sceneY * Viewport.Scale, Viewport.Width, Viewport.Height);
 

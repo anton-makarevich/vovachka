@@ -30,6 +30,7 @@ public sealed class SceneView : ISceneVisual
     private double _sceneWidth = UiStyles.SceneWidth;
     private double _sceneHeight = UiStyles.SceneHeight;
     private double _sceneScale = 1;
+    private (double X, double Y)? _lastPointerPosition;
 
     /// <summary>Creates the Gum scene visuals.</summary>
     public SceneView()
@@ -143,6 +144,9 @@ public sealed class SceneView : ISceneVisual
     public event Action<ScenePointer>? SceneClicked;
 
     /// <inheritdoc />
+    public event Action<ScenePointer>? ScenePointerMoved;
+
+    /// <inheritdoc />
     public void SetSceneHeader(string sceneKey, string sceneName, string? backgroundKey)
     {
         SceneKey = sceneKey;
@@ -214,9 +218,10 @@ public sealed class SceneView : ISceneVisual
     /// <inheritdoc />
     public void SetInputEnabled(bool isEnabled) => _root.IsEnabled = isEnabled;
 
-    /// <summary>Advances hero frame playback for the elapsed time.</summary>
+    /// <summary>Advances hero frame playback and pointer hover tracking for the elapsed time.</summary>
     public void Advance(TimeSpan delta)
     {
+        UpdatePointerHover();
         if (_heroState is not { IsVisible: true, IsMoving: true } ||
             _heroFrameKeys.Count < 2 ||
             delta <= TimeSpan.Zero)
@@ -358,6 +363,28 @@ public sealed class SceneView : ISceneVisual
         var y = cursor.YRespectingGumZoomAndBounds() - _sceneCanvas.AbsoluteTop;
         var viewport = GetViewportSize();
         SceneClicked?.Invoke(new ScenePointer(x, y, viewport.Width, viewport.Height));
+    }
+
+    private void UpdatePointerHover()
+    {
+        var cursor = FrameworkElement.MainCursor;
+        if (cursor is null)
+        {
+            return;
+        }
+
+        var x = cursor.XRespectingGumZoomAndBounds() - _sceneCanvas.AbsoluteLeft;
+        var y = cursor.YRespectingGumZoomAndBounds() - _sceneCanvas.AbsoluteTop;
+        if (_lastPointerPosition is { } last &&
+            Math.Abs(last.X - x) < 0.01 &&
+            Math.Abs(last.Y - y) < 0.01)
+        {
+            return;
+        }
+
+        _lastPointerPosition = (x, y);
+        var viewport = GetViewportSize();
+        ScenePointerMoved?.Invoke(new ScenePointer(x, y, viewport.Width, viewport.Height));
     }
 
     private (double Width, double Height) GetViewportSize()

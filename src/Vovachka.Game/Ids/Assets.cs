@@ -116,4 +116,7 @@ public static class Assets
 
     /// <summary>Look cursor id.</summary>
     public const string LookCursor = "verb.look.cursor";
+
+    /// <summary>Pipe cursor shown while hovering the open toilet seat.</summary>
+    public const string PipeCursor = "cursor.pipe";
 }

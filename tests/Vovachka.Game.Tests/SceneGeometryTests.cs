@@ -239,6 +239,8 @@ public class SceneGeometryTests
         AssertSprite(living, Assets.KeyIcon, 970, 444, 64, 64);
 
         var corridor = world.FindScene(Scenes.HomeCorridor).ShouldNotBeNull();
+        world.FindHotspot(Hotspots.CorridorToiletSeat).ShouldNotBeNull()
+            .CursorKey.ShouldBe(Assets.PipeCursor);
         var toiletOverlay = AssertSprite(corridor, Assets.CorridorToiletOpenOverlay, 115, 141, 254, 468);
         toiletOverlay.VisibleWhen.ShouldNotBeNull().OfType<FlagSet>().ShouldContain(condition => condition.Flag == Flags.CorridorToiletOpen);
 

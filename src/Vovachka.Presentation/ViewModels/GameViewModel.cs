@@ -140,6 +140,13 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     /// <summary>Whether the main/pause menu is open.</summary>
     public bool IsMenuOpen => Menu.IsOpen;
 
+    /// <summary>Whether any blocking overlay (inventory, dialogue, save/load or menu) is open.</summary>
+    public bool HasBlockingOverlay =>
+        IsMenuOpen ||
+        Inventory.IsOpen ||
+        Dialogue.IsActive ||
+        SaveLoad.IsOpen;
+
     /// <summary>Whether the game reached an ending.</summary>
     public bool IsEnded
     {
@@ -363,6 +370,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     public void OnOverlayStateChanged()
     {
         NotifyPropertyChanged(nameof(IsMenuOpen));
+        NotifyPropertyChanged(nameof(HasBlockingOverlay));
         NotifyPropertyChanged(nameof(CanAcceptGameplayInput));
         NotifyPropertyChanged(nameof(CanInteractWithInventory));
         NotifyPropertyChanged(nameof(CanOpenInventory));

@@ -73,7 +73,7 @@ internal static class HomeLivingScene
             40,
             VisibleWhen: [new FlagSet(Flags.LivingCabinetOpen)],
             Priority: 2),
-        SceneGeometry.NewHotspot(Hotspots.LivingWallet, Scenes.HomeLiving, 400, 592, 64, 64, 456, 600),
+        SceneGeometry.NewHotspot(Hotspots.LivingWallet, Scenes.HomeLiving, 400, 592, 64, 64, 456, 600, priority: 2),
         SceneGeometry.NewHotspot(Hotspots.LivingExitHall, Scenes.HomeLiving, 768, 96, 178, 402, 856, 494),
         SceneGeometry.NewHotspot(Hotspots.LivingPortrait, Scenes.HomeLiving, 608, 144, 98, 130, 656, 500),
         SceneGeometry.NewHotspot(Hotspots.LivingClock, Scenes.HomeLiving, 320, 64, 98, 98, 368, 520),

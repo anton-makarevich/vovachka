@@ -223,6 +223,10 @@ public sealed class SceneViewModel : BaseViewModel
     /// <summary>Returns the clickable hotspot identifier at <paramref name="point"/>, if any.</summary>
     public HotspotId? HitTestHotspot(ScenePoint point) => FindHotspotAt(point)?.Id;
 
+    /// <summary>Returns the hover cursor key of the clickable hotspot at a scene point, if any.</summary>
+    public string? FindHotspotCursorKeyAt(double x, double y) =>
+        FindHotspotAt(new ScenePoint(x, y))?.CursorKey;
+
     /// <summary>Builds an interaction request using the active verb and tool state.</summary>
     public InteractionRequest BuildRequest(InteractionTarget target, ScenePoint? position = null)
     {

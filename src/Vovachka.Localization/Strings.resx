@@ -43,7 +43,10 @@
   <data name="item.key.description" xml:space="preserve"><value>The key to the street door.</value></data>
   <data name="item.key.look" xml:space="preserve"><value>The key to the street door.</value></data>
   <data name="item.key.use" xml:space="preserve"><value>I should use it on a door.</value></data>
-  <data name="document.grandfather-letter" xml:space="preserve"><value>My dear grandson! I have not seen you for a long time. Come visit me in the village. Your grandfather.</value></data>
+  <data name="document.grandfather-letter" xml:space="preserve"><value>Dear Vovachka.
+It was a great misfortune that befell us that made us write to you. You probably remember Bekish's bitch: well, this insolent beast has gone completely mad, running around the yard and tearing chickens and other livestock to pieces. We do not leave the house: we are afraid it will eat us.
+Come urgently to Varoni and KILL THIS BITCH.
+Grandfather and grandmother.</value></data>
   <data name="document.grandfather-letter.close" xml:space="preserve"><value>Close</value></data>
   <data name="hall.wardrobe.look" xml:space="preserve"><value>The wardrobe doors.</value></data>
   <data name="hall.wardrobe.already-open" xml:space="preserve"><value>The wardrobe is already open.</value></data>

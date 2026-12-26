@@ -12,6 +12,9 @@ public sealed class SceneBinder : IDisposable
     private readonly ISceneVisual _visual;
     private readonly BindingScope _scope = new();
     private bool _isAttached;
+    private string? _hoverCursorKey;
+    private bool _pointerOutsideScene;
+    private ScenePointer? _lastPointer;
 
     /// <summary>Creates a scene binder for the supplied game view model, command facade and visual target.</summary>
     public SceneBinder(GameViewModel game, SceneUiCommands commands, ISceneVisual visual)
@@ -40,6 +43,7 @@ public sealed class SceneBinder : IDisposable
         _scope.AddPropertyChanged(_game.Scene, OnScenePropertyChanged);
         _scope.AddPropertyChanged(_game.Toolbar, OnToolbarPropertyChanged);
         _visual.SceneClicked += OnSceneClicked;
+        _visual.ScenePointerMoved += OnScenePointerMoved;
         ApplyAll();
     }
 
@@ -53,6 +57,7 @@ public sealed class SceneBinder : IDisposable
 
         _isAttached = false;
         _visual.SceneClicked -= OnSceneClicked;
+        _visual.ScenePointerMoved -= OnScenePointerMoved;
         _scope.Clear();
     }
 
@@ -151,10 +156,61 @@ public sealed class SceneBinder : IDisposable
     {
         var toolbar = _game.Toolbar;
         _visual.SetCursorFeedback(new CursorFeedback(
-            toolbar.CursorKey,
+            ResolveCursorKey(),
             toolbar.ActiveVerbName,
             toolbar.ActiveToolName,
             toolbar.HasActiveTool));
+    }
+
+    private string? ResolveCursorKey()
+    {
+        if (_game.HasBlockingOverlay || _pointerOutsideScene)
+        {
+            return null;
+        }
+
+        return _hoverCursorKey ?? _game.Toolbar.CursorKey;
+    }
+
+    private void OnScenePointerMoved(ScenePointer pointer) => UpdateHover(pointer);
+
+    private void UpdateHover(ScenePointer pointer)
+    {
+        _lastPointer = pointer;
+        RefreshHoverState();
+        ApplyCursor();
+    }
+
+    private void RefreshHoverState()
+    {
+        if (_lastPointer is not { } pointer ||
+            pointer.ViewportWidth <= 0 ||
+            pointer.ViewportHeight <= 0)
+        {
+            _hoverCursorKey = null;
+            _pointerOutsideScene = false;
+            return;
+        }
+
+        var inside = pointer.X >= 0 &&
+                     pointer.Y >= 0 &&
+                     pointer.X <= pointer.ViewportWidth &&
+                     pointer.Y <= pointer.ViewportHeight;
+        _pointerOutsideScene = !inside;
+        if (!inside || _game.HasBlockingOverlay)
+        {
+            _hoverCursorKey = null;
+            return;
+        }
+
+        var mapped = SceneCoordinateMapper.MapToScene(
+            pointer.X,
+            pointer.Y,
+            pointer.ViewportWidth,
+            pointer.ViewportHeight,
+            _game.Scene.SceneWidth,
+            _game.Scene.SceneHeight);
+        _hoverCursorKey = _game.Scene.FindHotspotCursorKeyAt(mapped.X, mapped.Y);
     }
 
     private void ApplyInputEnabled() => _visual.SetInputEnabled(_game.CanAcceptGameplayInput);
@@ -166,6 +222,12 @@ public sealed class SceneBinder : IDisposable
             or nameof(SceneViewModel.BackgroundKey))
         {
             ApplyHeader();
+            if (e.PropertyName == nameof(SceneViewModel.CurrentSceneKey))
+            {
+                RefreshHoverState();
+                ApplyCursor();
+            }
+
             return;
         }
 
@@ -178,6 +240,8 @@ public sealed class SceneBinder : IDisposable
         if (e.PropertyName == nameof(SceneViewModel.Hotspots))
         {
             ApplyHotspots();
+            RefreshHoverState();
+            ApplyCursor();
             return;
         }
 
@@ -215,10 +279,13 @@ public sealed class SceneBinder : IDisposable
         if (e.PropertyName is nameof(GameViewModel.InputLocked)
             or nameof(GameViewModel.CanAcceptGameplayInput)
             or nameof(GameViewModel.IsMenuOpen)
+            or nameof(GameViewModel.HasBlockingOverlay)
             or nameof(GameViewModel.IsBusy)
             or nameof(GameViewModel.IsEnded))
         {
             ApplyInputEnabled();
+            RefreshHoverState();
+            ApplyCursor();
         }
     }
 

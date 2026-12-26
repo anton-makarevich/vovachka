@@ -116,6 +116,7 @@ internal static class SceneDefinitionValidator
             ValidationHelpers.RequireText(hotspot.Name, "hotspot name", errors, hotspotOwner);
         }
 
+        RequireOptional(hotspot.CursorKey, "hotspot cursor key", errors, hotspotOwner);
         QuestConditionValidator.ValidateList(hotspot.VisibleWhen, definition, errors, hotspotOwner);
         QuestConditionValidator.ValidateList(hotspot.EnabledWhen, definition, errors, hotspotOwner);
     }

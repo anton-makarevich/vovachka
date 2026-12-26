@@ -42,6 +42,12 @@ Read `README.md` first. Its architecture section is normative.
 - Test engine, game, presentation, and UI logic. Keep hosts thin; do not put testable logic there.
 - Consult the Sanet.MVVM source and docs at `../Sanet.Mvvm` before adding view models, Gum views, or navigation.
 
+## Context efficiency
+
+- Use Serena symbol/pattern search and targeted reads (offsets/ranges) instead of reading whole files.
+- Run filtered tests first with minimal output; avoid dumping full build/test logs.
+- Preserve existing file line endings when editing to keep diffs focused.
+
 ## Commands
 
 | Task | Command |

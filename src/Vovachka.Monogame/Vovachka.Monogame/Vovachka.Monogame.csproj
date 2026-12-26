@@ -60,6 +60,7 @@
     <Content Include="..\..\..\assets\Textures\verb.walk.cursor.png" Link="Content\Textures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\..\assets\Textures\verb.use.cursor.png" Link="Content\Textures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\..\assets\Textures\verb.look.cursor.png" Link="Content\Textures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\..\assets\Textures\cursor.pipe.png" Link="Content\Textures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\..\assets\Textures\scene.home.hall.wardrobe-open.jpg" Link="Content\Textures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\..\assets\Textures\scene.home.bedroom.lamp-on.jpg" Link="Content\Textures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\..\assets\Textures\scene.home.living.cabinet-open.jpg" Link="Content\Textures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

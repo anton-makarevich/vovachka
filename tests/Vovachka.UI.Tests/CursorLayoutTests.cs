@@ -16,7 +16,8 @@ public class CursorLayoutTests
         (GameAssetKeys.KeyIcon, new CursorPixelBounds(7, 1, 31, 24), new CursorHotspot(19, 12.5)),
         (GameAssetKeys.WalkCursor, new CursorPixelBounds(1, 0, 32, 30), new CursorHotspot(16.5, 15)),
         (GameAssetKeys.UseCursor, new CursorPixelBounds(0, 3, 32, 32), new CursorHotspot(16, 17.5)),
-        (GameAssetKeys.LookCursor, new CursorPixelBounds(0, 4, 32, 27), new CursorHotspot(16, 15.5))
+        (GameAssetKeys.LookCursor, new CursorPixelBounds(0, 4, 32, 27), new CursorHotspot(16, 15.5)),
+        (GameAssetKeys.PipeCursor, new CursorPixelBounds(2, 0, 32, 32), new CursorHotspot(17, 16))
     ];
 
     [Fact]
