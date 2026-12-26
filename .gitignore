@@ -48,6 +48,8 @@ packages/
 Thumbs.db
 
 # Local tool and agent state
+.vscode/launch.json
+.vscode/tasks.json
 .serena/memories/
 .scratch/
 .opencode/node_modules/
