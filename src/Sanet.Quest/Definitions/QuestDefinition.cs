@@ -1,4 +1,8 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Rules;
+using Sanet.Quest.Validation;
+
+namespace Sanet.Quest.Definitions;
 
 /// <summary>Immutable root of a quest world definition.</summary>
 public sealed record QuestDefinition

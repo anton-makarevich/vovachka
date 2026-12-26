@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Core;
 
 /// <summary>Identifies an item definition.</summary>
 public readonly record struct ItemId(string Value)

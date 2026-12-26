@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.Validation;
 
 /// <summary>Shared helpers for content validators.</summary>
 internal static class ValidationHelpers

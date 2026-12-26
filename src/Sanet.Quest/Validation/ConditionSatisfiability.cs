@@ -1,4 +1,7 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Rules.Conditions;
+
+namespace Sanet.Quest.Validation;
 
 /// <summary>Detects statically contradictory condition sets used by connection guards.</summary>
 internal static class ConditionSatisfiability

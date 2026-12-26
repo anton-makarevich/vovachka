@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Core;
 
 /// <summary>Whether a scene event runs when entering or leaving a scene.</summary>
 public enum SceneEventKind

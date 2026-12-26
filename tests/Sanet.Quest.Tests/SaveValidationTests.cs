@@ -1,3 +1,5 @@
+using Sanet.Quest.Core;
+using Sanet.Quest.Persistence;
 using Sanet.Quest.Tests.Fixtures;
 
 namespace Sanet.Quest.Tests;

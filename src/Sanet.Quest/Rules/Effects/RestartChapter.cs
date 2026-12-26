@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Rules.Effects;
 
 /// <summary>Restores the chapter-start checkpoint.</summary>
 public sealed record RestartChapter : IQuestEffect

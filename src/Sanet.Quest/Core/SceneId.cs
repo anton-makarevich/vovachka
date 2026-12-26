@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Core;
 
 /// <summary>Identifies a scene in a quest world.</summary>
 public readonly record struct SceneId(string Value)

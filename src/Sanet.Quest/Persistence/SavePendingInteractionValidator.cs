@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Definitions;
+
+namespace Sanet.Quest.Persistence;
 
 /// <summary>Validates a pending walk-then-act interaction in a save snapshot.</summary>
 internal static class SavePendingInteractionValidator

@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.State;
 
 /// <summary>All mutable game state; this is the object snapshots serialise.</summary>
 public sealed class QuestState

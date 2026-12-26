@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.State;
 
 /// <summary>Serialisable state of an active dialogue.</summary>
 public sealed class ActiveDialogueState

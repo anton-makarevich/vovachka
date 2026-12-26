@@ -1,3 +1,6 @@
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Rules.Effects;
+using Sanet.Quest.Runtime;
 using Sanet.Quest.Tests.Fixtures;
 
 namespace Sanet.Quest.Tests;

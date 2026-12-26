@@ -1,4 +1,7 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.State;
+
+namespace Sanet.Quest.Runtime;
 
 /// <summary>Initializes session state and applies chapter start effects.</summary>
 internal static class SessionBootstrapper

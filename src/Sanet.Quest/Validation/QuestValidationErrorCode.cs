@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Validation;
 
 /// <summary>Machine-readable category of a content validation error.</summary>
 public enum QuestValidationErrorCode

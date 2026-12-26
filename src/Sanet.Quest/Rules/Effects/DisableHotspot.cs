@@ -1,4 +1,7 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.State;
+
+namespace Sanet.Quest.Rules.Effects;
 
 /// <summary>Overrides a hotspot to be disabled.</summary>
 public sealed record DisableHotspot(HotspotId Hotspot) : IQuestEffect

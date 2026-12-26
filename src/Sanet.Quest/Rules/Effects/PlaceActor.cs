@@ -1,4 +1,7 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Runtime;
+
+namespace Sanet.Quest.Rules.Effects;
 
 /// <summary>Places an actor directly at a scene point.</summary>
 public sealed record PlaceActor(

@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.Rules.Effects;
 
 /// <summary>Navigates directly to a scene and spawn without a connection.</summary>
 public sealed record ChangeScene(

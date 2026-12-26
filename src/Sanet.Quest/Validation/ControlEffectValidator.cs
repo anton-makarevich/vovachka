@@ -1,4 +1,7 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Rules.Effects;
+
+namespace Sanet.Quest.Validation;
 
 /// <summary>Validates conditional effects.</summary>
 internal static class ControlEffectValidator

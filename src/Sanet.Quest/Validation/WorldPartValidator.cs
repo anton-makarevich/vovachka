@@ -1,4 +1,7 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+
+namespace Sanet.Quest.Validation;
 
 /// <summary>Validates quest world, chapter, item, verb, actor and ending definitions.</summary>
 internal static class WorldPartValidator

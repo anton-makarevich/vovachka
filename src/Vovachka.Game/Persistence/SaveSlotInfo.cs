@@ -1,4 +1,6 @@
-using Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Persistence;
 using Sanet.Vovachka.Game.Ids;
 
 namespace Sanet.Vovachka.Game.Persistence;

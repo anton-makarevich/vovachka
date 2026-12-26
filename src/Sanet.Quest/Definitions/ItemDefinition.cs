@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.Definitions;
 
 /// <summary>Describes an inventory item.</summary>
 public sealed record ItemDefinition(

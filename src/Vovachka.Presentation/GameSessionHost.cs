@@ -1,5 +1,5 @@
 using Sanet.Localization;
-using Sanet.Quest;
+using Sanet.Quest.Runtime;
 using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Presentation.ViewModels;
 

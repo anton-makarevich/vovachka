@@ -1,4 +1,7 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.State;
+
+namespace Sanet.Quest.Rules.Conditions;
 
 /// <summary>Evaluates content conditions against state.</summary>
 public static class QuestConditionEvaluator

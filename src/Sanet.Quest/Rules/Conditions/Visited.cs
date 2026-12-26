@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.Rules.Conditions;
 
 /// <summary>Succeeds when a scene or hotspot has been visited.</summary>
 public sealed record Visited(SceneId? Scene = null, HotspotId? Hotspot = null) : IQuestCondition

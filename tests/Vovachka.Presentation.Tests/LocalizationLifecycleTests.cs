@@ -1,6 +1,6 @@
 using System.Reflection;
 using Sanet.Localization.Providers;
-using Sanet.Quest;
+using Sanet.Quest.Core;
 using Sanet.Vovachka.Localization;
 
 namespace Sanet.Vovachka.Presentation.Tests;

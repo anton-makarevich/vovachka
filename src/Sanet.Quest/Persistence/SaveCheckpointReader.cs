@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.State;
+
+namespace Sanet.Quest.Persistence;
 
 /// <summary>Maps chapter checkpoint snapshot records back into state.</summary>
 internal static class SaveCheckpointReader

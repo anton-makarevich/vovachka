@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.Persistence;
 
 /// <summary>Snapshot representation of one scene's runtime state.</summary>
 public sealed record SaveSceneRuntime(

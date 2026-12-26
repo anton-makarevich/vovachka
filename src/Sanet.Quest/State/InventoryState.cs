@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.State;
 
 /// <summary>Mutable item counts held by the hero.</summary>
 public sealed class InventoryState

@@ -2,7 +2,7 @@ using System.Windows.Input;
 using AsyncAwaitBestPractices.MVVM;
 using Sanet.Localization;
 using Sanet.MVVM.Core.ViewModels;
-using Sanet.Quest;
+using Sanet.Quest.Core;
 using Sanet.Vovachka.Game.Persistence;
 
 namespace Sanet.Vovachka.Presentation.ViewModels;

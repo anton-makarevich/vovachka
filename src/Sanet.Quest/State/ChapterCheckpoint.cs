@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.State;
 
 /// <summary>Mutable state captured at chapter start and restored by chapter restart.</summary>
 public sealed class ChapterCheckpoint

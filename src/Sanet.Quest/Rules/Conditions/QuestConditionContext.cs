@@ -1,4 +1,7 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.State;
+
+namespace Sanet.Quest.Rules.Conditions;
 
 /// <summary>Context supplied to conditions during evaluation.</summary>
 public sealed class QuestConditionContext

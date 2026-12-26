@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Rules.Effects;
 
 /// <summary>Adds to the score.</summary>
 public sealed record AddScore(int Amount) : IQuestEffect

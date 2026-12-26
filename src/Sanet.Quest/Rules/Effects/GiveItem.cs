@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.Rules.Effects;
 
 /// <summary>Gives an item; non-stackable items are idempotent.</summary>
 public sealed record GiveItem(ItemId Item, int Count = 1) : IQuestEffect

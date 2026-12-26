@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Rules.Effects;
 
 /// <summary>Ends the current chapter.</summary>
 public sealed record EndChapter : IQuestEffect

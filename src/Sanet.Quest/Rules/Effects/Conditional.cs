@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Rules.Conditions;
+
+namespace Sanet.Quest.Rules.Effects;
 
 /// <summary>Applies one of two effect lists based on a condition.</summary>
 public sealed record Conditional(

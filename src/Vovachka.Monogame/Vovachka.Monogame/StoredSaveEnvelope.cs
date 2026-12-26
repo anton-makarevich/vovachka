@@ -1,4 +1,4 @@
-using Sanet.Quest;
+using Sanet.Quest.Persistence;
 using Sanet.Vovachka.Game.Persistence;
 
 namespace Sanet.Vovachka.Monogame;

@@ -1,4 +1,7 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Rules.Effects;
+
+namespace Sanet.Quest.Validation;
 
 /// <summary>Validates effect references and structure.</summary>
 internal static class QuestEffectValidator

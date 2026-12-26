@@ -1,6 +1,7 @@
 using System.Windows.Input;
 using Sanet.MVVM.Core.ViewModels;
-using Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Runtime;
 
 namespace Sanet.Vovachka.Presentation.ViewModels;
 
