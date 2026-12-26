@@ -403,6 +403,33 @@ public class SceneViewModelTests
     }
 
     [Fact]
+    public void CorridorToiletAction_HoldsHeroFacingAwayUntilWaitEnds()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        game.Execute(session => session.EnterScene(Scenes.HomeCorridor, Spawns.HomeCorridorFromHall));
+        game.Toolbar.SelectVerb(Verbs.Use);
+        game.Scene.ClickHotspot(Hotspots.CorridorToilet);
+        game.Update(TimeSpan.FromSeconds(5));
+
+        game.Scene.ClickHotspot(Hotspots.CorridorToiletSeat);
+        game.Update(TimeSpan.FromSeconds(4));
+
+        game.Scene.HeroPosition.ShouldBe(new ScenePoint(267, 507));
+        game.Scene.HeroFacing.ShouldBe(Facing.Up);
+        game.Scene.HeroAnimationKey.ShouldBe("actor.hero.idle.up");
+        game.Scene.HeroFrameKeys.ShouldBe([Assets.HeroWalkUpFrame3]);
+
+        game.Update(TimeSpan.FromSeconds(2));
+        game.Scene.HeroAnimationKey.ShouldBe("actor.hero.walk.down");
+
+        game.Update(TimeSpan.FromSeconds(5));
+        game.Scene.HeroPosition.ShouldBe(new ScenePoint(267, 627));
+        game.Scene.HeroFacing.ShouldBe(Facing.Down);
+        game.Scene.HeroAnimationKey.ShouldBe("actor.hero.idle");
+        game.Scene.HeroFrameKeys.ShouldBe([Assets.HeroIdleFrame]);
+    }
+
+    [Fact]
     public void ClickScenePoint_OnOpenWardrobeDoor_ClosesWardrobeInsteadOfReportingAlreadyOpen()
     {
         var game = TestGameFactory.CreateAct1Game();

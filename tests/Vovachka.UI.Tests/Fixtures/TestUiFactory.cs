@@ -56,11 +56,6 @@ internal static class TestUiFactory
         {
             game.Dialogue.Continue();
         }
-
-        if (game.Dialogue.HasChoices)
-        {
-            game.Dialogue.ChooseOption("close");
-        }
     }
 
     internal static MainMenuViewModel CreateMainMenu(

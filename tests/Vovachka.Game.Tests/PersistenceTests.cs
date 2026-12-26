@@ -582,7 +582,7 @@ public class PersistenceTests
     }
 
     [Fact]
-    public void Snapshot_MidDialogue_RestoresChoiceAndCompletes()
+    public void Snapshot_MidDialogue_RestoresLetterAndSingleContinueCompletes()
     {
         var world = VovachkaWorld.Create();
         var session = new QuestSession(world, new QuestClock(Act1TestDriver.FixedNow));
@@ -593,7 +593,7 @@ public class PersistenceTests
             Verbs.Look,
             null,
             new InteractionTarget.InventoryItem(Items.Letter)));
-        session.ContinueDialogue();
+        session.State.ActiveDialogue!.NodeId.ShouldBe("page");
         var save = session.CreateSave();
 
         var restored = new QuestSession(world, new QuestClock(Act1TestDriver.FixedNow));
@@ -601,8 +601,8 @@ public class PersistenceTests
 
         restored.State.ActiveDialogue.ShouldNotBeNull();
         restored.State.ActiveDialogue!.Dialogue.ShouldBe(Dialogues.GrandfatherLetter);
-        restored.State.ActiveDialogue.NodeId.ShouldBe("close");
-        var outcome = restored.ChooseDialogueOption("close");
+        restored.State.ActiveDialogue.NodeId.ShouldBe("page");
+        var outcome = restored.ContinueDialogue();
         outcome.Accepted.ShouldBeTrue();
         outcome.Events.OfType<DialogueEndedEvent>()
             .ShouldContain(item => item.Dialogue == Dialogues.GrandfatherLetter);
@@ -658,6 +658,7 @@ public class PersistenceTests
         session.State.PendingInteraction.ShouldNotBeNull();
         session.Update(TimeSpan.FromSeconds(1));
         session.State.HeroState.Position.ShouldBe(new ScenePoint(267, 507));
+        session.State.HeroState.Facing.ShouldBe(Facing.Up);
         session.State.ActiveSequences[Sequences.CorridorToilet].StepIndex.ShouldBe(1);
         session.State.ActiveSequences[Sequences.CorridorToilet].StepElapsed.ShouldBe(TimeSpan.FromSeconds(1));
         session.State.Flags.ShouldNotContain(Flags.ToiletDone);
@@ -668,6 +669,7 @@ public class PersistenceTests
 
         restored.State.ActiveSequences[Sequences.CorridorToilet].StepIndex.ShouldBe(1);
         restored.State.ActiveSequences[Sequences.CorridorToilet].StepElapsed.ShouldBe(TimeSpan.FromSeconds(1));
+        restored.State.HeroState.Facing.ShouldBe(Facing.Up);
         var waitEvents = restored.Update(TimeSpan.FromSeconds(3));
         waitEvents.OfType<PlaySoundEvent>().ShouldNotContain(sound => sound.Cue == AudioCues.Door);
         restored.State.Flags.ShouldNotContain(Flags.ToiletDone);
@@ -681,6 +683,7 @@ public class PersistenceTests
         restored.State.Flags.ShouldContain(Flags.ToiletDone);
         restored.State.Flags.ShouldNotContain(Flags.CorridorToiletOpen);
         restored.State.HeroState.Position.ShouldBe(new ScenePoint(267, 627));
+        restored.State.HeroState.Facing.ShouldBe(Facing.Down);
         restored.State.ActiveSequences.ShouldBeEmpty();
     }
 }

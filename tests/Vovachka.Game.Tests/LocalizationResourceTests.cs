@@ -148,6 +148,11 @@ public class LocalizationResourceTests
                             keys.Add(say.Speaker.Value);
                         }
 
+                        if (say.ContinueText is not null)
+                        {
+                            keys.Add(say.ContinueText.Value);
+                        }
+
                         break;
                     case ChoiceNode choice:
                         foreach (var option in choice.Options)

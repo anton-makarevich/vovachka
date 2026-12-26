@@ -258,7 +258,7 @@ public sealed class DialogueRunner
 
         if (node is SayNode say)
         {
-            events.Add(new ShowMessageEvent(say.Text, say.Speaker));
+            events.Add(new ShowMessageEvent(say.Text, say.Speaker, say.ContinueText));
             return false;
         }
 

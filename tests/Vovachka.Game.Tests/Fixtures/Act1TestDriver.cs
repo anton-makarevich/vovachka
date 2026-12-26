@@ -26,7 +26,6 @@ internal static class Act1TestDriver
         }
 
         session.ContinueDialogue();
-        session.ChooseDialogueOption("close");
     }
 
     internal static InteractionOutcome Act(

@@ -73,11 +73,6 @@ internal static class TestGameFactory
         {
             game.Dialogue.Continue();
         }
-
-        if (game.Dialogue.HasChoices)
-        {
-            game.Dialogue.ChooseOption("close");
-        }
     }
 
     internal static void RaiseLanguageChanged(ILocalizationService localization) =>

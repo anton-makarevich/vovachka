@@ -565,6 +565,24 @@ public class GameViewModelTests
     }
 
     [Fact]
+    public void Update_EnteringStreetWithoutToilet_EndsWithToiletAccident()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        game.Update(TimeSpan.Zero);
+        game.Session.State.Inventory.Add(Items.Key);
+        game.Toolbar.SelectTool(Items.Key);
+        game.Scene.ClickHotspot(Hotspots.HallExitStreet);
+
+        game.Update(TimeSpan.FromSeconds(5));
+
+        game.Scene.CurrentSceneId.ShouldBe(Scenes.Street);
+        game.IsEnded.ShouldBeTrue();
+        game.EndingId.ShouldBe(Endings.ToiletAccident);
+        game.MessageLog.Entries.ShouldContain(entry =>
+            entry.TextKey == Texts.StreetToiletAccident);
+    }
+
+    [Fact]
     public async Task OnSessionReplaced_WithinAct1_DoesNotStopOrRestartMusic()
     {
         var game = TestGameFactory.CreateAct1Game();
@@ -854,10 +872,10 @@ public class GameViewModelTests
         game.Dialogue.DialogueId.ShouldBe(Dialogues.GrandfatherLetter);
         game.Dialogue.Text.ShouldBe(localization.GetString(Texts.DocumentGrandfatherLetter.Value));
         game.Session.IsPaused.ShouldBeTrue();
+        game.Dialogue.ContinueLabel.ShouldBe("Close");
         game.Dialogue.ContinueCommand.Execute(null);
-        game.Dialogue.Options.ShouldHaveSingleItem().Text.ShouldBe("Close");
-        game.Dialogue.ChooseOption("close");
         game.Dialogue.IsActive.ShouldBeFalse();
+        game.Dialogue.Options.ShouldBeEmpty();
         game.Session.IsPaused.ShouldBeFalse();
 
         game.Update(TimeSpan.FromMinutes(1));
@@ -892,11 +910,11 @@ public class GameViewModelTests
         game.Dialogue.IsActive.ShouldBeTrue();
         game.Dialogue.DialogueId.ShouldBe(Dialogues.GrandfatherLetter);
         game.Dialogue.TextKey.ShouldBe(Texts.DocumentGrandfatherLetter);
+        game.Dialogue.ContinueLabel.ShouldBe("loc:document.grandfather-letter.close");
         game.Session.IsPaused.ShouldBeTrue();
         game.Dialogue.Continue();
-        game.Dialogue.Options.ShouldHaveSingleItem().Id.ShouldBe("close");
-        game.Dialogue.ChooseOption("close");
         game.Dialogue.IsActive.ShouldBeFalse();
+        game.Dialogue.Options.ShouldBeEmpty();
         game.Session.IsPaused.ShouldBeFalse();
     }
 

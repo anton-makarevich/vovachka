@@ -87,7 +87,7 @@ public class GameHotkeysTests
     }
 
     [Fact]
-    public void Handle_ContinueDialogue_AdvancesActiveLine()
+    public void Handle_ContinueDialogue_ClosesActiveLetter()
     {
         var game = TestUiFactory.CreateGame();
         TestUiFactory.TakeHallLetterAndCloseWardrobe(game);
@@ -97,7 +97,8 @@ public class GameHotkeysTests
 
         sut.Handle(GameHotkey.ContinueDialogue).ShouldBeTrue();
 
-        game.Dialogue.Options.Count.ShouldBeGreaterThan(0);
+        game.Dialogue.IsActive.ShouldBeFalse();
+        game.Dialogue.Options.ShouldBeEmpty();
     }
 
     [Fact]

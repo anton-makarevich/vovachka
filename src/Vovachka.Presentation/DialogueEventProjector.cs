@@ -13,7 +13,7 @@ internal static class DialogueEventProjector
                 dialogue.HandleStartDialogue(start.Dialogue);
                 break;
             case ShowMessageEvent message when dialogue.IsActive:
-                dialogue.HandleShowLine(message.Text, message.Speaker);
+                dialogue.HandleShowLine(message.Text, message.Speaker, message.ContinueText);
                 break;
             case ShowChoicesEvent choices when dialogue.IsActive:
                 dialogue.HandleShowChoices(choices.Options);

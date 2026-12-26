@@ -1,4 +1,8 @@
 namespace Sanet.Quest;
 
 /// <summary>Requests presentation to show a message identified by text keys.</summary>
-public sealed record ShowMessageEvent(TextKey Text, TextKey? Speaker = null) : QuestEvent;
+/// <param name="ContinueText">Optional localized label for the button that continues past a dialogue line.</param>
+public sealed record ShowMessageEvent(
+    TextKey Text,
+    TextKey? Speaker = null,
+    TextKey? ContinueText = null) : QuestEvent;

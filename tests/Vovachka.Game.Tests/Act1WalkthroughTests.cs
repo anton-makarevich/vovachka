@@ -62,16 +62,12 @@ public class Act1WalkthroughTests
         readOutcome.Events.OfType<StartDialogueEvent>()
             .ShouldContain(item => item.Dialogue == Dialogues.GrandfatherLetter);
         readOutcome.Events.OfType<ShowMessageEvent>()
-            .ShouldContain(item => item.Text == Texts.DocumentGrandfatherLetter);
+            .ShouldContain(item => item.Text == Texts.DocumentGrandfatherLetter &&
+                                   item.ContinueText == Texts.DocumentGrandfatherLetterClose);
         session.State.ActiveDialogue.ShouldNotBeNull();
         session.State.ActiveDialogue!.NodeId.ShouldBe("page");
 
-        var continueOutcome = session.ContinueDialogue();
-        continueOutcome.Accepted.ShouldBeTrue();
-        var choices = continueOutcome.Events.OfType<ShowChoicesEvent>().ShouldHaveSingleItem();
-        choices.Options.ShouldHaveSingleItem().Id.ShouldBe("close");
-
-        var closeOutcome = session.ChooseDialogueOption("close");
+        var closeOutcome = session.ContinueDialogue();
         closeOutcome.Accepted.ShouldBeTrue();
         closeOutcome.Events.OfType<DialogueEndedEvent>()
             .ShouldContain(item => item.Dialogue == Dialogues.GrandfatherLetter);
@@ -350,7 +346,7 @@ public class Act1WalkthroughTests
     }
 
     [Fact]
-    public void NewGame_StartsWithGrandfatherLetterDialogueAndClosingResumesInput()
+    public void NewGame_StartsWithGrandfatherLetterDialogueAndSingleCloseResumesInput()
     {
         var session = new QuestSession(
             VovachkaWorld.Create(),
@@ -363,14 +359,10 @@ public class Act1WalkthroughTests
         session.StartupEvents.OfType<StartDialogueEvent>()
             .ShouldContain(item => item.Dialogue == Dialogues.GrandfatherLetter);
         session.StartupEvents.OfType<ShowMessageEvent>()
-            .ShouldContain(item => item.Text == Texts.DocumentGrandfatherLetter);
+            .ShouldContain(item => item.Text == Texts.DocumentGrandfatherLetter &&
+                                   item.ContinueText == Texts.DocumentGrandfatherLetterClose);
 
-        var continueOutcome = session.ContinueDialogue();
-        continueOutcome.Accepted.ShouldBeTrue();
-        continueOutcome.Events.OfType<ShowChoicesEvent>().ShouldHaveSingleItem()
-            .Options.ShouldHaveSingleItem().Id.ShouldBe("close");
-
-        var closeOutcome = session.ChooseDialogueOption("close");
+        var closeOutcome = session.ContinueDialogue();
         closeOutcome.Accepted.ShouldBeTrue();
         closeOutcome.Events.OfType<DialogueEndedEvent>()
             .ShouldContain(item => item.Dialogue == Dialogues.GrandfatherLetter);

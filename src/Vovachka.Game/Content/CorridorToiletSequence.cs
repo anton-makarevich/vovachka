@@ -11,9 +11,17 @@ internal static class CorridorToiletSequence
             Sequences.CorridorToilet,
             SequenceScope.Scene,
             [
-                new PlaySoundStep(AudioCues.Toilet),
+                new ApplyEffectsStep(
+                [
+                    new PlaceActor(
+                        Actors.Hero,
+                        Scenes.HomeCorridor,
+                        HomeCorridorScene.ToiletSeatStandPoint,
+                        Facing.Up),
+                    new PlaySound(AudioCues.Toilet)
+                ]),
                 new WaitStep(TimeSpan.FromSeconds(5)),
-                new MoveActorStep(Actors.Hero, new ScenePoint(267, 627)),
+                new MoveActorStep(Actors.Hero, HomeCorridorScene.ToiletExitStandPoint),
                 new WaitUntilArrivedStep(),
                 new PlaySoundStep(AudioCues.Door),
                 new ApplyEffectsStep(

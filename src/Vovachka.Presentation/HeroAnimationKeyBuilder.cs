@@ -6,7 +6,9 @@ namespace Sanet.Vovachka.Presentation;
 internal static class HeroAnimationKeyBuilder
 {
     private const string IdleAnimationKey = "actor.hero.idle";
+    private const string IdleFacingUpAnimationKey = "actor.hero.idle.up";
     private static readonly string[] IdleFrames = [Assets.HeroIdleFrame];
+    private static readonly string[] IdleFacingUpFrames = [Assets.HeroWalkUpFrame3];
     private static readonly string[] WalkLeftFrames =
     [
         Assets.HeroWalkLeftFrame1,
@@ -40,24 +42,52 @@ internal static class HeroAnimationKeyBuilder
         Assets.HeroWalkDownFrame5
     ];
 
-    internal static string Build(ActorState hero)
+    internal static string Build(ActorState hero, QuestSession session)
     {
         ArgumentNullException.ThrowIfNull(hero);
-        return hero.MovementTarget is null
-            ? IdleAnimationKey
-            : $"actor.hero.walk.{Direction(hero.Facing)}";
+        ArgumentNullException.ThrowIfNull(session);
+        if (hero.MovementTarget is not null)
+        {
+            return $"actor.hero.walk.{Direction(hero.Facing)}";
+        }
+
+        return IsHeroActing(session) && hero.Facing == Facing.Up
+            ? IdleFacingUpAnimationKey
+            : IdleAnimationKey;
     }
 
     internal static IReadOnlyList<string> BuildFrames(string animationKey) =>
         animationKey switch
         {
             IdleAnimationKey => IdleFrames,
+            IdleFacingUpAnimationKey => IdleFacingUpFrames,
             "actor.hero.walk.left" => WalkLeftFrames,
             "actor.hero.walk.right" => WalkRightFrames,
             "actor.hero.walk.up" => WalkUpFrames,
             "actor.hero.walk.down" => WalkDownFrames,
             _ => []
         };
+
+    private static bool IsHeroActing(QuestSession session)
+    {
+        foreach (var active in session.State.ActiveSequences.Values)
+        {
+            var sequence = session.Definition.FindSequence(active.Id);
+            if (sequence is null ||
+                active.StepIndex < 0 ||
+                active.StepIndex >= sequence.Steps.Count)
+            {
+                continue;
+            }
+
+            if (sequence.Steps[active.StepIndex] is WaitStep)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private static string Direction(Facing facing) =>
         facing switch

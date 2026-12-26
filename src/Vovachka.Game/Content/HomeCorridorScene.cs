@@ -6,6 +6,9 @@ namespace Sanet.Vovachka.Game.Content;
 /// <summary>Builds the corridor scene.</summary>
 internal static class HomeCorridorScene
 {
+    internal static readonly ScenePoint ToiletSeatStandPoint = new(267, 507);
+    internal static readonly ScenePoint ToiletExitStandPoint = new(267, 627);
+
     internal static SceneDefinition Create() => new(
         Scenes.HomeCorridor,
         Texts.SceneHomeCorridorName,
@@ -31,7 +34,7 @@ internal static class HomeCorridorScene
                 Hotspots.CorridorToiletSeat,
                 Scenes.HomeCorridor,
                 SceneGeometry.Rect(240, 400, 82, 34),
-                new ScenePoint(267, 507),
+                ToiletSeatStandPoint,
                 40,
                 VisibleWhen: [new FlagSet(Flags.CorridorToiletOpen)],
                 Priority: 2,

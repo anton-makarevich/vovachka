@@ -336,7 +336,7 @@ public sealed class SceneViewModel : BaseViewModel
         HeroFacing = hero.Facing;
         HeroVisible = hero.Visible;
         HeroIsMoving = hero.MovementTarget is not null;
-        var animationKey = HeroAnimationKeyBuilder.Build(hero);
+        var animationKey = HeroAnimationKeyBuilder.Build(hero, session);
         HeroAnimationKey = animationKey;
         HeroFrameKeys = HeroAnimationKeyBuilder.BuildFrames(animationKey);
     }
