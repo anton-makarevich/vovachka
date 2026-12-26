@@ -463,6 +463,64 @@ public class SceneViewModelTests
     }
 
     [Fact]
+    public void RefreshFromSession_WhenCorridorToiletStepIndexIsAtEndAndHeroFacesUp_UsesRegularIdleAnimation()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        var stepCount = game.Session.Definition.FindSequence(Sequences.CorridorToilet)!.Steps.Count;
+        game.Session.State.HeroState.Facing = Facing.Up;
+        game.Session.State.ActiveSequences[Sequences.CorridorToilet] = new ActiveSequenceState
+        {
+            Id = Sequences.CorridorToilet,
+            Scope = SequenceScope.Scene,
+            StepIndex = stepCount
+        };
+
+        game.Scene.RefreshFromSession();
+
+        game.Scene.HeroFacing.ShouldBe(Facing.Up);
+        game.Scene.HeroAnimationKey.ShouldBe("actor.hero.idle");
+        game.Scene.HeroFrameKeys.ShouldBe([Assets.HeroIdleFrame]);
+    }
+
+    [Fact]
+    public void RefreshFromSession_WhenCorridorToiletStepIndexIsNegativeAndHeroFacesUp_UsesRegularIdleAnimation()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        game.Session.State.HeroState.Facing = Facing.Up;
+        game.Session.State.ActiveSequences[Sequences.CorridorToilet] = new ActiveSequenceState
+        {
+            Id = Sequences.CorridorToilet,
+            Scope = SequenceScope.Scene,
+            StepIndex = -1
+        };
+
+        game.Scene.RefreshFromSession();
+
+        game.Scene.HeroFacing.ShouldBe(Facing.Up);
+        game.Scene.HeroAnimationKey.ShouldBe("actor.hero.idle");
+        game.Scene.HeroFrameKeys.ShouldBe([Assets.HeroIdleFrame]);
+    }
+
+    [Fact]
+    public void RefreshFromSession_WhenCorridorToiletSequenceIsUndefinedAndHeroFacesUp_UsesRegularIdleAnimation()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Session.State.HeroState.Facing = Facing.Up;
+        game.Session.State.ActiveSequences[Sequences.CorridorToilet] = new ActiveSequenceState
+        {
+            Id = Sequences.CorridorToilet,
+            Scope = SequenceScope.Scene,
+            StepIndex = 1
+        };
+
+        game.Scene.RefreshFromSession();
+
+        game.Scene.HeroFacing.ShouldBe(Facing.Up);
+        game.Scene.HeroAnimationKey.ShouldBe("actor.hero.idle");
+        game.Scene.HeroFrameKeys.ShouldBe([Assets.HeroIdleFrame]);
+    }
+
+    [Fact]
     public void ClickScenePoint_OnOpenWardrobeDoor_ClosesWardrobeInsteadOfReportingAlreadyOpen()
     {
         var game = TestGameFactory.CreateAct1Game();
