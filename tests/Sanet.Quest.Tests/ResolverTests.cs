@@ -506,6 +506,21 @@ public class ResolverTests
         session.InputLocked.ShouldBeFalse();
     }
 
+    [Fact]
+    public void WalkTo_OutOfBoundsPoint_IsRejectedWithoutMovingHero()
+    {
+        var session = ToyWorld.CreateSession();
+        var startPosition = session.State.HeroState.Position;
+
+        var outcome = session.WalkTo(new ScenePoint(900, 100));
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("scene point is out of bounds");
+        outcome.Events.ShouldBeEmpty();
+        session.State.HeroState.Position.ShouldBe(startPosition);
+        session.InputLocked.ShouldBeFalse();
+    }
+
     private static QuestDefinition WithBlockedStart()
     {
         var world = ToyWorld.Create();

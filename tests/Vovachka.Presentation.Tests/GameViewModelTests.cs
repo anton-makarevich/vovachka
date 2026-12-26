@@ -200,6 +200,28 @@ public class GameViewModelTests
     }
 
     [Fact]
+    public void HasBlockingOverlay_WhenBlockingOverlaysOpen_ReflectsBlockingState()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.HasBlockingOverlay.ShouldBeFalse();
+
+        game.Inventory.Open();
+        game.HasBlockingOverlay.ShouldBeTrue();
+
+        game.Inventory.Close();
+        game.OpenMenu();
+        game.HasBlockingOverlay.ShouldBeTrue();
+
+        game.CloseMenu();
+        game.SaveLoad.Open();
+        game.HasBlockingOverlay.ShouldBeTrue();
+
+        game.SaveLoad.Close();
+        game.StartLetterDialogue();
+        game.HasBlockingOverlay.ShouldBeTrue();
+    }
+
+    [Fact]
     public void SaveLoadOpen_DisablesGameplayInputAndSceneCommands()
     {
         var game = TestGameFactory.CreateCustomGame();
