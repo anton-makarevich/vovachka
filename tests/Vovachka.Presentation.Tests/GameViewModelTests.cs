@@ -60,6 +60,27 @@ public class GameViewModelTests
     }
 
     [Fact]
+    public void Host_WhenMenuOpensAndCloses_MirrorsGameInputLocked()
+    {
+        var localization = TestGameFactory.CreateLocalization();
+        var quest = new VovachkaQuest(
+            PresentationTestWorld.CreateDefinition(),
+            new InMemorySaveStore().Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        var childFactory = new TestGameViewModelChildFactory();
+
+        var game = new GameViewModelFactory(childFactory).Create(quest, localization);
+
+        childFactory.Host.ShouldNotBeNull();
+        childFactory.Host!.InputLocked.ShouldBeFalse();
+        game.OpenMenuCommand.Execute(null);
+        childFactory.Host.InputLocked.ShouldBeTrue();
+        game.CloseMenuCommand.Execute(null);
+        childFactory.Host.InputLocked.ShouldBeFalse();
+    }
+
+    [Fact]
     public void CloseMenu_WhenMenuCloses_InvalidatesInventoryCommands()
     {
         var game = TestGameFactory.CreateCustomGame();

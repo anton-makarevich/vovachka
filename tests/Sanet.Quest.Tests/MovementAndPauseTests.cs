@@ -22,6 +22,26 @@ public class MovementAndPauseTests
     }
 
     [Fact]
+    public void ClipToWalkable_WithDegenerateWalkArea_IgnoresItAndClipsToValidPolygon()
+    {
+        var world = ToyWorld.Create();
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var scene = hall with
+        {
+            WalkAreas =
+            [
+                new WalkAreaDefinition(new ScenePolygon([])),
+                .. hall.WalkAreas
+            ]
+        };
+
+        var clipped = MovementService.ClipToWalkable(scene, new ScenePoint(100, 100), new ScenePoint(900, 100));
+
+        clipped.X.ShouldBe(800, 0.01);
+        clipped.Y.ShouldBe(100, 0.01);
+    }
+
+    [Fact]
     public void ClipToWalkable_SegmentCrossesBlockedPolygon_StopsBeforeBlockedArea()
     {
         var world = ToyWorld.Create();
@@ -49,6 +69,23 @@ public class MovementAndPauseTests
         afterHalf.ShouldBe(new ScenePoint(200, 100));
         session.State.HeroState.Facing.ShouldBe(Facing.Right);
         session.State.HeroState.MovementTarget.ShouldBe(new ScenePoint(300, 100));
+    }
+
+    [Fact]
+    public void Update_WithZeroDelta_KeepsPositionAndFacingUnchanged()
+    {
+        var session = ToyWorld.CreateSession();
+        session.WalkTo(new ScenePoint(300, 100));
+        var startPosition = session.State.HeroState.Position;
+        var startFacing = session.State.HeroState.Facing;
+
+        var events = session.Update(TimeSpan.Zero);
+
+        events.ShouldBeEmpty();
+        session.State.HeroState.Position.ShouldBe(startPosition);
+        session.State.HeroState.Facing.ShouldBe(startFacing);
+        session.State.HeroState.MovementTarget.ShouldBe(new ScenePoint(300, 100));
+        session.IsBusy.ShouldBeTrue();
     }
 
     [Fact]
