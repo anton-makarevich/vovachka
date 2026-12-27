@@ -23,6 +23,15 @@ public class SceneViewTests : IDisposable
     }
 
     [Fact]
+    public void Constructor_ClipsSceneViewportAndContentToViewportBounds()
+    {
+        var root = _sut.Root.ShouldBeOfType<Panel>();
+
+        root.Visual.ClipsChildren.ShouldBeTrue();
+        root.Visual.Children[0].ClipsChildren.ShouldBeTrue();
+    }
+
+    [Fact]
     public void Advance_WhenCursorMoves_RaisesScenePointerMovedWithViewportSize()
     {
         _cursor.XRespectingGumZoomAndBounds().Returns(280f);
