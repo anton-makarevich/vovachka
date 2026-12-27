@@ -885,6 +885,28 @@ public class MainMenuViewModelTests
         menu.MainMenuTitle.ShouldBe("Title-2");
     }
 
+    [Fact]
+    public void AttachHandlers_WhenCalledTwice_DetachesLanguageSubscriptionOnce()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["ui.mainmenu.title"] = "Title-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var menu = CreateMenu(localization: localization);
+        menu.AttachHandlers();
+        translations["ui.mainmenu.title"] = "Title-2";
+        TestGameFactory.RaiseLanguageChanged(localization);
+        menu.MainMenuTitle.ShouldBe("Title-2");
+
+        menu.AttachHandlers();
+        menu.DetachHandlers();
+        translations["ui.mainmenu.title"] = "Title-3";
+        TestGameFactory.RaiseLanguageChanged(localization);
+
+        menu.MainMenuTitle.ShouldBe("Title-2");
+    }
+
     private static MainMenuViewModel CreateMenu(
         ILocalizationService? localization = null,
         ISaveStore? store = null,

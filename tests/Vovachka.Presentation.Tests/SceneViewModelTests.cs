@@ -381,6 +381,28 @@ public class SceneViewModelTests
     }
 
     [Fact]
+    public void AttachHandlers_WhenCalledTwice_DetachesLanguageSubscriptionOnce()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["text.test.scene.hall"] = "Hall-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var game = TestGameFactory.CreateCustomGame(localization);
+        game.Scene.AttachHandlers();
+        translations["text.test.scene.hall"] = "Hall-2";
+        TestGameFactory.RaiseLanguageChanged(localization);
+        game.Scene.SceneName.ShouldBe("Hall-2");
+
+        game.Scene.AttachHandlers();
+        game.Scene.DetachHandlers();
+        translations["text.test.scene.hall"] = "Hall-3";
+        TestGameFactory.RaiseLanguageChanged(localization);
+
+        game.Scene.SceneName.ShouldBe("Hall-2");
+    }
+
+    [Fact]
     public void VisualSprites_ProjectCorridorToiletOverlayAndStateGatedHotspots()
     {
         var game = TestGameFactory.CreateAct1Game();

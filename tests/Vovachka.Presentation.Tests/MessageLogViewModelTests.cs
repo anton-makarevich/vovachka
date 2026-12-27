@@ -173,6 +173,29 @@ public class MessageLogViewModelTests
     }
 
     [Fact]
+    public void AttachHandlers_WhenCalledTwice_DetachesLanguageSubscriptionOnce()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["text.test.lever.look"] = "Look-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var log = new MessageLogViewModel(localization);
+        log.ProcessEvent(new ShowMessageEvent(PresentationTestWorld.TextLeverLook));
+        log.AttachHandlers();
+        translations["text.test.lever.look"] = "Look-2";
+        TestGameFactory.RaiseLanguageChanged(localization);
+        log.Entries.Single().Text.ShouldBe("Look-2");
+
+        log.AttachHandlers();
+        log.DetachHandlers();
+        translations["text.test.lever.look"] = "Look-3";
+        TestGameFactory.RaiseLanguageChanged(localization);
+
+        log.Entries.Single().Text.ShouldBe("Look-2");
+    }
+
+    [Fact]
     public void SessionMessage_WhenShown_IsNonBlockingAndExpiresWithGameClock()
     {
         var game = TestGameFactory.CreateCustomGame();

@@ -266,4 +266,42 @@ public class ToolbarViewModelTests
         game.Toolbar.ActiveVerbId.ShouldBe(PresentationTestWorld.Walk);
         game.Toolbar.ActiveToolId.ShouldBeNull();
     }
+
+    [Fact]
+    public void SelectToolCommand_WithOwnedItem_SelectsToolAndClearsActiveVerb()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+
+        game.Toolbar.SelectToolCommand.Execute(PresentationTestWorld.Coin);
+
+        game.Toolbar.ActiveVerbId.ShouldBeNull();
+        game.Toolbar.ActiveToolId.ShouldBe(PresentationTestWorld.Coin);
+        game.Toolbar.ActiveToolKey.ShouldBe(PresentationTestWorld.Coin.Value);
+        game.Toolbar.CursorKey.ShouldBe("icon.test.coin");
+        game.Inventory.Items.Single().IsActiveTool.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void AttachHandlers_WhenCalledTwice_DetachesLanguageSubscriptionOnce()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            [PresentationTexts.ToolbarInventory.Value] = "Inventory-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var game = TestGameFactory.CreateCustomGame(localization);
+        game.Toolbar.AttachHandlers();
+        translations[PresentationTexts.ToolbarInventory.Value] = "Inventory-2";
+        TestGameFactory.RaiseLanguageChanged(localization);
+        game.Toolbar.InventoryLabel.ShouldBe("Inventory-2");
+
+        game.Toolbar.AttachHandlers();
+        game.Toolbar.DetachHandlers();
+        translations[PresentationTexts.ToolbarInventory.Value] = "Inventory-3";
+        TestGameFactory.RaiseLanguageChanged(localization);
+
+        game.Toolbar.InventoryLabel.ShouldBe("Inventory-2");
+    }
 }
