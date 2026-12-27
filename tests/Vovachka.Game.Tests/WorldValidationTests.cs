@@ -101,6 +101,17 @@ public class WorldValidationTests
     }
 
     [Fact]
+    public void CreateValidated_ReturnsValidDefinition()
+    {
+        var definition = VovachkaWorld.CreateValidated();
+
+        definition.WorldId.ShouldBe("vovachka");
+        definition.FormatVersion.ShouldBe(1);
+        definition.Scenes.ShouldNotBeEmpty();
+        definition.Rules.ShouldNotBeEmpty();
+    }
+
+    [Fact]
     public void World_EveryRule_ReferencesOnlyKnownIds()
     {
         var world = VovachkaWorld.Create();
