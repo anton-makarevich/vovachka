@@ -977,4 +977,38 @@ public class StateAndInventoryTests
         session.State.Inventory.Contains(ToyWorld.Coin).ShouldBeFalse();
         session.State.QuickItemId.ShouldBeNull();
     }
+
+    [Fact]
+    public void QuestState_WithProvidedInventory_SubscribesToQuickItemRemoval()
+    {
+        var inventory = new InventoryState();
+        inventory.Add(ToyWorld.Coin);
+        var state = new QuestState
+        {
+            WorldId = ToyWorld.WorldId,
+            WorldVersion = ToyWorld.FormatVersion,
+            Hero = ToyWorld.Hero,
+            Inventory = inventory
+        };
+        state.RecordQuickItem(ToyWorld.Coin).ShouldBeTrue();
+
+        inventory.Remove(ToyWorld.Coin).ShouldBeTrue();
+
+        state.Inventory.ShouldBeSameAs(inventory);
+        state.QuickItemId.ShouldBeNull();
+    }
+
+    [Fact]
+    public void QuestState_WithNullInventory_ThrowsArgumentNullException()
+    {
+        var exception = Should.Throw<ArgumentNullException>(() => new QuestState
+        {
+            WorldId = ToyWorld.WorldId,
+            WorldVersion = ToyWorld.FormatVersion,
+            Hero = ToyWorld.Hero,
+            Inventory = null!
+        });
+
+        exception.ParamName.ShouldBe("value");
+    }
 }

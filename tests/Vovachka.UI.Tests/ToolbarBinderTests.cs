@@ -105,6 +105,32 @@ public class ToolbarBinderTests
     }
 
     [Fact]
+    public void QuickItemId_TracksSelectedToolAndClearsWhenItemIsLost()
+    {
+        var game = TestUiFactory.CreateGame();
+        TestUiFactory.TakeHallLetterAndCloseWardrobe(game);
+        var visual = Substitute.For<IToolbarVisual>();
+        QuickItemVisualState? quickItem = null;
+        visual.When(target => target.SetQuickItem(Arg.Any<QuickItemVisualState>()))
+            .Do(call => quickItem = call.Arg<QuickItemVisualState>());
+        using var sut = new ToolbarBinder(game, visual);
+        sut.Attach();
+        quickItem.ShouldNotBeNull();
+        quickItem!.Id.ShouldBeNull();
+
+        sut.SelectTool(Items.Letter.Value);
+
+        quickItem.ShouldNotBeNull();
+        quickItem!.Id.ShouldBe(Items.Letter.Value);
+
+        game.Session.State.Inventory.Remove(Items.Letter);
+        game.Toolbar.RefreshFromSession();
+
+        quickItem.ShouldNotBeNull();
+        quickItem!.Id.ShouldBeNull();
+    }
+
+    [Fact]
     public void VisualQuickItemClick_RecallsStoredItemWithoutReplacingIt()
     {
         var game = TestUiFactory.CreateGame();
