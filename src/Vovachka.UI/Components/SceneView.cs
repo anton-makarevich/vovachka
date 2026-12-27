@@ -51,7 +51,9 @@ public sealed class SceneView : ISceneVisual
             HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.SceneViewportHeight
         };
+        _root.Visual.ClipsChildren = true;
         _root.AddChild(_sceneCanvas);
+        _sceneCanvas.Visual.ClipsChildren = true;
 
         _background = new Image
         {
