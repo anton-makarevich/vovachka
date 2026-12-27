@@ -21,6 +21,7 @@ public sealed class GameHotkeys
         GameHotkey.Walk => Execute(_game.Toolbar.SelectWalkCommand),
         GameHotkey.Use => Execute(_game.Toolbar.SelectUseCommand),
         GameHotkey.Look => Execute(_game.Toolbar.SelectLookCommand),
+        GameHotkey.QuickItem => Execute(_game.Toolbar.SelectQuickItemCommand),
         GameHotkey.Inventory => Execute(_game.Inventory.ToggleCommand),
         GameHotkey.Menu => Execute(_game.ToggleMenuCommand),
         GameHotkey.SaveLoad => OpenSaveLoad(),

@@ -6,7 +6,7 @@ namespace Sanet.Quest.Persistence;
 public sealed record SaveGame
 {
     /// <summary>Current snapshot schema format version.</summary>
-    public const int CurrentFormatVersion = 1;
+    public const int CurrentFormatVersion = 2;
 
     /// <summary>Snapshot schema format version.</summary>
     public int FormatVersion { get; init; } = CurrentFormatVersion;
@@ -40,6 +40,9 @@ public sealed record SaveGame
 
     /// <summary>Inventory contents.</summary>
     public IReadOnlyList<SaveInventoryItem> Inventory { get; init; } = [];
+
+    /// <summary>Last owned inventory item selected as a tool, if any.</summary>
+    public ItemId? QuickItemId { get; init; }
 
     /// <summary>Non-hero actor states keyed by actor id.</summary>
     public IReadOnlyDictionary<ActorId, SaveActor> Actors { get; init; } = new Dictionary<ActorId, SaveActor>();

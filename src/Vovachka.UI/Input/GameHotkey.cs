@@ -12,6 +12,9 @@ public enum GameHotkey
     /// <summary>Selects the look verb.</summary>
     Look,
 
+    /// <summary>Recalls the stored quick item as the active tool.</summary>
+    QuickItem,
+
     /// <summary>Toggles the inventory overlay.</summary>
     Inventory,
 

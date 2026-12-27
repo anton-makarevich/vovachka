@@ -75,6 +75,31 @@ internal static class SaveSnapshotValueValidator
         return null;
     }
 
+    internal static SaveGameValidationError? ValidateQuickItem(
+        ItemId? quickItemId,
+        IReadOnlyList<SaveInventoryItem>? inventory,
+        QuestDefinition definition,
+        string owner)
+    {
+        if (quickItemId is null)
+        {
+            return null;
+        }
+
+        if (definition.FindItem(quickItemId.Value) is null)
+        {
+            return Invalid($"{owner} quick item references unknown item '{quickItemId}'.");
+        }
+
+        if (inventory is null ||
+            !inventory.Any(item => item is not null && item.Id == quickItemId.Value && item.Count > 0))
+        {
+            return Invalid($"{owner} quick item '{quickItemId}' is not owned in inventory.");
+        }
+
+        return null;
+    }
+
     internal static SaveGameValidationError? ValidateJournal(IReadOnlyList<TextKey>? journal, string owner)
     {
         if (journal is null)

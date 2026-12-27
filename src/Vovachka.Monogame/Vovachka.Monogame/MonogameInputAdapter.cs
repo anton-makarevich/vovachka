@@ -36,6 +36,7 @@ internal sealed class MonogameInputAdapter
         Keys.W or Keys.D1 or Keys.NumPad1 => GameHotkey.Walk,
         Keys.U or Keys.D2 or Keys.NumPad2 => GameHotkey.Use,
         Keys.L or Keys.D3 or Keys.NumPad3 => GameHotkey.Look,
+        Keys.D4 or Keys.NumPad4 => GameHotkey.QuickItem,
         Keys.I => GameHotkey.Inventory,
         Keys.M => GameHotkey.Menu,
         Keys.F5 => GameHotkey.SaveLoad,

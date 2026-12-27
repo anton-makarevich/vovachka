@@ -11,13 +11,17 @@ public sealed class ToolbarViewModel : BaseViewModel
 {
     private readonly IGameSessionHost _host;
     private readonly ILocalizationService _localization;
+    private readonly RelayCommand _selectQuickItemCommand;
     private readonly List<VerbViewModel> _verbs = [];
     private bool _isAttached;
     private VerbId? _activeVerbId;
     private ItemId? _activeToolId;
+    private ItemId? _projectedQuickItemId;
+    private string? _quickItemName;
     private string _inventoryLabel;
     private string _menuLabel;
     private string _saveLabel;
+    private string _quickItemLabel;
 
     /// <summary>Creates the toolbar from the quest definition.</summary>
     public ToolbarViewModel(IGameSessionHost host, ILocalizationService localization)
@@ -29,6 +33,9 @@ public sealed class ToolbarViewModel : BaseViewModel
         _inventoryLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.ToolbarInventory);
         _menuLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.ToolbarMenu);
         _saveLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.ToolbarSave);
+        _quickItemLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.ToolbarQuickItem);
+        _projectedQuickItemId = ResolveQuickItemId();
+        _quickItemName = ResolveQuickItemName(_projectedQuickItemId);
         foreach (var verb in host.Quest.Definition.Verbs)
         {
             _verbs.Add(new VerbViewModel(verb, localization));
@@ -36,12 +43,14 @@ public sealed class ToolbarViewModel : BaseViewModel
 
         Verbs = _verbs;
         _activeVerbId = ResolveDefaultVerbId();
+        _selectQuickItemCommand = new RelayCommand(SelectQuickItem, () => HasQuickItem);
         UpdateSelectionFlags();
         SelectVerbCommand = new RelayCommand<VerbId>(SelectVerb);
         SelectToolCommand = new RelayCommand<ItemId>(SelectTool);
         SelectWalkCommand = new RelayCommand(() => SelectVerb(VerbIds.Walk));
         SelectUseCommand = new RelayCommand(() => SelectVerb(VerbIds.Use));
         SelectLookCommand = new RelayCommand(() => SelectVerb(VerbIds.Look));
+        SelectQuickItemCommand = _selectQuickItemCommand;
         ClearToolCommand = new RelayCommand(ClearTool, () => ActiveToolId is not null);
         SelectVerbByIdCommand = new RelayCommand<string>(id =>
         {
@@ -106,6 +115,32 @@ public sealed class ToolbarViewModel : BaseViewModel
     /// <summary>Whether an inventory tool is currently selected.</summary>
     public bool HasActiveTool => ActiveToolId is not null;
 
+    /// <summary>Last owned inventory item selected as a tool, or null when unavailable.</summary>
+    public ItemId? QuickItemId => ResolveQuickItemId();
+
+    /// <summary>String form of the quick item identifier for UI bindings.</summary>
+    public string? QuickItemKey => QuickItemId?.Value;
+
+    /// <summary>Whether a quick item shortcut is currently available.</summary>
+    public bool HasQuickItem => QuickItemId is not null;
+
+    /// <summary>Localized name of the quick item, when available.</summary>
+    public string? QuickItemName => _quickItemName;
+
+    /// <summary>Asset key for the quick item's icon/cursor, when available.</summary>
+    public string? QuickItemIconKey
+    {
+        get
+        {
+            if (QuickItemId is not { } itemId)
+            {
+                return null;
+            }
+
+            return _host.Quest.Definition.FindItem(itemId)?.IconKey;
+        }
+    }
+
     /// <summary>Asset key for the active cursor.</summary>
     public string? CursorKey
     {
@@ -141,11 +176,21 @@ public sealed class ToolbarViewModel : BaseViewModel
         private set => SetProperty(ref _saveLabel, value);
     }
 
+    /// <summary>Localized quick-item shortcut label.</summary>
+    public string QuickItemLabel
+    {
+        get => _quickItemLabel;
+        private set => SetProperty(ref _quickItemLabel, value);
+    }
+
     /// <summary>Selects a verb by identifier, clearing any active tool.</summary>
     public ICommand SelectVerbCommand { get; }
 
     /// <summary>Selects an owned item as the active tool.</summary>
     public ICommand SelectToolCommand { get; }
+
+    /// <summary>Recalls the stored quick item as the active tool without replacing it.</summary>
+    public ICommand SelectQuickItemCommand { get; }
 
     /// <summary>UI-safe command selecting a verb by its stable identifier string.</summary>
     public ICommand SelectVerbByIdCommand { get; }
@@ -209,12 +254,31 @@ public sealed class ToolbarViewModel : BaseViewModel
         OnSelectionChanged();
     }
 
-    /// <summary>Selects an owned inventory item as the tool cursor.</summary>
+    /// <summary>Selects an owned inventory item as the tool cursor and records it as the quick item.</summary>
     public void SelectTool(ItemId itemId)
     {
         if (_host.Quest.Definition.FindItem(itemId) is null ||
-            !_host.Quest.Session.State.Inventory.Contains(itemId) ||
-            ActiveToolId == itemId)
+            !_host.Quest.Session.State.Inventory.Contains(itemId))
+        {
+            return;
+        }
+
+        _host.Quest.Session.State.RecordQuickItem(itemId);
+        RefreshFromSession();
+        if (ActiveToolId == itemId)
+        {
+            return;
+        }
+
+        ActiveToolId = itemId;
+        ActiveVerbId = null;
+        OnSelectionChanged();
+    }
+
+    /// <summary>Recalls the quick item as the active tool cursor without changing the stored quick item.</summary>
+    public void SelectQuickItem()
+    {
+        if (QuickItemId is not { } itemId || ActiveToolId == itemId)
         {
             return;
         }
@@ -243,6 +307,26 @@ public sealed class ToolbarViewModel : BaseViewModel
         ActiveToolId = null;
         ActiveVerbId = ResolveDefaultVerbId();
         OnSelectionChanged();
+        RefreshFromSession();
+    }
+
+    /// <summary>Refreshes quick-item projection from the active session.</summary>
+    public void RefreshFromSession()
+    {
+        var currentQuickItemId = ResolveQuickItemId();
+        if (currentQuickItemId == _projectedQuickItemId)
+        {
+            return;
+        }
+
+        _projectedQuickItemId = currentQuickItemId;
+        _quickItemName = ResolveQuickItemName(currentQuickItemId);
+        NotifyPropertyChanged(nameof(QuickItemId));
+        NotifyPropertyChanged(nameof(QuickItemKey));
+        NotifyPropertyChanged(nameof(HasQuickItem));
+        NotifyPropertyChanged(nameof(QuickItemName));
+        NotifyPropertyChanged(nameof(QuickItemIconKey));
+        _selectQuickItemCommand.RaiseCanExecuteChanged();
     }
 
     internal void RaiseCommandStates()
@@ -251,6 +335,32 @@ public sealed class ToolbarViewModel : BaseViewModel
         {
             clearTool.RaiseCanExecuteChanged();
         }
+
+        _selectQuickItemCommand.RaiseCanExecuteChanged();
+    }
+
+    private ItemId? ResolveQuickItemId()
+    {
+        var quickItemId = _host.Quest.Session.State.QuickItemId;
+        if (quickItemId is null ||
+            _host.Quest.Definition.FindItem(quickItemId.Value) is null ||
+            !_host.Quest.Session.State.Inventory.Contains(quickItemId.Value))
+        {
+            return null;
+        }
+
+        return quickItemId;
+    }
+
+    private string? ResolveQuickItemName(ItemId? quickItemId)
+    {
+        if (quickItemId is not { } itemId)
+        {
+            return null;
+        }
+
+        var definition = _host.Quest.Definition.FindItem(itemId);
+        return definition is null ? null : LocalizationHelper.Resolve(_localization, definition.Name);
     }
 
     private VerbViewModel? FindVerb(VerbId id)
@@ -319,10 +429,13 @@ public sealed class ToolbarViewModel : BaseViewModel
         InventoryLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.ToolbarInventory);
         MenuLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.ToolbarMenu);
         SaveLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.ToolbarSave);
+        QuickItemLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.ToolbarQuickItem);
+        _quickItemName = ResolveQuickItemName(_projectedQuickItemId);
         NotifyPropertyChanged(nameof(ActiveVerb));
         NotifyPropertyChanged(nameof(ActiveVerbName));
         NotifyPropertyChanged(nameof(ActiveToolName));
         NotifyPropertyChanged(nameof(CursorKey));
+        NotifyPropertyChanged(nameof(QuickItemName));
     }
 
     private void OnLanguageChanged(object? sender, EventArgs e) => RefreshLocalization();

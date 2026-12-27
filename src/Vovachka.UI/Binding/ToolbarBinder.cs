@@ -45,6 +45,7 @@ public sealed class ToolbarBinder : IDisposable
         }
 
         _visual.VerbClicked += SelectVerb;
+        _visual.QuickItemClicked += SelectQuickItem;
         _visual.InventoryClicked += ToggleInventory;
         _visual.MenuClicked += ToggleMenu;
         _visual.SaveClicked += OpenSaveLoad;
@@ -61,6 +62,7 @@ public sealed class ToolbarBinder : IDisposable
 
         _isAttached = false;
         _visual.VerbClicked -= SelectVerb;
+        _visual.QuickItemClicked -= SelectQuickItem;
         _visual.InventoryClicked -= ToggleInventory;
         _visual.MenuClicked -= ToggleMenu;
         _visual.SaveClicked -= OpenSaveLoad;
@@ -73,6 +75,9 @@ public sealed class ToolbarBinder : IDisposable
 
     /// <summary>Selects an owned item as the active tool.</summary>
     public void SelectTool(string itemId) => _toolbar.SelectToolByIdCommand.Execute(itemId);
+
+    /// <summary>Recalls the quick item as the active tool.</summary>
+    public void SelectQuickItem() => _toolbar.SelectQuickItemCommand.Execute(null);
 
     /// <summary>Clears the active inventory tool.</summary>
     public void ClearTool() => _toolbar.ClearToolCommand.Execute(null);
@@ -106,6 +111,7 @@ public sealed class ToolbarBinder : IDisposable
     {
         ApplyVerbs();
         ApplyLabels();
+        ApplyQuickItem();
         ApplyOverlayState();
     }
 
@@ -124,7 +130,20 @@ public sealed class ToolbarBinder : IDisposable
         _visual.SetLabels(new ToolbarLabels(
             _toolbar.InventoryLabel,
             _toolbar.MenuLabel,
-            _toolbar.SaveLabel));
+            _toolbar.SaveLabel,
+            _toolbar.QuickItemLabel));
+
+    private void ApplyQuickItem()
+    {
+        var isAvailable = _toolbar.HasQuickItem;
+        var name = _toolbar.QuickItemName ?? string.Empty;
+        _visual.SetQuickItem(new QuickItemVisualState(
+            _toolbar.QuickItemKey,
+            name,
+            _toolbar.QuickItemIconKey,
+            isAvailable,
+            isAvailable ? name : _toolbar.QuickItemLabel));
+    }
 
     private void ApplyOverlayState() =>
         _visual.SetOverlayState(
@@ -136,6 +155,7 @@ public sealed class ToolbarBinder : IDisposable
     {
         ApplyVerbs();
         ApplyLabels();
+        ApplyQuickItem();
     }
 
     private void OnVerbPropertyChanged(object? sender, PropertyChangedEventArgs e) => ApplyVerbs();

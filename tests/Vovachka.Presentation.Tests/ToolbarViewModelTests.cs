@@ -304,4 +304,169 @@ public class ToolbarViewModelTests
 
         game.Toolbar.InventoryLabel.ShouldBe("Inventory-2");
     }
+
+    [Fact]
+    public void Constructor_WhenNoItemWasSelected_ProjectsUnavailableQuickItem()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+
+        game.Toolbar.QuickItemId.ShouldBeNull();
+        game.Toolbar.QuickItemKey.ShouldBeNull();
+        game.Toolbar.QuickItemName.ShouldBeNull();
+        game.Toolbar.QuickItemIconKey.ShouldBeNull();
+        game.Toolbar.HasQuickItem.ShouldBeFalse();
+        game.Toolbar.QuickItemLabel.ShouldBe("loc:" + PresentationTexts.ToolbarQuickItem.Value);
+        game.Toolbar.SelectQuickItemCommand.CanExecute(null).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void SelectTool_WhenOwned_RecordsAndProjectsQuickItem()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+
+        game.Toolbar.SelectTool(PresentationTestWorld.Coin);
+
+        game.Session.State.QuickItemId.ShouldBe(PresentationTestWorld.Coin);
+        game.Toolbar.QuickItemId.ShouldBe(PresentationTestWorld.Coin);
+        game.Toolbar.QuickItemKey.ShouldBe(PresentationTestWorld.Coin.Value);
+        game.Toolbar.QuickItemName.ShouldBe("loc:text.test.coin.name");
+        game.Toolbar.QuickItemIconKey.ShouldBe("icon.test.coin");
+        game.Toolbar.HasQuickItem.ShouldBeTrue();
+        game.Toolbar.SelectQuickItemCommand.CanExecute(null).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void SelectVerbAndClearTool_PreserveQuickItem()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Toolbar.SelectTool(PresentationTestWorld.Coin);
+
+        game.Toolbar.SelectVerb(PresentationTestWorld.Look);
+        game.Toolbar.QuickItemId.ShouldBe(PresentationTestWorld.Coin);
+        game.Toolbar.ActiveToolId.ShouldBeNull();
+        game.Toolbar.ClearTool();
+        game.Toolbar.QuickItemId.ShouldBe(PresentationTestWorld.Coin);
+        game.Toolbar.HasQuickItem.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void SelectQuickItem_WhenAvailable_RecallsToolCursorWithoutReplacingQuickItem()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Toolbar.SelectTool(PresentationTestWorld.Coin);
+        game.Toolbar.SelectVerb(PresentationTestWorld.Look);
+
+        game.Toolbar.SelectQuickItemCommand.Execute(null);
+
+        game.Toolbar.ActiveToolId.ShouldBe(PresentationTestWorld.Coin);
+        game.Toolbar.ActiveVerbId.ShouldBeNull();
+        game.Toolbar.CursorKey.ShouldBe("icon.test.coin");
+        game.Toolbar.QuickItemId.ShouldBe(PresentationTestWorld.Coin);
+        game.Session.State.QuickItemId.ShouldBe(PresentationTestWorld.Coin);
+    }
+
+    [Fact]
+    public void SelectQuickItem_WhenUnavailable_DoesNotChangeSelection()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+
+        game.Toolbar.SelectQuickItem();
+
+        game.Toolbar.ActiveToolId.ShouldBeNull();
+        game.Toolbar.ActiveVerbId.ShouldBe(PresentationTestWorld.Use);
+        game.Toolbar.QuickItemId.ShouldBeNull();
+    }
+
+    [Fact]
+    public void ConsumingQuickItem_ClearsActiveToolAndQuickSlot()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Scene.ClickHotspot(PresentationTestWorld.Workbench);
+        game.Toolbar.SelectTool(PresentationTestWorld.Coin);
+        game.Toolbar.ActiveToolId.ShouldBe(PresentationTestWorld.Coin);
+        game.Toolbar.QuickItemId.ShouldBe(PresentationTestWorld.Coin);
+
+        game.Inventory.InteractWithItem(PresentationTestWorld.Pills);
+
+        game.Session.State.Inventory.Contains(PresentationTestWorld.Coin).ShouldBeFalse();
+        game.Toolbar.ActiveToolId.ShouldBeNull();
+        game.Toolbar.ActiveVerbId.ShouldBe(PresentationTestWorld.Walk);
+        game.Toolbar.QuickItemId.ShouldBeNull();
+        game.Toolbar.HasQuickItem.ShouldBeFalse();
+        game.Toolbar.SelectQuickItemCommand.CanExecute(null).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task SessionReplacement_ClearsQuickItemOnNewGameAndRestoresItOnLoad()
+    {
+        var store = new InMemorySaveStore();
+        var game = TestGameFactory.CreateCustomGame(store: store.Store);
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Toolbar.SelectTool(PresentationTestWorld.Coin);
+        await game.SaveLoad.SaveAsync("slot-1");
+
+        game.Quest.NewGame();
+        game.OnSessionReplaced();
+
+        game.Toolbar.QuickItemId.ShouldBeNull();
+        game.Toolbar.HasQuickItem.ShouldBeFalse();
+        game.Toolbar.SelectQuickItemCommand.CanExecute(null).ShouldBeFalse();
+
+        await game.SaveLoad.LoadCommand.ExecuteAsync("slot-1");
+
+        game.Toolbar.QuickItemId.ShouldBe(PresentationTestWorld.Coin);
+        game.Toolbar.QuickItemName.ShouldBe("loc:text.test.coin.name");
+        game.Toolbar.QuickItemIconKey.ShouldBe("icon.test.coin");
+        game.Toolbar.HasQuickItem.ShouldBeTrue();
+        game.Toolbar.SelectQuickItemCommand.CanExecute(null).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void LanguageChanged_WhenAttached_ReResolvesQuickItemNameAndLabel()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["text.test.coin.name"] = "Coin-1",
+            [PresentationTexts.ToolbarQuickItem.Value] = "Quick-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var game = TestGameFactory.CreateCustomGame(localization);
+        game.Toolbar.AttachHandlers();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Toolbar.SelectTool(PresentationTestWorld.Coin);
+        var changed = new List<string?>();
+        game.Toolbar.PropertyChanged += (_, args) => changed.Add(args.PropertyName);
+        translations["text.test.coin.name"] = "Coin-2";
+        translations[PresentationTexts.ToolbarQuickItem.Value] = "Quick-2";
+
+        TestGameFactory.RaiseLanguageChanged(localization);
+
+        game.Toolbar.QuickItemName.ShouldBe("Coin-2");
+        game.Toolbar.QuickItemLabel.ShouldBe("Quick-2");
+        changed.ShouldContain(nameof(game.Toolbar.QuickItemName));
+        changed.ShouldContain(nameof(game.Toolbar.QuickItemLabel));
+        game.Toolbar.DetachHandlers();
+        translations["text.test.coin.name"] = "Coin-3";
+        translations[PresentationTexts.ToolbarQuickItem.Value] = "Quick-3";
+        TestGameFactory.RaiseLanguageChanged(localization);
+        game.Toolbar.QuickItemName.ShouldBe("Coin-2");
+        game.Toolbar.QuickItemLabel.ShouldBe("Quick-2");
+
+        game.Toolbar.AttachHandlers();
+
+        game.Toolbar.QuickItemName.ShouldBe("Coin-3");
+        game.Toolbar.QuickItemLabel.ShouldBe("Quick-3");
+        game.Toolbar.DetachHandlers();
+    }
 }

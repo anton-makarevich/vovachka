@@ -7,6 +7,9 @@ public sealed class InventoryState
 {
     private readonly Dictionary<ItemId, int> _items = [];
 
+    /// <summary>Raised after an item is removed from the inventory.</summary>
+    public event Action<ItemId>? ItemRemoved;
+
     /// <summary>All item counts currently held.</summary>
     public IReadOnlyDictionary<ItemId, int> Items => _items;
 
@@ -37,7 +40,11 @@ public sealed class InventoryState
 
         if (count == 0)
         {
-            _items.Remove(id);
+            if (_items.Remove(id))
+            {
+                ItemRemoved?.Invoke(id);
+            }
+
             return;
         }
 
@@ -61,6 +68,7 @@ public sealed class InventoryState
         if (existing == count)
         {
             _items.Remove(id);
+            ItemRemoved?.Invoke(id);
         }
         else
         {
@@ -71,7 +79,15 @@ public sealed class InventoryState
     }
 
     /// <summary>Removes all items.</summary>
-    public void Clear() => _items.Clear();
+    public void Clear()
+    {
+        var removedIds = _items.Keys.ToList();
+        _items.Clear();
+        foreach (var id in removedIds)
+        {
+            ItemRemoved?.Invoke(id);
+        }
+    }
 
     /// <summary>Creates an independent copy of this inventory.</summary>
     public InventoryState Clone()

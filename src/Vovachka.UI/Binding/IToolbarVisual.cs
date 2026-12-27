@@ -6,6 +6,9 @@ public interface IToolbarVisual
     /// <summary>Raised when a verb button is clicked.</summary>
     event Action<string>? VerbClicked;
 
+    /// <summary>Raised when the quick-item shortcut is clicked.</summary>
+    event Action? QuickItemClicked;
+
     /// <summary>Raised when the inventory button is clicked.</summary>
     event Action? InventoryClicked;
 
@@ -17,6 +20,9 @@ public interface IToolbarVisual
 
     /// <summary>Applies the available verbs and their active-state feedback.</summary>
     void SetVerbs(IReadOnlyList<VerbVisualState> verbs);
+
+    /// <summary>Applies the quick-item shortcut state.</summary>
+    void SetQuickItem(QuickItemVisualState quickItem);
 
     /// <summary>Applies localized toolbar button labels.</summary>
     void SetLabels(ToolbarLabels labels);

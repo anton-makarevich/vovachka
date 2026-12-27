@@ -16,6 +16,7 @@ internal sealed class QuestStateSnapshot
     private readonly Dictionary<SceneId, SceneRuntimeState> _scenes;
     private readonly Dictionary<SequenceId, ActiveSequenceState> _activeSequences;
     private readonly ChapterCheckpoint? _chapterStart;
+    private readonly ItemId? _quickItemId;
     private readonly HashSet<SceneId> _visitedScenes;
     private readonly HashSet<HotspotId> _visitedHotspots;
     private readonly int _score;
@@ -36,6 +37,7 @@ internal sealed class QuestStateSnapshot
         _scenes = CloneScenes(state.Scenes);
         _activeSequences = CloneSequences(state.ActiveSequences);
         _chapterStart = state.ChapterStart;
+        _quickItemId = state.QuickItemId;
         _visitedScenes = [.. state.VisitedScenes];
         _visitedHotspots = [.. state.VisitedHotspots];
         _score = state.Score;
@@ -73,6 +75,7 @@ internal sealed class QuestStateSnapshot
             state.Inventory.SetCount(item.Key, item.Value);
         }
 
+        state.RestoreQuickItem(_quickItemId);
         state.Actors.Clear();
         foreach (var actor in _actors)
         {

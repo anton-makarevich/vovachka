@@ -574,4 +574,29 @@ public class NavigationAndSceneEventsTests
         session.State.Variables[ToyWorld.Money].ShouldBe(42);
         session.State.Journal.Entries.ShouldContain(new TextKey("text.toy.journal"));
     }
+
+    [Fact]
+    public void Navigate_RollbackRestoresQuickItem()
+    {
+        var baseWorld = ToyWorld.Create();
+        var hall = baseWorld.FindScene(ToyWorld.Hall)!;
+        var exitEvent = new SceneEventDefinition(
+            new SceneEventId("event.test.remove.quick"),
+            SceneEventKind.Exit,
+            [new FlagSet(ToyWorld.CellarUnlocked)],
+            [new RemoveItem(ToyWorld.Coin), new ClearFlag(ToyWorld.CellarUnlocked)]);
+        var world = ToyWorld.ReplaceScene(baseWorld, hall with { Events = [.. hall.Events, exitEvent] });
+        var session = new QuestSession(
+            world,
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+        session.State.Flags.Add(ToyWorld.CellarUnlocked);
+        session.State.Inventory.Add(ToyWorld.Coin);
+        session.State.RecordQuickItem(ToyWorld.Coin);
+
+        var outcome = session.Navigation.Navigate(ToyWorld.HallToCellar);
+
+        outcome.Accepted.ShouldBeFalse();
+        session.State.Inventory.Contains(ToyWorld.Coin).ShouldBeTrue();
+        session.State.QuickItemId.ShouldBe(ToyWorld.Coin);
+    }
 }

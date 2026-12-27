@@ -31,6 +31,21 @@ public class SaveLoadAndWalkthroughTests
     }
 
     [Fact]
+    public void CreateSave_WithQuickItem_RoundTripsQuickItem()
+    {
+        var session = ToyWorld.CreateSession();
+        session.State.Inventory.Add(ToyWorld.Coin);
+        session.State.RecordQuickItem(ToyWorld.Coin);
+
+        var save = session.CreateSave();
+        var restored = ToyWorld.CreateSession();
+        restored.Restore(save);
+
+        save.QuickItemId.ShouldBe(ToyWorld.Coin);
+        restored.State.QuickItemId.ShouldBe(ToyWorld.Coin);
+    }
+
+    [Fact]
     public void Restore_WhenCheckpointContainsJournal_RestoresCheckpointJournal()
     {
         var session = ToyWorld.CreateSession();
@@ -400,6 +415,7 @@ public class SaveLoadAndWalkthroughTests
         actual.VisitedHotspots.SetEquals(expected.VisitedHotspots).ShouldBeTrue();
         actual.Variables.ShouldBe(expected.Variables);
         actual.Inventory.Items.ShouldBe(expected.Inventory.Items);
+        actual.QuickItemId.ShouldBe(expected.QuickItemId);
         actual.Score.ShouldBe(expected.Score);
         AssertActorsEquivalent(expected, actual);
         AssertScenesEquivalent(expected, actual);

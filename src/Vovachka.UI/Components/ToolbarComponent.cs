@@ -10,6 +10,10 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
 {
     private readonly Panel _root;
     private readonly StackPanel _verbsPanel;
+    private readonly StackPanel _quickItemEntry;
+    private readonly Image _quickItemIcon;
+    private readonly Button _quickItemButton;
+    private bool _quickItemIconAttached;
     private readonly StackPanel _actionsPanel;
     private readonly SideRailEventFeed _eventFeed;
     private readonly ToggleButton _inventoryButton;
@@ -17,7 +21,8 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
     private readonly ToggleButton _saveButton;
     private readonly List<FrameworkElement> _verbEntries = [];
     private readonly List<ToggleButton> _verbButtons = [];
-    private ToolbarLabels _labels = new(string.Empty, string.Empty, string.Empty);
+    private ToolbarLabels _labels = new(string.Empty, string.Empty, string.Empty, string.Empty);
+    private QuickItemVisualState _quickItemState = new(null, string.Empty, null, false, string.Empty);
     private bool _inventoryOpen;
     private bool _saveLoadOpen;
     private bool _menuOpen;
@@ -62,6 +67,39 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
             Height = 0
         };
         _eventFeed = new SideRailEventFeed();
+        _quickItemIcon = new Image
+        {
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = UiStyles.SideRailIconSize,
+            HeightUnits = DimensionUnitType.Absolute,
+            Height = UiStyles.SideRailIconSize
+        };
+        _quickItemIcon.Visual.HasEvents = false;
+        _quickItemButton = new Button
+        {
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = UiStyles.SideRailContentWidth - UiStyles.SideRailIconSize - UiStyles.SideRailIconSpacing,
+            HeightUnits = DimensionUnitType.Absolute,
+            Height = UiStyles.ControlHeight,
+            IsEnabled = false
+        };
+        _quickItemButton.Click += (_, _) =>
+        {
+            if (_quickItemState.IsAvailable)
+            {
+                QuickItemClicked?.Invoke();
+            }
+        };
+        _quickItemEntry = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = UiStyles.SideRailIconSpacing,
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = UiStyles.SideRailContentWidth,
+            HeightUnits = DimensionUnitType.Absolute,
+            Height = UiStyles.ControlHeight
+        };
+        _quickItemEntry.AddChild(_quickItemButton);
         _inventoryButton = CreateActionButton();
         _menuButton = CreateActionButton();
         _saveButton = CreateActionButton();
@@ -84,6 +122,7 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
         _actionsPanel.AddChild(_menuButton);
         _actionsPanel.AddChild(_saveButton);
         contentPanel.AddChild(_verbsPanel);
+        contentPanel.AddChild(_quickItemEntry);
         contentPanel.AddChild(_actionsPanel);
         contentPanel.AddChild(_eventFeed.Root);
         _root.AddChild(contentPanel);
@@ -97,6 +136,9 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
 
     /// <inheritdoc />
     public event Action<string>? VerbClicked;
+
+    /// <inheritdoc />
+    public event Action? QuickItemClicked;
 
     /// <inheritdoc />
     public event Action? InventoryClicked;
@@ -133,9 +175,9 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
                 var icon = new Image
                 {
                     WidthUnits = DimensionUnitType.Absolute,
-                    Width = 32,
+                    Width = UiStyles.SideRailIconSize,
                     HeightUnits = DimensionUnitType.Absolute,
-                    Height = 32,
+                    Height = UiStyles.SideRailIconSize,
                     Source = verb.CursorKey
                 };
                 icon.Visual.HasEvents = false;
@@ -147,7 +189,7 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
                 Text = verb.Text,
                 IsChecked = verb.IsSelected,
                 WidthUnits = DimensionUnitType.Absolute,
-                Width = UiStyles.SideRailContentWidth - 32 - 4,
+                Width = UiStyles.SideRailContentWidth - UiStyles.SideRailIconSize - UiStyles.SideRailIconSpacing,
                 HeightUnits = DimensionUnitType.Absolute,
                 Height = UiStyles.ControlHeight
             };
@@ -169,10 +211,20 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
     }
 
     /// <inheritdoc />
+    public void SetQuickItem(QuickItemVisualState quickItem)
+    {
+        ArgumentNullException.ThrowIfNull(quickItem);
+        _quickItemState = quickItem;
+        RefreshQuickItem();
+    }
+
+    /// <inheritdoc />
     public void SetLabels(ToolbarLabels labels)
     {
+        ArgumentNullException.ThrowIfNull(labels);
         _labels = labels;
         RefreshLabels();
+        RefreshQuickItem();
     }
 
     /// <inheritdoc />
@@ -211,5 +263,33 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
         _inventoryButton.Text = _labels.Inventory;
         _menuButton.Text = _labels.Menu;
         _saveButton.Text = _labels.Save;
+    }
+
+    private void RefreshQuickItem()
+    {
+        var isAvailable = _quickItemState.IsAvailable;
+        var hasIcon = isAvailable && !string.IsNullOrWhiteSpace(_quickItemState.IconKey);
+        if (hasIcon)
+        {
+            _quickItemIcon.Source = _quickItemState.IconKey!;
+            if (!_quickItemIconAttached)
+            {
+                _quickItemEntry.RemoveChild(_quickItemButton);
+                _quickItemEntry.AddChild(_quickItemIcon);
+                _quickItemEntry.AddChild(_quickItemButton);
+                _quickItemIconAttached = true;
+            }
+        }
+        else if (_quickItemIconAttached)
+        {
+            _quickItemEntry.RemoveChild(_quickItemIcon);
+            _quickItemIconAttached = false;
+        }
+
+        _quickItemButton.Text = isAvailable ? _quickItemState.Name : string.Empty;
+        _quickItemButton.IsEnabled = isAvailable;
+        _quickItemButton.ToolTip = isAvailable
+            ? (_quickItemState.ToolTip.Length > 0 ? _quickItemState.ToolTip : _quickItemState.Name)
+            : _labels.QuickItem;
     }
 }

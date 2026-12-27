@@ -10,6 +10,7 @@ internal static class SaveGameReader
         var state = CreateState(save);
         SaveGameTransientStateReader.Copy(save, state);
         CopyCollections(save, state);
+        state.RestoreQuickItem(save.QuickItemId);
         CopyActors(save, state);
         CopyScenes(save, state);
         CopySequences(save, state);

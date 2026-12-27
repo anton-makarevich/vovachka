@@ -10,6 +10,7 @@ internal static class SaveGameStateWriter
         Flags = state.Flags.OrderBy(flag => flag.Value, StringComparer.Ordinal).ToList(),
         Variables = state.Variables.ToDictionary(entry => entry.Key, entry => entry.Value),
         Inventory = SaveInventoryWriter.ToSave(state),
+        QuickItemId = state.QuickItemId,
         Journal = [.. state.Journal.Entries],
         VisitedScenes = state.VisitedScenes.OrderBy(scene => scene.Value, StringComparer.Ordinal).ToList(),
         VisitedHotspots = state.VisitedHotspots.OrderBy(hotspot => hotspot.Value, StringComparer.Ordinal).ToList()

@@ -51,6 +51,12 @@ public static class UiStyles
     /// <summary>Spacing between toolbar groups in the side rail.</summary>
     public const float SideRailSpacing = 12;
 
+    /// <summary>Size of a side-rail toolbar icon.</summary>
+    public const float SideRailIconSize = 32;
+
+    /// <summary>Spacing between a side-rail icon and its control.</summary>
+    public const float SideRailIconSpacing = 4;
+
     /// <summary>Default font size in Gum units.</summary>
     public const float DefaultFontSize = 16;
 
@@ -61,7 +67,7 @@ public static class UiStyles
     public const float SmallFontSize = 12;
 
     /// <summary>Height of the inline side-rail event feed beneath the toolbar controls.</summary>
-    public const float EventFeedHeight = 480;
+    public const float EventFeedHeight = 478;
 
     /// <summary>Height of one event feed entry card.</summary>
     public const float EventFeedEntryHeight = 72;
