@@ -907,6 +907,52 @@ public class MainMenuViewModelTests
         menu.MainMenuTitle.ShouldBe("Title-2");
     }
 
+    [Fact]
+    public async Task ContinueLatestAsync_WhenSupersededAfterListingSaves_DoesNotLoadOrNavigate()
+    {
+        var snapshot = CreateQuest().Session.CreateSave();
+        var metadata = SaveSlotMetadata.FromSaveGame(
+            "slot-1",
+            snapshot,
+            TestGameFactory.FixedNow,
+            "save-1");
+        var listGate = new TaskCompletionSource<IReadOnlyList<SaveSlotMetadata>>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        var store = Substitute.For<ISaveStore>();
+        store.ListAsync(Arg.Any<CancellationToken>())
+            .Returns(listGate.Task);
+        var localization = TestGameFactory.CreateLocalization();
+        var navigation = Substitute.For<INavigationService>();
+        navigation.GetNewViewModelAsync<GameViewModel>()
+            .Returns(_ => Task.FromResult<GameViewModel?>(new GameViewModel(CreateQuest(), localization)));
+        navigation.NavigateToViewModelAsync(Arg.Any<GameViewModel>())
+            .Returns(Task.CompletedTask);
+        var menu = CreateMenu(store: store, navigation: navigation);
+        var previousContext = SynchronizationContext.Current;
+        var context = new QueueingSynchronizationContext();
+        SynchronizationContext.SetSynchronizationContext(context);
+        Task<bool> continueTask;
+        Task<bool> newGameTask;
+        try
+        {
+            continueTask = menu.ContinueLatestAsync();
+            listGate.SetResult([metadata]);
+            context.WaitForPost();
+            newGameTask = menu.NewGameAsync();
+            context.RunAll();
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(previousContext);
+        }
+
+        (await newGameTask).ShouldBeTrue();
+        (await continueTask).ShouldBeFalse();
+        await store.DidNotReceive().LoadAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+        await navigation.Received(1).NavigateToViewModelAsync(Arg.Any<GameViewModel>());
+        menu.IsBusy.ShouldBeFalse();
+    }
+
     private static MainMenuViewModel CreateMenu(
         ILocalizationService? localization = null,
         ISaveStore? store = null,
