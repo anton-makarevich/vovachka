@@ -595,6 +595,24 @@ public class ValidationTests
     }
 
     [Fact]
+    public void Validate_ConnectionWithNullAllOfConditions_ReportsInvalidDefinitionWithoutThrowing()
+    {
+        var world = ToyWorld.Create();
+        var connection = world.FindConnection(ToyWorld.HallToCellar)!;
+        var invalid = ToyWorld.ReplaceConnection(
+            world,
+            ToyWorld.Hall,
+            ToyWorld.HallToCellar,
+            connection with { Conditions = [new AllOf(null!)] });
+
+        var result = invalid.Validate();
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidDefinition &&
+            error.Message.Contains("AllOf requires conditions.", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Validate_ConnectionAnyOfWithFlagsAndVariables_ClonesBranchConstraintsIndependently()
     {
         var conflict = WithCellarConditions(
