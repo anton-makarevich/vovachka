@@ -54,11 +54,17 @@ internal static class SaveSnapshotValueValidator
             return Invalid($"{owner} inventory collection is missing.");
         }
 
+        var seenItems = new HashSet<ItemId>();
         foreach (var item in inventory)
         {
             if (item is null)
             {
                 return Invalid($"{owner} inventory contains a null item.");
+            }
+
+            if (!seenItems.Add(item.Id))
+            {
+                return Invalid($"{owner} inventory contains duplicate item '{item.Id}'.");
             }
 
             if (definition.FindItem(item.Id) is null)

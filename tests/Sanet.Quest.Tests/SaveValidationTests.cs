@@ -153,6 +153,22 @@ public class SaveValidationTests
     }
 
     [Fact]
+    public void TryRestore_DuplicateInventoryEntries_ReturnsInvalidSnapshot()
+    {
+        var save = NewSave();
+
+        AssertRejected(save with
+        {
+            Inventory = [new SaveInventoryItem(ToyWorld.Coin, 1), new SaveInventoryItem(ToyWorld.Coin, 0)],
+            QuickItemId = ToyWorld.Coin
+        });
+        AssertRejected(save with
+        {
+            Inventory = [new SaveInventoryItem(ToyWorld.Coin, 1), new SaveInventoryItem(ToyWorld.Coin, 2)]
+        });
+    }
+
+    [Fact]
     public void TryRestore_OwnedQuickItem_IsRestored()
     {
         var session = ToyWorld.CreateSession();
