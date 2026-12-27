@@ -294,6 +294,24 @@ public class PersistenceTests
     }
 
     [Fact]
+    public async Task Facade_SaveAsync_WhenWriteClockDoesNotAdvance_ProducesMonotonicWrittenAtUtc()
+    {
+        var store = new InMemorySaveStore();
+        var time = new ManualTimeProvider(WrittenNow);
+        var quest = new VovachkaQuest(store, Act1TestDriver.FixedNow, time);
+
+        var first = await quest.SaveAsync("slot-a");
+        var second = await quest.SaveAsync("slot-b");
+
+        second.WrittenAtUtc.ShouldBeGreaterThan(first.WrittenAtUtc);
+        second.WrittenAtUtc.ShouldBe(first.WrittenAtUtc.AddTicks(1));
+        second.SaveId.ShouldNotBe(first.SaveId);
+        var saves = await quest.ListSavesAsync();
+        saves.Count.ShouldBe(2);
+        saves.Select(save => save.SlotId).ShouldBe(["slot-a", "slot-b"], ignoreOrder: true);
+    }
+
+    [Fact]
     public async Task Facade_OverwriteSave_ChangesIdentityAndStaleDeletePreservesReplacement()
     {
         var store = new InMemorySaveStore();
