@@ -712,6 +712,38 @@ public class ResolverTests
     }
 
     [Fact]
+    public void Interact_WalkThenApplyOnInventoryItem_AppliesEffectsWithoutWalking()
+    {
+        var world = ToyWorld.Create() with
+        {
+            Rules =
+            [
+                new QuestRule(
+                    new RuleId("rule.test.letter.walk-then-apply"),
+                    RuleMatch.ForInventoryItem(ToyWorld.Letter, ToyWorld.Use),
+                    Effects: [new ShowMessage(ToyWorld.TextHallDefault)],
+                    Approach: InteractionApproach.WalkThenApply)
+            ]
+        };
+        var session = new QuestSession(
+            world,
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+        session.State.Inventory.Add(ToyWorld.Letter);
+        var heroPosition = session.State.HeroState.Position;
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Use,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter),
+            Approach: InteractionApproach.WalkThenApply));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<ShowMessageEvent>().Select(item => item.Text).ShouldBe([ToyWorld.TextHallDefault]);
+        outcome.Events.OfType<MoveActorEvent>().ShouldBeEmpty();
+        session.State.HeroState.Position.ShouldBe(heroPosition);
+    }
+
+    [Fact]
     public void Interact_WalkOnlyOnHotspotWithoutApproachPoint_IsRejected()
     {
         var world = ToyWorld.Create();

@@ -657,6 +657,36 @@ public class StateAndInventoryTests
     }
 
     [Fact]
+    public void QuestSession_ActorPlacementWithSpawn_InitializesActorAtSpawnPosition()
+    {
+        var world = ToyWorld.Create();
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var definition = ToyWorld.ReplaceScene(
+            world,
+            hall with
+            {
+                InitialActors =
+                [
+                    new ActorPlacementDefinition(
+                        ToyWorld.Merchant,
+                        Spawn: ToyWorld.HallDoor,
+                        Facing: Facing.Left,
+                        Visible: false)
+                ]
+            });
+
+        var session = new QuestSession(
+            definition,
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+
+        var merchant = session.State.Actors[ToyWorld.Merchant];
+        merchant.Scene.ShouldBe(ToyWorld.Hall);
+        merchant.Position.ShouldBe(new ScenePoint(700, 500));
+        merchant.Facing.ShouldBe(Facing.Left);
+        merchant.Visible.ShouldBeFalse();
+    }
+
+    [Fact]
     public void RestartChapter_RestoresCheckpointJournalVariablesAndInventory()
     {
         var session = ToyWorld.CreateSessionWithEffects([new RestartChapter()]);
