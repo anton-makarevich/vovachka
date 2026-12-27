@@ -1287,6 +1287,80 @@ public class SaveLoadViewModelTests
         game.SaveLoad.StatusMessageKey.ShouldBe(PresentationTexts.SaveCompleted);
     }
 
+    [Fact]
+    public async Task DeleteAsync_WhenSlotsChangeDuringStaleReconciliation_DoesNotOverwriteNewerSlots()
+    {
+        var inner = new InMemorySaveStore();
+        var invalidBook = new VovachkaQuest(
+            PresentationTestWorld.CreateDefinition(),
+            inner.Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        var invalid = invalidBook.Session.CreateSave() with { FormatVersion = 99 };
+        var invalidMetadata = SaveSlotMetadata.FromSaveGame(
+            "slot-bad",
+            invalid,
+            TestGameFactory.FixedNow,
+            "save-bad");
+        await inner.Store.SaveAsync(invalidMetadata, invalid);
+        var valid = TestGameFactory.CreateCustomGame().Session.CreateSave();
+        var validMetadata = SaveSlotMetadata.FromSaveGame(
+            "slot-1",
+            valid,
+            TestGameFactory.FixedNow,
+            "save-1");
+        var deleteStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var deleteGate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var refreshListStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var refreshListGate = new TaskCompletionSource<IReadOnlyList<SaveSlotMetadata>>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        var reconcileStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var reconcileGate = new TaskCompletionSource<IReadOnlyList<SaveSlotMetadata>>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        var listCalls = 0;
+        var store = Substitute.For<ISaveStore>();
+        store.ListAsync(Arg.Any<CancellationToken>())
+            .Returns(async _ =>
+            {
+                var call = Interlocked.Increment(ref listCalls);
+                if (call == 1)
+                {
+                    return [invalidMetadata];
+                }
+
+                if (call == 2)
+                {
+                    refreshListStarted.TrySetResult();
+                    return await refreshListGate.Task;
+                }
+
+                reconcileStarted.TrySetResult();
+                return await reconcileGate.Task;
+            });
+        store.DeleteAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(_ =>
+            {
+                deleteStarted.TrySetResult();
+                return deleteGate.Task;
+            });
+        var game = TestGameFactory.CreateCustomGame(store: store);
+
+        var deleteTask = game.SaveLoad.DeleteAsync("slot-bad");
+        await deleteStarted.Task;
+        var refreshTask = game.SaveLoad.RefreshAsync();
+        await refreshListStarted.Task;
+        deleteGate.SetResult(true);
+        await reconcileStarted.Task;
+        refreshListGate.SetResult([validMetadata]);
+        await refreshTask;
+        reconcileGate.SetResult([]);
+        await deleteTask;
+
+        var slot = game.SaveLoad.Slots.ShouldHaveSingleItem();
+        slot.SlotId.ShouldBe("slot-1");
+        slot.SaveId.ShouldBe("save-1");
+    }
+
     private static async Task DeferredSaveAsync(
         TaskCompletionSource started,
         TaskCompletionSource completion,
