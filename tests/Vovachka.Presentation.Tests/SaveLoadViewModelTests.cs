@@ -1085,6 +1085,71 @@ public class SaveLoadViewModelTests
         game.SaveLoad.IsDeleteConfirmationOpen.ShouldBeFalse();
     }
 
+    [Fact]
+    public async Task AttachHandlers_WhenLanguageChangesWithActiveError_ReResolvesErrorMessage()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["ui.save.failed"] = "Save failed-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var store = Substitute.For<ISaveStore>();
+        store.SaveAsync(Arg.Any<SaveSlotMetadata>(), Arg.Any<SaveGame>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromException(new InvalidOperationException("disk full")));
+        var game = TestGameFactory.CreateCustomGame(localization, store);
+        game.SaveLoad.AttachHandlers();
+
+        await game.SaveLoad.SaveCommand.ExecuteAsync("slot-1");
+        game.SaveLoad.ErrorMessage.ShouldBe("Save failed-1");
+
+        translations["ui.save.failed"] = "Save failed-2";
+        TestGameFactory.RaiseLanguageChanged(localization);
+
+        game.SaveLoad.ErrorMessage.ShouldBe("Save failed-2");
+        game.SaveLoad.DetachHandlers();
+    }
+
+    [Fact]
+    public async Task DeleteAsync_WhenCachedSlotIdentityIsStale_ReportsStaleDeleteAndRefreshesSlots()
+    {
+        var store = new InMemorySaveStore();
+        var game = TestGameFactory.CreateCustomGame(store: store.Store);
+        await game.SaveLoad.SaveAsync("slot-1");
+        var staleSaveId = store.GetMetadata("slot-1")!.SaveId;
+        var writer = TestGameFactory.CreateCustomGame(store: store.Store);
+        await writer.SaveLoad.SaveAsync("slot-1");
+        var currentSaveId = store.GetMetadata("slot-1")!.SaveId;
+        currentSaveId.ShouldNotBe(staleSaveId);
+
+        await game.SaveLoad.DeleteAsync("slot-1");
+
+        store.Saves.ShouldContainKey("slot-1");
+        game.SaveLoad.Slots.ShouldHaveSingleItem().SaveId.ShouldBe(currentSaveId);
+        game.SaveLoad.ErrorMessageKey.ShouldBe(PresentationTexts.DeleteStale);
+        game.SaveLoad.StatusMessageKey.ShouldBeNull();
+        game.SaveLoad.HasError.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Dispose_DetachesHandlersAndStopsRefreshingLocalizedState()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["ui.saveload.save"] = "Save-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var game = TestGameFactory.CreateCustomGame(localization);
+        game.SaveLoad.AttachHandlers();
+        game.SaveLoad.SaveLabel.ShouldBe("Save-1");
+
+        game.SaveLoad.Dispose();
+
+        translations["ui.saveload.save"] = "Save-2";
+        TestGameFactory.RaiseLanguageChanged(localization);
+
+        game.SaveLoad.SaveLabel.ShouldBe("Save-1");
+    }
+
     private static async Task DeferredSaveAsync(
         TaskCompletionSource started,
         TaskCompletionSource completion,

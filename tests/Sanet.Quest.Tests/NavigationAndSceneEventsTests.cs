@@ -258,6 +258,33 @@ public class NavigationAndSceneEventsTests
     }
 
     [Fact]
+    public void Navigate_EnterEventChangingScene_DoesNotStartEventSequence()
+    {
+        var world = ToyWorld.Create();
+        var yard = world.FindScene(ToyWorld.Yard)!;
+        var transitionEvent = yard.Events.Single(item => item.Id == ToyWorld.YardEnterSequence) with
+        {
+            Effects =
+            [
+                new SetFlag(ToyWorld.YardEventEffectRan),
+                new ChangeScene(ToyWorld.Cellar, ToyWorld.CellarEntry)
+            ]
+        };
+        world = ToyWorld.ReplaceScene(world, yard with { Events = [transitionEvent] });
+        var session = new QuestSession(world, new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+        session.State.Flags.Add(ToyWorld.YardEvents);
+
+        var outcome = session.Navigation.Navigate(ToyWorld.HallToYard);
+        var updateEvents = session.Update(TimeSpan.Zero);
+
+        outcome.Accepted.ShouldBeTrue();
+        session.State.CurrentScene.ShouldBe(ToyWorld.Cellar);
+        session.State.Flags.ShouldContain(ToyWorld.YardEventEffectRan);
+        session.State.ActiveSequences.ShouldBeEmpty();
+        updateEvents.OfType<ShowMessageEvent>().Select(item => item.Text).ShouldNotContain(ToyWorld.TextEventSequence);
+    }
+
+    [Fact]
     public void Navigate_EnterEventEndsGame_StopsRemainingEvents()
     {
         var world = ToyWorld.Create();

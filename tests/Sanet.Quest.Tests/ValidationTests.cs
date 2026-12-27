@@ -574,6 +574,53 @@ public class ValidationTests
     }
 
     [Fact]
+    public void Validate_ConnectionNegatedFlagConditions_ResolveFlagNegations()
+    {
+        var setConflict = WithCellarConditions(
+            ToyWorld.Create(),
+            new NotCondition(new FlagSet(ToyWorld.Secret)),
+            new FlagSet(ToyWorld.Secret));
+        var clearConflict = WithCellarConditions(
+            ToyWorld.Create(),
+            new NotCondition(new FlagClear(ToyWorld.Power)),
+            new FlagClear(ToyWorld.Power));
+        var satisfiable = WithCellarConditions(
+            ToyWorld.Create(),
+            new NotCondition(new FlagSet(ToyWorld.Secret)),
+            new FlagClear(ToyWorld.Secret));
+
+        setConflict.Validate().Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.ConditionDeadlock);
+        clearConflict.Validate().Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.ConditionDeadlock);
+        satisfiable.Validate().Errors.ShouldNotContain(error => error.Code == QuestValidationErrorCode.ConditionDeadlock);
+    }
+
+    [Fact]
+    public void Validate_ConnectionAnyOfWithFlagsAndVariables_ClonesBranchConstraintsIndependently()
+    {
+        var conflict = WithCellarConditions(
+            ToyWorld.Create(),
+            new FlagSet(ToyWorld.Secret),
+            new FlagClear(ToyWorld.Power),
+            new VariableEquals(ToyWorld.Money, 2),
+            new AnyOf([
+                new FlagClear(ToyWorld.Secret),
+                new VariableEquals(ToyWorld.Money, 3)
+            ]));
+        var satisfiable = WithCellarConditions(
+            ToyWorld.Create(),
+            new FlagSet(ToyWorld.Secret),
+            new FlagClear(ToyWorld.Power),
+            new VariableEquals(ToyWorld.Money, 2),
+            new AnyOf([
+                new FlagClear(ToyWorld.Secret),
+                new VariableEquals(ToyWorld.Money, 2)
+            ]));
+
+        conflict.Validate().Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.ConditionDeadlock);
+        satisfiable.Validate().Errors.ShouldNotContain(error => error.Code == QuestValidationErrorCode.ConditionDeadlock);
+    }
+
+    [Fact]
     public void Validate_InvalidConditionReferencesAndStructures_ReturnExpectedErrors()
     {
         var result = ValidateWithSequence(new ApplyEffectsStep(
