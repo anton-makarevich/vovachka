@@ -1237,6 +1237,56 @@ public class SaveLoadViewModelTests
         await saveTask;
     }
 
+    [Fact]
+    public async Task RefreshAsync_WhenSupersededBeforeListingCompletes_IgnoresStaleSlots()
+    {
+        var listStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var listCompletion = new TaskCompletionSource<IReadOnlyList<SaveSlotMetadata>>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        var saveStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var saveCompletion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var store = Substitute.For<ISaveStore>();
+        store.ListAsync(Arg.Any<CancellationToken>())
+            .Returns(_ =>
+            {
+                listStarted.TrySetResult();
+                return listCompletion.Task;
+            });
+        store.SaveAsync(Arg.Any<SaveSlotMetadata>(), Arg.Any<SaveGame>(), Arg.Any<CancellationToken>())
+            .Returns(_ =>
+            {
+                saveStarted.TrySetResult();
+                return saveCompletion.Task;
+            });
+        var game = TestGameFactory.CreateCustomGame(store: store);
+        var snapshot = TestGameFactory.CreateCustomGame().Session.CreateSave();
+        var staleMetadata = SaveSlotMetadata.FromSaveGame(
+            "stale-slot",
+            snapshot,
+            TestGameFactory.FixedNow,
+            "stale-save");
+
+        var refreshTask = game.SaveLoad.RefreshAsync();
+        await listStarted.Task;
+        var saveTask = game.SaveLoad.SaveAsync("slot-1");
+        await saveStarted.Task;
+        listCompletion.TrySetResult([staleMetadata]);
+        await refreshTask;
+
+        game.SaveLoad.Slots.ShouldBeEmpty();
+        game.SaveLoad.IsBusy.ShouldBeTrue();
+        game.SaveLoad.HasStatus.ShouldBeFalse();
+        game.SaveLoad.HasError.ShouldBeFalse();
+
+        saveCompletion.TrySetResult();
+        await saveTask;
+
+        var slot = game.SaveLoad.Slots.ShouldHaveSingleItem();
+        slot.SlotId.ShouldBe("slot-1");
+        game.SaveLoad.IsBusy.ShouldBeFalse();
+        game.SaveLoad.StatusMessageKey.ShouldBe(PresentationTexts.SaveCompleted);
+    }
+
     private static async Task DeferredSaveAsync(
         TaskCompletionSource started,
         TaskCompletionSource completion,
