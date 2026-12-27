@@ -6,7 +6,7 @@ namespace Sanet.Quest.Persistence;
 public sealed record SaveGame
 {
     /// <summary>Current snapshot schema format version.</summary>
-    public const int CurrentFormatVersion = 2;
+    public const int CurrentFormatVersion = 1;
 
     /// <summary>Snapshot schema format version.</summary>
     public int FormatVersion { get; init; } = CurrentFormatVersion;

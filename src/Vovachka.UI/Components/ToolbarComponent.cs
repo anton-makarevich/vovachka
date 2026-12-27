@@ -164,7 +164,7 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
             var entry = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
-                Spacing = 4,
+                Spacing = UiStyles.SideRailIconSpacing,
                 WidthUnits = DimensionUnitType.Absolute,
                 Width = UiStyles.SideRailContentWidth,
                 HeightUnits = DimensionUnitType.Absolute,

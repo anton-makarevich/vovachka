@@ -979,6 +979,22 @@ public class StateAndInventoryTests
     }
 
     [Fact]
+    public void RestartChapter_WhenQuickItemStillOwned_KeepsQuickItem()
+    {
+        var session = ToyWorld.CreateSessionWithEffects([new RestartChapter()]);
+        session.State.ChapterStart.ShouldNotBeNull();
+        session.State.ChapterStart!.Inventory[ToyWorld.Coin] = 1;
+        session.State.Inventory.Add(ToyWorld.Letter);
+        session.State.Inventory.Add(ToyWorld.Coin);
+        session.State.RecordQuickItem(ToyWorld.Coin);
+
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        session.State.Inventory.Contains(ToyWorld.Coin).ShouldBeTrue();
+        session.State.QuickItemId.ShouldBe(ToyWorld.Coin);
+    }
+
+    [Fact]
     public void QuestState_WithProvidedInventory_SubscribesToQuickItemRemoval()
     {
         var inventory = new InventoryState();

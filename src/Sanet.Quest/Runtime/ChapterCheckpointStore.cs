@@ -92,11 +92,14 @@ internal static class ChapterCheckpointStore
 
     private static void RestoreInventory(QuestState state, ChapterCheckpoint checkpoint)
     {
+        var quickItemId = state.QuickItemId;
         state.Inventory.Clear();
         foreach (var item in checkpoint.Inventory)
         {
             state.Inventory.SetCount(item.Key, item.Value);
         }
+
+        state.RestoreQuickItem(quickItemId);
     }
 
     private static void RestoreActors(QuestState state, ChapterCheckpoint checkpoint)

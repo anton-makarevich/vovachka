@@ -296,6 +296,18 @@ public class SaveLoadAndWalkthroughTests
     }
 
     [Fact]
+    public void Restore_LegacyFormatVersionOneSave_WithoutQuickItem_Restores()
+    {
+        var session = ToyWorld.CreateSession();
+        var save = session.CreateSave() with { FormatVersion = 1, QuickItemId = null };
+        var restored = ToyWorld.CreateSession();
+
+        restored.Restore(save);
+
+        restored.State.QuickItemId.ShouldBeNull();
+    }
+
+    [Fact]
     public void Restore_UnsupportedFormatVersion_ReturnsTypedErrorAndLeavesStateUnchanged()
     {
         var session = ToyWorld.CreateSession();
