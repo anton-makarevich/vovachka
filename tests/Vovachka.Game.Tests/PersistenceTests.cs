@@ -493,6 +493,40 @@ public class PersistenceTests
     }
 
     [Fact]
+    public async Task Facade_LoadGameAsync_SupersededDuringRestore_DoesNotReplaceNewerSession()
+    {
+        var store = Substitute.For<ISaveStore>();
+        var save = Act1TestDriver.NewSession().CreateSave() with
+        {
+            Flags = [Flags.BagAcquired]
+        };
+        store.LoadAsync("slot-1", Arg.Any<CancellationToken>()).Returns(save);
+        var timeProvider = Substitute.For<TimeProvider>();
+        var armed = false;
+        VovachkaQuest? quest = null;
+        QuestSession? newerSession = null;
+        timeProvider.GetUtcNow().Returns(_ =>
+        {
+            if (armed)
+            {
+                armed = false;
+                newerSession = quest!.NewGame();
+            }
+
+            return Act1TestDriver.FixedNow;
+        });
+        quest = new VovachkaQuest(store, null, timeProvider);
+        armed = true;
+
+        var result = await quest.LoadGameAsync("slot-1");
+
+        result.ShouldBe(QuestLoadResult.Superseded);
+        newerSession.ShouldNotBeNull();
+        quest.Session.ShouldBeSameAs(newerSession);
+        quest.Session.State.Flags.ShouldNotContain(Flags.BagAcquired);
+    }
+
+    [Fact]
     public void Facade_LoadContentAndNewGame_ResetToAct1Start()
     {
         var store = new InMemorySaveStore();
