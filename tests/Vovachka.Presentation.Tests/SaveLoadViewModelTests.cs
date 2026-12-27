@@ -1288,6 +1288,50 @@ public class SaveLoadViewModelTests
     }
 
     [Fact]
+    public async Task RefreshAsync_WhenSupersededAfterListingSaves_DoesNotOverwriteNewerSlots()
+    {
+        var listGate = new TaskCompletionSource<IReadOnlyList<SaveSlotMetadata>>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        var store = Substitute.For<ISaveStore>();
+        store.ListAsync(Arg.Any<CancellationToken>())
+            .Returns(listGate.Task);
+        store.SaveAsync(Arg.Any<SaveSlotMetadata>(), Arg.Any<SaveGame>(), Arg.Any<CancellationToken>())
+            .Returns(Task.CompletedTask);
+        var game = TestGameFactory.CreateCustomGame(store: store);
+        var snapshot = TestGameFactory.CreateCustomGame().Session.CreateSave();
+        var staleMetadata = SaveSlotMetadata.FromSaveGame(
+            "stale-slot",
+            snapshot,
+            TestGameFactory.FixedNow,
+            "stale-save");
+        var previousContext = SynchronizationContext.Current;
+        var context = new QueueingSynchronizationContext();
+        SynchronizationContext.SetSynchronizationContext(context);
+        Task refreshTask;
+        Task saveTask;
+        try
+        {
+            refreshTask = game.SaveLoad.RefreshAsync();
+            listGate.SetResult([staleMetadata]);
+            context.WaitForPost();
+            saveTask = game.SaveLoad.SaveAsync("slot-1");
+            context.RunAll();
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(previousContext);
+        }
+
+        await saveTask;
+        await refreshTask;
+        var slot = game.SaveLoad.Slots.ShouldHaveSingleItem();
+        slot.SlotId.ShouldBe("slot-1");
+        game.SaveLoad.IsBusy.ShouldBeFalse();
+        game.SaveLoad.HasError.ShouldBeFalse();
+        game.SaveLoad.StatusMessageKey.ShouldBe(PresentationTexts.SaveCompleted);
+    }
+
+    [Fact]
     public async Task DeleteAsync_WhenSlotsChangeDuringStaleReconciliation_DoesNotOverwriteNewerSlots()
     {
         var inner = new InMemorySaveStore();
@@ -1359,6 +1403,64 @@ public class SaveLoadViewModelTests
         var slot = game.SaveLoad.Slots.ShouldHaveSingleItem();
         slot.SlotId.ShouldBe("slot-1");
         slot.SaveId.ShouldBe("save-1");
+    }
+
+    [Fact]
+    public async Task DeleteAsync_WhenSupersededAfterStaleDeleteRefresh_DoesNotReportStaleError()
+    {
+        var snapshot = TestGameFactory.CreateCustomGame().Session.CreateSave();
+        var metadata = SaveSlotMetadata.FromSaveGame(
+            "slot-1",
+            snapshot,
+            TestGameFactory.FixedNow,
+            "save-1");
+        var initialList = new TaskCompletionSource<IReadOnlyList<SaveSlotMetadata>>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        var staleListGate = new TaskCompletionSource<IReadOnlyList<SaveSlotMetadata>>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        var listCalls = 0;
+        var store = Substitute.For<ISaveStore>();
+        store.ListAsync(Arg.Any<CancellationToken>())
+            .Returns(_ => Interlocked.Increment(ref listCalls) == 1
+                ? initialList.Task
+                : staleListGate.Task);
+        store.DeleteAsync("slot-1", "save-1", Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(false));
+        store.SaveAsync(Arg.Any<SaveSlotMetadata>(), Arg.Any<SaveGame>(), Arg.Any<CancellationToken>())
+            .Returns(Task.CompletedTask);
+        var game = TestGameFactory.CreateCustomGame(store: store);
+
+        var refreshTask = game.SaveLoad.RefreshAsync();
+        initialList.SetResult([metadata]);
+        await refreshTask;
+        game.SaveLoad.Slots.ShouldHaveSingleItem().SaveId.ShouldBe("save-1");
+
+        var previousContext = SynchronizationContext.Current;
+        var context = new QueueingSynchronizationContext();
+        SynchronizationContext.SetSynchronizationContext(context);
+        Task deleteTask;
+        Task saveTask;
+        try
+        {
+            deleteTask = game.SaveLoad.DeleteAsync("slot-1");
+            staleListGate.SetResult([metadata]);
+            context.WaitForPost();
+            saveTask = game.SaveLoad.SaveAsync("slot-1");
+            context.RunAll();
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(previousContext);
+        }
+
+        await saveTask;
+        await deleteTask;
+        var slot = game.SaveLoad.Slots.ShouldHaveSingleItem();
+        slot.SlotId.ShouldBe("slot-1");
+        slot.SaveId.ShouldNotBe("save-1");
+        game.SaveLoad.HasError.ShouldBeFalse();
+        game.SaveLoad.IsBusy.ShouldBeFalse();
+        game.SaveLoad.StatusMessageKey.ShouldBe(PresentationTexts.SaveCompleted);
     }
 
     private static async Task DeferredSaveAsync(
