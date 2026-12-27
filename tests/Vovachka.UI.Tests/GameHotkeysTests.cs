@@ -77,6 +77,23 @@ public class GameHotkeysTests
     }
 
     [Fact]
+    public void Handle_QuickItemHotkey_RecallsStoredItemAndIsIgnoredWhenUnavailable()
+    {
+        var game = TestUiFactory.CreateGame();
+        var sut = new GameHotkeys(game);
+
+        sut.Handle(GameHotkey.QuickItem).ShouldBeFalse();
+        TestUiFactory.TakeHallLetterAndCloseWardrobe(game);
+        game.Toolbar.SelectTool(Items.Letter);
+        game.Toolbar.SelectVerb(Verbs.Look);
+        sut.Handle(GameHotkey.QuickItem).ShouldBeTrue();
+
+        game.Toolbar.ActiveToolId.ShouldBe(Items.Letter);
+        game.Toolbar.ActiveVerbId.ShouldBeNull();
+        game.Toolbar.QuickItemId.ShouldBe(Items.Letter);
+    }
+
+    [Fact]
     public void Handle_ContinueDialogue_WhenNoDialogueActive_ReturnsFalse()
     {
         var game = TestUiFactory.CreateGame();

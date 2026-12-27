@@ -5,6 +5,14 @@ namespace Sanet.Quest.State;
 /// <summary>All mutable game state; this is the object snapshots serialise.</summary>
 public sealed class QuestState
 {
+    private InventoryState _inventory = new();
+
+    /// <summary>Creates an empty quest state.</summary>
+    public QuestState()
+    {
+        _inventory.ItemRemoved += OnInventoryItemRemoved;
+    }
+
     /// <summary>World identifier this state belongs to.</summary>
     public required string WorldId { get; init; }
 
@@ -33,7 +41,26 @@ public sealed class QuestState
     public Dictionary<VariableId, int> Variables { get; init; } = [];
 
     /// <summary>Inventory contents.</summary>
-    public InventoryState Inventory { get; init; } = new();
+    public InventoryState Inventory
+    {
+        get => _inventory;
+        init
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (ReferenceEquals(_inventory, value))
+            {
+                return;
+            }
+
+            _inventory.ItemRemoved -= OnInventoryItemRemoved;
+            _inventory = value;
+            _inventory.ItemRemoved += OnInventoryItemRemoved;
+            RestoreQuickItem(QuickItemId);
+        }
+    }
+
+    /// <summary>Last owned inventory item selected as a tool, if any.</summary>
+    public ItemId? QuickItemId { get; private set; }
 
     /// <summary>Actor runtime states.</summary>
     public Dictionary<ActorId, ActorState> Actors { get; init; } = [];
@@ -67,4 +94,31 @@ public sealed class QuestState
 
     /// <summary>Ending reached by the session, if any.</summary>
     public EndingId? Ending { get; set; }
+
+    /// <summary>Records an owned inventory item as the last item selected as a tool.</summary>
+    public bool RecordQuickItem(ItemId itemId)
+    {
+        if (!Inventory.Contains(itemId))
+        {
+            return false;
+        }
+
+        QuickItemId = itemId;
+        return true;
+    }
+
+    internal void RestoreQuickItem(ItemId? itemId)
+    {
+        QuickItemId = itemId is not null && Inventory.Contains(itemId.Value)
+            ? itemId
+            : null;
+    }
+
+    private void OnInventoryItemRemoved(ItemId itemId)
+    {
+        if (QuickItemId == itemId)
+        {
+            QuickItemId = null;
+        }
+    }
 }

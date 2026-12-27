@@ -54,11 +54,17 @@ internal static class SaveSnapshotValueValidator
             return Invalid($"{owner} inventory collection is missing.");
         }
 
+        var seenItems = new HashSet<ItemId>();
         foreach (var item in inventory)
         {
             if (item is null)
             {
                 return Invalid($"{owner} inventory contains a null item.");
+            }
+
+            if (!seenItems.Add(item.Id))
+            {
+                return Invalid($"{owner} inventory contains duplicate item '{item.Id}'.");
             }
 
             if (definition.FindItem(item.Id) is null)
@@ -70,6 +76,31 @@ internal static class SaveSnapshotValueValidator
             {
                 return Invalid($"{owner} inventory contains a negative count for item '{item.Id}'.");
             }
+        }
+
+        return null;
+    }
+
+    internal static SaveGameValidationError? ValidateQuickItem(
+        ItemId? quickItemId,
+        IReadOnlyList<SaveInventoryItem>? inventory,
+        QuestDefinition definition,
+        string owner)
+    {
+        if (quickItemId is null)
+        {
+            return null;
+        }
+
+        if (definition.FindItem(quickItemId.Value) is null)
+        {
+            return Invalid($"{owner} quick item references unknown item '{quickItemId}'.");
+        }
+
+        if (inventory is null ||
+            !inventory.Any(item => item is not null && item.Id == quickItemId.Value && item.Count > 0))
+        {
+            return Invalid($"{owner} quick item '{quickItemId}' is not owned in inventory.");
         }
 
         return null;

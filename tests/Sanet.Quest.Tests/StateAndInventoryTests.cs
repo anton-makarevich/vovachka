@@ -871,4 +871,160 @@ public class StateAndInventoryTests
         enabled.Accepted.ShouldBeTrue();
         disabled.RejectionReason.ShouldBe("hotspot is disabled");
     }
+
+    [Fact]
+    public void QuestState_NewSession_StartsWithNoQuickItem()
+    {
+        var session = ToyWorld.CreateSession();
+
+        session.State.QuickItemId.ShouldBeNull();
+    }
+
+    [Fact]
+    public void QuestState_RecordQuickItem_RequiresOwnedItem()
+    {
+        var session = ToyWorld.CreateSession();
+
+        session.State.RecordQuickItem(ToyWorld.Coin).ShouldBeFalse();
+        session.State.QuickItemId.ShouldBeNull();
+        session.State.Inventory.Add(ToyWorld.Coin);
+        session.State.RecordQuickItem(ToyWorld.Coin).ShouldBeTrue();
+
+        session.State.QuickItemId.ShouldBe(ToyWorld.Coin);
+    }
+
+    [Fact]
+    public void RemoveItem_WhenQuickItemStillOwned_KeepsQuickItem()
+    {
+        var session = ToyWorld.CreateSessionWithEffects([new RemoveItem(ToyWorld.Coin)]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+        session.State.Inventory.Add(ToyWorld.Coin, 2);
+        session.State.RecordQuickItem(ToyWorld.Coin);
+
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        session.State.Inventory.Count(ToyWorld.Coin).ShouldBe(1);
+        session.State.QuickItemId.ShouldBe(ToyWorld.Coin);
+    }
+
+    [Fact]
+    public void RemoveItem_WhenQuickItemRemoved_ClearsQuickItem()
+    {
+        var session = ToyWorld.CreateSessionWithEffects([new RemoveItem(ToyWorld.Coin)]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+        session.State.Inventory.Add(ToyWorld.Coin);
+        session.State.RecordQuickItem(ToyWorld.Coin);
+
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        session.State.Inventory.Contains(ToyWorld.Coin).ShouldBeFalse();
+        session.State.QuickItemId.ShouldBeNull();
+    }
+
+    [Fact]
+    public void SetItemCount_WhenQuickItemCountBecomesZero_ClearsQuickItem()
+    {
+        var session = ToyWorld.CreateSessionWithEffects([new SetItemCount(ToyWorld.Coin, 0)]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+        session.State.Inventory.Add(ToyWorld.Coin);
+        session.State.RecordQuickItem(ToyWorld.Coin);
+
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        session.State.Inventory.Contains(ToyWorld.Coin).ShouldBeFalse();
+        session.State.QuickItemId.ShouldBeNull();
+    }
+
+    [Fact]
+    public void TransformItem_WhenQuickItemIsSource_ClearsQuickItem()
+    {
+        var session = ToyWorld.CreateSessionWithEffects(
+            [new TransformItem(ToyWorld.RawSausage, ToyWorld.CookedSausage)]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+        session.State.Inventory.Add(ToyWorld.RawSausage);
+        session.State.RecordQuickItem(ToyWorld.RawSausage);
+
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        session.State.Inventory.Contains(ToyWorld.RawSausage).ShouldBeFalse();
+        session.State.Inventory.Contains(ToyWorld.CookedSausage).ShouldBeTrue();
+        session.State.QuickItemId.ShouldBeNull();
+    }
+
+    [Fact]
+    public void InventoryClear_WhenQuickItemPresent_ClearsQuickItem()
+    {
+        var session = ToyWorld.CreateSession();
+        session.State.Inventory.Add(ToyWorld.Coin);
+        session.State.RecordQuickItem(ToyWorld.Coin);
+
+        session.State.Inventory.Clear();
+
+        session.State.Inventory.Items.ShouldBeEmpty();
+        session.State.QuickItemId.ShouldBeNull();
+    }
+
+    [Fact]
+    public void RestartChapter_WhenQuickItemLeavesInventory_ClearsQuickItem()
+    {
+        var session = ToyWorld.CreateSessionWithEffects([new RestartChapter()]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+        session.State.Inventory.Add(ToyWorld.Coin);
+        session.State.RecordQuickItem(ToyWorld.Coin);
+
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        session.State.Inventory.Contains(ToyWorld.Coin).ShouldBeFalse();
+        session.State.QuickItemId.ShouldBeNull();
+    }
+
+    [Fact]
+    public void RestartChapter_WhenQuickItemStillOwned_KeepsQuickItem()
+    {
+        var session = ToyWorld.CreateSessionWithEffects([new RestartChapter()]);
+        session.State.ChapterStart.ShouldNotBeNull();
+        session.State.ChapterStart!.Inventory[ToyWorld.Coin] = 1;
+        session.State.Inventory.Add(ToyWorld.Letter);
+        session.State.Inventory.Add(ToyWorld.Coin);
+        session.State.RecordQuickItem(ToyWorld.Coin);
+
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        session.State.Inventory.Contains(ToyWorld.Coin).ShouldBeTrue();
+        session.State.QuickItemId.ShouldBe(ToyWorld.Coin);
+    }
+
+    [Fact]
+    public void QuestState_WithProvidedInventory_SubscribesToQuickItemRemoval()
+    {
+        var inventory = new InventoryState();
+        inventory.Add(ToyWorld.Coin);
+        var state = new QuestState
+        {
+            WorldId = ToyWorld.WorldId,
+            WorldVersion = ToyWorld.FormatVersion,
+            Hero = ToyWorld.Hero,
+            Inventory = inventory
+        };
+        state.RecordQuickItem(ToyWorld.Coin).ShouldBeTrue();
+
+        inventory.Remove(ToyWorld.Coin).ShouldBeTrue();
+
+        state.Inventory.ShouldBeSameAs(inventory);
+        state.QuickItemId.ShouldBeNull();
+    }
+
+    [Fact]
+    public void QuestState_WithNullInventory_ThrowsArgumentNullException()
+    {
+        var exception = Should.Throw<ArgumentNullException>(() => new QuestState
+        {
+            WorldId = ToyWorld.WorldId,
+            WorldVersion = ToyWorld.FormatVersion,
+            Hero = ToyWorld.Hero,
+            Inventory = null!
+        });
+
+        exception.ParamName.ShouldBe("value");
+    }
 }

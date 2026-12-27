@@ -41,6 +41,9 @@ public sealed record SaveGame
     /// <summary>Inventory contents.</summary>
     public IReadOnlyList<SaveInventoryItem> Inventory { get; init; } = [];
 
+    /// <summary>Last owned inventory item selected as a tool, if any.</summary>
+    public ItemId? QuickItemId { get; init; }
+
     /// <summary>Non-hero actor states keyed by actor id.</summary>
     public IReadOnlyDictionary<ActorId, SaveActor> Actors { get; init; } = new Dictionary<ActorId, SaveActor>();
 

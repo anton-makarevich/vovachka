@@ -65,6 +65,9 @@ public static class PresentationTexts
     /// <summary>Toolbar save button label.</summary>
     public static readonly TextKey ToolbarSave = new("ui.toolbar.save");
 
+    /// <summary>Toolbar quick-item shortcut label.</summary>
+    public static readonly TextKey ToolbarQuickItem = new("ui.toolbar.quick-item");
+
     /// <summary>Inventory panel title.</summary>
     public static readonly TextKey InventoryTitle = new("ui.inventory.title");
 

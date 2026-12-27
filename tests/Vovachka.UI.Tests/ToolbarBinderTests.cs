@@ -27,7 +27,14 @@ public class ToolbarBinderTests
         visual.Received(1).SetLabels(new ToolbarLabels(
             "loc:ui.toolbar.inventory",
             "loc:ui.toolbar.menu",
-            "loc:ui.toolbar.save"));
+            "loc:ui.toolbar.save",
+            "loc:ui.toolbar.quick-item"));
+        visual.Received(1).SetQuickItem(new QuickItemVisualState(
+            null,
+            string.Empty,
+            null,
+            false,
+            "loc:ui.toolbar.quick-item"));
         visual.Received(1).SetOverlayState(false, false, false);
     }
 
@@ -98,6 +105,123 @@ public class ToolbarBinderTests
     }
 
     [Fact]
+    public void QuickItemId_TracksSelectedToolAndClearsWhenItemIsLost()
+    {
+        var game = TestUiFactory.CreateGame();
+        TestUiFactory.TakeHallLetterAndCloseWardrobe(game);
+        var visual = Substitute.For<IToolbarVisual>();
+        QuickItemVisualState? quickItem = null;
+        visual.When(target => target.SetQuickItem(Arg.Any<QuickItemVisualState>()))
+            .Do(call => quickItem = call.Arg<QuickItemVisualState>());
+        using var sut = new ToolbarBinder(game, visual);
+        sut.Attach();
+        quickItem.ShouldNotBeNull();
+        quickItem!.Id.ShouldBeNull();
+
+        sut.SelectTool(Items.Letter.Value);
+
+        quickItem.ShouldNotBeNull();
+        quickItem!.Id.ShouldBe(Items.Letter.Value);
+
+        game.Session.State.Inventory.Remove(Items.Letter);
+        game.Toolbar.RefreshFromSession();
+
+        quickItem.ShouldNotBeNull();
+        quickItem!.Id.ShouldBeNull();
+    }
+
+    [Fact]
+    public void VisualQuickItemClick_RecallsStoredItemWithoutReplacingIt()
+    {
+        var game = TestUiFactory.CreateGame();
+        TestUiFactory.TakeHallLetterAndCloseWardrobe(game);
+        var visual = Substitute.For<IToolbarVisual>();
+        QuickItemVisualState? quickItem = null;
+        visual.When(target => target.SetQuickItem(Arg.Any<QuickItemVisualState>()))
+            .Do(call => quickItem = call.Arg<QuickItemVisualState>());
+        using var sut = new ToolbarBinder(game, visual);
+        sut.Attach();
+
+        sut.SelectTool(Items.Letter.Value);
+
+        quickItem.ShouldBe(new QuickItemVisualState(
+            Items.Letter.Value,
+            "loc:item.letter.name",
+            Assets.LetterIcon,
+            true,
+            "loc:item.letter.name"));
+        visual.VerbClicked += Raise.Event<Action<string>>(Verbs.Look.Value);
+        game.Toolbar.ActiveToolId.ShouldBeNull();
+        visual.QuickItemClicked += Raise.Event<Action>();
+
+        game.Toolbar.ActiveToolId.ShouldBe(Items.Letter);
+        game.Toolbar.QuickItemId.ShouldBe(Items.Letter);
+        game.Toolbar.ActiveVerbId.ShouldBeNull();
+    }
+
+    [Fact]
+    public void QuickItem_UpdatesOnLocalizationAndOwnershipChanges()
+    {
+        var strings = new Dictionary<string, string>
+        {
+            ["item.letter.name"] = "Letter-1",
+            ["ui.toolbar.quick-item"] = "Quick-1"
+        };
+        var localization = TestUiFactory.CreateLocalization(strings);
+        var game = TestUiFactory.CreateGame(localization);
+        game.Toolbar.AttachHandlers();
+        TestUiFactory.TakeHallLetterAndCloseWardrobe(game);
+        var visual = Substitute.For<IToolbarVisual>();
+        QuickItemVisualState? quickItem = null;
+        visual.When(target => target.SetQuickItem(Arg.Any<QuickItemVisualState>()))
+            .Do(call => quickItem = call.Arg<QuickItemVisualState>());
+        using var sut = new ToolbarBinder(game, visual);
+        sut.Attach();
+        sut.SelectTool(Items.Letter.Value);
+        try
+        {
+            strings["item.letter.name"] = "Letter-2";
+            TestUiFactory.RaiseLanguageChanged(localization);
+
+            quickItem.ShouldNotBeNull();
+            quickItem!.Name.ShouldBe("Letter-2");
+            quickItem.ToolTip.ShouldBe("Letter-2");
+
+            game.Session.State.Inventory.Remove(Items.Letter);
+            game.Toolbar.RefreshFromSession();
+
+            quickItem.ShouldBe(new QuickItemVisualState(
+                null,
+                string.Empty,
+                null,
+                false,
+                "Quick-1"));
+        }
+        finally
+        {
+            game.Toolbar.DetachHandlers();
+        }
+    }
+
+    [Fact]
+    public void Detach_StopsQuickItemClicksFromRecallingItem()
+    {
+        var game = TestUiFactory.CreateGame();
+        TestUiFactory.TakeHallLetterAndCloseWardrobe(game);
+        game.Toolbar.SelectTool(Items.Letter);
+        game.Toolbar.SelectVerb(Verbs.Look);
+        var visual = Substitute.For<IToolbarVisual>();
+        using var sut = new ToolbarBinder(game, visual);
+        sut.Attach();
+        sut.Detach();
+
+        visual.QuickItemClicked += Raise.Event<Action>();
+
+        game.Toolbar.ActiveToolId.ShouldBeNull();
+        game.Toolbar.ActiveVerbId.ShouldBe(Verbs.Look);
+    }
+
+    [Fact]
     public void Detach_StopsVisualInputAndLabelUpdates()
     {
         var strings = new Dictionary<string, string>
@@ -118,7 +242,8 @@ public class ToolbarBinderTests
             visual.Received().SetLabels(new ToolbarLabels(
                 "Inventory-2",
                 "ui.toolbar.menu",
-                "ui.toolbar.save"));
+                "ui.toolbar.save",
+                "ui.toolbar.quick-item"));
 
             sut.Detach();
             visual.ClearReceivedCalls();

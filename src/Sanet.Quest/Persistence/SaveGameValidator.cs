@@ -136,6 +136,12 @@ internal static class SaveGameValidator
             return error;
         }
 
+        error = SaveSnapshotValueValidator.ValidateQuickItem(save.QuickItemId, save.Inventory, definition, "save");
+        if (error is not null)
+        {
+            return error;
+        }
+
         error = SaveSnapshotValueValidator.ValidateJournal(save.Journal, "save");
         if (error is not null)
         {

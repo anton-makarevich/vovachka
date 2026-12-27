@@ -139,6 +139,54 @@ public class SaveValidationTests
     }
 
     [Fact]
+    public void TryRestore_InvalidQuickItem_ReturnsInvalidSnapshot()
+    {
+        var save = NewSave();
+
+        AssertRejected(save with { QuickItemId = new ItemId("item.toy.missing") });
+        AssertRejected(save with { QuickItemId = ToyWorld.Coin });
+        AssertRejected(save with
+        {
+            Inventory = [new SaveInventoryItem(ToyWorld.Coin, 0)],
+            QuickItemId = ToyWorld.Coin
+        });
+    }
+
+    [Fact]
+    public void TryRestore_DuplicateInventoryEntries_ReturnsInvalidSnapshot()
+    {
+        var save = NewSave();
+
+        AssertRejected(save with
+        {
+            Inventory = [new SaveInventoryItem(ToyWorld.Coin, 1), new SaveInventoryItem(ToyWorld.Coin, 0)],
+            QuickItemId = ToyWorld.Coin
+        });
+        AssertRejected(save with
+        {
+            Inventory = [new SaveInventoryItem(ToyWorld.Coin, 1), new SaveInventoryItem(ToyWorld.Coin, 2)]
+        });
+    }
+
+    [Fact]
+    public void TryRestore_OwnedQuickItem_IsRestored()
+    {
+        var session = ToyWorld.CreateSession();
+        var save = session.CreateSave() with
+        {
+            Inventory = [new SaveInventoryItem(ToyWorld.Coin, 2)],
+            QuickItemId = ToyWorld.Coin
+        };
+
+        var restored = ToyWorld.CreateSession();
+        var result = restored.TryRestore(save, out var error);
+
+        result.ShouldBeTrue();
+        error.ShouldBeNull();
+        restored.State.QuickItemId.ShouldBe(ToyWorld.Coin);
+    }
+
+    [Fact]
     public void TryRestore_InvalidInventoryOrSceneRuntimeReference_ReturnsInvalidSnapshot()
     {
         var save = NewSave();

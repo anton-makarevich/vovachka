@@ -446,6 +446,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
             Toolbar.ClearTool();
         }
 
+        Toolbar.RefreshFromSession();
         Scene.RefreshFromSession();
         Inventory.RefreshFromSession();
         Toolbar.RaiseCommandStates();

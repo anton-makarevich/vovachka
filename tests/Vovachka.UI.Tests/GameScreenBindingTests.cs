@@ -78,7 +78,8 @@ public class GameScreenBindingTests
         fixture.Visuals.Toolbar.Received().SetLabels(new ToolbarLabels(
             "Inventory-2",
             "Menu-1",
-            "Save-1"));
+            "Save-1",
+            "ui.toolbar.quick-item"));
         game.DetachHandlers();
     }
 
