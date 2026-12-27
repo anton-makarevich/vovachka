@@ -320,6 +320,23 @@ public class ToolbarViewModelTests
     }
 
     [Fact]
+    public void SelectTool_WhenAlreadyActive_DoesNotRaiseSelectionNotifications()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Toolbar.SelectTool(PresentationTestWorld.Coin);
+        var changed = new List<string?>();
+        game.Toolbar.PropertyChanged += (_, args) => changed.Add(args.PropertyName);
+
+        game.Toolbar.SelectTool(PresentationTestWorld.Coin);
+
+        changed.ShouldBeEmpty();
+        game.Toolbar.ActiveToolId.ShouldBe(PresentationTestWorld.Coin);
+        game.Session.State.QuickItemId.ShouldBe(PresentationTestWorld.Coin);
+    }
+
+    [Fact]
     public void SelectTool_WhenOwned_RecordsAndProjectsQuickItem()
     {
         var game = TestGameFactory.CreateCustomGame();

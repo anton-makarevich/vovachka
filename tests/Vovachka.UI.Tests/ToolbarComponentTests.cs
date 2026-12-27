@@ -69,6 +69,33 @@ public class ToolbarComponentTests
         clickCount.ShouldBe(0);
     }
 
+    [Fact]
+    public void SetQuickItem_WhenIconBecomesUnavailable_RemovesIconFromQuickItemEntry()
+    {
+        using var sut = new ToolbarComponent();
+        sut.SetLabels(new ToolbarLabels("Inventory", "Menu", "Save", "Quick Item"));
+        sut.SetQuickItem(new QuickItemVisualState(
+            "item.test.coin",
+            "Coin",
+            "icon.test.coin",
+            true,
+            "Coin"));
+        HeadlessGumForms.Descendants(sut.Root).OfType<Image>().ShouldHaveSingleItem();
+
+        sut.SetQuickItem(new QuickItemVisualState(
+            "item.test.coin",
+            "Coin",
+            null,
+            true,
+            "Coin"));
+
+        var elements = HeadlessGumForms.Descendants(sut.Root);
+        elements.OfType<Image>().ShouldBeEmpty();
+        var button = elements.OfType<Button>().ShouldHaveSingleItem();
+        button.Text.ShouldBe("Coin");
+        button.IsEnabled.ShouldBeTrue();
+    }
+
     [Theory]
     [InlineData(1280, 800)]
     [InlineData(1600, 900)]
