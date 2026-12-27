@@ -303,6 +303,32 @@ public class DialogueViewModelTests
     }
 
     [Fact]
+    public void AttachHandlers_WhenCalledTwice_DetachesLanguageSubscriptionOnce()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["text.test.dialogue.line"] = "Line-1",
+            ["text.test.dialogue.close"] = "Close-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var game = TestGameFactory.CreateCustomGame(localization);
+        game.StartLetterDialogue();
+        game.Dialogue.AttachHandlers();
+        translations["text.test.dialogue.line"] = "Line-2";
+        translations["text.test.dialogue.close"] = "Close-2";
+        TestGameFactory.RaiseLanguageChanged(localization);
+        game.Dialogue.Text.ShouldBe("Line-2");
+
+        game.Dialogue.AttachHandlers();
+        game.Dialogue.DetachHandlers();
+        translations["text.test.dialogue.line"] = "Line-3";
+        translations["text.test.dialogue.close"] = "Close-3";
+        TestGameFactory.RaiseLanguageChanged(localization);
+
+        game.Dialogue.Text.ShouldBe("Line-2");
+    }
+
+    [Fact]
     public void ChooseOptionCommand_Execute_EndsDialogueAndProjectsDialogueKey()
     {
         var game = TestGameFactory.CreateCustomGame();

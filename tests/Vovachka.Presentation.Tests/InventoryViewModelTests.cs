@@ -338,6 +338,30 @@ public class InventoryViewModelTests
     }
 
     [Fact]
+    public void AttachHandlers_WhenCalledTwice_DetachesLanguageSubscriptionOnce()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["text.test.coin.name"] = "Coin-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var game = TestGameFactory.CreateCustomGame(localization);
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Inventory.AttachHandlers();
+        translations["text.test.coin.name"] = "Coin-2";
+        TestGameFactory.RaiseLanguageChanged(localization);
+        game.Inventory.Items.Single().Name.ShouldBe("Coin-2");
+
+        game.Inventory.AttachHandlers();
+        game.Inventory.DetachHandlers();
+        translations["text.test.coin.name"] = "Coin-3";
+        TestGameFactory.RaiseLanguageChanged(localization);
+
+        game.Inventory.Items.Single().Name.ShouldBe("Coin-2");
+    }
+
+    [Fact]
     public void Commands_ToggleSelectClearAndCombine_UpdateInventoryAndToolbarState()
     {
         var game = TestGameFactory.CreateCustomGame();

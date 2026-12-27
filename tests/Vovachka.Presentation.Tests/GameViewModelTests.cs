@@ -1005,6 +1005,36 @@ public class GameViewModelTests
         cues.OfType<StopMusicHostCue>().ShouldHaveSingleItem();
     }
 
+    [Fact]
+    public void AttachHandlers_WhenCalledTwice_DetachesEveryLanguageSubscriptionOnce()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            [PresentationTexts.MenuTitle.Value] = "Menu-1",
+            [PresentationTexts.ToolbarInventory.Value] = "Inventory-1",
+            [PresentationTexts.SaveLoadTitle.Value] = "SaveLoad-1",
+            [PresentationTexts.DialogueContinue.Value] = "Continue-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var game = TestGameFactory.CreateCustomGame(localization);
+
+        game.AttachHandlers();
+        game.AttachHandlers();
+        game.DetachHandlers();
+        translations[PresentationTexts.MenuTitle.Value] = "Menu-2";
+        translations[PresentationTexts.ToolbarInventory.Value] = "Inventory-2";
+        translations[PresentationTexts.SaveLoadTitle.Value] = "SaveLoad-2";
+        translations[PresentationTexts.DialogueContinue.Value] = "Continue-2";
+        localization.ClearReceivedCalls();
+        TestGameFactory.RaiseLanguageChanged(localization);
+
+        localization.DidNotReceive().GetString(Arg.Any<string>());
+        game.MenuTitle.ShouldBe("Menu-1");
+        game.Toolbar.InventoryLabel.ShouldBe("Inventory-1");
+        game.SaveLoad.Title.ShouldBe("SaveLoad-1");
+        game.Dialogue.ContinueLabel.ShouldBe("Continue-1");
+    }
+
     private sealed class TestGameViewModelChildFactory : IGameViewModelChildFactory
     {
         internal IGameSessionHost? Host { get; private set; }
