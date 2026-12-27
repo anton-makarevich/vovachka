@@ -1,4 +1,7 @@
 using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.State;
+using Sanet.Quest.Tests.Fixtures;
 
 namespace Sanet.Quest.Tests;
 
@@ -98,5 +101,28 @@ public class CorePrimitivesTests
     public void Facing_Values_ExposeFourDiscreteDirections()
     {
         Enum.GetValues<Facing>().ShouldBe([Facing.Left, Facing.Right, Facing.Up, Facing.Down]);
+    }
+
+    [Fact]
+    public void SceneGraph_BuildWithoutWorld_EvaluatesConditionsWhenStateIsSupplied()
+    {
+        var world = ToyWorld.Create();
+        var graph = SceneGraph.Build(world.Scenes);
+        var state = new QuestState
+        {
+            WorldId = ToyWorld.WorldId,
+            WorldVersion = ToyWorld.FormatVersion,
+            Chapter = ToyWorld.ChapterOne,
+            CurrentScene = ToyWorld.Hall,
+            CurrentSpawn = ToyWorld.HallStart,
+            Hero = ToyWorld.Hero
+        };
+
+        var locked = graph.ReachableFrom(ToyWorld.Hall, state);
+        state.Flags.Add(ToyWorld.CellarUnlocked);
+        var unlocked = graph.ReachableFrom(ToyWorld.Hall, state);
+
+        locked.ShouldNotContain(ToyWorld.Cellar);
+        unlocked.ShouldContain(ToyWorld.Cellar);
     }
 }

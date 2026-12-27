@@ -301,4 +301,52 @@ public class DialogueViewModelTests
         game.Dialogue.AttachHandlers();
         game.Dialogue.Options.Single().Text.ShouldBe("Close-3");
     }
+
+    [Fact]
+    public void ChooseOptionCommand_Execute_EndsDialogueAndProjectsDialogueKey()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.StartLetterDialogue();
+        game.Dialogue.DialogueKey.ShouldBe(PresentationTestWorld.LetterDialogue.Value);
+        game.Dialogue.Continue();
+
+        game.Dialogue.ChooseOptionCommand.Execute("close");
+
+        game.Dialogue.IsActive.ShouldBeFalse();
+        game.Dialogue.DialogueKey.ShouldBeNull();
+        game.Session.IsPaused.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void ProcessEvent_DialogueEndedWhenInactive_DoesNotPauseOrThrow()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+
+        game.Dialogue.ProcessEvent(new DialogueEndedEvent(PresentationTestWorld.LetterDialogue));
+
+        game.Dialogue.IsActive.ShouldBeFalse();
+        game.Session.IsPaused.ShouldBeFalse();
+        game.InputLocked.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void SyncFromSession_WhenActiveNodeIsMissing_ShowsNoTextOrChoicesOrPause()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Session.State.ActiveDialogue = new ActiveDialogueState
+        {
+            Dialogue = PresentationTestWorld.LetterDialogue,
+            NodeId = "missing"
+        };
+
+        game.Dialogue.SyncFromSession();
+
+        game.Dialogue.IsActive.ShouldBeTrue();
+        game.Dialogue.DialogueId.ShouldBe(PresentationTestWorld.LetterDialogue);
+        game.Dialogue.HasText.ShouldBeFalse();
+        game.Dialogue.HasChoices.ShouldBeFalse();
+        game.Dialogue.ContinueCommand.CanExecute(null).ShouldBeFalse();
+        game.Dialogue.ChooseOptionCommand.CanExecute("close").ShouldBeFalse();
+        game.Session.IsPaused.ShouldBeFalse();
+    }
 }

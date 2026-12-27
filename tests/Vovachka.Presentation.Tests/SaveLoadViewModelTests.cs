@@ -1013,6 +1013,78 @@ public class SaveLoadViewModelTests
         game.SaveLoad.StatusMessageKey.ShouldBe(PresentationTexts.LoadCompleted);
     }
 
+    [Fact]
+    public void Constructor_ProjectsLocalizedChromeLabelsAndCommands()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+
+        game.SaveLoad.Title.ShouldBe("loc:" + PresentationTexts.SaveLoadTitle.Value);
+        game.SaveLoad.SaveLabel.ShouldBe("loc:" + PresentationTexts.SaveLoadSave.Value);
+        game.SaveLoad.LoadLabel.ShouldBe("loc:" + PresentationTexts.SaveLoadLoad.Value);
+        game.SaveLoad.DeleteLabel.ShouldBe("loc:" + PresentationTexts.SaveLoadDelete.Value);
+        game.SaveLoad.RefreshLabel.ShouldBe("loc:" + PresentationTexts.SaveLoadRefresh.Value);
+        game.SaveLoad.ConfirmDeleteLabel.ShouldBe("loc:" + PresentationTexts.SaveLoadConfirmDelete.Value);
+        game.SaveLoad.CancelDeleteLabel.ShouldBe("loc:" + PresentationTexts.SaveLoadCancelDelete.Value);
+        game.SaveLoad.CloseLabel.ShouldBe("loc:" + PresentationTexts.SaveLoadClose.Value);
+        game.SaveLoad.EmptyMessage.ShouldBe("loc:" + PresentationTexts.SavesEmpty.Value);
+        game.SaveLoad.OpenCommand.ShouldNotBeNull();
+        game.SaveLoad.CloseCommand.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task BlankSlotCommands_SetTypedErrorsAndClearMessagesResetsDiagnostics()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+
+        await game.SaveLoad.SaveCommand.ExecuteAsync(" ");
+        game.SaveLoad.ErrorMessageKey.ShouldBe(PresentationTexts.SaveFailed);
+        await game.SaveLoad.LoadCommand.ExecuteAsync(" ");
+        game.SaveLoad.ErrorMessageKey.ShouldBe(PresentationTexts.LoadFailed);
+
+        game.SaveLoad.ClearMessages();
+
+        game.SaveLoad.HasError.ShouldBeFalse();
+        game.SaveLoad.HasStatus.ShouldBeFalse();
+        game.SaveLoad.ErrorMessageKey.ShouldBeNull();
+        game.SaveLoad.StatusMessageKey.ShouldBeNull();
+        game.SaveLoad.LastException.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task ConfirmDeleteAsync_WhenNoPendingDelete_DoesNothing()
+    {
+        var store = new InMemorySaveStore();
+        var game = TestGameFactory.CreateCustomGame(store: store.Store);
+
+        await game.SaveLoad.ConfirmDeleteAsync();
+
+        game.SaveLoad.IsDeleteConfirmationOpen.ShouldBeFalse();
+        game.SaveLoad.HasError.ShouldBeFalse();
+        store.Saves.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task DeleteAsync_WhenMissingAndUncached_SetsDeleteFailed()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+
+        await game.SaveLoad.DeleteAsync("missing-slot");
+
+        game.SaveLoad.HasError.ShouldBeTrue();
+        game.SaveLoad.ErrorMessageKey.ShouldBe(PresentationTexts.DeleteFailed);
+    }
+
+    [Fact]
+    public void Close_WhenNotOpen_RemainsClosed()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+
+        game.SaveLoad.Close();
+
+        game.SaveLoad.IsOpen.ShouldBeFalse();
+        game.SaveLoad.IsDeleteConfirmationOpen.ShouldBeFalse();
+    }
+
     private static async Task DeferredSaveAsync(
         TaskCompletionSource started,
         TaskCompletionSource completion,

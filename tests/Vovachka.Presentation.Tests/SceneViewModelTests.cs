@@ -557,4 +557,91 @@ public class SceneViewModelTests
         game.Scene.ClickScenePoint(new ScenePoint(650, 200));
         game.MessageLog.Entries.First().TextKey.ShouldBe(Texts.LivingPortraitLook);
     }
+
+    [Fact]
+    public void SceneViewModel_ProjectsBindingKeysDimensionsAndHeroAxes()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+
+        game.Scene.CurrentSceneKey.ShouldBe(PresentationTestWorld.Hall.Value);
+        game.Scene.SceneWidth.ShouldBe(800);
+        game.Scene.SceneHeight.ShouldBe(600);
+        game.Scene.HeroX.ShouldBe(100);
+        game.Scene.HeroY.ShouldBe(100);
+        game.Scene.HeroFacingKey.ShouldBe("down");
+
+        game.Session.State.HeroState.Facing = Facing.Left;
+        game.Scene.RefreshFromSession();
+        game.Scene.HeroFacingKey.ShouldBe("left");
+        game.Session.State.HeroState.Facing = Facing.Right;
+        game.Scene.RefreshFromSession();
+        game.Scene.HeroFacingKey.ShouldBe("right");
+        game.Session.State.HeroState.Facing = Facing.Up;
+        game.Scene.RefreshFromSession();
+        game.Scene.HeroFacingKey.ShouldBe("up");
+    }
+
+    [Fact]
+    public void RefreshFromSession_WhenSceneMissing_ClearsSceneProjection()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        var missingScene = new SceneId("scene.test.missing");
+        game.Session.State.CurrentScene = missingScene;
+
+        game.Scene.RefreshFromSession();
+
+        game.Scene.CurrentSceneId.ShouldBe(missingScene);
+        game.Scene.CurrentSceneKey.ShouldBe(missingScene.Value);
+        game.Scene.SceneName.ShouldBe(string.Empty);
+        game.Scene.BackgroundKey.ShouldBeNull();
+        game.Scene.SceneWidth.ShouldBe(0);
+        game.Scene.SceneHeight.ShouldBe(0);
+        game.Scene.Hotspots.ShouldBeEmpty();
+        game.Scene.Sprites.ShouldBeEmpty();
+        game.Scene.HeroX.ShouldBe(100);
+        game.Scene.HeroY.ShouldBe(100);
+    }
+
+    [Fact]
+    public void RefreshFromSession_WhenHeroMissing_ClearsHeroProjection()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Session.State.Actors.Remove(PresentationTestWorld.Hero);
+
+        game.Scene.RefreshFromSession();
+
+        game.Scene.HeroVisible.ShouldBeFalse();
+        game.Scene.HeroIsMoving.ShouldBeFalse();
+        game.Scene.HeroAnimationKey.ShouldBe(string.Empty);
+        game.Scene.HeroFrameKeys.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void ClickScenePoint_WhenInputLocked_IsRejectedWithoutMoving()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.OpenMenu();
+
+        var outcome = game.Scene.ClickScenePoint(new ScenePoint(300, 300));
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("input locked");
+        game.Scene.HeroIsMoving.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void AttachHandlers_WhenSceneMissingAndLanguageChanges_ClearsSceneProjection()
+    {
+        var localization = TestGameFactory.CreateLocalization();
+        var game = TestGameFactory.CreateCustomGame(localization);
+        game.Scene.AttachHandlers();
+        game.Session.State.CurrentScene = new SceneId("scene.test.missing");
+
+        TestGameFactory.RaiseLanguageChanged(localization);
+
+        game.Scene.SceneName.ShouldBe(string.Empty);
+        game.Scene.Hotspots.ShouldBeEmpty();
+        game.Scene.Sprites.ShouldBeEmpty();
+        game.Scene.DetachHandlers();
+    }
 }

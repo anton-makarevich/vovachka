@@ -767,6 +767,57 @@ public class MainMenuViewModelTests
         await navigation.Received(1).NavigateToViewModelAsync(navigated);
     }
 
+    [Fact]
+    public async Task NewGameAsync_WhenCanceled_ReportsOperationCancelled()
+    {
+        var menu = CreateMenu();
+
+        var succeeded = await menu.NewGameAsync(new CancellationToken(canceled: true));
+
+        succeeded.ShouldBeFalse();
+        menu.StatusMessageKey.ShouldBe(PresentationTexts.OperationCancelled);
+        menu.StatusMessage.ShouldBe("loc:" + PresentationTexts.OperationCancelled.Value);
+        menu.IsBusy.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task NewGameAsync_WhenNavigationThrowsUnexpectedException_ReportsActionFailed()
+    {
+        var navigation = Substitute.For<INavigationService>();
+        navigation.GetNewViewModelAsync<GameViewModel>()
+            .Returns(Task.FromException<GameViewModel?>(new Exception("boom")));
+        var menu = CreateMenu(navigation: navigation);
+
+        var succeeded = await menu.NewGameAsync();
+
+        succeeded.ShouldBeFalse();
+        menu.StatusMessageKey.ShouldBe(PresentationTexts.ActionFailed);
+        menu.IsBusy.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Dispose_DetachesHandlersAndStopsRefreshingLocalizedState()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["ui.mainmenu.title"] = "Title-1",
+            ["ui.mainmenu.new-game"] = "New-1",
+            ["ui.mainmenu.continue"] = "Continue-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var menu = CreateMenu(localization: localization);
+        menu.AttachHandlers();
+        translations["ui.mainmenu.title"] = "Title-2";
+        TestGameFactory.RaiseLanguageChanged(localization);
+        menu.MainMenuTitle.ShouldBe("Title-2");
+
+        menu.Dispose();
+        translations["ui.mainmenu.title"] = "Title-3";
+        TestGameFactory.RaiseLanguageChanged(localization);
+
+        menu.MainMenuTitle.ShouldBe("Title-2");
+    }
+
     private static MainMenuViewModel CreateMenu(
         ILocalizationService? localization = null,
         ISaveStore? store = null,
