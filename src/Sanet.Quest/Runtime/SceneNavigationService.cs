@@ -1,4 +1,9 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Rules.Effects;
+using Sanet.Quest.State;
+
+namespace Sanet.Quest.Runtime;
 
 /// <summary>Owns scene connection validation and atomic scene transitions.</summary>
 public sealed class SceneNavigationService : ISceneNavigationService

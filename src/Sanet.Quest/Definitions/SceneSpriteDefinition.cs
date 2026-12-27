@@ -1,4 +1,7 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Rules.Conditions;
+
+namespace Sanet.Quest.Definitions;
 
 /// <summary>Describes a visual sprite or overlay positioned in scene-space content units.</summary>
 /// <param name="AssetKey">Renderer-neutral asset key for the sprite image.</param>

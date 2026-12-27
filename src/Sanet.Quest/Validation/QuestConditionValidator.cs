@@ -1,4 +1,7 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Rules.Conditions;
+
+namespace Sanet.Quest.Validation;
 
 /// <summary>Validates condition references and structure.</summary>
 internal static class QuestConditionValidator

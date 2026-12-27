@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Definitions;
+
+namespace Sanet.Quest.Validation;
 
 /// <summary>Validates sequence step references and structure.</summary>
 internal static class SequenceStepValidator

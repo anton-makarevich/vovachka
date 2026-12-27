@@ -3,7 +3,7 @@ using System.IO.Compression;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
-using Sanet.Quest;
+using Sanet.Quest.Core;
 using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.UI.Binding;

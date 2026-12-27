@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.Definitions;
 
 /// <summary>Describes a verb that can be used in interaction requests.</summary>
 public sealed record VerbDefinition(

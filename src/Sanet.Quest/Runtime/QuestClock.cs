@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Runtime;
 
 /// <summary>Deterministic session clock advanced by <see cref="QuestSession.Update"/>.</summary>
 public sealed class QuestClock

@@ -1,4 +1,7 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.State;
+
+namespace Sanet.Quest.Persistence;
 
 /// <summary>Maps non-hero actor states into snapshot records.</summary>
 internal static class SaveActorCollectionWriter

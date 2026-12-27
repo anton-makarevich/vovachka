@@ -1,5 +1,6 @@
 using System.Globalization;
-using Sanet.Quest;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Runtime;
 using Sanet.Vovachka.Game.Persistence;
 
 namespace Sanet.Vovachka.Game;

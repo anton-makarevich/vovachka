@@ -1,4 +1,7 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.State;
+
+namespace Sanet.Quest.Runtime;
 
 /// <summary>Captures and restores the complete mutable quest state for atomic transitions.</summary>
 internal sealed class QuestStateSnapshot

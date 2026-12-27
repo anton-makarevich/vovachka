@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.Rules;
 
 /// <summary>Candidate rule paired with its ordering key.</summary>
 internal sealed record RuleCandidate(

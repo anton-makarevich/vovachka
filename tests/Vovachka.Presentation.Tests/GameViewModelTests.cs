@@ -1,6 +1,9 @@
 using Sanet.Localization;
 using Sanet.Localization.Providers;
-using Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Rules;
+using Sanet.Quest.Runtime;
+using Sanet.Quest.Rules.Effects;
 using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Localization;
@@ -54,6 +57,27 @@ public class GameViewModelTests
         childFactory.Host.ShouldNotBeNull();
         childFactory.Localization.ShouldBeSameAs(localization);
         game.Status.ShouldBe(QuestStatus.Running);
+    }
+
+    [Fact]
+    public void Host_WhenMenuOpensAndCloses_MirrorsGameInputLocked()
+    {
+        var localization = TestGameFactory.CreateLocalization();
+        var quest = new VovachkaQuest(
+            PresentationTestWorld.CreateDefinition(),
+            new InMemorySaveStore().Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        var childFactory = new TestGameViewModelChildFactory();
+
+        var game = new GameViewModelFactory(childFactory).Create(quest, localization);
+
+        childFactory.Host.ShouldNotBeNull();
+        childFactory.Host!.InputLocked.ShouldBeFalse();
+        game.OpenMenuCommand.Execute(null);
+        childFactory.Host.InputLocked.ShouldBeTrue();
+        game.CloseMenuCommand.Execute(null);
+        childFactory.Host.InputLocked.ShouldBeFalse();
     }
 
     [Fact]
@@ -938,6 +962,98 @@ public class GameViewModelTests
         game.Dialogue.IsActive.ShouldBeFalse();
         game.Dialogue.Options.ShouldBeEmpty();
         game.Session.IsPaused.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Constructor_ProjectsLocalizedLabelsAndForwardedCommands()
+    {
+        var localization = TestGameFactory.CreateLocalization();
+        var game = TestGameFactory.CreateCustomGame(localization);
+
+        game.Localization.ShouldBeSameAs(localization);
+        game.MenuTitle.ShouldBe("loc:" + PresentationTexts.MenuTitle.Value);
+        game.ResumeLabel.ShouldBe("loc:" + PresentationTexts.MenuResume.Value);
+        game.SaveLoadLabel.ShouldBe("loc:" + PresentationTexts.MenuSaveLoad.Value);
+        game.InventoryTitleLabel.ShouldBe("loc:" + PresentationTexts.InventoryTitle.Value);
+        game.InventoryCloseLabel.ShouldBe("loc:" + PresentationTexts.InventoryClose.Value);
+        game.InventoryClearToolLabel.ShouldBe("loc:" + PresentationTexts.InventoryClearTool.Value);
+        game.InventorySelectToolLabel.ShouldBe("loc:" + PresentationTexts.InventorySelectTool.Value);
+        game.ToggleMenuCommand.ShouldBeSameAs(game.Menu.ToggleMenuCommand);
+        game.PauseCommand.ShouldBeSameAs(game.Menu.PauseCommand);
+        game.ResumeCommand.ShouldBeSameAs(game.Menu.ResumeCommand);
+        game.SaveCommand.ShouldBeSameAs(game.SaveLoad.SaveCommand);
+        game.LoadCommand.ShouldBeSameAs(game.SaveLoad.LoadCommand);
+        game.RequestDeleteSaveCommand.ShouldBeSameAs(game.SaveLoad.RequestDeleteCommand);
+        game.RefreshSavesCommand.ShouldBeSameAs(game.SaveLoad.RefreshCommand);
+
+        game.ToggleMenu().Accepted.ShouldBeTrue();
+        game.IsMenuOpen.ShouldBeTrue();
+        game.ToggleMenu().Accepted.ShouldBeTrue();
+        game.IsMenuOpen.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Execute_SnapshotChangedEvent_RefreshesProjectionFromSession()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Session.Pause(PauseReason.Inventory);
+        game.IsPaused.ShouldBeFalse();
+        game.InputLocked.ShouldBeFalse();
+
+        game.Execute(_ => new InteractionOutcome(
+            [new SnapshotChangedEvent()],
+            game.Session.Status,
+            game.Session.InputLocked,
+            null));
+
+        game.IsPaused.ShouldBeTrue();
+        game.InputLocked.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void HostCue_FromStopMusicEvent_RaisesStopMusicCue()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        var cues = new List<HostCue>();
+        game.HostCueRequested += (_, cue) => cues.Add(cue);
+
+        game.Execute(_ => new InteractionOutcome(
+            [new StopMusicEvent()],
+            game.Session.Status,
+            game.Session.InputLocked,
+            null));
+
+        cues.OfType<StopMusicHostCue>().ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public void AttachHandlers_WhenCalledTwice_DetachesEveryLanguageSubscriptionOnce()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            [PresentationTexts.MenuTitle.Value] = "Menu-1",
+            [PresentationTexts.ToolbarInventory.Value] = "Inventory-1",
+            [PresentationTexts.SaveLoadTitle.Value] = "SaveLoad-1",
+            [PresentationTexts.DialogueContinue.Value] = "Continue-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var game = TestGameFactory.CreateCustomGame(localization);
+
+        game.AttachHandlers();
+        game.AttachHandlers();
+        game.DetachHandlers();
+        translations[PresentationTexts.MenuTitle.Value] = "Menu-2";
+        translations[PresentationTexts.ToolbarInventory.Value] = "Inventory-2";
+        translations[PresentationTexts.SaveLoadTitle.Value] = "SaveLoad-2";
+        translations[PresentationTexts.DialogueContinue.Value] = "Continue-2";
+        localization.ClearReceivedCalls();
+        TestGameFactory.RaiseLanguageChanged(localization);
+
+        localization.DidNotReceive().GetString(Arg.Any<string>());
+        game.MenuTitle.ShouldBe("Menu-1");
+        game.Toolbar.InventoryLabel.ShouldBe("Inventory-1");
+        game.SaveLoad.Title.ShouldBe("SaveLoad-1");
+        game.Dialogue.ContinueLabel.ShouldBe("Continue-1");
     }
 
     private sealed class TestGameViewModelChildFactory : IGameViewModelChildFactory

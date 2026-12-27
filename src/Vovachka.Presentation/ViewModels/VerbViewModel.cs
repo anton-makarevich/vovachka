@@ -1,6 +1,7 @@
 using Sanet.Localization;
 using Sanet.MVVM.Core.ViewModels;
-using Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
 
 namespace Sanet.Vovachka.Presentation.ViewModels;
 

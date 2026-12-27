@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.State;
 
 /// <summary>Runtime state of one actor.</summary>
 public sealed class ActorState

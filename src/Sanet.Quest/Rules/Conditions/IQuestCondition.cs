@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Rules.Conditions;
 
 /// <summary>Extension point for content-defined interaction conditions.</summary>
 public interface IQuestCondition

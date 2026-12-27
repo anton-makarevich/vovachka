@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using Microsoft.Xna.Framework.Audio;
-using Sanet.Quest;
+using Sanet.Quest.Core;
 
 namespace Sanet.Vovachka.Monogame;
 

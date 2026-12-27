@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Core;
 
 /// <summary>High-level status of a quest session.</summary>
 public enum QuestStatus

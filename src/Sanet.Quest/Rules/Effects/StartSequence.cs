@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.Rules.Effects;
 
 /// <summary>Starts a deterministic sequence.</summary>
 public sealed record StartSequence(SequenceId Sequence) : IQuestEffect

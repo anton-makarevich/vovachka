@@ -1,4 +1,7 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Rules.Conditions;
+
+namespace Sanet.Quest.Definitions;
 
 /// <summary>Describes an actor, its scope, placement and interaction metadata.</summary>
 public sealed record ActorDefinition(

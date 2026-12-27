@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Definitions;
+
+namespace Sanet.Quest.Validation;
 
 /// <summary>Validates sequence action and flow steps.</summary>
 internal static class ActionStepValidator

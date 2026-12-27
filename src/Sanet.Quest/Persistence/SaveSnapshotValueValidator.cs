@@ -1,4 +1,7 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+
+namespace Sanet.Quest.Persistence;
 
 /// <summary>Validates snapshot collections and referenced identifiers.</summary>
 internal static class SaveSnapshotValueValidator

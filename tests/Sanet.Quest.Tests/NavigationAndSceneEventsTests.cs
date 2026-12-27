@@ -1,3 +1,9 @@
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Rules;
+using Sanet.Quest.Rules.Conditions;
+using Sanet.Quest.Rules.Effects;
+using Sanet.Quest.Runtime;
 using Sanet.Quest.Tests.Fixtures;
 
 namespace Sanet.Quest.Tests;
@@ -252,6 +258,33 @@ public class NavigationAndSceneEventsTests
     }
 
     [Fact]
+    public void Navigate_EnterEventChangingScene_DoesNotStartEventSequence()
+    {
+        var world = ToyWorld.Create();
+        var yard = world.FindScene(ToyWorld.Yard)!;
+        var transitionEvent = yard.Events.Single(item => item.Id == ToyWorld.YardEnterSequence) with
+        {
+            Effects =
+            [
+                new SetFlag(ToyWorld.YardEventEffectRan),
+                new ChangeScene(ToyWorld.Cellar, ToyWorld.CellarEntry)
+            ]
+        };
+        world = ToyWorld.ReplaceScene(world, yard with { Events = [transitionEvent] });
+        var session = new QuestSession(world, new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+        session.State.Flags.Add(ToyWorld.YardEvents);
+
+        var outcome = session.Navigation.Navigate(ToyWorld.HallToYard);
+        var updateEvents = session.Update(TimeSpan.Zero);
+
+        outcome.Accepted.ShouldBeTrue();
+        session.State.CurrentScene.ShouldBe(ToyWorld.Cellar);
+        session.State.Flags.ShouldContain(ToyWorld.YardEventEffectRan);
+        session.State.ActiveSequences.ShouldBeEmpty();
+        updateEvents.OfType<ShowMessageEvent>().Select(item => item.Text).ShouldNotContain(ToyWorld.TextEventSequence);
+    }
+
+    [Fact]
     public void Navigate_EnterEventEndsGame_StopsRemainingEvents()
     {
         var world = ToyWorld.Create();
@@ -365,5 +398,180 @@ public class NavigationAndSceneEventsTests
         session.State.CurrentSpawn.ShouldBe(ToyWorld.HallStart);
         session.State.Flags.ShouldContain(ToyWorld.Secret);
         session.State.HeroState.Position.ShouldBe(heroPosition);
+    }
+
+    [Fact]
+    public void Navigation_Properties_ExposeCurrentSceneAndSpawn()
+    {
+        var session = ToyWorld.CreateSession();
+        var initialScene = session.Navigation.CurrentScene;
+        var initialSpawn = session.Navigation.CurrentSpawn;
+        session.State.Flags.Add(ToyWorld.CellarUnlocked);
+
+        session.Navigation.Navigate(ToyWorld.HallToCellar);
+
+        initialScene.ShouldBe(ToyWorld.Hall);
+        initialSpawn.ShouldBe(ToyWorld.HallStart);
+        session.Navigation.CurrentScene.ShouldBe(ToyWorld.Cellar);
+        session.Navigation.CurrentSpawn.ShouldBe(ToyWorld.CellarEntry);
+    }
+
+    [Fact]
+    public void Navigation_AfterGameEnded_AllEntryPointsAreRejected()
+    {
+        var session = ToyWorld.CreateSession();
+        session.EnterScene(ToyWorld.Yard, ToyWorld.YardGate);
+        session.Interact(new InteractionRequest(
+            ToyWorld.Use,
+            null,
+            new InteractionTarget.Hotspot(ToyWorld.Tree),
+            Approach: InteractionApproach.Immediate));
+
+        var navigate = session.Navigation.Navigate(ToyWorld.YardToHall);
+        var navigateTo = session.Navigation.NavigateTo(ToyWorld.Hall, ToyWorld.HallStart);
+        var enter = session.EnterScene(ToyWorld.Hall, ToyWorld.HallStart);
+
+        navigate.RejectionReason.ShouldBe("game ended");
+        navigateTo.RejectionReason.ShouldBe("game ended");
+        enter.RejectionReason.ShouldBe("game ended");
+        session.State.CurrentScene.ShouldBe(ToyWorld.Yard);
+    }
+
+    [Fact]
+    public void Navigation_AfterEndingGameEffect_RemainingNavigationEffectsAreIgnored()
+    {
+        var session = ToyWorld.CreateSessionWithEffects(
+        [
+            new EndGame(ToyWorld.SuccessEnding),
+            new NavigateScene(ToyWorld.HallToYard),
+            new ChangeScene(ToyWorld.Yard, ToyWorld.YardGate)
+        ]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<SceneChangedEvent>().ShouldBeEmpty();
+        session.Status.ShouldBe(QuestStatus.Ended);
+        session.State.CurrentScene.ShouldBe(ToyWorld.Hall);
+    }
+
+    [Fact]
+    public void NavigateTo_UnknownSpawn_IsRejectedWithoutMutation()
+    {
+        var session = ToyWorld.CreateSession();
+
+        var outcome = session.Navigation.NavigateTo(ToyWorld.Hall, new SpawnId("spawn.toy.missing"));
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("navigation rejected");
+        session.State.CurrentScene.ShouldBe(ToyWorld.Hall);
+        session.State.CurrentSpawn.ShouldBe(ToyWorld.HallStart);
+    }
+
+    [Fact]
+    public void Navigate_ExitEventEndsGame_StopsTransitionWithoutSceneChange()
+    {
+        var baseWorld = ToyWorld.Create();
+        var hall = baseWorld.FindScene(ToyWorld.Hall)!;
+        var exitEvent = new SceneEventDefinition(
+            new SceneEventId("event.test.exit.ending"),
+            SceneEventKind.Exit,
+            Effects: [new EndGame(ToyWorld.SuccessEnding)]);
+        var world = ToyWorld.ReplaceScene(baseWorld, hall with { Events = [.. hall.Events, exitEvent] });
+        var session = new QuestSession(
+            world,
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+
+        var outcome = session.Navigation.Navigate(ToyWorld.HallToYard);
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<EndGameEvent>().ShouldNotBeEmpty();
+        outcome.Events.OfType<SceneChangedEvent>().ShouldBeEmpty();
+        session.Status.ShouldBe(QuestStatus.Ended);
+        session.State.CurrentScene.ShouldBe(ToyWorld.Hall);
+    }
+
+    [Fact]
+    public void Navigate_ArrivalEffectEndsGame_StopsEnterEvents()
+    {
+        var baseWorld = ToyWorld.Create();
+        var hall = baseWorld.FindScene(ToyWorld.Hall)!;
+        var connection = baseWorld.FindConnection(ToyWorld.HallToYard)!;
+        var yard = baseWorld.FindScene(ToyWorld.Yard)!;
+        var enterEvent = new SceneEventDefinition(
+            new SceneEventId("event.test.enter.secret"),
+            SceneEventKind.Enter,
+            Effects: [new SetFlag(ToyWorld.Secret)]);
+        var world = ToyWorld.ReplaceScene(
+            ToyWorld.ReplaceConnection(
+                baseWorld,
+                ToyWorld.Hall,
+                ToyWorld.HallToYard,
+                connection with { Effects = [new EndGame(ToyWorld.SuccessEnding)] }),
+            yard with { Events = [.. yard.Events, enterEvent] });
+        var session = new QuestSession(
+            world,
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+
+        var outcome = session.Navigation.Navigate(ToyWorld.HallToYard);
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<EndGameEvent>().ShouldNotBeEmpty();
+        session.Status.ShouldBe(QuestStatus.Ended);
+        session.State.CurrentScene.ShouldBe(ToyWorld.Yard);
+        session.State.Flags.ShouldNotContain(ToyWorld.Secret);
+    }
+
+    [Fact]
+    public void Navigate_WhenDestinationRuntimeWasOmittedFromSave_CreatesSceneRuntime()
+    {
+        var source = ToyWorld.CreateSession();
+        var save = source.CreateSave();
+        var sparseSave = save with
+        {
+            SceneRuntime = save.SceneRuntime
+                .Where(pair => pair.Key != ToyWorld.Cellar)
+                .ToDictionary(pair => pair.Key, pair => pair.Value)
+        };
+        var restored = ToyWorld.CreateSession();
+        restored.Restore(sparseSave);
+        restored.State.Flags.Add(ToyWorld.CellarUnlocked);
+
+        var outcome = restored.Navigation.Navigate(ToyWorld.HallToCellar);
+
+        outcome.Accepted.ShouldBeTrue();
+        restored.State.Scenes.ShouldContainKey(ToyWorld.Cellar);
+        restored.State.Scenes[ToyWorld.Cellar].VisitCount.ShouldBe(1);
+    }
+
+    [Fact]
+    public void Navigate_RollbackRestoresJournalAndVariables()
+    {
+        var baseWorld = ToyWorld.Create();
+        var hall = baseWorld.FindScene(ToyWorld.Hall)!;
+        var exitEvent = new SceneEventDefinition(
+            new SceneEventId("event.test.clear.state"),
+            SceneEventKind.Exit,
+            [new FlagSet(ToyWorld.CellarUnlocked)],
+            [new ClearFlag(ToyWorld.CellarUnlocked), new SetVariable(ToyWorld.Money, 0), new ShowMessage(ToyWorld.TextHallLook)]);
+        var world = ToyWorld.ReplaceScene(baseWorld, hall with { Events = [.. hall.Events, exitEvent] });
+        var session = new QuestSession(
+            world,
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+        session.State.Flags.Add(ToyWorld.CellarUnlocked);
+        session.State.Variables[ToyWorld.Money] = 42;
+        session.State.Journal.Add(new TextKey("text.toy.journal"));
+
+        var outcome = session.Navigation.Navigate(ToyWorld.HallToCellar);
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.Events.ShouldBeEmpty();
+        session.State.Flags.ShouldContain(ToyWorld.CellarUnlocked);
+        session.State.Variables[ToyWorld.Money].ShouldBe(42);
+        session.State.Journal.Entries.ShouldContain(new TextKey("text.toy.journal"));
     }
 }

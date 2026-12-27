@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.Runtime;
 
 /// <summary>Reports that the active scene changed.</summary>
 public sealed record SceneChangedEvent(

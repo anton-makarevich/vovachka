@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.Definitions;
 
 /// <summary>Places an actor in a scene at a point.</summary>
 public sealed record PlaceActorStep(

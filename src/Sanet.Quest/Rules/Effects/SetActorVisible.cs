@@ -1,4 +1,7 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Runtime;
+
+namespace Sanet.Quest.Rules.Effects;
 
 /// <summary>Changes an actor's visibility.</summary>
 public sealed record SetActorVisible(ActorId Actor, bool Visible) : IQuestEffect

@@ -1,4 +1,8 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Rules;
+using Sanet.Quest.Rules.Effects;
+
+namespace Sanet.Quest.Validation;
 
 /// <summary>Detects effects that can terminate a chapter or the game.</summary>
 internal static class TerminalEffectScanner

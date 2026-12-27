@@ -1,4 +1,4 @@
-using Sanet.Quest;
+using Sanet.Quest.Definitions;
 
 namespace Sanet.Vovachka.Presentation.ViewModels;
 

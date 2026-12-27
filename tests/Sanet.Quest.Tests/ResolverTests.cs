@@ -1,3 +1,9 @@
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Rules;
+using Sanet.Quest.Rules.Conditions;
+using Sanet.Quest.Rules.Effects;
+using Sanet.Quest.Runtime;
 using Sanet.Quest.Tests.Fixtures;
 
 namespace Sanet.Quest.Tests;
@@ -197,6 +203,7 @@ public class ResolverTests
     {
         var session = ToyWorld.CreateSession();
         var context = new QuestConditionContext(session.Definition, session.State);
+        context.Definition.ShouldBe(session.Definition);
         session.State.Inventory.Add(ToyWorld.Key, 2);
 
         new HasItem(ToyWorld.Key, 2).Evaluate(context).ShouldBeTrue();
@@ -207,6 +214,7 @@ public class ResolverTests
         new ChapterIs(ToyWorld.ChapterOne).Evaluate(context).ShouldBeTrue();
         new ChapterIs(ToyWorld.ChapterTwo).Evaluate(context).ShouldBeFalse();
         Visited.ForScene(ToyWorld.Hall).Evaluate(context).ShouldBeTrue();
+        Visited.ForScene(ToyWorld.Yard).Evaluate(context).ShouldBeFalse();
         Visited.ForHotspot(ToyWorld.Sign).Evaluate(context).ShouldBeFalse();
         session.State.VisitedHotspots.Add(ToyWorld.Sign);
         Visited.ForHotspot(ToyWorld.Sign).Evaluate(context).ShouldBeTrue();
@@ -556,6 +564,309 @@ public class ResolverTests
         outcome.Events.ShouldBeEmpty();
         session.State.HeroState.Position.ShouldBe(startPosition);
         session.InputLocked.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Interact_WithNullRequest_IsRejected()
+    {
+        var session = ToyWorld.CreateSession();
+
+        var outcome = session.Interact(null!);
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("request is null");
+    }
+
+    [Fact]
+    public void Interact_AfterGameEnded_IsRejected()
+    {
+        var session = EndGame();
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Look,
+            null,
+            new InteractionTarget.Hotspot(ToyWorld.Sign)));
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("game ended");
+    }
+
+    [Fact]
+    public void WalkTo_AfterGameEnded_IsRejected()
+    {
+        var session = EndGame();
+
+        var outcome = session.WalkTo(new ScenePoint(300, 100));
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("game ended");
+    }
+
+    [Fact]
+    public void WalkTo_WhileInputLocked_IsRejected()
+    {
+        var session = ToyWorld.CreateSession();
+        session.WalkTo(new ScenePoint(300, 100));
+
+        var outcome = session.WalkTo(new ScenePoint(400, 100));
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("input locked");
+    }
+
+    [Fact]
+    public void Interact_WithUnknownToolOrInventoryItem_IsRejected()
+    {
+        var session = ToyWorld.CreateSession();
+        var unknownItem = new ItemId("item.toy.missing");
+
+        var unknownTool = session.Interact(new InteractionRequest(
+            ToyWorld.Use,
+            unknownItem,
+            new InteractionTarget.Hotspot(ToyWorld.Sign),
+            Approach: InteractionApproach.Immediate));
+        var unknownInventoryItem = session.Interact(new InteractionRequest(
+            ToyWorld.Look,
+            null,
+            new InteractionTarget.InventoryItem(unknownItem)));
+
+        unknownTool.RejectionReason.ShouldBe("unknown tool item");
+        unknownInventoryItem.RejectionReason.ShouldBe("unknown inventory item");
+    }
+
+    [Fact]
+    public void Interact_WithTargetOutsideCurrentSceneOrUnknownActor_IsRejected()
+    {
+        var session = ToyWorld.CreateSession();
+        var unknownActor = session.Interact(new InteractionRequest(
+            ToyWorld.Look,
+            null,
+            new InteractionTarget.Actor(new ActorId("actor.toy.missing"))));
+        session.EnterScene(ToyWorld.Yard, ToyWorld.YardGate);
+
+        var foreignHotspot = session.Interact(new InteractionRequest(
+            ToyWorld.Look,
+            null,
+            new InteractionTarget.Hotspot(ToyWorld.Sign)));
+        var absentActor = session.Interact(new InteractionRequest(
+            ToyWorld.Look,
+            null,
+            new InteractionTarget.Actor(ToyWorld.Merchant)));
+
+        unknownActor.RejectionReason.ShouldBe("unknown actor");
+        foreignHotspot.RejectionReason.ShouldBe("hotspot is not in the current scene");
+        absentActor.RejectionReason.ShouldBe("actor is not present or visible");
+    }
+
+    [Fact]
+    public void Interact_WithActorTargetWalkThenApply_WalksToActorThenStartsDialogue()
+    {
+        var session = ToyWorld.CreateSession();
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.Actor(ToyWorld.Merchant),
+            Approach: InteractionApproach.WalkThenApply));
+        var events = session.Update(TimeSpan.FromSeconds(5));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<MoveActorEvent>().ShouldContain(item => item.Actor == ToyWorld.Hero);
+        events.OfType<ActorArrivedEvent>().ShouldContain(item => item.Actor == ToyWorld.Hero);
+        session.State.ActiveDialogue.ShouldNotBeNull();
+        session.State.ActiveDialogue!.Dialogue.ShouldBe(ToyWorld.ShopDialogue);
+    }
+
+    [Fact]
+    public void Interact_WalkThenApplyOnScenePoint_WalksThenAppliesSceneRule()
+    {
+        var session = ToyWorld.CreateSession();
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Look,
+            null,
+            new InteractionTarget.Scene(new ScenePoint(300, 100)),
+            Approach: InteractionApproach.WalkThenApply));
+        var events = session.Update(TimeSpan.FromSeconds(2));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<MoveActorEvent>().ShouldContain(item => item.Actor == ToyWorld.Hero);
+        events.OfType<ActorArrivedEvent>().ShouldContain(item => item.Actor == ToyWorld.Hero);
+        events.OfType<ShowMessageEvent>().Select(item => item.Text).ShouldContain(ToyWorld.TextHallLook);
+    }
+
+    [Fact]
+    public void Interact_WalkOnlyOnInventoryItem_IsRejected()
+    {
+        var session = ToyWorld.CreateSession();
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Look,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter),
+            Approach: InteractionApproach.WalkOnly));
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("cannot walk to an inventory item");
+    }
+
+    [Fact]
+    public void Interact_WalkThenApplyOnInventoryItem_AppliesEffectsWithoutWalking()
+    {
+        var world = ToyWorld.Create() with
+        {
+            Rules =
+            [
+                new QuestRule(
+                    new RuleId("rule.test.letter.walk-then-apply"),
+                    RuleMatch.ForInventoryItem(ToyWorld.Letter, ToyWorld.Use),
+                    Effects: [new ShowMessage(ToyWorld.TextHallDefault)],
+                    Approach: InteractionApproach.WalkThenApply)
+            ]
+        };
+        var session = new QuestSession(
+            world,
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+        session.State.Inventory.Add(ToyWorld.Letter);
+        var heroPosition = session.State.HeroState.Position;
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Use,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter),
+            Approach: InteractionApproach.WalkThenApply));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<ShowMessageEvent>().Select(item => item.Text).ShouldBe([ToyWorld.TextHallDefault]);
+        outcome.Events.OfType<MoveActorEvent>().ShouldBeEmpty();
+        session.State.HeroState.Position.ShouldBe(heroPosition);
+    }
+
+    [Fact]
+    public void Interact_WalkOnlyOnHotspotWithoutApproachPoint_IsRejected()
+    {
+        var world = ToyWorld.Create();
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var hotspot = new HotspotDefinition(
+            new HotspotId("hotspot.test.no-approach"),
+            ToyWorld.Hall,
+            new ScenePolygon(
+            [
+                new ScenePoint(0, 0),
+                new ScenePoint(10, 0),
+                new ScenePoint(10, 10),
+                new ScenePoint(0, 10)
+            ]));
+        var session = new QuestSession(
+            ToyWorld.ReplaceScene(world, hall with { Hotspots = [.. hall.Hotspots, hotspot] }),
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Look,
+            null,
+            new InteractionTarget.Hotspot(hotspot.Id),
+            Approach: InteractionApproach.WalkOnly));
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("target has no approach point");
+    }
+
+    [Fact]
+    public void Interact_WalkOnlyOnHotspotWithApproach_MovesAndMarksVisitedWithoutEffects()
+    {
+        var session = ToyWorld.CreateSession();
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Look,
+            null,
+            new InteractionTarget.Hotspot(ToyWorld.Chest),
+            Approach: InteractionApproach.WalkOnly));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<MoveActorEvent>().ShouldNotBeEmpty();
+        outcome.Events.OfType<ShowMessageEvent>().ShouldBeEmpty();
+        session.State.VisitedHotspots.ShouldContain(ToyWorld.Chest);
+    }
+
+    [Fact]
+    public void Interact_WithToolOnHotspotAndAutoApproach_WalksThenAppliesToolRule()
+    {
+        var session = ToyWorld.CreateSession();
+        session.State.Inventory.Add(ToyWorld.Key);
+
+        var outcome = session.Interact(new InteractionRequest(
+            null,
+            ToyWorld.Key,
+            new InteractionTarget.Hotspot(ToyWorld.Chest)));
+        var events = session.Update(TimeSpan.FromSeconds(5));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.InputLocked.ShouldBeTrue();
+        outcome.Events.OfType<MoveActorEvent>().ShouldContain(item => item.Actor == ToyWorld.Hero);
+        events.OfType<ActorArrivedEvent>().ShouldContain(item => item.Actor == ToyWorld.Hero);
+        session.State.Flags.ShouldContain(ToyWorld.CellarUnlocked);
+        session.State.Inventory.Contains(ToyWorld.Key).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Interact_HotspotDefaultRule_TakesPrecedenceOverSceneRule()
+    {
+        var world = ToyWorld.Create();
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var defaultRule = new QuestRule(
+            new RuleId("rule.test.hotspot.default"),
+            RuleMatch.ForHotspot(ToyWorld.Sign),
+            Effects: [new ShowMessage(ToyWorld.TextBellFirst)]);
+        var hotspots = hall.Hotspots
+            .Select(hotspot => hotspot.Id == ToyWorld.Sign
+                ? hotspot with { DefaultRules = [defaultRule] }
+                : hotspot)
+            .ToList();
+        var session = new QuestSession(
+            ToyWorld.ReplaceScene(world, hall with { Hotspots = hotspots }),
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Use,
+            null,
+            new InteractionTarget.Hotspot(ToyWorld.Sign),
+            Approach: InteractionApproach.Immediate));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<ShowMessageEvent>().Select(item => item.Text).ShouldBe([ToyWorld.TextBellFirst]);
+    }
+
+    [Fact]
+    public void Interact_WithNonPositionVerbInsidePortalArea_DoesNotUsePortalConnection()
+    {
+        var session = ToyWorld.CreateSession();
+        session.State.Flags.Add(ToyWorld.CellarUnlocked);
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Look,
+            null,
+            new InteractionTarget.Scene(new ScenePoint(740, 240)),
+            Approach: InteractionApproach.Immediate));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<SceneChangedEvent>().ShouldBeEmpty();
+        outcome.Events.OfType<ShowMessageEvent>().Select(item => item.Text).ShouldContain(ToyWorld.TextHallLook);
+        session.State.CurrentScene.ShouldBe(ToyWorld.Hall);
+    }
+
+    private static QuestSession EndGame()
+    {
+        var session = ToyWorld.CreateSession();
+        session.EnterScene(ToyWorld.Yard, ToyWorld.YardGate);
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Use,
+            null,
+            new InteractionTarget.Hotspot(ToyWorld.Tree),
+            Approach: InteractionApproach.Immediate));
+        outcome.Accepted.ShouldBeTrue();
+        session.Status.ShouldBe(QuestStatus.Ended);
+        return session;
     }
 
     private static QuestDefinition WithBlockedStart()

@@ -1,4 +1,5 @@
-using Sanet.Quest;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Validation;
 using Sanet.Vovachka.Game.Content;
 using Sanet.Vovachka.Game.Rules;
 

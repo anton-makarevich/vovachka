@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Core;
 
 /// <summary>Reason the runtime is paused.</summary>
 public enum PauseReason

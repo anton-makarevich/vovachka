@@ -1,6 +1,6 @@
 using Microsoft.Xna.Framework.Graphics;
 using RenderingLibrary.Content;
-using Sanet.Quest;
+using Sanet.Quest.Core;
 
 namespace Sanet.Vovachka.Monogame;
 
@@ -40,8 +40,6 @@ internal sealed class GameAssetProvider : IContentLoader, IDisposable
             {
                 return (T)(object)GetTexture(assetId);
             }
-
-            return _fallback is null ? default : _fallback.TryLoadContent<T>(contentName);
         }
 
         return _fallback is null ? default : _fallback.TryLoadContent<T>(contentName);

@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Sanet.Quest;
+using Sanet.Quest.Core;
 
 namespace Sanet.Vovachka.Monogame;
 

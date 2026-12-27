@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.Rules.Effects;
 
 /// <summary>Sets an exact item count; zero removes the item.</summary>
 public sealed record SetItemCount(ItemId Item, int Count) : IQuestEffect

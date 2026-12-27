@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.Definitions;
 
 /// <summary>Navigates directly to a scene and spawn.</summary>
 public sealed record ChangeSceneStep(

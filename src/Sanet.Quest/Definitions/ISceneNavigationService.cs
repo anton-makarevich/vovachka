@@ -1,4 +1,7 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Runtime;
+
+namespace Sanet.Quest.Definitions;
 
 /// <summary>Navigation operations for the current scene graph.</summary>
 public interface ISceneNavigationService

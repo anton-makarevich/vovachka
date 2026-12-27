@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.State;
+
+namespace Sanet.Quest.Persistence;
 
 /// <summary>Writes actors, scene runtime, sequences and dialogue into a snapshot.</summary>
 internal static class SaveGameRuntimeWriter

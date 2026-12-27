@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Validation;
 
 /// <summary>Result of validating a quest definition.</summary>
 public sealed record QuestValidationResult(IReadOnlyList<QuestValidationError> Errors)

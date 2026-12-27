@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Rules.Conditions;
 
 /// <summary>Succeeds when all child conditions succeed.</summary>
 public sealed record AllOf(IReadOnlyList<IQuestCondition> Conditions) : IQuestCondition

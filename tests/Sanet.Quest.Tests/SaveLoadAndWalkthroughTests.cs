@@ -1,3 +1,9 @@
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Persistence;
+using Sanet.Quest.Rules;
+using Sanet.Quest.Runtime;
+using Sanet.Quest.State;
 using Sanet.Quest.Tests.Fixtures;
 
 namespace Sanet.Quest.Tests;
@@ -22,6 +28,26 @@ public class SaveLoadAndWalkthroughTests
         save.Hero.ShouldNotBeNull();
         save.Hero!.Actor.ShouldBe(ToyWorld.Hero);
         save.Flags.ShouldContain(ToyWorld.ChapterOneStarted);
+    }
+
+    [Fact]
+    public void Restore_WhenCheckpointContainsJournal_RestoresCheckpointJournal()
+    {
+        var session = ToyWorld.CreateSession();
+        session.State.ChapterStart.ShouldNotBeNull();
+        session.State.ChapterStart!.Journal.Add(new TextKey("text.toy.journal.one"));
+        session.State.ChapterStart.Journal.Add(new TextKey("text.toy.journal.two"));
+        var save = session.CreateSave();
+
+        var restored = ToyWorld.CreateSession();
+        restored.Restore(save);
+
+        restored.State.ChapterStart.ShouldNotBeNull();
+        restored.State.ChapterStart!.Journal.Entries.ShouldBe(
+        [
+            new TextKey("text.toy.journal.one"),
+            new TextKey("text.toy.journal.two")
+        ]);
     }
 
     [Fact]

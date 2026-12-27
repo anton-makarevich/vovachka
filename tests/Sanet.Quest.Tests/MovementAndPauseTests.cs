@@ -1,3 +1,8 @@
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Rules;
+using Sanet.Quest.Rules.Effects;
+using Sanet.Quest.Runtime;
 using Sanet.Quest.Tests.Fixtures;
 
 namespace Sanet.Quest.Tests;
@@ -11,6 +16,26 @@ public class MovementAndPauseTests
         var hall = world.FindScene(ToyWorld.Hall)!;
 
         var clipped = MovementService.ClipToWalkable(hall, new ScenePoint(100, 100), new ScenePoint(900, 100));
+
+        clipped.X.ShouldBe(800, 0.01);
+        clipped.Y.ShouldBe(100, 0.01);
+    }
+
+    [Fact]
+    public void ClipToWalkable_WithDegenerateWalkArea_IgnoresItAndClipsToValidPolygon()
+    {
+        var world = ToyWorld.Create();
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var scene = hall with
+        {
+            WalkAreas =
+            [
+                new WalkAreaDefinition(new ScenePolygon([])),
+                .. hall.WalkAreas
+            ]
+        };
+
+        var clipped = MovementService.ClipToWalkable(scene, new ScenePoint(100, 100), new ScenePoint(900, 100));
 
         clipped.X.ShouldBe(800, 0.01);
         clipped.Y.ShouldBe(100, 0.01);
@@ -44,6 +69,23 @@ public class MovementAndPauseTests
         afterHalf.ShouldBe(new ScenePoint(200, 100));
         session.State.HeroState.Facing.ShouldBe(Facing.Right);
         session.State.HeroState.MovementTarget.ShouldBe(new ScenePoint(300, 100));
+    }
+
+    [Fact]
+    public void Update_WithZeroDelta_KeepsPositionAndFacingUnchanged()
+    {
+        var session = ToyWorld.CreateSession();
+        session.WalkTo(new ScenePoint(300, 100));
+        var startPosition = session.State.HeroState.Position;
+        var startFacing = session.State.HeroState.Facing;
+
+        var events = session.Update(TimeSpan.Zero);
+
+        events.ShouldBeEmpty();
+        session.State.HeroState.Position.ShouldBe(startPosition);
+        session.State.HeroState.Facing.ShouldBe(startFacing);
+        session.State.HeroState.MovementTarget.ShouldBe(new ScenePoint(300, 100));
+        session.IsBusy.ShouldBeTrue();
     }
 
     [Fact]
@@ -217,6 +259,79 @@ public class MovementAndPauseTests
         outcome.RejectionReason.ShouldBe("scene point is not walkable");
         session.State.HeroState.Position.ShouldBe(position);
         session.State.HeroState.MovementTarget.ShouldBeNull();
+    }
+
+    [Fact]
+    public void MoveActor_WhenActorOrSceneMissing_ReturnsNoEvents()
+    {
+        var session = ToyWorld.CreateSession();
+        var missingActorEvents = session.Movement.MoveActor(
+            session.State,
+            new ActorId("actor.toy.missing"),
+            new ScenePoint(300, 100));
+        session.State.Actors[ToyWorld.Hero].Scene = new SceneId("scene.toy.missing");
+
+        var missingSceneEvents = session.Movement.MoveActor(
+            session.State,
+            ToyWorld.Hero,
+            new ScenePoint(300, 100));
+
+        missingActorEvents.ShouldBeEmpty();
+        missingSceneEvents.ShouldBeEmpty();
+        session.State.HeroState.MovementTarget.ShouldBeNull();
+    }
+
+    [Fact]
+    public void ClipToWalkable_WhenFromEqualsTo_ReturnsSamePoint()
+    {
+        var world = ToyWorld.Create();
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var point = new ScenePoint(100, 100);
+
+        var result = MovementService.ClipToWalkable(hall, point, point);
+
+        result.ShouldBe(point);
+    }
+
+    [Fact]
+    public void Update_MovementWithNonPositiveSpeed_UsesDefaultSpeed()
+    {
+        var world = ToyWorld.Create();
+        var actors = world.Actors
+            .Select(actor => actor.Id == ToyWorld.Hero
+                ? actor with { SpeedUnitsPerSecond = 0 }
+                : actor)
+            .ToList();
+        var session = new QuestSession(
+            world with { Actors = actors },
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+        session.WalkTo(new ScenePoint(300, 100));
+
+        session.Update(TimeSpan.FromSeconds(1));
+
+        session.State.HeroState.Position.ShouldBe(new ScenePoint(200, 100));
+        session.State.HeroState.MovementTarget.ShouldBe(new ScenePoint(300, 100));
+    }
+
+    [Fact]
+    public void Pause_WithUnknownReason_IsRejectedWithoutPausing()
+    {
+        var session = ToyWorld.CreateSession();
+
+        var outcome = session.Pause((PauseReason)99);
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("unknown pause reason");
+        session.IsPaused.ShouldBeFalse();
+        session.InputLocked.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Update_WithNegativeDelta_ThrowsArgumentOutOfRangeException()
+    {
+        var session = ToyWorld.CreateSession();
+
+        Should.Throw<ArgumentOutOfRangeException>(() => session.Update(TimeSpan.FromSeconds(-1)));
     }
 
     private static ScenePolygon Rect(double x, double y, double width, double height) =>

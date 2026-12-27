@@ -1,4 +1,5 @@
-using Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Runtime;
 using Sanet.Vovachka.Presentation.Tests.Fixtures;
 using Sanet.Vovachka.Presentation.ViewModels;
 
@@ -169,6 +170,29 @@ public class MessageLogViewModelTests
         log.Entries.Single().Text.ShouldBe("Look-2");
         log.Entries.Single().Speaker.ShouldBe("Speaker-2");
         log.DetachHandlers();
+    }
+
+    [Fact]
+    public void AttachHandlers_WhenCalledTwice_DetachesLanguageSubscriptionOnce()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["text.test.lever.look"] = "Look-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var log = new MessageLogViewModel(localization);
+        log.ProcessEvent(new ShowMessageEvent(PresentationTestWorld.TextLeverLook));
+        log.AttachHandlers();
+        translations["text.test.lever.look"] = "Look-2";
+        TestGameFactory.RaiseLanguageChanged(localization);
+        log.Entries.Single().Text.ShouldBe("Look-2");
+
+        log.AttachHandlers();
+        log.DetachHandlers();
+        translations["text.test.lever.look"] = "Look-3";
+        TestGameFactory.RaiseLanguageChanged(localization);
+
+        log.Entries.Single().Text.ShouldBe("Look-2");
     }
 
     [Fact]

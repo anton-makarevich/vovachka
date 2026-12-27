@@ -1,3 +1,10 @@
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Rules;
+using Sanet.Quest.Rules.Conditions;
+using Sanet.Quest.Rules.Effects;
+using Sanet.Quest.Runtime;
+using Sanet.Quest.State;
 using Sanet.Quest.Tests.Fixtures;
 
 namespace Sanet.Quest.Tests;
@@ -186,6 +193,82 @@ public class StateAndInventoryTests
     }
 
     [Fact]
+    public void PlaceActor_WhenActorMissing_DoesNotThrowOrEmitEvent()
+    {
+        var session = ToyWorld.CreateSessionWithEffects(
+        [
+            new PlaceActor(new ActorId("actor.toy.missing"), ToyWorld.Yard, new ScenePoint(10, 10)),
+            new SetFlag(ToyWorld.Secret)
+        ]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<PlaceActorEvent>().ShouldBeEmpty();
+        session.State.Flags.ShouldContain(ToyWorld.Secret);
+    }
+
+    [Fact]
+    public void HotspotVisibilityEffects_WhenHotspotMissing_DoNotChangeState()
+    {
+        var session = ToyWorld.CreateSessionWithEffects(
+        [
+            new ShowHotspot(new HotspotId("hotspot.toy.missing")),
+            new HideHotspot(new HotspotId("hotspot.toy.missing")),
+            new EnableHotspot(new HotspotId("hotspot.toy.missing")),
+            new DisableHotspot(new HotspotId("hotspot.toy.missing")),
+            new SetFlag(ToyWorld.Secret)
+        ]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        session.State.Flags.ShouldContain(ToyWorld.Secret);
+        session.State.Scenes[ToyWorld.Hall].Hotspots.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void HotspotVisibilityEffects_WhenSceneRuntimeMissing_CreateRuntimeAndApplyOverride()
+    {
+        var session = ToyWorld.CreateSessionWithEffects(
+        [
+            new ShowHotspot(ToyWorld.Hidden),
+            new EnableHotspot(ToyWorld.Disabled),
+            new HideHotspot(ToyWorld.Chest),
+            new DisableHotspot(ToyWorld.Box)
+        ]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+        session.State.Scenes.Remove(ToyWorld.Hall);
+
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        var hall = session.State.Scenes[ToyWorld.Hall];
+        hall.Hotspots[ToyWorld.Hidden].VisibleOverride.ShouldBe(true);
+        hall.Hotspots[ToyWorld.Disabled].EnabledOverride.ShouldBe(true);
+        hall.Hotspots[ToyWorld.Chest].VisibleOverride.ShouldBe(false);
+        hall.Hotspots[ToyWorld.Box].EnabledOverride.ShouldBe(false);
+    }
+
+    [Fact]
+    public void SetActorVisible_WhenActorMissing_DoesNotThrowOrEmitEvent()
+    {
+        var session = ToyWorld.CreateSessionWithEffects(
+        [
+            new SetActorVisible(new ActorId("actor.toy.missing"), false),
+            new SetFlag(ToyWorld.Power)
+        ]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<SetActorVisibleEvent>().ShouldBeEmpty();
+        session.State.Flags.ShouldContain(ToyWorld.Power);
+    }
+
+    [Fact]
     public void SetActorActingEffect_UpdatesActorActingState()
     {
         var session = ToyWorld.CreateSessionWithEffects(
@@ -261,6 +344,22 @@ public class StateAndInventoryTests
         trueSession.State.Flags.ShouldNotContain(ToyWorld.Power);
         falseSession.State.Flags.ShouldContain(ToyWorld.Power);
         falseSession.State.Flags.ShouldNotContain(ToyWorld.BoxOpen);
+    }
+
+    [Fact]
+    public void ConditionalEffect_WhenConditionFalseAndNoElse_DoesNothing()
+    {
+        var session = ToyWorld.CreateSessionWithEffects(
+        [
+            new Conditional(new FlagSet(ToyWorld.Secret), [new SetFlag(ToyWorld.Power)])
+        ]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        session.State.Flags.ShouldNotContain(ToyWorld.Power);
+        session.State.Flags.ShouldNotContain(ToyWorld.Secret);
     }
 
     [Fact]
@@ -361,5 +460,415 @@ public class StateAndInventoryTests
         session.State.ActiveSequences.ShouldBeEmpty();
         session.State.ActiveDialogue.ShouldBeNull();
         session.State.Flags.ShouldContain(ToyWorld.ChapterOneStarted);
+    }
+
+    [Fact]
+    public void EndChapterEffect_WhenChapterHasSuccessor_StartsNextChapter()
+    {
+        var session = ToyWorld.CreateSessionWithEffects([new EndChapter()]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        session.State.Chapter.ShouldBe(ToyWorld.ChapterTwo);
+        session.State.CurrentScene.ShouldBe(ToyWorld.Yard);
+        session.State.CurrentSpawn.ShouldBe(ToyWorld.YardGate);
+        session.State.Flags.ShouldContain(ToyWorld.ChapterTwoStarted);
+    }
+
+    [Fact]
+    public void RestartChapterEffect_RestoresChapterStartCheckpoint()
+    {
+        var session = ToyWorld.CreateSessionWithEffects([new RestartChapter()]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+        session.State.Inventory.Add(ToyWorld.Key);
+        session.State.Score = 17;
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        session.State.Chapter.ShouldBe(ToyWorld.ChapterOne);
+        session.State.CurrentScene.ShouldBe(ToyWorld.Hall);
+        session.State.CurrentSpawn.ShouldBe(ToyWorld.HallStart);
+        session.State.Inventory.Contains(ToyWorld.Key).ShouldBeFalse();
+        session.State.Inventory.Contains(ToyWorld.Letter).ShouldBeFalse();
+        session.State.Score.ShouldBe(0);
+    }
+
+    [Fact]
+    public void DisableHotspot_WhenSceneRuntimeMissing_CreatesRuntimeAndAppliesOverride()
+    {
+        var session = ToyWorld.CreateSessionWithEffects([new DisableHotspot(ToyWorld.Box)]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+        session.State.Scenes.Remove(ToyWorld.Hall);
+
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        session.State.Scenes[ToyWorld.Hall].Hotspots[ToyWorld.Box].EnabledOverride.ShouldBe(false);
+    }
+
+    [Fact]
+    public void EnableHotspot_WhenSceneRuntimeMissing_CreatesRuntimeAndAppliesOverride()
+    {
+        var session = ToyWorld.CreateSessionWithEffects([new EnableHotspot(ToyWorld.Disabled)]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+        session.State.Scenes.Remove(ToyWorld.Hall);
+
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        session.State.Scenes[ToyWorld.Hall].Hotspots[ToyWorld.Disabled].EnabledOverride.ShouldBe(true);
+    }
+
+    [Fact]
+    public void HideHotspot_WhenSceneRuntimeMissing_CreatesRuntimeAndAppliesOverride()
+    {
+        var session = ToyWorld.CreateSessionWithEffects([new HideHotspot(ToyWorld.Chest)]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+        session.State.Scenes.Remove(ToyWorld.Hall);
+
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        session.State.Scenes[ToyWorld.Hall].Hotspots[ToyWorld.Chest].VisibleOverride.ShouldBe(false);
+    }
+
+    [Fact]
+    public void QuestSession_DefinitionOnlyConstructor_StartsAtFirstChapter()
+    {
+        var session = new QuestSession(ToyWorld.Create());
+
+        session.Status.ShouldBe(QuestStatus.Running);
+        session.State.Chapter.ShouldBe(ToyWorld.ChapterOne);
+        session.State.CurrentScene.ShouldBe(ToyWorld.Hall);
+        session.State.CurrentSpawn.ShouldBe(ToyWorld.HallStart);
+    }
+
+    [Fact]
+    public void QuestSession_WithNoChapters_ThrowsInvalidOperationException()
+    {
+        var world = ToyWorld.Create() with { Chapters = [] };
+
+        var exception = Should.Throw<InvalidOperationException>(() => new QuestSession(world));
+
+        exception.Message.ShouldContain("no chapters");
+    }
+
+    [Fact]
+    public void QuestSession_WithNoActors_ThrowsInvalidOperationException()
+    {
+        var world = ToyWorld.Create() with { Actors = [] };
+
+        var exception = Should.Throw<InvalidOperationException>(() => new QuestSession(world));
+
+        exception.Message.ShouldContain("no actors");
+    }
+
+    [Fact]
+    public void QuestSession_ChapterWithoutStartSpawn_UsesFirstSceneSpawn()
+    {
+        var world = ToyWorld.Create();
+        var chapters = world.Chapters
+            .Select(chapter => chapter.Id == ToyWorld.ChapterOne
+                ? chapter with { StartSpawn = null }
+                : chapter)
+            .ToList();
+
+        var session = new QuestSession(
+            world with { Chapters = chapters },
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+
+        session.State.CurrentSpawn.ShouldBe(ToyWorld.HallStart);
+        session.State.HeroState.Position.ShouldBe(new ScenePoint(100, 100));
+    }
+
+    [Fact]
+    public void QuestSession_ActorPositionAndVisibilityFallbacks_InitializeState()
+    {
+        var world = ToyWorld.Create();
+        var emptyScene = new SceneDefinition(
+            new SceneId("scene.test.empty"),
+            new TextKey("text.test.empty"),
+            new SceneExtent(100, 100),
+            [],
+            [],
+            [],
+            [],
+            []);
+        var spawnFallbackActor = new ActorDefinition(
+            new ActorId("actor.test.spawn-fallback"),
+            new TextKey("text.test.actor.spawn-fallback"),
+            ActorScope.Global,
+            DefaultScene: ToyWorld.Hall);
+        var zeroFallbackActor = new ActorDefinition(
+            new ActorId("actor.test.zero-fallback"),
+            new TextKey("text.test.actor.zero-fallback"),
+            ActorScope.Scene,
+            DefaultScene: emptyScene.Id);
+        var hiddenActor = new ActorDefinition(
+            new ActorId("actor.test.hidden"),
+            new TextKey("text.test.actor.hidden"),
+            ActorScope.Scene,
+            DefaultScene: ToyWorld.Hall,
+            VisibleWhen: [new FlagClear(ToyWorld.Secret), new FlagSet(ToyWorld.Secret)]);
+        var shownActor = new ActorDefinition(
+            new ActorId("actor.test.shown"),
+            new TextKey("text.test.actor.shown"),
+            ActorScope.Scene,
+            DefaultScene: ToyWorld.Hall,
+            VisibleWhen: [new FlagClear(ToyWorld.Secret)]);
+        var actors = world.Actors
+            .Select(actor => actor.Id == ToyWorld.Hero
+                ? actor with { IsHero = false }
+                : actor)
+            .Concat([spawnFallbackActor, zeroFallbackActor, hiddenActor, shownActor])
+            .ToList();
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var hallWithUnknownPlacement = hall with
+        {
+            InitialActors =
+            [
+                .. hall.InitialActors ?? [],
+                new ActorPlacementDefinition(new ActorId("actor.toy.missing"))
+            ]
+        };
+        var definition = ToyWorld.ReplaceScene(
+            world with
+            {
+                Scenes = [.. world.Scenes, emptyScene],
+                Actors = actors
+            },
+            hallWithUnknownPlacement);
+
+        var session = new QuestSession(
+            definition,
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+
+        session.State.Hero.ShouldBe(ToyWorld.Hero);
+        session.State.Actors[spawnFallbackActor.Id].Position.ShouldBe(new ScenePoint(100, 100));
+        session.State.Actors[zeroFallbackActor.Id].Position.ShouldBe(ScenePoint.Zero);
+        session.State.Actors[hiddenActor.Id].Visible.ShouldBeFalse();
+        session.State.Actors[shownActor.Id].Visible.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void QuestSession_ActorPlacementWithSpawn_InitializesActorAtSpawnPosition()
+    {
+        var world = ToyWorld.Create();
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var definition = ToyWorld.ReplaceScene(
+            world,
+            hall with
+            {
+                InitialActors =
+                [
+                    new ActorPlacementDefinition(
+                        ToyWorld.Merchant,
+                        Spawn: ToyWorld.HallDoor,
+                        Facing: Facing.Left,
+                        Visible: false)
+                ]
+            });
+
+        var session = new QuestSession(
+            definition,
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+
+        var merchant = session.State.Actors[ToyWorld.Merchant];
+        merchant.Scene.ShouldBe(ToyWorld.Hall);
+        merchant.Position.ShouldBe(new ScenePoint(700, 500));
+        merchant.Facing.ShouldBe(Facing.Left);
+        merchant.Visible.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void RestartChapter_RestoresCheckpointJournalVariablesAndInventory()
+    {
+        var session = ToyWorld.CreateSessionWithEffects([new RestartChapter()]);
+        session.State.ChapterStart.ShouldNotBeNull();
+        session.State.ChapterStart!.Journal.Add(new TextKey("text.toy.journal.checkpoint"));
+        session.State.ChapterStart.Variables[ToyWorld.Money] = 7;
+        session.State.ChapterStart.Inventory[ToyWorld.Coin] = 2;
+        session.State.Journal.Add(new TextKey("text.toy.journal.current"));
+        session.State.Variables[ToyWorld.Money] = 99;
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        session.State.Journal.Entries.ShouldBe([new TextKey("text.toy.journal.checkpoint")]);
+        session.State.Variables[ToyWorld.Money].ShouldBe(7);
+        session.State.Inventory.Count(ToyWorld.Coin).ShouldBe(2);
+        session.State.Inventory.Contains(ToyWorld.Letter).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void RestartChapter_WithoutCheckpoint_DoesNothing()
+    {
+        var session = ToyWorld.CreateSessionWithEffects([new RestartChapter()]);
+        session.State.ChapterStart = null;
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.ShouldBeEmpty();
+        session.Status.ShouldBe(QuestStatus.Running);
+        session.State.CurrentScene.ShouldBe(ToyWorld.Hall);
+        session.State.Inventory.Contains(ToyWorld.Letter).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void RestartChapter_FromDifferentScene_EmitsSceneChangedEvent()
+    {
+        var session = ToyWorld.CreateSessionWithEffects([new RestartChapter()]);
+        session.EnterScene(ToyWorld.Yard, ToyWorld.YardGate);
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        var sceneChanged = outcome.Events.OfType<SceneChangedEvent>().ShouldHaveSingleItem();
+        sceneChanged.From.ShouldBe(ToyWorld.Yard);
+        sceneChanged.To.ShouldBe(ToyWorld.Hall);
+        sceneChanged.Spawn.ShouldBe(ToyWorld.HallStart);
+        sceneChanged.Style.ShouldBe(SceneTransitionStyle.Instant);
+        sceneChanged.Cause.ShouldBe(SceneNavigationCause.Restart);
+        session.State.CurrentScene.ShouldBe(ToyWorld.Hall);
+        session.Status.ShouldBe(QuestStatus.Running);
+    }
+
+    [Fact]
+    public void StartChapter_WhenGameEndedOrChapterMissing_DoesNotChangeChapter()
+    {
+        var endedSession = ToyWorld.CreateSessionWithEffects(
+        [
+            new EndGame(ToyWorld.SuccessEnding),
+            new StartChapter(ToyWorld.ChapterTwo)
+        ]);
+        endedSession.State.Inventory.Add(ToyWorld.Letter);
+        endedSession.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        var missingSession = ToyWorld.CreateSessionWithEffects(
+            [new StartChapter(new ChapterId("chapter.toy.missing"))]);
+        missingSession.State.Inventory.Add(ToyWorld.Letter);
+        missingSession.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        endedSession.Status.ShouldBe(QuestStatus.Ended);
+        endedSession.State.Chapter.ShouldBe(ToyWorld.ChapterOne);
+        endedSession.State.CurrentScene.ShouldBe(ToyWorld.Hall);
+        missingSession.Status.ShouldBe(QuestStatus.Running);
+        missingSession.State.Chapter.ShouldBe(ToyWorld.ChapterOne);
+        missingSession.State.CurrentScene.ShouldBe(ToyWorld.Hall);
+    }
+
+    [Fact]
+    public void StartSequence_WhenGameEndedOrSequenceMissing_IsIgnored()
+    {
+        var endedSession = ToyWorld.CreateSessionWithEffects(
+        [
+            new EndGame(ToyWorld.SuccessEnding),
+            new StartSequence(ToyWorld.IntroSequence)
+        ]);
+        endedSession.State.Inventory.Add(ToyWorld.Letter);
+        endedSession.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        var missingSession = ToyWorld.CreateSessionWithEffects(
+            [new StartSequence(new SequenceId("sequence.toy.missing"))]);
+        missingSession.State.Inventory.Add(ToyWorld.Letter);
+        var outcome = missingSession.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        endedSession.State.ActiveSequences.ShouldBeEmpty();
+        outcome.Accepted.ShouldBeTrue();
+        missingSession.State.ActiveSequences.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void RunRule_WhenRuleMissingOrConditionFalse_DoesNotApplyEffects()
+    {
+        var session = ToyWorld.CreateSessionWithEffects(
+        [
+            new RunRule(new RuleId("rule.toy.missing")),
+            new RunRule(ToyWorld.RuleBoxOpen)
+        ]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.ShouldBeEmpty();
+        session.State.Flags.ShouldNotContain(ToyWorld.BoxOpen);
+    }
+
+    [Fact]
+    public void HotspotOverrides_TakePrecedenceOverVisibilityAndEnabledConditions()
+    {
+        var session = ToyWorld.CreateSessionWithEffects(
+        [
+            new HideHotspot(ToyWorld.Chest),
+            new ShowHotspot(ToyWorld.Hidden),
+            new EnableHotspot(ToyWorld.Disabled),
+            new DisableHotspot(ToyWorld.Box)
+        ]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+        session.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        var hidden = session.Interact(new InteractionRequest(
+            ToyWorld.Look,
+            null,
+            new InteractionTarget.Hotspot(ToyWorld.Chest),
+            Approach: InteractionApproach.Immediate));
+        var shown = session.Interact(new InteractionRequest(
+            ToyWorld.Look,
+            null,
+            new InteractionTarget.Hotspot(ToyWorld.Hidden),
+            Approach: InteractionApproach.Immediate));
+        var enabled = session.Interact(new InteractionRequest(
+            ToyWorld.Look,
+            null,
+            new InteractionTarget.Hotspot(ToyWorld.Disabled),
+            Approach: InteractionApproach.Immediate));
+        var disabled = session.Interact(new InteractionRequest(
+            ToyWorld.Look,
+            null,
+            new InteractionTarget.Hotspot(ToyWorld.Box),
+            Approach: InteractionApproach.Immediate));
+
+        hidden.RejectionReason.ShouldBe("hotspot is hidden");
+        shown.Accepted.ShouldBeTrue();
+        enabled.Accepted.ShouldBeTrue();
+        disabled.RejectionReason.ShouldBe("hotspot is disabled");
     }
 }

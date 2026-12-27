@@ -1,4 +1,5 @@
-using Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.State;
 using Sanet.Vovachka.Game.Ids;
 
 namespace Sanet.Vovachka.Presentation;

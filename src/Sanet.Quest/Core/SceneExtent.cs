@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Core;
 
 /// <summary>Coordinate bounds of a scene in content-defined units.</summary>
 public readonly record struct SceneExtent(double Width, double Height)

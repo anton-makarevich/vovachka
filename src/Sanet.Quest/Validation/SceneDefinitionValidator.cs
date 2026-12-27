@@ -1,4 +1,7 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+
+namespace Sanet.Quest.Validation;
 
 /// <summary>Validates scenes, spawns, hotspots, events and scene-local metadata.</summary>
 internal static class SceneDefinitionValidator

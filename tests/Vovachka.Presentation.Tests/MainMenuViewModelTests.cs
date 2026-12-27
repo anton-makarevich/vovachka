@@ -1,8 +1,7 @@
-using AsyncAwaitBestPractices.MVVM;
 using Sanet.Localization;
 using Sanet.Localization.Providers;
 using Sanet.MVVM.Core.Services;
-using Sanet.Quest;
+using Sanet.Quest.Persistence;
 using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Game.Persistence;
@@ -426,6 +425,72 @@ public class MainMenuViewModelTests
     }
 
     [Fact]
+    public async Task ContinueLatestAsync_WhenNewGameStartsWhileListingSaves_DoesNotNavigate()
+    {
+        var listStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var listGate = new TaskCompletionSource<IReadOnlyList<SaveSlotMetadata>>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        var store = Substitute.For<ISaveStore>();
+        store.ListAsync(Arg.Any<CancellationToken>())
+            .Returns(_ =>
+            {
+                listStarted.TrySetResult();
+                return listGate.Task;
+            });
+        var navigation = Substitute.For<INavigationService>();
+        navigation.GetNewViewModelAsync<GameViewModel>()
+            .Returns(_ => Task.FromResult<GameViewModel?>(
+                new GameViewModel(CreateQuest(), TestGameFactory.CreateLocalization())));
+        navigation.NavigateToViewModelAsync(Arg.Any<GameViewModel>())
+            .Returns(Task.CompletedTask);
+        var menu = CreateMenu(store: store, navigation: navigation);
+
+        var continueTask = menu.ContinueLatestAsync();
+        await listStarted.Task;
+        var newGameSucceeded = await menu.NewGameAsync();
+        listGate.SetResult([]);
+        var continueSucceeded = await continueTask;
+
+        newGameSucceeded.ShouldBeTrue();
+        continueSucceeded.ShouldBeFalse();
+        await store.DidNotReceive().LoadAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+        await navigation.Received(1).NavigateToViewModelAsync(Arg.Any<GameViewModel>());
+    }
+
+    [Fact]
+    public async Task ContinueLatestAsync_WhenQuestSupersedesPendingLoad_DoesNotNavigate()
+    {
+        var store = new DeferredLoadStore();
+        var writer = TestGameFactory.CreateCustomGame(store: store.Store);
+        writer.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        writer.Scene.ClickHotspot(PresentationTestWorld.Door);
+        await writer.SaveLoad.SaveAsync("slot-1");
+        var snapshot = store.Saves["slot-1"];
+        var quest = CreateQuest(store.Store);
+        var navigation = Substitute.For<INavigationService>();
+        navigation.GetNewViewModelAsync<GameViewModel>()
+            .Returns(_ => Task.FromResult<GameViewModel?>(
+                new GameViewModel(quest, TestGameFactory.CreateLocalization())));
+        navigation.NavigateToViewModelAsync(Arg.Any<GameViewModel>())
+            .Returns(Task.CompletedTask);
+        var menu = new MainMenuViewModel(quest, TestGameFactory.CreateLocalization());
+        menu.SetNavigationService(navigation);
+
+        var continueTask = menu.ContinueLatestAsync();
+        await store.LoadStarted("slot-1");
+        var newSession = quest.NewGame();
+        store.CompleteLoad("slot-1", snapshot);
+        var continueSucceeded = await continueTask;
+
+        continueSucceeded.ShouldBeFalse();
+        quest.Session.ShouldBeSameAs(newSession);
+        menu.IsBusy.ShouldBeFalse();
+        menu.StatusMessage.ShouldBeNull();
+        await navigation.DidNotReceive().GetNewViewModelAsync<GameViewModel>();
+        await navigation.DidNotReceive().NavigateToViewModelAsync(Arg.Any<GameViewModel>());
+    }
+
+    [Fact]
     public async Task ContinueLatestAsync_WhenSupersededAfterCommit_DoesNotNavigate()
     {
         var store = new DeferredLoadStore();
@@ -767,6 +832,125 @@ public class MainMenuViewModelTests
         quest.Session.State.CurrentScene.ShouldBe(PresentationTestWorld.Yard);
         menu.StatusMessage.ShouldBeNull();
         await navigation.Received(1).NavigateToViewModelAsync(navigated);
+    }
+
+    [Fact]
+    public async Task NewGameAsync_WhenCanceled_ReportsOperationCancelled()
+    {
+        var menu = CreateMenu();
+
+        var succeeded = await menu.NewGameAsync(new CancellationToken(canceled: true));
+
+        succeeded.ShouldBeFalse();
+        menu.StatusMessageKey.ShouldBe(PresentationTexts.OperationCancelled);
+        menu.StatusMessage.ShouldBe("loc:" + PresentationTexts.OperationCancelled.Value);
+        menu.IsBusy.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task NewGameAsync_WhenNavigationThrowsUnexpectedException_ReportsActionFailed()
+    {
+        var navigation = Substitute.For<INavigationService>();
+        navigation.GetNewViewModelAsync<GameViewModel>()
+            .Returns(Task.FromException<GameViewModel?>(new Exception("boom")));
+        var menu = CreateMenu(navigation: navigation);
+
+        var succeeded = await menu.NewGameAsync();
+
+        succeeded.ShouldBeFalse();
+        menu.StatusMessageKey.ShouldBe(PresentationTexts.ActionFailed);
+        menu.IsBusy.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Dispose_DetachesHandlersAndStopsRefreshingLocalizedState()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["ui.mainmenu.title"] = "Title-1",
+            ["ui.mainmenu.new-game"] = "New-1",
+            ["ui.mainmenu.continue"] = "Continue-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var menu = CreateMenu(localization: localization);
+        menu.AttachHandlers();
+        translations["ui.mainmenu.title"] = "Title-2";
+        TestGameFactory.RaiseLanguageChanged(localization);
+        menu.MainMenuTitle.ShouldBe("Title-2");
+
+        menu.Dispose();
+        translations["ui.mainmenu.title"] = "Title-3";
+        TestGameFactory.RaiseLanguageChanged(localization);
+
+        menu.MainMenuTitle.ShouldBe("Title-2");
+    }
+
+    [Fact]
+    public void AttachHandlers_WhenCalledTwice_DetachesLanguageSubscriptionOnce()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["ui.mainmenu.title"] = "Title-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var menu = CreateMenu(localization: localization);
+        menu.AttachHandlers();
+        translations["ui.mainmenu.title"] = "Title-2";
+        TestGameFactory.RaiseLanguageChanged(localization);
+        menu.MainMenuTitle.ShouldBe("Title-2");
+
+        menu.AttachHandlers();
+        menu.DetachHandlers();
+        translations["ui.mainmenu.title"] = "Title-3";
+        TestGameFactory.RaiseLanguageChanged(localization);
+
+        menu.MainMenuTitle.ShouldBe("Title-2");
+    }
+
+    [Fact]
+    public async Task ContinueLatestAsync_WhenSupersededAfterListingSaves_DoesNotLoadOrNavigate()
+    {
+        var snapshot = CreateQuest().Session.CreateSave();
+        var metadata = SaveSlotMetadata.FromSaveGame(
+            "slot-1",
+            snapshot,
+            TestGameFactory.FixedNow,
+            "save-1");
+        var listGate = new TaskCompletionSource<IReadOnlyList<SaveSlotMetadata>>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        var store = Substitute.For<ISaveStore>();
+        store.ListAsync(Arg.Any<CancellationToken>())
+            .Returns(listGate.Task);
+        var localization = TestGameFactory.CreateLocalization();
+        var navigation = Substitute.For<INavigationService>();
+        navigation.GetNewViewModelAsync<GameViewModel>()
+            .Returns(_ => Task.FromResult<GameViewModel?>(new GameViewModel(CreateQuest(), localization)));
+        navigation.NavigateToViewModelAsync(Arg.Any<GameViewModel>())
+            .Returns(Task.CompletedTask);
+        var menu = CreateMenu(store: store, navigation: navigation);
+        var previousContext = SynchronizationContext.Current;
+        var context = new QueueingSynchronizationContext();
+        SynchronizationContext.SetSynchronizationContext(context);
+        Task<bool> continueTask;
+        Task<bool> newGameTask;
+        try
+        {
+            continueTask = menu.ContinueLatestAsync();
+            listGate.SetResult([metadata]);
+            context.WaitForPost();
+            newGameTask = menu.NewGameAsync();
+            context.RunAll();
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(previousContext);
+        }
+
+        (await newGameTask).ShouldBeTrue();
+        (await continueTask).ShouldBeFalse();
+        await store.DidNotReceive().LoadAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+        await navigation.Received(1).NavigateToViewModelAsync(Arg.Any<GameViewModel>());
+        menu.IsBusy.ShouldBeFalse();
     }
 
     private static MainMenuViewModel CreateMenu(

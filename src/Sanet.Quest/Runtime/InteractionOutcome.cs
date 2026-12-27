@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.Runtime;
 
 /// <summary>Result of a session command.</summary>
 public sealed record InteractionOutcome(

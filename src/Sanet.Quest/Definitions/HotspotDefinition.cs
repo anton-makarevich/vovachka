@@ -1,4 +1,8 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Rules;
+using Sanet.Quest.Rules.Conditions;
+
+namespace Sanet.Quest.Definitions;
 
 /// <summary>Describes a clickable hotspot and its visibility and interaction hints.</summary>
 public sealed record HotspotDefinition(

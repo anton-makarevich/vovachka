@@ -1,4 +1,8 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Rules.Conditions;
+using Sanet.Quest.Rules.Effects;
+
+namespace Sanet.Quest.Definitions;
 
 /// <summary>Describes a directed link from one scene to another.</summary>
 public sealed record SceneConnectionDefinition(

@@ -1,3 +1,8 @@
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.State;
+using Sanet.Quest.Tests.Fixtures;
+
 namespace Sanet.Quest.Tests;
 
 public class CorePrimitivesTests
@@ -31,6 +36,18 @@ public class CorePrimitivesTests
         textKey.Value.ShouldBe("text.toy.hello");
         cue.Value.ShouldBe("audio.toy.chime");
         textKey.ShouldNotBe(new TextKey("text.toy.other"));
+    }
+
+    [Fact]
+    public void IdValueTypes_ToString_ReturnWrappedValue()
+    {
+        new AnimationCueId("anim.wave").ToString().ShouldBe("anim.wave");
+        new AudioCueId("audio.chime").ToString().ShouldBe("audio.chime");
+        new FlagId("flag.secret").ToString().ShouldBe("flag.secret");
+        new SceneRegionId("region.floor").ToString().ShouldBe("region.floor");
+        new TextKey("text.hello").ToString().ShouldBe("text.hello");
+        new VariableId("var.money").ToString().ShouldBe("var.money");
+        new VerbId("verb.look").ToString().ShouldBe("verb.look");
     }
 
     [Fact]
@@ -73,8 +90,39 @@ public class CorePrimitivesTests
     }
 
     [Fact]
+    public void ScenePolygon_Contains_WhenPolygonHasFewerThanThreePoints_ReturnsFalse()
+    {
+        var polygon = new ScenePolygon([new ScenePoint(0, 0), new ScenePoint(10, 0)]);
+
+        polygon.Contains(new ScenePoint(0, 0)).ShouldBeFalse();
+    }
+
+    [Fact]
     public void Facing_Values_ExposeFourDiscreteDirections()
     {
         Enum.GetValues<Facing>().ShouldBe([Facing.Left, Facing.Right, Facing.Up, Facing.Down]);
+    }
+
+    [Fact]
+    public void SceneGraph_BuildWithoutWorld_EvaluatesConditionsWhenStateIsSupplied()
+    {
+        var world = ToyWorld.Create();
+        var graph = SceneGraph.Build(world.Scenes);
+        var state = new QuestState
+        {
+            WorldId = ToyWorld.WorldId,
+            WorldVersion = ToyWorld.FormatVersion,
+            Chapter = ToyWorld.ChapterOne,
+            CurrentScene = ToyWorld.Hall,
+            CurrentSpawn = ToyWorld.HallStart,
+            Hero = ToyWorld.Hero
+        };
+
+        var locked = graph.ReachableFrom(ToyWorld.Hall, state);
+        state.Flags.Add(ToyWorld.CellarUnlocked);
+        var unlocked = graph.ReachableFrom(ToyWorld.Hall, state);
+
+        locked.ShouldNotContain(ToyWorld.Cellar);
+        unlocked.ShouldContain(ToyWorld.Cellar);
     }
 }

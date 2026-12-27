@@ -1,4 +1,7 @@
-using Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Persistence;
+using Sanet.Quest.Rules;
+using Sanet.Quest.Runtime;
 using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Game.Persistence;
 using Sanet.Vovachka.Game.Tests.Fixtures;
@@ -291,6 +294,24 @@ public class PersistenceTests
     }
 
     [Fact]
+    public async Task Facade_SaveAsync_WhenWriteClockDoesNotAdvance_ProducesMonotonicWrittenAtUtc()
+    {
+        var store = new InMemorySaveStore();
+        var time = new ManualTimeProvider(WrittenNow);
+        var quest = new VovachkaQuest(store, Act1TestDriver.FixedNow, time);
+
+        var first = await quest.SaveAsync("slot-a");
+        var second = await quest.SaveAsync("slot-b");
+
+        second.WrittenAtUtc.ShouldBeGreaterThan(first.WrittenAtUtc);
+        second.WrittenAtUtc.ShouldBe(first.WrittenAtUtc.AddTicks(1));
+        second.SaveId.ShouldNotBe(first.SaveId);
+        var saves = await quest.ListSavesAsync();
+        saves.Count.ShouldBe(2);
+        saves.Select(save => save.SlotId).ShouldBe(["slot-a", "slot-b"], ignoreOrder: true);
+    }
+
+    [Fact]
     public async Task Facade_OverwriteSave_ChangesIdentityAndStaleDeletePreservesReplacement()
     {
         var store = new InMemorySaveStore();
@@ -468,6 +489,40 @@ public class PersistenceTests
         olderResult.ShouldBe(QuestLoadResult.Superseded);
         quest.Session.ShouldBeSameAs(newerSession);
         quest.Session.State.Flags.ShouldContain(Flags.ToiletDone);
+        quest.Session.State.Flags.ShouldNotContain(Flags.BagAcquired);
+    }
+
+    [Fact]
+    public async Task Facade_LoadGameAsync_SupersededDuringRestore_DoesNotReplaceNewerSession()
+    {
+        var store = Substitute.For<ISaveStore>();
+        var save = Act1TestDriver.NewSession().CreateSave() with
+        {
+            Flags = [Flags.BagAcquired]
+        };
+        store.LoadAsync("slot-1", Arg.Any<CancellationToken>()).Returns(save);
+        var timeProvider = Substitute.For<TimeProvider>();
+        var armed = false;
+        VovachkaQuest? quest = null;
+        QuestSession? newerSession = null;
+        timeProvider.GetUtcNow().Returns(_ =>
+        {
+            if (armed)
+            {
+                armed = false;
+                newerSession = quest!.NewGame();
+            }
+
+            return Act1TestDriver.FixedNow;
+        });
+        quest = new VovachkaQuest(store, null, timeProvider);
+        armed = true;
+
+        var result = await quest.LoadGameAsync("slot-1");
+
+        result.ShouldBe(QuestLoadResult.Superseded);
+        newerSession.ShouldNotBeNull();
+        quest.Session.ShouldBeSameAs(newerSession);
         quest.Session.State.Flags.ShouldNotContain(Flags.BagAcquired);
     }
 

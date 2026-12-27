@@ -1,5 +1,5 @@
 using Sanet.Localization;
-using Sanet.Quest;
+using Sanet.Quest.Core;
 
 namespace Sanet.Vovachka.Presentation;
 

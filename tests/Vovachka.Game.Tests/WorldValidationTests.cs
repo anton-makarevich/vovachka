@@ -1,4 +1,7 @@
-using Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Rules.Effects;
+using Sanet.Quest.Validation;
 using Sanet.Vovachka.Game.Ids;
 
 namespace Sanet.Vovachka.Game.Tests;
@@ -95,6 +98,17 @@ public class WorldValidationTests
         street.Effects.ShouldNotBeNull();
         street.Effects!.OfType<RemoveItem>().ShouldContain(effect => effect.Item == Items.Key);
         street.Effects!.OfType<StartChapter>().ShouldContain(effect => effect.Chapter == Chapters.Act2);
+    }
+
+    [Fact]
+    public void CreateValidated_ReturnsValidDefinition()
+    {
+        var definition = VovachkaWorld.CreateValidated();
+
+        definition.WorldId.ShouldBe("vovachka");
+        definition.FormatVersion.ShouldBe(1);
+        definition.Scenes.ShouldNotBeEmpty();
+        definition.Rules.ShouldNotBeEmpty();
     }
 
     [Fact]

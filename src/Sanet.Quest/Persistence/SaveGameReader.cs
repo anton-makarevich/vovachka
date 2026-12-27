@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.State;
+
+namespace Sanet.Quest.Persistence;
 
 /// <summary>Reads snapshot records back into mutable quest state.</summary>
 internal static class SaveGameReader

@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Rules.Effects;
 
 /// <summary>Extension point for composable effects that mutate state or emit events.</summary>
 public interface IQuestEffect

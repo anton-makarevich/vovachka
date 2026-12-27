@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Core;
 
 /// <summary>Why a scene transition happened.</summary>
 public enum SceneNavigationCause

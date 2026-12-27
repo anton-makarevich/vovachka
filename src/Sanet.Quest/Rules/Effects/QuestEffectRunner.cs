@@ -1,4 +1,8 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Runtime;
+using Sanet.Quest.State;
+
+namespace Sanet.Quest.Rules.Effects;
 
 /// <summary>Applies effect lists through a shared effect context.</summary>
 internal static class QuestEffectRunner

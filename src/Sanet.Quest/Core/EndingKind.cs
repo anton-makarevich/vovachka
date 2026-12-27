@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Core;
 
 /// <summary>Semantic kind of a game ending.</summary>
 public enum EndingKind

@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.Runtime;
 
 /// <summary>Handles chapter lifecycle, endings and chapter restart.</summary>
 internal sealed class QuestChapterController

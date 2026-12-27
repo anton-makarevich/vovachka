@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.Rules;
 
 /// <summary>Matches interaction rules and computes their ordering key.</summary>
 internal static class RuleMatcher

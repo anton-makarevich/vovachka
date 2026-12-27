@@ -5,7 +5,7 @@ using Sanet.Localization;
 using Sanet.Localization.Providers;
 using Sanet.MVVM.Core.Services;
 using Sanet.MVVM.Navigation.Gum;
-using Sanet.Quest;
+using Sanet.Quest.Definitions;
 using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Game.Persistence;
 using Sanet.Vovachka.Localization;

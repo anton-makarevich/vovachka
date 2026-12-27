@@ -1,4 +1,8 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.State;
+
+namespace Sanet.Quest.Runtime;
 
 /// <summary>Moves actors in scene space with straight-line clipping to walkable areas.</summary>
 public sealed class MovementService

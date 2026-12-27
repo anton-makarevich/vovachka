@@ -1,6 +1,4 @@
 using ArchUnitNET.Domain;
-using ArchUnitNET.Fluent;
-using Shouldly;
 using Assembly = System.Reflection.Assembly;
 using ArchModel = ArchUnitNET.Domain.Architecture;
 

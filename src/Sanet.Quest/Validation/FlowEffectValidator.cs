@@ -1,4 +1,8 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Rules.Effects;
+
+namespace Sanet.Quest.Validation;
 
 /// <summary>Validates flow and rule-composition effects.</summary>
 internal static class FlowEffectValidator

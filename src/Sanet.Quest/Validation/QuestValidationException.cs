@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Validation;
 
 /// <summary>Thrown when a quest definition is invalid and an operation requires a valid world.</summary>
 public sealed class QuestValidationException : Exception

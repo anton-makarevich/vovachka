@@ -1,4 +1,4 @@
-using Sanet.Quest;
+using Sanet.Quest.Runtime;
 
 namespace Sanet.Vovachka.Presentation;
 

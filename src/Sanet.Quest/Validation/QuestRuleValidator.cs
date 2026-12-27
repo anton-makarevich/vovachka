@@ -1,4 +1,8 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Rules;
+
+namespace Sanet.Quest.Validation;
 
 /// <summary>Validates interaction rules and fallback coverage.</summary>
 internal static class QuestRuleValidator

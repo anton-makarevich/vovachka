@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Runtime;
+
+namespace Sanet.Quest.Rules.Effects;
 
 /// <summary>Emits a screen-shake event.</summary>
 public sealed record ShakeScreen(double DurationSeconds = 0.5) : IQuestEffect

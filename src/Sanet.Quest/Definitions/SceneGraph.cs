@@ -1,4 +1,8 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+using Sanet.Quest.Rules.Conditions;
+using Sanet.Quest.State;
+
+namespace Sanet.Quest.Definitions;
 
 /// <summary>Navigation graph built from scene definitions and their directed connections.</summary>
 public sealed class SceneGraph

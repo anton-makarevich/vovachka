@@ -1,3 +1,9 @@
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Rules;
+using Sanet.Quest.Rules.Conditions;
+using Sanet.Quest.Rules.Effects;
+using Sanet.Quest.Runtime;
 using Sanet.Quest.Tests.Fixtures;
 
 namespace Sanet.Quest.Tests;
@@ -337,6 +343,308 @@ public class SequenceAndDialogueTests
             new InteractionTarget.Actor(ToyWorld.Merchant))));
 
         exception.Message.ShouldContain("automatic node");
+    }
+
+    [Fact]
+    public void Dialogue_WhenNoDialogueActive_ContinueChooseAndGetChoicesReturnEmptyOrRejected()
+    {
+        var session = ToyWorld.CreateSession();
+
+        var continueOutcome = session.ContinueDialogue();
+        var chooseOutcome = session.ChooseDialogueOption("missing");
+        var choices = session.Dialogues.GetAvailableChoices();
+
+        continueOutcome.Accepted.ShouldBeFalse();
+        continueOutcome.RejectionReason.ShouldBe("no active dialogue");
+        chooseOutcome.Accepted.ShouldBeFalse();
+        chooseOutcome.RejectionReason.ShouldBe("no active dialogue");
+        choices.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Dialogue_AfterGameEnded_ContinueAndChooseReturnGameEnded()
+    {
+        var session = ToyWorld.CreateSession();
+        session.EnterScene(ToyWorld.Yard, ToyWorld.YardGate);
+        session.Interact(new InteractionRequest(
+            ToyWorld.Use,
+            null,
+            new InteractionTarget.Hotspot(ToyWorld.Tree),
+            Approach: InteractionApproach.Immediate));
+
+        var continueOutcome = session.ContinueDialogue();
+        var chooseOutcome = session.ChooseDialogueOption("missing");
+
+        continueOutcome.RejectionReason.ShouldBe("game ended");
+        chooseOutcome.RejectionReason.ShouldBe("game ended");
+    }
+
+    [Fact]
+    public void Dialogue_ContinueAtChoiceNode_IsRejected()
+    {
+        var session = ToyWorld.CreateSession();
+        session.State.Variables[ToyWorld.Money] = 20;
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.Actor(ToyWorld.Merchant)));
+        session.ContinueDialogue();
+
+        var rejected = session.ContinueDialogue();
+
+        rejected.Accepted.ShouldBeFalse();
+        rejected.RejectionReason.ShouldBe("dialogue is not awaiting continuation");
+        session.State.ActiveDialogue.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public void Dialogue_SayWithoutNext_ContinueEndsDialogue()
+    {
+        var dialogueId = new DialogueId("dialogue.test.single-say");
+        var session = CreateCustomDialogueSession(
+            dialogueId,
+            "start",
+            [new SayNode("start", ToyWorld.TextShopGreeting)]);
+        StartCustomDialogue(session);
+
+        var outcome = session.ContinueDialogue();
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<DialogueEndedEvent>().ShouldContain(item => item.Dialogue == dialogueId);
+        session.State.ActiveDialogue.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Dialogue_SayWithMissingNext_ContinueEndsDialogueWithoutThrowing()
+    {
+        var dialogueId = new DialogueId("dialogue.test.missing-next");
+        var session = CreateCustomDialogueSession(
+            dialogueId,
+            "start",
+            [new SayNode("start", ToyWorld.TextShopGreeting, Next: "missing")]);
+        StartCustomDialogue(session);
+
+        var outcome = session.ContinueDialogue();
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<DialogueEndedEvent>().ShouldContain(item => item.Dialogue == dialogueId);
+        session.State.ActiveDialogue.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Dialogue_ChoiceOptionWithoutNext_EndsDialogueAndIgnoresNestedStart()
+    {
+        var dialogueId = new DialogueId("dialogue.test.choice-close");
+        var session = CreateCustomDialogueSession(
+            dialogueId,
+            "start",
+            [
+                new ChoiceNode(
+                    "start",
+                    [
+                        new DialogueChoice(
+                            "close",
+                            ToyWorld.TextShopLeave,
+                            Effects: [new StartDialogue(ToyWorld.GateDialogue)])
+                    ])
+            ]);
+        StartCustomDialogue(session);
+
+        var outcome = session.ChooseDialogueOption("close");
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<StartDialogueEvent>().ShouldNotContain(item => item.Dialogue == ToyWorld.GateDialogue);
+        outcome.Events.OfType<DialogueEndedEvent>().ShouldContain(item => item.Dialogue == dialogueId);
+        session.State.ActiveDialogue.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Dialogue_ChoiceOptionEndingGame_LeavesDialogueCleared()
+    {
+        var dialogueId = new DialogueId("dialogue.test.choice-ending");
+        var session = CreateCustomDialogueSession(
+            dialogueId,
+            "start",
+            [
+                new ChoiceNode(
+                    "start",
+                    [
+                        new DialogueChoice(
+                            "finish",
+                            ToyWorld.TextShopLeave,
+                            Effects: [new EndGame(ToyWorld.SuccessEnding)],
+                            Next: "after")
+                    ]),
+                new EndNode("after")
+            ]);
+        StartCustomDialogue(session);
+
+        var outcome = session.ChooseDialogueOption("finish");
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<EndGameEvent>().ShouldContain(item => item.Ending == ToyWorld.SuccessEnding);
+        session.Status.ShouldBe(QuestStatus.Ended);
+        session.State.ActiveDialogue.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Dialogue_EffectsNodeWithoutNext_EndsDialogueAfterApplyingEffects()
+    {
+        var dialogueId = new DialogueId("dialogue.test.effects-end");
+        var session = CreateCustomDialogueSession(
+            dialogueId,
+            "start",
+            [new EffectsNode("start", [new SetFlag(ToyWorld.Secret)])]);
+
+        var outcome = StartCustomDialogue(session);
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<DialogueEndedEvent>().ShouldContain(item => item.Dialogue == dialogueId);
+        session.State.Flags.ShouldContain(ToyWorld.Secret);
+        session.State.ActiveDialogue.ShouldBeNull();
+        session.IsBusy.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Dialogue_EffectsNodeEndingGame_StopsAdvancing()
+    {
+        var dialogueId = new DialogueId("dialogue.test.effects-ending");
+        var session = CreateCustomDialogueSession(
+            dialogueId,
+            "start",
+            [new EffectsNode("start", [new EndGame(ToyWorld.SuccessEnding)], Next: "after"), new EndNode("after")]);
+        StartCustomDialogue(session);
+
+        session.Status.ShouldBe(QuestStatus.Ended);
+        session.State.ActiveDialogue.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Dialogue_ChoiceNodeWithoutAvailableOptions_EndsDialogue()
+    {
+        var dialogueId = new DialogueId("dialogue.test.empty-choice");
+        var session = CreateCustomDialogueSession(
+            dialogueId,
+            "start",
+            [new ChoiceNode("start", [])]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<DialogueEndedEvent>().ShouldContain(item => item.Dialogue == dialogueId);
+        session.State.ActiveDialogue.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Dialogue_StartUnknownOrIncompleteDialogue_DoesNotActivate()
+    {
+        var unknownSession = ToyWorld.CreateSessionWithEffects(
+            [new StartDialogue(new DialogueId("dialogue.test.missing"))]);
+        StartEffects(unknownSession);
+
+        var incompleteId = new DialogueId("dialogue.test.incomplete");
+        var incompleteSession = CreateCustomDialogueSession(
+            incompleteId,
+            "missing-entry",
+            [new EndNode("end")]);
+        var incompleteOutcome = StartCustomDialogue(incompleteSession);
+
+        unknownSession.State.ActiveDialogue.ShouldBeNull();
+        incompleteOutcome.Accepted.ShouldBeTrue();
+        incompleteOutcome.Events.OfType<StartDialogueEvent>().ShouldBeEmpty();
+        incompleteSession.State.ActiveDialogue.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Dialogue_RestoreMidSayNode_PreservesActiveSayDialogue()
+    {
+        var session = ToyWorld.CreateSession();
+        session.State.Variables[ToyWorld.Money] = 20;
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.Actor(ToyWorld.Merchant)));
+        var save = session.CreateSave();
+        var restored = ToyWorld.CreateSession();
+
+        restored.Restore(save);
+        restored.State.ActiveDialogue.ShouldNotBeNull();
+        restored.State.ActiveDialogue!.NodeId.ShouldBe("start");
+
+        var outcome = restored.ContinueDialogue();
+
+        outcome.Events.OfType<ShowChoicesEvent>().ShouldNotBeEmpty();
+    }
+
+    [Fact]
+    public void Sequence_ZeroWaitStep_CompletesImmediatelyWithoutStalling()
+    {
+        var sequenceId = new SequenceId("sequence.test.zero-wait");
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Global,
+            [new WaitStep(TimeSpan.Zero), new ShowMessageStep(ToyWorld.TextSeqHello)]);
+        var session = CreateSessionWithEffects([sequence], new StartSequence(sequenceId));
+        StartEffects(session);
+
+        var events = session.Update(TimeSpan.Zero);
+
+        events.OfType<ShowMessageEvent>().Select(item => item.Text).ShouldContain(ToyWorld.TextSeqHello);
+        session.State.ActiveSequences.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Sequence_UnknownActorPlacementAndVisibilitySteps_AreIgnored()
+    {
+        var sequenceId = new SequenceId("sequence.test.unknown-actor");
+        var missingActor = new ActorId("actor.toy.missing");
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Global,
+            [
+                new PlaceActorStep(missingActor, ToyWorld.Yard, new ScenePoint(200, 200)),
+                new SetActorVisibleStep(missingActor, true),
+                new ShowMessageStep(ToyWorld.TextSeqHello)
+            ]);
+        var session = CreateSessionWithEffects([sequence], new StartSequence(sequenceId));
+        StartEffects(session);
+
+        var events = session.Update(TimeSpan.Zero);
+
+        events.OfType<PlaceActorEvent>().ShouldBeEmpty();
+        events.OfType<SetActorVisibleEvent>().ShouldBeEmpty();
+        events.OfType<ShowMessageEvent>().Select(item => item.Text).ShouldContain(ToyWorld.TextSeqHello);
+        session.State.ActiveSequences.ShouldBeEmpty();
+    }
+
+    private static QuestSession CreateCustomDialogueSession(
+        DialogueId dialogueId,
+        string entryNodeId,
+        IReadOnlyList<DialogueNode> nodes,
+        params IQuestEffect[] extraEffects)
+    {
+        var baseWorld = ToyWorld.Create();
+        var dialogue = new DialogueDefinition(dialogueId, entryNodeId, nodes);
+        var rule = new QuestRule(
+            new RuleId($"rule.test.dialogue.{dialogueId.Value}"),
+            RuleMatch.ForInventoryItem(ToyWorld.Letter, verb: ToyWorld.Talk),
+            Effects: [new StartDialogue(dialogueId), .. extraEffects],
+            Approach: InteractionApproach.Immediate);
+        var world = baseWorld with
+        {
+            Dialogues = [.. baseWorld.Dialogues, dialogue],
+            Rules = [.. baseWorld.Rules, rule]
+        };
+        return new QuestSession(
+            world,
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+    }
+
+    private static InteractionOutcome StartCustomDialogue(QuestSession session)
+    {
+        session.State.Inventory.Add(ToyWorld.Letter);
+        return session.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
     }
 
     private static void StartEffects(QuestSession session)

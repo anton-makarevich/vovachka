@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.Persistence;
 
 /// <summary>Typed reasons a save snapshot can be rejected.</summary>
 public enum SaveGameErrorCode

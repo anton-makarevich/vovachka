@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.Persistence;
 
 /// <summary>Versioned serialisable snapshot of engine state.</summary>
 public sealed record SaveGame

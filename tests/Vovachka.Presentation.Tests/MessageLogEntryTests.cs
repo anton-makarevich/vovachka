@@ -1,4 +1,4 @@
-using Sanet.Quest;
+using Sanet.Quest.Runtime;
 using Sanet.Vovachka.Presentation.Tests.Fixtures;
 using Sanet.Vovachka.Presentation.ViewModels;
 

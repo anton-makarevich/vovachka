@@ -1,6 +1,5 @@
 using System.Runtime.Loader;
 using ArchUnitNET.Domain;
-using ArchUnitNET.Fluent;
 using ArchUnitNET.Loader;
 using Mono.Cecil;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;

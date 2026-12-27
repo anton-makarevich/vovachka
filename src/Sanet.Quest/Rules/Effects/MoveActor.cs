@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Core;
+
+namespace Sanet.Quest.Rules.Effects;
 
 /// <summary>Starts moving an actor to a scene point.</summary>
 public sealed record MoveActor(ActorId Actor, ScenePoint Target) : IQuestEffect

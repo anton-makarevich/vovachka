@@ -1,4 +1,4 @@
-namespace Sanet.Quest;
+namespace Sanet.Quest.State;
 
 /// <summary>Overrides for a hotspot's derived visibility and enabled state.</summary>
 public sealed class HotspotRuntimeState

@@ -1,4 +1,6 @@
-namespace Sanet.Quest;
+using Sanet.Quest.Rules.Conditions;
+
+namespace Sanet.Quest.Definitions;
 
 /// <summary>Branches dialogue flow on a condition.</summary>
 public sealed record ConditionNode(
