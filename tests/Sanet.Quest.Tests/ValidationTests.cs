@@ -772,6 +772,78 @@ public class ValidationTests
         result.Errors.ShouldBeEmpty();
     }
 
+    [Fact]
+    public void Validate_ApplyEffectsStepWithStateAndPresentationValidationIssues_ReturnsErrors()
+    {
+        IQuestEffect[] effects =
+        [
+            new ClearFlag(new FlagId("")),
+            new SetItemCount(ToyWorld.Coin, -1),
+            new SetItemCount(new ItemId("item.toy.missing"), 1),
+            new TransformItem(new ItemId("item.toy.missing"), ToyWorld.CookedSausage, 0, 1),
+            new PlayAnimation(new AnimationCueId(""), Actor: new ActorId("actor.toy.missing")),
+            new PlayAnimation(new AnimationCueId("anim.toy.valid")),
+            new ShowMessage(new TextKey(""), Speaker: new TextKey(""))
+        ];
+
+        var result = ValidateWithSequence(new ApplyEffectsStep(effects));
+
+        result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.InvalidOrDuplicateId && error.Message.Contains("flag"));
+        result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.InvalidDefinition && error.Message.Contains("item count cannot be negative"));
+        result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.UnknownReference && error.Message.Contains("unknown item"));
+        result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.InvalidDefinition && error.Message.Contains("item count must be positive"));
+        result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.InvalidOrDuplicateId && error.Message.Contains("animation cue"));
+        result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.UnknownReference && error.Message.Contains("unknown actor"));
+        result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.MissingTextKey && error.Message.Contains("message text"));
+        result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.MissingTextKey && error.Message.Contains("speaker text"));
+    }
+
+    [Fact]
+    public void FindRule_WhenRuleIsDefinedOnHotspotDefaultRules_ReturnsRule()
+    {
+        var world = ToyWorld.Create();
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var hotspotRule = new QuestRule(
+            new RuleId("rule.toy.hotspot.default"),
+            RuleMatch.ForHotspot(ToyWorld.Door),
+            Effects: [new ShowMessage(ToyWorld.TextWorldDefault)]);
+        var hotspots = hall.Hotspots
+            .Select(hotspot => hotspot.Id == ToyWorld.Door
+                ? hotspot with { DefaultRules = [hotspotRule] }
+                : hotspot)
+            .ToList();
+        var updated = ToyWorld.ReplaceScene(world, hall with { Hotspots = hotspots });
+
+        var found = updated.FindRule(new RuleId("rule.toy.hotspot.default"));
+
+        found.ShouldNotBeNull();
+        found.Id.ShouldBe(new RuleId("rule.toy.hotspot.default"));
+    }
+
+    [Fact]
+    public void Validate_ApplyEffectsStepWithUnknownWorldEffectReferences_ReturnsUnknownReference()
+    {
+        var missingHotspot = new HotspotId("hotspot.toy.missing");
+        var missingActor = new ActorId("actor.toy.missing");
+        IQuestEffect[] effects =
+        [
+            new HideHotspot(missingHotspot),
+            new EnableHotspot(missingHotspot),
+            new DisableHotspot(missingHotspot),
+            new SetActorVisible(missingActor, false),
+            new MoveActor(missingActor, new ScenePoint(10, 10))
+        ];
+
+        var result = ValidateWithSequence(new ApplyEffectsStep(effects));
+
+        result.Errors.Count(error =>
+            error.Code == QuestValidationErrorCode.UnknownReference &&
+            error.Message.Contains("unknown hotspot", StringComparison.Ordinal)).ShouldBe(3);
+        result.Errors.Count(error =>
+            error.Code == QuestValidationErrorCode.UnknownReference &&
+            error.Message.Contains("unknown actor", StringComparison.Ordinal)).ShouldBe(2);
+    }
+
     private static QuestValidationResult ValidateWithSequence(params SequenceStep[] steps)
     {
         var world = ToyWorld.Create();

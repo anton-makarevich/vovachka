@@ -210,6 +210,48 @@ public class StateAndInventoryTests
     }
 
     [Fact]
+    public void HotspotVisibilityEffects_WhenHotspotMissing_DoNotChangeState()
+    {
+        var session = ToyWorld.CreateSessionWithEffects(
+        [
+            new ShowHotspot(new HotspotId("hotspot.toy.missing")),
+            new HideHotspot(new HotspotId("hotspot.toy.missing")),
+            new EnableHotspot(new HotspotId("hotspot.toy.missing")),
+            new DisableHotspot(new HotspotId("hotspot.toy.missing")),
+            new SetFlag(ToyWorld.Secret)
+        ]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        session.State.Flags.ShouldContain(ToyWorld.Secret);
+        session.State.Scenes[ToyWorld.Hall].Hotspots.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void HotspotVisibilityEffects_WhenSceneRuntimeMissing_CreateRuntimeAndApplyOverride()
+    {
+        var session = ToyWorld.CreateSessionWithEffects(
+        [
+            new ShowHotspot(ToyWorld.Hidden),
+            new EnableHotspot(ToyWorld.Disabled),
+            new HideHotspot(ToyWorld.Chest),
+            new DisableHotspot(ToyWorld.Box)
+        ]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+        session.State.Scenes.Remove(ToyWorld.Hall);
+
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        var hall = session.State.Scenes[ToyWorld.Hall];
+        hall.Hotspots[ToyWorld.Hidden].VisibleOverride.ShouldBe(true);
+        hall.Hotspots[ToyWorld.Disabled].EnabledOverride.ShouldBe(true);
+        hall.Hotspots[ToyWorld.Chest].VisibleOverride.ShouldBe(false);
+        hall.Hotspots[ToyWorld.Box].EnabledOverride.ShouldBe(false);
+    }
+
+    [Fact]
     public void SetActorVisible_WhenActorMissing_DoesNotThrowOrEmitEvent()
     {
         var session = ToyWorld.CreateSessionWithEffects(
