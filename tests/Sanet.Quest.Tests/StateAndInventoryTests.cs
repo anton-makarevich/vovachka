@@ -501,4 +501,40 @@ public class StateAndInventoryTests
         session.State.Inventory.Contains(ToyWorld.Letter).ShouldBeFalse();
         session.State.Score.ShouldBe(0);
     }
+
+    [Fact]
+    public void DisableHotspot_WhenSceneRuntimeMissing_CreatesRuntimeAndAppliesOverride()
+    {
+        var session = ToyWorld.CreateSessionWithEffects([new DisableHotspot(ToyWorld.Box)]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+        session.State.Scenes.Remove(ToyWorld.Hall);
+
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        session.State.Scenes[ToyWorld.Hall].Hotspots[ToyWorld.Box].EnabledOverride.ShouldBe(false);
+    }
+
+    [Fact]
+    public void EnableHotspot_WhenSceneRuntimeMissing_CreatesRuntimeAndAppliesOverride()
+    {
+        var session = ToyWorld.CreateSessionWithEffects([new EnableHotspot(ToyWorld.Disabled)]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+        session.State.Scenes.Remove(ToyWorld.Hall);
+
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        session.State.Scenes[ToyWorld.Hall].Hotspots[ToyWorld.Disabled].EnabledOverride.ShouldBe(true);
+    }
+
+    [Fact]
+    public void HideHotspot_WhenSceneRuntimeMissing_CreatesRuntimeAndAppliesOverride()
+    {
+        var session = ToyWorld.CreateSessionWithEffects([new HideHotspot(ToyWorld.Chest)]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+        session.State.Scenes.Remove(ToyWorld.Hall);
+
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        session.State.Scenes[ToyWorld.Hall].Hotspots[ToyWorld.Chest].VisibleOverride.ShouldBe(false);
+    }
 }

@@ -279,4 +279,155 @@ public class SaveValidationTests
 
         AssertRejected(save with { Scene = new SceneId("scene.toy.missing") });
     }
+
+    [Fact]
+    public void TryRestore_ActorStateIdMismatch_ReturnsInvalidSnapshot()
+    {
+        var save = NewSave();
+        var actors = new Dictionary<ActorId, SaveActor>(save.Actors)
+        {
+            [ToyWorld.Hero] = save.Hero! with { Actor = ToyWorld.Merchant }
+        };
+
+        AssertRejected(save with { Actors = actors });
+    }
+
+    [Fact]
+    public void TryRestore_SceneRuntimeWithNegativeVisitCount_ReturnsInvalidSnapshot()
+    {
+        var save = NewSave();
+        var sceneRuntime = new Dictionary<SceneId, SaveSceneRuntime>(save.SceneRuntime)
+        {
+            [ToyWorld.Hall] = save.SceneRuntime[ToyWorld.Hall] with { VisitCount = -1 }
+        };
+
+        AssertRejected(save with { SceneRuntime = sceneRuntime });
+    }
+
+    [Fact]
+    public void TryRestore_SceneRuntimeWithNullHotspots_IsAccepted()
+    {
+        var session = ToyWorld.CreateSession();
+        var save = session.CreateSave();
+        var sceneRuntime = new Dictionary<SceneId, SaveSceneRuntime>(save.SceneRuntime)
+        {
+            [ToyWorld.Hall] = save.SceneRuntime[ToyWorld.Hall] with { Hotspots = null! }
+        };
+
+        var restored = session.TryRestore(save with { SceneRuntime = sceneRuntime }, out var error);
+
+        restored.ShouldBeTrue();
+        error.ShouldBeNull();
+    }
+
+    [Fact]
+    public void TryRestore_SceneRuntimeWithUnknownOrNullHotspotState_ReturnsInvalidSnapshot()
+    {
+        var save = NewSave();
+        var unknownHotspot = new Dictionary<SceneId, SaveSceneRuntime>(save.SceneRuntime)
+        {
+            [ToyWorld.Hall] = save.SceneRuntime[ToyWorld.Hall] with
+            {
+                Hotspots = new Dictionary<HotspotId, SaveHotspotRuntime>
+                {
+                    [new HotspotId("hotspot.toy.missing")] = new SaveHotspotRuntime()
+                }
+            }
+        };
+        var nullHotspot = new Dictionary<SceneId, SaveSceneRuntime>(save.SceneRuntime)
+        {
+            [ToyWorld.Hall] = save.SceneRuntime[ToyWorld.Hall] with
+            {
+                Hotspots = new Dictionary<HotspotId, SaveHotspotRuntime>
+                {
+                    [ToyWorld.Box] = null!
+                }
+            }
+        };
+
+        AssertRejected(save with { SceneRuntime = unknownHotspot });
+        AssertRejected(save with { SceneRuntime = nullHotspot });
+    }
+
+    [Fact]
+    public void TryRestore_SceneRuntimeWithNullProperties_IsAccepted()
+    {
+        var session = ToyWorld.CreateSession();
+        var save = session.CreateSave();
+        var sceneRuntime = new Dictionary<SceneId, SaveSceneRuntime>(save.SceneRuntime)
+        {
+            [ToyWorld.Hall] = save.SceneRuntime[ToyWorld.Hall] with { Properties = null! }
+        };
+
+        var restored = session.TryRestore(save with { SceneRuntime = sceneRuntime }, out var error);
+
+        restored.ShouldBeTrue();
+        error.ShouldBeNull();
+    }
+
+    [Fact]
+    public void TryRestore_SceneRuntimeWithInvalidPropertyEntry_ReturnsInvalidSnapshot()
+    {
+        var save = NewSave();
+        var sceneRuntime = new Dictionary<SceneId, SaveSceneRuntime>(save.SceneRuntime)
+        {
+            [ToyWorld.Hall] = save.SceneRuntime[ToyWorld.Hall] with
+            {
+                Properties = new Dictionary<string, string> { [" "] = "value" }
+            }
+        };
+
+        AssertRejected(save with { SceneRuntime = sceneRuntime });
+    }
+
+    [Fact]
+    public void TryRestore_ActiveSequenceWithMismatchedScopeOrOrigin_ReturnsInvalidSnapshot()
+    {
+        var save = NewSave();
+
+        AssertRejected(save with
+        {
+            ActiveSequences =
+            [
+                new SaveActiveSequence(ToyWorld.IntroSequence, 0, SequenceScope.Global)
+            ]
+        });
+        AssertRejected(save with
+        {
+            ActiveSequences =
+            [
+                new SaveActiveSequence(
+                    ToyWorld.IntroSequence,
+                    0,
+                    SequenceScope.Scene,
+                    OriginScene: new SceneId("scene.toy.missing"))
+            ]
+        });
+    }
+
+    [Fact]
+    public void TryRestore_SceneRuntimeWithValidHotspotAndPropertyEntries_IsAccepted()
+    {
+        var session = ToyWorld.CreateSession();
+        var save = session.CreateSave();
+        var sceneRuntime = new Dictionary<SceneId, SaveSceneRuntime>(save.SceneRuntime)
+        {
+            [ToyWorld.Hall] = save.SceneRuntime[ToyWorld.Hall] with
+            {
+                Hotspots = new Dictionary<HotspotId, SaveHotspotRuntime>
+                {
+                    [ToyWorld.Box] = new SaveHotspotRuntime { VisibleOverride = true, EnabledOverride = false }
+                },
+                Properties = new Dictionary<string, string> { ["state"] = "open" }
+            }
+        };
+
+        var restored = session.TryRestore(save with { SceneRuntime = sceneRuntime }, out var error);
+
+        restored.ShouldBeTrue();
+        error.ShouldBeNull();
+        session.State.Scenes[ToyWorld.Hall].Hotspots[ToyWorld.Box].VisibleOverride.ShouldBe(true);
+        session.State.Scenes[ToyWorld.Hall].Hotspots[ToyWorld.Box].EnabledOverride.ShouldBe(false);
+        session.State.Scenes[ToyWorld.Hall].Properties["state"].ShouldBe("open");
+    }
 }
