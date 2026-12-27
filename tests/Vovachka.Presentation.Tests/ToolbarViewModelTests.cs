@@ -1,4 +1,8 @@
 using Sanet.Localization;
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+using Sanet.Vovachka.Game;
+using Sanet.Vovachka.Presentation.ViewModels;
 using Sanet.Vovachka.Presentation.Tests.Fixtures;
 
 namespace Sanet.Vovachka.Presentation.Tests;
@@ -174,5 +178,92 @@ public class ToolbarViewModelTests
         translations["verb.test.walk.name"] = "Walk-3";
         TestGameFactory.RaiseLanguageChanged(localization);
         game.Toolbar.ActiveVerbName.ShouldBe("Walk-2");
+    }
+
+    [Fact]
+    public void SelectByIdCommands_IgnoreBlankIdsAndSelectKnownIds()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+
+        game.Toolbar.SelectVerbByIdCommand.Execute(" ");
+        game.Toolbar.ActiveVerbId.ShouldBe(PresentationTestWorld.Walk);
+        game.Toolbar.SelectVerbByIdCommand.Execute(PresentationTestWorld.Use.Value);
+        game.Toolbar.ActiveVerbKey.ShouldBe(PresentationTestWorld.Use.Value);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Toolbar.SelectToolByIdCommand.Execute(" ");
+        game.Toolbar.ActiveToolId.ShouldBeNull();
+        game.Toolbar.SelectToolByIdCommand.Execute(PresentationTestWorld.Coin.Value);
+
+        game.Toolbar.ActiveVerbId.ShouldBeNull();
+        game.Toolbar.ActiveToolId.ShouldBe(PresentationTestWorld.Coin);
+        game.Toolbar.ActiveToolKey.ShouldBe(PresentationTestWorld.Coin.Value);
+    }
+
+    [Fact]
+    public void Toolbar_ProjectsLocalizedButtonLabels()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+
+        game.Toolbar.InventoryLabel.ShouldBe("loc:" + PresentationTexts.ToolbarInventory.Value);
+        game.Toolbar.MenuLabel.ShouldBe("loc:" + PresentationTexts.ToolbarMenu.Value);
+        game.Toolbar.SaveLabel.ShouldBe("loc:" + PresentationTexts.ToolbarSave.Value);
+    }
+
+    [Fact]
+    public void Constructor_WithoutWalkVerb_FallsBackToFirstSceneVerbOrFirstVerb()
+    {
+        var sceneFallbackDefinition = PresentationTestWorld.CreateDefinition() with
+        {
+            Verbs =
+            [
+                new VerbDefinition(
+                    new VerbId("verb.test.other"),
+                    PresentationTestWorld.TextVerbUse),
+                new VerbDefinition(
+                    new VerbId("verb.test.move"),
+                    PresentationTestWorld.TextVerbWalk,
+                    AcceptsScenePosition: true)
+            ]
+        };
+        var firstVerbDefinition = PresentationTestWorld.CreateDefinition() with
+        {
+            Verbs =
+            [
+                new VerbDefinition(
+                    new VerbId("verb.test.only"),
+                    PresentationTestWorld.TextVerbUse)
+            ]
+        };
+        var localization = TestGameFactory.CreateLocalization();
+        var sceneFallback = new GameViewModel(
+            new VovachkaQuest(
+                sceneFallbackDefinition,
+                new InMemorySaveStore().Store,
+                TestGameFactory.FixedNow,
+                new ManualTimeProvider(TestGameFactory.FixedNow)),
+            localization);
+        var firstVerb = new GameViewModel(
+            new VovachkaQuest(
+                firstVerbDefinition,
+                new InMemorySaveStore().Store,
+                TestGameFactory.FixedNow,
+                new ManualTimeProvider(TestGameFactory.FixedNow)),
+            localization);
+
+        sceneFallback.Toolbar.ActiveVerbId.ShouldBe(new VerbId("verb.test.move"));
+        firstVerb.Toolbar.ActiveVerbId.ShouldBe(new VerbId("verb.test.only"));
+    }
+
+    [Fact]
+    public void SelectVerb_UnknownVerbAndClearWithoutTool_LeaveSelectionUnchanged()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+
+        game.Toolbar.ActiveToolName.ShouldBeNull();
+        game.Toolbar.ClearTool();
+        game.Toolbar.SelectVerb(new VerbId("verb.test.missing"));
+
+        game.Toolbar.ActiveVerbId.ShouldBe(PresentationTestWorld.Walk);
+        game.Toolbar.ActiveToolId.ShouldBeNull();
     }
 }

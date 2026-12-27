@@ -1,3 +1,4 @@
+using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Presentation.Tests.Fixtures;
 using Sanet.Vovachka.Presentation.ViewModels;
 
@@ -334,5 +335,96 @@ public class InventoryViewModelTests
         translations["text.test.coin.name"] = "Coin-3";
         TestGameFactory.RaiseLanguageChanged(localization);
         game.Inventory.Items.Single().Name.ShouldBe("Coin-2");
+    }
+
+    [Fact]
+    public void Commands_ToggleSelectClearAndCombine_UpdateInventoryAndToolbarState()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Scene.ClickHotspot(PresentationTestWorld.Workbench);
+
+        game.Inventory.SelectItemCommand.Execute(PresentationTestWorld.Coin);
+        game.Inventory.ActiveToolKey.ShouldBe(PresentationTestWorld.Coin.Value);
+        game.Inventory.ClearToolCommand.Execute(null);
+        game.Inventory.ActiveToolId.ShouldBeNull();
+        game.Inventory.ToggleCommand.Execute(null);
+        game.Inventory.IsOpen.ShouldBeTrue();
+        game.Inventory.ToggleCommand.Execute(null);
+        game.Inventory.IsOpen.ShouldBeFalse();
+
+        game.Inventory.CombineItemsCommand.Execute(
+            new ItemCombination(PresentationTestWorld.Coin, PresentationTestWorld.Pills));
+
+        game.Inventory.Items.ShouldNotContain(item => item.Id == PresentationTestWorld.Coin);
+        game.MessageLog.Entries.ShouldContain(entry => entry.Text == "loc:text.test.combined");
+    }
+
+    [Fact]
+    public void Open_AfterGameEndedAndCloseWhenNotOpen_AreRejected()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        var closeOutcome = game.Inventory.Close();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.EndingChest);
+
+        var openOutcome = game.Inventory.Open();
+
+        closeOutcome.Accepted.ShouldBeFalse();
+        closeOutcome.RejectionReason.ShouldBe("inventory is not open");
+        openOutcome.Accepted.ShouldBeFalse();
+        openOutcome.RejectionReason.ShouldBe("game ended");
+        game.Inventory.IsOpen.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void InteractWithItem_WhenGameEndedOrInputLocked_IsRejected()
+    {
+        var endedGame = TestGameFactory.CreateCustomGame();
+        endedGame.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        endedGame.Scene.ClickHotspot(PresentationTestWorld.EndingChest);
+        var lockedGame = TestGameFactory.CreateCustomGame();
+        lockedGame.OpenMenu();
+
+        var endedOutcome = endedGame.Inventory.InteractWithItem(PresentationTestWorld.Coin);
+        var lockedOutcome = lockedGame.Inventory.InteractWithItem(PresentationTestWorld.Coin);
+
+        endedOutcome.Accepted.ShouldBeFalse();
+        endedOutcome.RejectionReason.ShouldBe("game ended");
+        lockedOutcome.Accepted.ShouldBeFalse();
+        lockedOutcome.RejectionReason.ShouldBe("input locked");
+    }
+
+    [Fact]
+    public void InteractWithItem_WhenTargetIsActiveTool_IsRejected()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Toolbar.SelectTool(PresentationTestWorld.Coin);
+
+        var outcome = game.Inventory.InteractWithItem(PresentationTestWorld.Coin);
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("tool and target are the same item");
+    }
+
+    [Fact]
+    public void InteractWithItem_WhenNoVerbOrToolSelected_IsRejected()
+    {
+        var definition = PresentationTestWorld.CreateDefinition() with { Verbs = [] };
+        var quest = new VovachkaQuest(
+            definition,
+            new InMemorySaveStore().Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        var game = new GameViewModel(quest, TestGameFactory.CreateLocalization());
+        game.Session.State.Inventory.Add(PresentationTestWorld.Coin);
+
+        var outcome = game.Inventory.InteractWithItem(PresentationTestWorld.Coin);
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("no active verb or tool");
     }
 }
