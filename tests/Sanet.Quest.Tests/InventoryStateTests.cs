@@ -78,6 +78,20 @@ public class InventoryStateTests
     }
 
     [Fact]
+    public void GetVariables_OwnedItemWithVariables_ReturnsReadOnlyView()
+    {
+        var variable = new VariableId("variable.test.amount");
+        _sut.Add(_coin);
+        _sut.SetVariable(_coin, variable, 10);
+
+        var variables = _sut.GetVariables(_coin);
+
+        Should.Throw<NotSupportedException>(() =>
+            ((IDictionary<VariableId, int>)variables)[variable] = 20);
+        _sut.GetVariable(_coin, variable).ShouldBe(10);
+    }
+
+    [Fact]
     public void AddVariable_OwnedItem_AddsToExistingValue()
     {
         var variable = new VariableId("variable.test.amount");

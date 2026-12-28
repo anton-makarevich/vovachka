@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using System.Collections.ObjectModel;
 using Sanet.Quest.Core;
 
 namespace Sanet.Quest.State;
@@ -30,7 +31,7 @@ public sealed class InventoryState
     /// <summary>Returns all item-scoped variables on <paramref name="id"/>.</summary>
     public IReadOnlyDictionary<VariableId, int> GetVariables(ItemId id) =>
         _itemVariables.TryGetValue(id, out var variables)
-            ? variables
+            ? new ReadOnlyDictionary<VariableId, int>(variables)
             : EmptyVariables;
 
     /// <summary>Sets an item-scoped variable on an owned item; zero removes the variable.</summary>
