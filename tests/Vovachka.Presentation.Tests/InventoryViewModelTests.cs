@@ -1,4 +1,5 @@
 using Sanet.Quest.Core;
+using Sanet.Quest.Rules.Effects;
 using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Presentation.Tests.Fixtures;
@@ -261,6 +262,114 @@ public class InventoryViewModelTests
         game.Inventory.InfoItemDescription.ShouldBe("loc:text.test.coin.description");
         game.Inventory.IsOpen.ShouldBeTrue();
         game.Session.IsPaused.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void ActivateItem_InLookMode_WhenDialogueCloses_ReturnsToInventory()
+    {
+        var game = TestGameFactory.CreateCustomGameWithBag();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Scene.ClickHotspot(PresentationTestWorld.Workbench);
+        game.Inventory.Open();
+        game.Inventory.LookMode();
+
+        game.Inventory.ActivateItem(PresentationTestWorld.Pills);
+        game.Inventory.IsOpen.ShouldBeFalse();
+        game.Dialogue.IsActive.ShouldBeTrue();
+
+        game.Dialogue.ContinueCommand.Execute(null);
+        game.Dialogue.ChooseOptionCommand.Execute("close");
+
+        game.Dialogue.IsActive.ShouldBeFalse();
+        game.Inventory.IsOpen.ShouldBeTrue();
+        game.Inventory.IsLookMode.ShouldBeTrue();
+        game.Session.IsPaused.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void CombineItems_WhenCombinationStartsDialogue_ReturnsToInventoryAfterDialogueCloses()
+    {
+        var game = TestGameFactory.CreateCustomGameWithBag();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Scene.ClickHotspot(PresentationTestWorld.Workbench);
+        game.Inventory.Open();
+
+        game.Inventory.CombineItems(PresentationTestWorld.Pills, PresentationTestWorld.Coin);
+        game.Inventory.IsOpen.ShouldBeFalse();
+        game.Dialogue.IsActive.ShouldBeTrue();
+
+        game.Dialogue.Continue();
+        game.Dialogue.ChooseOption("close");
+
+        game.Dialogue.IsActive.ShouldBeFalse();
+        game.Inventory.IsOpen.ShouldBeTrue();
+        game.Session.IsPaused.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void ActivateItem_InLookMode_WhenOtherPauseActiveAtDialogueEnd_DefersInventoryReopen()
+    {
+        var game = TestGameFactory.CreateCustomGameWithBag();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Scene.ClickHotspot(PresentationTestWorld.Workbench);
+        game.Inventory.Open();
+        game.Inventory.LookMode();
+        game.Inventory.ActivateItem(PresentationTestWorld.Pills);
+        game.Session.Pause(PauseReason.Menu);
+
+        game.Dialogue.Continue();
+        game.Dialogue.ChooseOption("close");
+        game.Inventory.IsOpen.ShouldBeFalse();
+
+        game.Session.Resume(PauseReason.Menu);
+        game.Update(TimeSpan.Zero);
+
+        game.Inventory.IsOpen.ShouldBeTrue();
+        game.Session.IsPaused.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void ActivateItem_WhenLookDialogueEndsGame_DoesNotReopenInventory()
+    {
+        // Arrange
+        var baseDefinition = PresentationTestWorld.CreateDefinition();
+        var rules = baseDefinition.Rules
+            .Select(rule => rule.Match.InventoryItem == PresentationTestWorld.Pills &&
+                            rule.Match.Verb == PresentationTestWorld.Look
+                ? rule with { Effects = [new StartDialogue(PresentationTestWorld.EndingDialogue)] }
+                : rule)
+            .ToList();
+        var definition = baseDefinition with { Rules = rules };
+        var quest = new VovachkaQuest(
+            definition,
+            new InMemorySaveStore().Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        var game = new GameViewModel(quest, TestGameFactory.CreateLocalization());
+        game.Session.State.Flags.Add(Flags.BagAcquired);
+        game.Session.State.Inventory.Add(PresentationTestWorld.Pills);
+        game.Inventory.Open();
+        game.Inventory.LookMode();
+
+        // Act
+        var lookOutcome = game.Inventory.ActivateItem(PresentationTestWorld.Pills);
+        var awaitingDialogueWithInventoryClosed = game.Dialogue.IsActive && !game.Inventory.IsOpen;
+        game.Dialogue.Continue();
+        var finishOutcome = game.Dialogue.ChooseOption("finish");
+        game.Update(TimeSpan.Zero);
+
+        // Assert
+        lookOutcome.Accepted.ShouldBeTrue();
+        awaitingDialogueWithInventoryClosed.ShouldBeTrue();
+        finishOutcome.Accepted.ShouldBeTrue();
+        game.Status.ShouldBe(QuestStatus.Ended);
+        game.Dialogue.IsActive.ShouldBeFalse();
+        game.Inventory.IsOpen.ShouldBeFalse();
+        game.Session.IsPaused.ShouldBeFalse();
+        game.Inventory.OpenCommand.CanExecute(null).ShouldBeFalse();
     }
 
     [Fact]

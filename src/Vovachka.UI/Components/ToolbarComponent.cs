@@ -5,26 +5,24 @@ using Sanet.Vovachka.UI.Styles;
 
 namespace Sanet.Vovachka.UI.Components;
 
-/// <summary>Gum toolbar component with verb buttons and overlay toggles.</summary>
+/// <summary>Gum toolbar component with primary action tiles, inventory, and overlay toggles.</summary>
 public sealed class ToolbarComponent : IToolbarVisual, IDisposable
 {
     private readonly Panel _root;
-    private readonly StackPanel _verbsPanel;
-    private readonly StackPanel _quickItemEntry;
-    private readonly Image _quickItemIcon;
-    private readonly Button _quickItemButton;
-    private bool _quickItemIconAttached;
+    private readonly StackPanel _contentPanel;
+    private readonly StackPanel _primaryPanel;
     private readonly StackPanel _actionsPanel;
+    private readonly IconTileButton _quickItemButton;
+    private readonly IconTileButton _inventoryButton;
     private readonly SideRailEventFeed _eventFeed;
-    private readonly StackPanel _inventoryEntry;
-    private readonly Image _inventoryIcon;
-    private readonly ToggleButton _inventoryButton;
-    private readonly ToggleButton _menuButton;
-    private readonly ToggleButton _saveButton;
-    private readonly List<FrameworkElement> _verbEntries = [];
-    private readonly List<ToggleButton> _verbButtons = [];
+    private readonly IconTileButton _menuButton;
+    private readonly IconTileButton _saveButton;
+    private readonly List<FrameworkElement> _primaryRows = [];
+    private readonly List<IconTileButton> _verbButtons = [];
     private ToolbarLabels _labels = new(string.Empty, string.Empty, string.Empty, string.Empty);
-    private QuickItemVisualState _quickItemState = new(null, string.Empty, null, false, string.Empty);
+    private QuickItemVisualState _quickItemState = new(null, string.Empty, null, false, false, string.Empty);
+    private string _menuIconKey = string.Empty;
+    private string _saveIconKey = string.Empty;
     private bool _inventoryOpen;
     private bool _inventoryEntryAttached;
     private bool _saveLoadOpen;
@@ -40,7 +38,7 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
             HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.DesignHeight
         };
-        var contentPanel = new StackPanel
+        _contentPanel = new StackPanel
         {
             X = UiStyles.SideRailPadding,
             Y = UiStyles.SideRailPadding,
@@ -51,7 +49,7 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
             HeightUnits = DimensionUnitType.RelativeToChildren,
             Height = 0
         };
-        _verbsPanel = new StackPanel
+        _primaryPanel = new StackPanel
         {
             Orientation = Orientation.Vertical,
             Spacing = UiStyles.Spacing,
@@ -60,82 +58,28 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
             HeightUnits = DimensionUnitType.RelativeToChildren,
             Height = 0
         };
-        _actionsPanel = new StackPanel
-        {
-            Orientation = Orientation.Vertical,
-            Spacing = UiStyles.Spacing,
-            WidthUnits = DimensionUnitType.Absolute,
-            Width = UiStyles.SideRailContentWidth,
-            HeightUnits = DimensionUnitType.RelativeToChildren,
-            Height = 0
-        };
+        _actionsPanel = CreateTileRow();
         _eventFeed = new SideRailEventFeed();
-        _quickItemIcon = new Image
-        {
-            WidthUnits = DimensionUnitType.Absolute,
-            Width = UiStyles.SideRailIconSize,
-            HeightUnits = DimensionUnitType.Absolute,
-            Height = UiStyles.SideRailIconSize
-        };
-        _quickItemIcon.Visual.HasEvents = false;
-        _quickItemButton = new Button
-        {
-            WidthUnits = DimensionUnitType.Absolute,
-            Width = UiStyles.SideRailContentWidth - UiStyles.SideRailIconSize - UiStyles.SideRailIconSpacing,
-            HeightUnits = DimensionUnitType.Absolute,
-            Height = UiStyles.ControlHeight,
-            IsEnabled = false
-        };
+        _quickItemButton = CreateTile();
         _quickItemButton.Click += (_, _) =>
         {
             if (_quickItemState.IsAvailable)
             {
                 QuickItemClicked?.Invoke();
             }
+
+            RefreshQuickItem();
         };
-        _quickItemEntry = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = UiStyles.SideRailIconSpacing,
-            WidthUnits = DimensionUnitType.Absolute,
-            Width = UiStyles.SideRailContentWidth,
-            HeightUnits = DimensionUnitType.Absolute,
-            Height = UiStyles.ControlHeight
-        };
-        _quickItemEntry.AddChild(_quickItemButton);
-        _inventoryIcon = new Image
-        {
-            WidthUnits = DimensionUnitType.Absolute,
-            Width = UiStyles.SideRailIconSize,
-            HeightUnits = DimensionUnitType.Absolute,
-            Height = UiStyles.SideRailIconSize
-        };
-        _inventoryIcon.Visual.HasEvents = false;
-        _inventoryButton = new ToggleButton
-        {
-            WidthUnits = DimensionUnitType.Absolute,
-            Width = UiStyles.SideRailContentWidth - UiStyles.SideRailIconSize - UiStyles.SideRailIconSpacing,
-            HeightUnits = DimensionUnitType.Absolute,
-            Height = UiStyles.ControlHeight
-        };
+        _inventoryButton = new IconTileButton(
+            UiStyles.SideRailWideTileWidth,
+            UiStyles.SideRailTileHeight);
         _inventoryButton.Click += (_, _) =>
         {
             InventoryClicked?.Invoke();
             RestoreOverlayState();
         };
-        _inventoryEntry = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = UiStyles.SideRailIconSpacing,
-            WidthUnits = DimensionUnitType.Absolute,
-            Width = UiStyles.SideRailContentWidth,
-            HeightUnits = DimensionUnitType.Absolute,
-            Height = UiStyles.ControlHeight
-        };
-        _inventoryEntry.AddChild(_inventoryIcon);
-        _inventoryEntry.AddChild(_inventoryButton);
-        _menuButton = CreateActionButton();
-        _saveButton = CreateActionButton();
+        _menuButton = CreateTile();
+        _saveButton = CreateTile();
         _menuButton.Click += (_, _) =>
         {
             MenuClicked?.Invoke();
@@ -148,11 +92,11 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
         };
         _actionsPanel.AddChild(_menuButton);
         _actionsPanel.AddChild(_saveButton);
-        contentPanel.AddChild(_verbsPanel);
-        contentPanel.AddChild(_quickItemEntry);
-        contentPanel.AddChild(_actionsPanel);
-        contentPanel.AddChild(_eventFeed.Root);
-        _root.AddChild(contentPanel);
+        _contentPanel.AddChild(_primaryPanel);
+        _contentPanel.AddChild(_actionsPanel);
+        _contentPanel.AddChild(_eventFeed.Root);
+        _root.AddChild(_contentPanel);
+        SetVerbs([]);
     }
 
     /// <summary>Root Gum element for host composition.</summary>
@@ -179,47 +123,21 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
     /// <inheritdoc />
     public void SetVerbs(IReadOnlyList<VerbVisualState> verbs)
     {
-        foreach (var entry in _verbEntries)
+        ArgumentNullException.ThrowIfNull(verbs);
+        foreach (var entry in _primaryRows)
         {
-            _verbsPanel.RemoveChild(entry);
+            _primaryPanel.RemoveChild(entry);
         }
 
-        _verbEntries.Clear();
+        _primaryRows.Clear();
         _verbButtons.Clear();
+        var tiles = new List<IconTileButton>(verbs.Count + 1);
         foreach (var verb in verbs)
         {
-            var entry = new StackPanel
-            {
-                Orientation = Orientation.Horizontal,
-                Spacing = UiStyles.SideRailIconSpacing,
-                WidthUnits = DimensionUnitType.Absolute,
-                Width = UiStyles.SideRailContentWidth,
-                HeightUnits = DimensionUnitType.Absolute,
-                Height = UiStyles.ControlHeight
-            };
-            if (!string.IsNullOrWhiteSpace(verb.CursorKey))
-            {
-                var icon = new Image
-                {
-                    WidthUnits = DimensionUnitType.Absolute,
-                    Width = UiStyles.SideRailIconSize,
-                    HeightUnits = DimensionUnitType.Absolute,
-                    Height = UiStyles.SideRailIconSize,
-                    Source = verb.CursorKey
-                };
-                icon.Visual.HasEvents = false;
-                entry.AddChild(icon);
-            }
-
-            var button = new ToggleButton
-            {
-                Text = verb.Text,
-                IsChecked = verb.IsSelected,
-                WidthUnits = DimensionUnitType.Absolute,
-                Width = UiStyles.SideRailContentWidth - UiStyles.SideRailIconSize - UiStyles.SideRailIconSpacing,
-                HeightUnits = DimensionUnitType.Absolute,
-                Height = UiStyles.ControlHeight
-            };
+            var button = CreateTile();
+            button.SetContent(verb.CursorKey, verb.Text);
+            button.IsChecked = verb.IsSelected;
+            button.ToolTip = verb.Text;
             var verbId = verb.Id;
             var wasSelected = verb.IsSelected;
             button.Click += (_, _) =>
@@ -230,10 +148,22 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
                     button.IsChecked = wasSelected;
                 }
             };
-            entry.AddChild(button);
-            _verbEntries.Add(entry);
             _verbButtons.Add(button);
-            _verbsPanel.AddChild(entry);
+            tiles.Add(button);
+        }
+
+        tiles.Add(_quickItemButton);
+        for (var index = 0; index < tiles.Count; index += UiStyles.SideRailTileColumns)
+        {
+            var row = CreateTileRow();
+            var end = Math.Min(index + UiStyles.SideRailTileColumns, tiles.Count);
+            for (var column = index; column < end; column++)
+            {
+                row.AddChild(tiles[column]);
+            }
+
+            _primaryRows.Add(row);
+            _primaryPanel.AddChild(row);
         }
     }
 
@@ -250,18 +180,14 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
     {
         if (isAvailable)
         {
-            if (!string.IsNullOrWhiteSpace(iconKey))
-            {
-                _inventoryIcon.Source = iconKey!;
-            }
-
+            _inventoryButton.SetContent(iconKey, _labels.Inventory);
             if (!_inventoryEntryAttached)
             {
-                _actionsPanel.RemoveChild(_menuButton);
-                _actionsPanel.RemoveChild(_saveButton);
-                _actionsPanel.AddChild(_inventoryEntry);
-                _actionsPanel.AddChild(_menuButton);
-                _actionsPanel.AddChild(_saveButton);
+                _contentPanel.RemoveChild(_actionsPanel);
+                _contentPanel.RemoveChild(_eventFeed.Root);
+                _contentPanel.AddChild(_inventoryButton);
+                _contentPanel.AddChild(_actionsPanel);
+                _contentPanel.AddChild(_eventFeed.Root);
                 _inventoryEntryAttached = true;
             }
 
@@ -270,7 +196,7 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
 
         if (_inventoryEntryAttached)
         {
-            _actionsPanel.RemoveChild(_inventoryEntry);
+            _contentPanel.RemoveChild(_inventoryButton);
             _inventoryEntryAttached = false;
         }
     }
@@ -282,6 +208,16 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
         _labels = labels;
         RefreshLabels();
         RefreshQuickItem();
+    }
+
+    /// <inheritdoc />
+    public void SetActionIcons(string menuIconKey, string saveIconKey)
+    {
+        ArgumentNullException.ThrowIfNull(menuIconKey);
+        ArgumentNullException.ThrowIfNull(saveIconKey);
+        _menuIconKey = menuIconKey;
+        _saveIconKey = saveIconKey;
+        RefreshLabels();
     }
 
     /// <inheritdoc />
@@ -300,6 +236,19 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
         GC.SuppressFinalize(this);
     }
 
+    private static StackPanel CreateTileRow() => new()
+    {
+        Orientation = Orientation.Horizontal,
+        Spacing = UiStyles.Spacing,
+        WidthUnits = DimensionUnitType.Absolute,
+        Width = UiStyles.SideRailContentWidth,
+        HeightUnits = DimensionUnitType.Absolute,
+        Height = UiStyles.SideRailTileHeight
+    };
+
+    private static IconTileButton CreateTile() =>
+        new(UiStyles.SideRailTileWidth, UiStyles.SideRailTileHeight);
+
     private void RestoreOverlayState()
     {
         _inventoryButton.IsChecked = _inventoryOpen;
@@ -307,44 +256,21 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
         _saveButton.IsChecked = _saveLoadOpen;
     }
 
-    private static ToggleButton CreateActionButton() => new()
-    {
-        WidthUnits = DimensionUnitType.Absolute,
-        Width = UiStyles.SideRailContentWidth,
-        HeightUnits = DimensionUnitType.Absolute,
-        Height = UiStyles.ControlHeight
-    };
-
     private void RefreshLabels()
     {
-        _inventoryButton.Text = _labels.Inventory;
-        _menuButton.Text = _labels.Menu;
-        _saveButton.Text = _labels.Save;
+        _inventoryButton.SetText(_labels.Inventory);
+        _menuButton.SetContent(_menuIconKey, _labels.Menu);
+        _saveButton.SetContent(_saveIconKey, _labels.Save);
     }
 
     private void RefreshQuickItem()
     {
         var isAvailable = _quickItemState.IsAvailable;
         var hasIcon = isAvailable && !string.IsNullOrWhiteSpace(_quickItemState.IconKey);
-        if (hasIcon)
-        {
-            _quickItemIcon.Source = _quickItemState.IconKey!;
-            if (!_quickItemIconAttached)
-            {
-                _quickItemEntry.RemoveChild(_quickItemButton);
-                _quickItemEntry.AddChild(_quickItemIcon);
-                _quickItemEntry.AddChild(_quickItemButton);
-                _quickItemIconAttached = true;
-            }
-        }
-        else if (_quickItemIconAttached)
-        {
-            _quickItemEntry.RemoveChild(_quickItemIcon);
-            _quickItemIconAttached = false;
-        }
-
-        _quickItemButton.Text = isAvailable ? _quickItemState.Name : string.Empty;
+        _quickItemButton.SetIcon(hasIcon ? _quickItemState.IconKey : null);
+        _quickItemButton.SetText(isAvailable ? _quickItemState.Name : string.Empty);
         _quickItemButton.IsEnabled = isAvailable;
+        _quickItemButton.IsChecked = isAvailable && _quickItemState.IsSelected;
         _quickItemButton.ToolTip = isAvailable
             ? (_quickItemState.ToolTip.Length > 0 ? _quickItemState.ToolTip : _quickItemState.Name)
             : _labels.QuickItem;

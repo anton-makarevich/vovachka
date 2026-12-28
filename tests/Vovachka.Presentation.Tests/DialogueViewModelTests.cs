@@ -31,6 +31,35 @@ public class DialogueViewModelTests
     }
 
     [Fact]
+    public void ProcessEvent_WhenLineDeclaresCloseOnContinue_ShowsCloseIntent()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Dialogue.ProcessEvent(new StartDialogueEvent(PresentationTestWorld.LetterDialogue));
+
+        game.Dialogue.ProcessEvent(new ShowMessageEvent(
+            PresentationTestWorld.TextDialogueLine,
+            ContinueText: PresentationTestWorld.TextDialogueClose,
+            CloseOnContinue: true));
+
+        game.Dialogue.IsContinueClose.ShouldBeTrue();
+        game.Dialogue.ContinueLabel.ShouldBe("loc:text.test.dialogue.close");
+    }
+
+    [Fact]
+    public void ProcessEvent_WhenLineHasCustomContinueTextWithoutCloseIntent_IsNotClose()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Dialogue.ProcessEvent(new StartDialogueEvent(PresentationTestWorld.LetterDialogue));
+
+        game.Dialogue.ProcessEvent(new ShowMessageEvent(
+            PresentationTestWorld.TextDialogueLine,
+            ContinueText: PresentationTestWorld.TextDialogueClose));
+
+        game.Dialogue.IsContinueClose.ShouldBeFalse();
+        game.Dialogue.ContinueLabel.ShouldBe("loc:text.test.dialogue.close");
+    }
+
+    [Fact]
     public void Continue_WhenAwaitingLine_ShowsLocalizedChoices()
     {
         var game = TestGameFactory.CreateCustomGame();

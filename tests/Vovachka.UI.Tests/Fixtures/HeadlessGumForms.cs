@@ -111,7 +111,7 @@ internal static class HeadlessGumForms
 
     private static VisualTemplate CreatePlainTemplate() => new((_, _) => CreateGue());
 
-    private static InvisibleRenderable CreateTextRenderable()
+    internal static InvisibleRenderable CreateTextRenderable()
     {
         var renderable = Substitute.For<InvisibleRenderable, IText>();
         var text = (IText)renderable;
@@ -127,7 +127,7 @@ internal static class HeadlessGumForms
         return renderable;
     }
 
-    private static InteractiveGue CreateGue(IRenderable? renderable = null, string? name = null)
+    internal static InteractiveGue CreateGue(IRenderable? renderable = null, string? name = null)
     {
         var gue = new InteractiveGue(renderable ?? new InvisibleRenderable());
         if (name is not null)

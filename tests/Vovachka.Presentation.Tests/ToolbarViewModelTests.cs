@@ -209,6 +209,8 @@ public class ToolbarViewModelTests
         game.Toolbar.MenuLabel.ShouldBe("loc:" + PresentationTexts.ToolbarMenu.Value);
         game.Toolbar.SaveLabel.ShouldBe("loc:" + PresentationTexts.ToolbarSave.Value);
         game.Toolbar.InventoryIconKey.ShouldBe(Assets.BagIcon);
+        game.Toolbar.MenuIconKey.ShouldBe(Assets.MenuIcon);
+        game.Toolbar.SaveIconKey.ShouldBe(Assets.SaveIcon);
     }
 
     [Fact]

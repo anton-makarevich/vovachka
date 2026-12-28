@@ -30,6 +30,9 @@ public interface IToolbarVisual
     /// <summary>Applies localized toolbar button labels.</summary>
     void SetLabels(ToolbarLabels labels);
 
+    /// <summary>Applies icon asset keys for the menu and save actions.</summary>
+    void SetActionIcons(string menuIconKey, string saveIconKey);
+
     /// <summary>Applies active-state feedback for overlay toggle buttons.</summary>
     void SetOverlayState(bool inventoryOpen, bool saveLoadOpen, bool menuOpen);
 }

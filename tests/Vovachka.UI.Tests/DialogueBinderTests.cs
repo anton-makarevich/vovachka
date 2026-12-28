@@ -20,6 +20,7 @@ public class DialogueBinderTests
         visual.Received(1).SetOptions(Arg.Is<IReadOnlyList<DialogueOptionVisualState>>(options => options.Count == 0));
         visual.Received(1).SetCanContinue(false);
         visual.Received(1).SetContinueLabel("loc:ui.dialogue.continue");
+        visual.Received(1).SetContinueClose(false);
     }
 
     [Fact]
@@ -38,6 +39,7 @@ public class DialogueBinderTests
         visual.Received().SetLine(Arg.Any<string?>(), "loc:document.grandfather-letter");
         visual.Received().SetCanContinue(true);
         visual.Received().SetContinueLabel("loc:document.grandfather-letter.close");
+        visual.Received().SetContinueClose(true);
         visual.ClearReceivedCalls();
 
         visual.ContinueClicked += Raise.Event<Action>();

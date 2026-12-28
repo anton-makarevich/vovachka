@@ -427,6 +427,24 @@
       ]
     },
     {
+      "key": "ui.menu.icon",
+      "file": "Textures/ui.menu.icon.png",
+      "kind": "ui-icon",
+      "width": 32,
+      "height": 32,
+      "source": "authored",
+      "conversion": "generated-png"
+    },
+    {
+      "key": "ui.save.icon",
+      "file": "Textures/ui.save.icon.png",
+      "kind": "ui-icon",
+      "width": 32,
+      "height": 32,
+      "source": "authored",
+      "conversion": "generated-png"
+    },
+    {
       "key": "scene.home.hall.wardrobe-open",
       "file": "Textures/scene.home.hall.wardrobe-open.jpg",
       "kind": "scene-overlay",

@@ -2,6 +2,7 @@ using Gum.Forms.Controls;
 using Sanet.Vovachka.Presentation;
 using Sanet.Vovachka.UI.Binding;
 using Sanet.Vovachka.UI.Components;
+using Sanet.Vovachka.UI.Styles;
 using Sanet.Vovachka.UI.Tests.Fixtures;
 
 namespace Sanet.Vovachka.UI.Tests;
@@ -24,10 +25,30 @@ public class InventoryOverlayTests
 
         var labels = HeadlessGumForms.Descendants(_sut.Root).OfType<Label>().ToArray();
         labels[0].Text.ShouldBe("Inventory");
-        HeadlessGumForms.FindButton(_sut.Root, "Close").ShouldNotBeNull();
-        HeadlessGumForms.FindButton(_sut.Root, "Clear tool").ShouldNotBeNull();
-        HeadlessGumForms.FindToggleButton(_sut.Root, "Select tool").ShouldNotBeNull();
-        HeadlessGumForms.FindToggleButton(_sut.Root, "Look").ShouldNotBeNull();
+        var closeButton = HeadlessGumForms.FindButton(_sut.Root, UiStyles.CloseSymbol);
+        closeButton.ToolTip.ShouldBe("Close");
+        closeButton.Width.ShouldBe(UiStyles.ControlHeight);
+        closeButton.Height.ShouldBe(UiStyles.ControlHeight);
+        HeadlessGumForms.FindToggleButton(_sut.Root, "Clear tool").ShouldBeOfType<IconTileButton>();
+        HeadlessGumForms.FindToggleButton(_sut.Root, "Select tool").ShouldBeOfType<IconTileButton>();
+        HeadlessGumForms.FindToggleButton(_sut.Root, "Look").ShouldBeOfType<IconTileButton>();
+    }
+
+    [Fact]
+    public void SetModeIcons_ShowsUseAndLookIconsOnActionTiles()
+    {
+        _sut.SetLabels(new InventoryLabels("Inventory", "Close", "Clear tool", "Select tool", "Look"));
+
+        _sut.SetModeIcons("verb.use.cursor", "verb.look.cursor");
+
+        var selectTile = HeadlessGumForms.FindToggleButton(_sut.Root, "Select tool")
+            .ShouldBeOfType<IconTileButton>();
+        var lookTile = HeadlessGumForms.FindToggleButton(_sut.Root, "Look")
+            .ShouldBeOfType<IconTileButton>();
+        selectTile.IconKey.ShouldBe("verb.use.cursor");
+        lookTile.IconKey.ShouldBe("verb.look.cursor");
+        selectTile.Width.ShouldBe(UiStyles.InventoryTileWidth);
+        lookTile.Height.ShouldBe(UiStyles.InventoryActionTileHeight);
     }
 
     [Fact]
@@ -43,8 +64,8 @@ public class InventoryOverlayTests
         _sut.LookModeClicked += () => lookModeCount++;
         _sut.SetLabels(new InventoryLabels("Inventory", "Close", "Clear tool", "Select tool", "Look"));
 
-        HeadlessGumForms.FindButton(_sut.Root, "Close").PerformClick(null);
-        HeadlessGumForms.FindButton(_sut.Root, "Clear tool").PerformClick(null);
+        HeadlessGumForms.FindButton(_sut.Root, UiStyles.CloseSymbol).PerformClick(null);
+        HeadlessGumForms.FindToggleButton(_sut.Root, "Clear tool").PerformClick(null);
         HeadlessGumForms.FindToggleButton(_sut.Root, "Select tool").PerformClick(null);
         HeadlessGumForms.FindToggleButton(_sut.Root, "Look").PerformClick(null);
 
@@ -80,12 +101,21 @@ public class InventoryOverlayTests
         ]);
 
         var letterButton = HeadlessGumForms.FindToggleButton(_sut.Root, "Letter");
+        letterButton.ShouldBeOfType<IconTileButton>();
         letterButton.IsChecked.ShouldBe(true);
         HeadlessGumForms.FindToggleButton(_sut.Root, "Key").IsChecked.ShouldBe(false);
+        var letterChildren = HeadlessGumForms.Descendants(letterButton);
+        var letterIcon = letterChildren.OfType<Image>().ShouldHaveSingleItem();
+        var letterLabel = letterChildren.OfType<Label>().ShouldHaveSingleItem();
+        letterIcon.Visual.HasEvents.ShouldBeFalse();
+        letterLabel.Visual.HasEvents.ShouldBeFalse();
+        letterLabel.Text.ShouldBe("Letter");
+        letterLabel.Y.ShouldBeGreaterThanOrEqualTo(letterIcon.Y + letterIcon.Height);
         letterButton.PerformClick(null);
 
         clickedId.ShouldBe("letter");
-        HeadlessGumForms.Descendants(_sut.Root).OfType<Image>().Count().ShouldBe(2);
+        HeadlessGumForms.Descendants(HeadlessGumForms.FindToggleButton(_sut.Root, "Key"))
+            .OfType<Image>().ShouldHaveSingleItem();
     }
 
     [Fact]
@@ -102,11 +132,11 @@ public class InventoryOverlayTests
     }
 
     [Fact]
-    public void SetItems_WithMoreThanTwoRows_UsesScrollableGridAboveInfoArea()
+    public void SetItems_WithMoreThanThreeRows_UsesScrollableGridAboveInfoArea()
     {
         _sut.SetLabels(new InventoryLabels("Inventory", "Close", "Clear tool", "Select tool", "Look"));
         _sut.SetInfo("First item", "Description");
-        var items = Enumerable.Range(0, 15)
+        var items = Enumerable.Range(0, 22)
             .Select(index => new InventoryItemVisualState(
                 $"item{index}",
                 $"Item {index}",
@@ -120,10 +150,12 @@ public class InventoryOverlayTests
         var viewport = HeadlessGumForms.Descendants(_sut.Root).OfType<ScrollViewer>()
             .ShouldHaveSingleItem();
         var infoLabel = HeadlessGumForms.FindLabel(_sut.Root, "First item");
+        var descriptionLabel = HeadlessGumForms.FindLabel(_sut.Root, "Description");
         infoLabel.Y.ShouldBeGreaterThanOrEqualTo(viewport.Y + viewport.Height);
+        viewport.Height.ShouldBeGreaterThan(descriptionLabel.Height);
         HeadlessGumForms.Descendants(_sut.Root).OfType<ToggleButton>()
             .Count(button => button.Text?.StartsWith("Item ", StringComparison.Ordinal) == true)
-            .ShouldBe(15);
+            .ShouldBe(22);
     }
 
     [Fact]

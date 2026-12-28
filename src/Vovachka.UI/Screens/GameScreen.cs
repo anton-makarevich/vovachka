@@ -130,6 +130,7 @@ public sealed class GameScreen : BaseView<GameViewModel>, IGumViewLifecycle, IDi
     /// <summary>Advances the bound game view model, its session clock, and scene frame playback.</summary>
     public void Update(TimeSpan delta)
     {
+        _scene.UpdatePointerHover();
         if (ViewModel?.IsPaused != true)
         {
             _scene.Advance(delta);

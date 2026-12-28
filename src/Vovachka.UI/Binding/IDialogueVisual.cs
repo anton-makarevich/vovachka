@@ -26,4 +26,7 @@ public interface IDialogueVisual
 
     /// <summary>Applies the localized continue label.</summary>
     void SetContinueLabel(string label);
+
+    /// <summary>Applies whether the continue action closes a read-only message instead of advancing.</summary>
+    void SetContinueClose(bool isClose);
 }

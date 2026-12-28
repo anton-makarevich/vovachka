@@ -111,6 +111,7 @@ public sealed class ToolbarBinder : IDisposable
     {
         ApplyVerbs();
         ApplyLabels();
+        ApplyActionIcons();
         ApplyQuickItem();
         ApplyInventoryAvailability();
         ApplyOverlayState();
@@ -134,15 +135,22 @@ public sealed class ToolbarBinder : IDisposable
             _toolbar.SaveLabel,
             _toolbar.QuickItemLabel));
 
+    private void ApplyActionIcons() =>
+        _visual.SetActionIcons(_toolbar.MenuIconKey, _toolbar.SaveIconKey);
+
     private void ApplyQuickItem()
     {
         var isAvailable = _toolbar.HasQuickItem;
         var name = _toolbar.QuickItemName ?? string.Empty;
+        var isSelected = isAvailable
+            && !string.IsNullOrEmpty(_toolbar.ActiveToolKey)
+            && string.Equals(_toolbar.ActiveToolKey, _toolbar.QuickItemKey, StringComparison.Ordinal);
         _visual.SetQuickItem(new QuickItemVisualState(
             _toolbar.QuickItemKey,
             name,
             _toolbar.QuickItemIconKey,
             isAvailable,
+            isSelected,
             isAvailable ? name : _toolbar.QuickItemLabel));
     }
 

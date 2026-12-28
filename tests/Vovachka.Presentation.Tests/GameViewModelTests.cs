@@ -926,6 +926,10 @@ public class GameViewModelTests
         game.Dialogue.ContinueCommand.Execute(null);
         game.Dialogue.IsActive.ShouldBeFalse();
         game.Dialogue.Options.ShouldBeEmpty();
+        game.Inventory.IsOpen.ShouldBeTrue();
+        game.Inventory.IsLookMode.ShouldBeTrue();
+        game.Session.IsPaused.ShouldBeTrue();
+        game.Inventory.Close();
         game.Session.IsPaused.ShouldBeFalse();
 
         game.Update(TimeSpan.FromMinutes(1));
@@ -961,6 +965,7 @@ public class GameViewModelTests
         game.Dialogue.DialogueId.ShouldBe(Dialogues.GrandfatherLetter);
         game.Dialogue.TextKey.ShouldBe(Texts.DocumentGrandfatherLetter);
         game.Dialogue.ContinueLabel.ShouldBe("loc:document.grandfather-letter.close");
+        game.Dialogue.IsContinueClose.ShouldBeTrue();
         game.Session.IsPaused.ShouldBeTrue();
         game.Dialogue.Continue();
         game.Dialogue.IsActive.ShouldBeFalse();

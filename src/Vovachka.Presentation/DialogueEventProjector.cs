@@ -17,7 +17,8 @@ internal static class DialogueEventProjector
                     message.Text,
                     message.Speaker,
                     message.ContinueText,
-                    message.Arguments);
+                    message.Arguments,
+                    message.CloseOnContinue);
                 break;
             case ShowChoicesEvent choices when dialogue.IsActive:
                 dialogue.HandleShowChoices(choices.Options);

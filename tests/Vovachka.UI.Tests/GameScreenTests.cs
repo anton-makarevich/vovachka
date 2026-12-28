@@ -1,5 +1,6 @@
 using Gum.Forms;
 using Gum.Forms.Controls;
+using Gum.Wireframe;
 using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.UI.Binding;
 using Sanet.Vovachka.UI.Components;
@@ -10,8 +11,20 @@ using Sanet.Vovachka.UI.Tests.Fixtures;
 namespace Sanet.Vovachka.UI.Tests;
 
 [Collection(GumGlobalStateCollection.Name)]
-public class GameScreenTests
+public class GameScreenTests : IDisposable
 {
+    private readonly ICursor _cursor = Substitute.For<ICursor>();
+
+    public GameScreenTests()
+    {
+        FrameworkElement.MainCursor = _cursor;
+    }
+
+    public void Dispose()
+    {
+        FrameworkElement.MainCursor = null!;
+    }
+
     [Fact]
     public void OverlayState_WhenNoViewModel_ReturnsNonBlockingDefaults()
     {
@@ -41,6 +54,30 @@ public class GameScreenTests
         sut.OverlayState.AnyOverlayVisible.ShouldBeTrue();
         game.CloseMenuCommand.Execute(null);
         sut.OverlayState.MenuVisible.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Update_WhenPausedWithInventoryOpen_TracksPointerForInventoryCursorFeedback()
+    {
+        var game = TestUiFactory.CreateGame();
+        TestUiFactory.TakeHallBag(game);
+        using var sut = new GameScreen();
+        sut.ViewModel = game;
+        sut.Attach();
+        _cursor.XRespectingGumZoomAndBounds().Returns(UiStyles.SceneViewportWidth + 50f);
+        _cursor.YRespectingGumZoomAndBounds().Returns(100f);
+        sut.Update(TimeSpan.FromSeconds(0.016));
+        sut.CursorKey.ShouldBeNull();
+
+        game.Inventory.Open().Accepted.ShouldBeTrue();
+        game.Inventory.LookMode();
+        game.IsPaused.ShouldBeTrue();
+        _cursor.XRespectingGumZoomAndBounds().Returns(280f);
+        _cursor.YRespectingGumZoomAndBounds().Returns(417f);
+
+        sut.Update(TimeSpan.FromSeconds(0.016));
+
+        sut.CursorKey.ShouldBe(game.Inventory.LookModeIconKey);
     }
 
     [Fact]

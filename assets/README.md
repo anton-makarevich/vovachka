@@ -7,8 +7,9 @@ under `references/Old/Vovachka` and consumed by the MonoGame host at runtime.
   audio cues to runtime files, dimensions, legacy sources, legacy FRX copies, and
   conversion kinds.
 - `Textures/` contains the recovered backgrounds, hero frames, overlays, item icons,
-  and verb/cursor icons. Original JPEGs are copied as-is; `.ico` icons are converted
-  to RGBA `.png`.
+  verb/cursor icons, and original UI action icons (Menu/Save). Original JPEGs are copied
+  as-is; `.ico` icons are converted to RGBA `.png`; authored UI icons are generated as
+  RGBA `.png` by the recovery script.
 - `Audio/` contains the recovered WAV sound effects (copied as-is) and loopable WAV
   music rendered from the legacy MIDI tracks.
 
