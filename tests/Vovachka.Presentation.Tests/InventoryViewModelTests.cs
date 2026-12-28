@@ -1,4 +1,5 @@
 using Sanet.Quest.Core;
+using Sanet.Quest.Rules.Effects;
 using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Presentation.Tests.Fixtures;
@@ -328,6 +329,47 @@ public class InventoryViewModelTests
 
         game.Inventory.IsOpen.ShouldBeTrue();
         game.Session.IsPaused.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void ActivateItem_WhenLookDialogueEndsGame_DoesNotReopenInventory()
+    {
+        // Arrange
+        var baseDefinition = PresentationTestWorld.CreateDefinition();
+        var rules = baseDefinition.Rules
+            .Select(rule => rule.Match.InventoryItem == PresentationTestWorld.Pills &&
+                            rule.Match.Verb == PresentationTestWorld.Look
+                ? rule with { Effects = [new StartDialogue(PresentationTestWorld.EndingDialogue)] }
+                : rule)
+            .ToList();
+        var definition = baseDefinition with { Rules = rules };
+        var quest = new VovachkaQuest(
+            definition,
+            new InMemorySaveStore().Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        var game = new GameViewModel(quest, TestGameFactory.CreateLocalization());
+        game.Session.State.Flags.Add(Flags.BagAcquired);
+        game.Session.State.Inventory.Add(PresentationTestWorld.Pills);
+        game.Inventory.Open();
+        game.Inventory.LookMode();
+
+        // Act
+        var lookOutcome = game.Inventory.ActivateItem(PresentationTestWorld.Pills);
+        var awaitingDialogueWithInventoryClosed = game.Dialogue.IsActive && !game.Inventory.IsOpen;
+        game.Dialogue.Continue();
+        var finishOutcome = game.Dialogue.ChooseOption("finish");
+        game.Update(TimeSpan.Zero);
+
+        // Assert
+        lookOutcome.Accepted.ShouldBeTrue();
+        awaitingDialogueWithInventoryClosed.ShouldBeTrue();
+        finishOutcome.Accepted.ShouldBeTrue();
+        game.Status.ShouldBe(QuestStatus.Ended);
+        game.Dialogue.IsActive.ShouldBeFalse();
+        game.Inventory.IsOpen.ShouldBeFalse();
+        game.Session.IsPaused.ShouldBeFalse();
+        game.Inventory.OpenCommand.CanExecute(null).ShouldBeFalse();
     }
 
     [Fact]
