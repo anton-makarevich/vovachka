@@ -189,11 +189,7 @@ internal static class LivingRules
         HotspotRuleHelpers.MessageRule(RuleIds.LivingExitHallLook, Hotspots.LivingExitHall, Verbs.Look, Texts.LivingExitHallLook);
 
     private static QuestRule ExitUseRule() =>
-        new(
-            RuleIds.LivingExitHallUse,
-            RuleMatch.ForHotspot(Hotspots.LivingExitHall, Verbs.Use),
-            Effects: [new NavigateScene(Connections.LivingToHall)],
-            Approach: InteractionApproach.WalkThenApply);
+        HotspotRuleHelpers.NoOpRule(RuleIds.LivingExitHallUse, Hotspots.LivingExitHall, Verbs.Use);
 
     private static QuestRule ExitWalkRule() =>
         new(

@@ -175,7 +175,7 @@ public class PersistenceTests
         var quest = new VovachkaQuest(store, Act1TestDriver.FixedNow, time);
         Act1TestDriver.DismissIntro(quest.Session);
         Act1TestDriver.AcquireBagAndCloseWardrobe(quest.Session);
-        Act1TestDriver.Act(quest.Session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallExitLiving));
+        Act1TestDriver.Act(quest.Session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.HallExitLiving));
         Act1TestDriver.Act(quest.Session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingWallet));
         quest.Session.State.Inventory.GetVariable(Items.Wallet, ItemVariables.WalletMoney).ShouldBe(150);
 

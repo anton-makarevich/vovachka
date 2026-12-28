@@ -115,11 +115,7 @@ internal static class CorridorRules
         HotspotRuleHelpers.MessageRule(RuleIds.CorridorExitHallLook, Hotspots.CorridorExitHall, Verbs.Look, Texts.CorridorExitHallLook);
 
     private static QuestRule ExitUseRule() =>
-        new(
-            RuleIds.CorridorExitHallUse,
-            RuleMatch.ForHotspot(Hotspots.CorridorExitHall, Verbs.Use),
-            Effects: [new NavigateScene(Connections.CorridorToHall)],
-            Approach: InteractionApproach.WalkThenApply);
+        HotspotRuleHelpers.NoOpRule(RuleIds.CorridorExitHallUse, Hotspots.CorridorExitHall, Verbs.Use);
 
     private static QuestRule ExitWalkRule() =>
         new(

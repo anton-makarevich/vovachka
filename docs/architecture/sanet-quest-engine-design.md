@@ -190,7 +190,7 @@ public sealed record SceneConnectionDefinition(
 
 `SceneTransitionStyle` is presentation metadata, not engine behaviour: `WalkThrough`, `Fade`, `LoadingScreen`, `Travel`, `Cutscene`, `Instant`. The host decides whether to fade, show a loading screen, play a vehicle animation, or stream the next region.
 
-A connection with a `Hotspot` or `Portal` trigger gets an implicit default interaction rule. A tool-gated exit adds a more specific rule that calls `NavigateScene(connectionId)`; first-match ordering makes the tool rule win. The connection remains the only owner of target scene and spawn.
+A connection with a `Hotspot` or `Portal` trigger gets an implicit default interaction rule for untooled interactions; tool requests never trigger it by accident. A tool-gated exit adds a more specific rule that calls `NavigateScene(connectionId)`; first-match ordering makes the tool rule win. The connection remains the only owner of target scene and spawn.
 
 `SceneLoadHint` is also a hint: `WholeScene`, `StreamRegions`, `PreloadAdjacent`. The engine does not own assets. The host/game content adapter implements activation/streaming and reports when a scene is ready.
 
@@ -364,7 +364,7 @@ Rules can target a specific hotspot, an actor, an inventory item, or an entire s
 6. Scene default.
 7. World default (fallback "nothing happens" response).
 
-Rules are **first-match-wins**. Ordering key: specificity, then `Priority`, then declaration order. Conditions are not analysed for mutual exclusivity; paired rules such as "wardrobe open" and "wardrobe closed" are allowed and the first true rule wins. Provide fallback rules for each target/verb. Validation checks duplicate ids, missing targets/fallbacks and broken references, not logical exclusivity.
+Rules are **first-match-wins**. Ordering key: specificity, then `Priority`, then declaration order. A rule with an exact verb and no tool matches only hand-verb requests, not requests that carry a tool. Conditions are not analysed for mutual exclusivity; paired rules such as "wardrobe open" and "wardrobe closed" are allowed and the first true rule wins. Provide fallback rules for each target/verb. Validation checks duplicate ids, missing targets/fallbacks and broken references, not logical exclusivity.
 
 ### Resolution pipeline
 

@@ -38,19 +38,16 @@ internal static class HallwayRules
         ExitBedroomLookRule(),
         ExitBedroomWalkRule(),
         ExitBedroomUseRule(),
-        ExitBedroomWalkBlockedRule(),
         ExitBedroomUseBlockedRule(),
         ExitBedroomKeyRule(),
         ExitLivingLookRule(),
         ExitLivingWalkRule(),
         ExitLivingUseRule(),
         ExitLivingWalkBlockedRule(),
-        ExitLivingUseBlockedRule(),
         ExitCorridorLookRule(),
         ExitCorridorWalkRule(),
         ExitCorridorUseRule(),
         ExitCorridorWalkBlockedRule(),
-        ExitCorridorUseBlockedRule(),
         ExitStreetLookRule(),
         ExitStreetUseLockedRule(),
         ExitStreetWalkLockedRule(),
@@ -193,13 +190,10 @@ internal static class HallwayRules
         HotspotRuleHelpers.MessageRule(RuleIds.HallExitBedroomLook, Hotspots.HallExitBedroom, Verbs.Look, Texts.HallExitBedroomLook);
 
     private static QuestRule ExitBedroomWalkRule() =>
-        ExitRule(RuleIds.HallExitBedroomWalk, Hotspots.HallExitBedroom, Verbs.Walk, Connections.HallToBedroom);
+        HotspotRuleHelpers.NoOpRule(RuleIds.HallExitBedroomWalk, Hotspots.HallExitBedroom, Verbs.Walk);
 
     private static QuestRule ExitBedroomUseRule() =>
         ExitRule(RuleIds.HallExitBedroomUse, Hotspots.HallExitBedroom, Verbs.Use, Connections.HallToBedroom);
-
-    private static QuestRule ExitBedroomWalkBlockedRule() =>
-        WardrobeBlockedRule(RuleIds.HallExitBedroomWalkBlocked, Hotspots.HallExitBedroom, Verbs.Walk);
 
     private static QuestRule ExitBedroomUseBlockedRule() =>
         WardrobeBlockedRule(RuleIds.HallExitBedroomUseBlocked, Hotspots.HallExitBedroom, Verbs.Use);
@@ -214,13 +208,10 @@ internal static class HallwayRules
         ExitRule(RuleIds.HallExitLivingWalk, Hotspots.HallExitLiving, Verbs.Walk, Connections.HallToLiving);
 
     private static QuestRule ExitLivingUseRule() =>
-        ExitRule(RuleIds.HallExitLivingUse, Hotspots.HallExitLiving, Verbs.Use, Connections.HallToLiving);
+        HotspotRuleHelpers.NoOpRule(RuleIds.HallExitLivingUse, Hotspots.HallExitLiving, Verbs.Use);
 
     private static QuestRule ExitLivingWalkBlockedRule() =>
         WardrobeBlockedRule(RuleIds.HallExitLivingWalkBlocked, Hotspots.HallExitLiving, Verbs.Walk);
-
-    private static QuestRule ExitLivingUseBlockedRule() =>
-        WardrobeBlockedRule(RuleIds.HallExitLivingUseBlocked, Hotspots.HallExitLiving, Verbs.Use);
 
     private static QuestRule ExitCorridorLookRule() =>
         HotspotRuleHelpers.MessageRule(RuleIds.HallExitCorridorLook, Hotspots.HallExitCorridor, Verbs.Look, Texts.HallExitCorridorLook);
@@ -229,13 +220,10 @@ internal static class HallwayRules
         ExitRule(RuleIds.HallExitCorridorWalk, Hotspots.HallExitCorridor, Verbs.Walk, Connections.HallToCorridor);
 
     private static QuestRule ExitCorridorUseRule() =>
-        ExitRule(RuleIds.HallExitCorridorUse, Hotspots.HallExitCorridor, Verbs.Use, Connections.HallToCorridor);
+        HotspotRuleHelpers.NoOpRule(RuleIds.HallExitCorridorUse, Hotspots.HallExitCorridor, Verbs.Use);
 
     private static QuestRule ExitCorridorWalkBlockedRule() =>
         WardrobeBlockedRule(RuleIds.HallExitCorridorWalkBlocked, Hotspots.HallExitCorridor, Verbs.Walk);
-
-    private static QuestRule ExitCorridorUseBlockedRule() =>
-        WardrobeBlockedRule(RuleIds.HallExitCorridorUseBlocked, Hotspots.HallExitCorridor, Verbs.Use);
 
     private static QuestRule ExitStreetLookRule() =>
         HotspotRuleHelpers.MessageRule(RuleIds.HallExitStreetLook, Hotspots.HallExitStreet, Verbs.Look, Texts.HallExitStreetLook);
@@ -244,7 +232,7 @@ internal static class HallwayRules
         HotspotRuleHelpers.MessageRule(RuleIds.HallExitStreetUseLocked, Hotspots.HallExitStreet, Verbs.Use, Texts.HallExitStreetLocked);
 
     private static QuestRule ExitStreetWalkLockedRule() =>
-        HotspotRuleHelpers.MessageRule(RuleIds.HallExitStreetWalkLocked, Hotspots.HallExitStreet, Verbs.Walk, Texts.HallExitStreetLocked);
+        HotspotRuleHelpers.NoOpRule(RuleIds.HallExitStreetWalkLocked, Hotspots.HallExitStreet, Verbs.Walk);
 
     private static QuestRule ExitStreetHammerRule() =>
         HotspotRuleHelpers.ToolMessageRule(RuleIds.HallExitStreetHammer, Hotspots.HallExitStreet, Items.Hammer, Texts.HallExitStreetHammer);

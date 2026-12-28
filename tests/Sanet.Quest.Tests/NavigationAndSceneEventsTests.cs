@@ -157,6 +157,23 @@ public class NavigationAndSceneEventsTests
     }
 
     [Fact]
+    public void Interact_ToolOnDoorHotspot_DoesNotUseImplicitConnectionRule()
+    {
+        var session = ToyWorld.CreateSession();
+        session.State.Inventory.Add(ToyWorld.Coin);
+
+        var outcome = session.Interact(new InteractionRequest(
+            null,
+            ToyWorld.Coin,
+            new InteractionTarget.Hotspot(ToyWorld.Door)));
+        var events = session.Update(TimeSpan.FromSeconds(5));
+
+        outcome.Accepted.ShouldBeTrue();
+        events.OfType<SceneChangedEvent>().ShouldBeEmpty();
+        session.State.CurrentScene.ShouldBe(ToyWorld.Hall);
+    }
+
+    [Fact]
     public void Interact_PortalConnection_HasImplicitDefaultRule()
     {
         var session = ToyWorld.CreateSession();

@@ -81,14 +81,14 @@ internal static class Act1TestDriver
     internal static void AcquireKey(QuestSession session)
     {
         AcquireBagAndCloseWardrobe(session);
-        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallExitLiving));
+        Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.HallExitLiving));
         Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingCabinet));
         Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingKey));
     }
 
     internal static void ReturnFromLivingToHall(QuestSession session)
     {
-        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingExitHall));
+        Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.LivingExitHall));
     }
 
     internal static void ReturnFromBedroomToHall(QuestSession session)
