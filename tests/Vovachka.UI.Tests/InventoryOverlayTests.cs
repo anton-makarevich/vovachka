@@ -1,4 +1,5 @@
 using Gum.Forms.Controls;
+using Sanet.Vovachka.Presentation;
 using Sanet.Vovachka.UI.Binding;
 using Sanet.Vovachka.UI.Components;
 using Sanet.Vovachka.UI.Tests.Fixtures;
@@ -17,63 +18,95 @@ public class InventoryOverlayTests
     }
 
     [Fact]
-    public void SetLabels_UpdatesTitleCloseAndClearToolLabels()
+    public void SetLabels_UpdatesTitleCloseActionAndToolLabels()
     {
-        _sut.SetLabels(new InventoryLabels("Inventory", "Close", "Clear tool", "Select tool"));
+        _sut.SetLabels(new InventoryLabels("Inventory", "Close", "Clear tool", "Select tool", "Look"));
 
         var labels = HeadlessGumForms.Descendants(_sut.Root).OfType<Label>().ToArray();
         labels[0].Text.ShouldBe("Inventory");
         HeadlessGumForms.FindButton(_sut.Root, "Close").ShouldNotBeNull();
         HeadlessGumForms.FindButton(_sut.Root, "Clear tool").ShouldNotBeNull();
+        HeadlessGumForms.FindToggleButton(_sut.Root, "Select tool").ShouldNotBeNull();
+        HeadlessGumForms.FindToggleButton(_sut.Root, "Look").ShouldNotBeNull();
     }
 
     [Fact]
-    public void CloseAndClearToolButtons_WhenClicked_RaiseExpectedEvents()
+    public void CloseClearAndModeButtons_WhenClicked_RaiseExpectedEvents()
     {
         var closeCount = 0;
         var clearToolCount = 0;
+        var selectModeCount = 0;
+        var lookModeCount = 0;
         _sut.CloseClicked += () => closeCount++;
         _sut.ClearToolClicked += () => clearToolCount++;
-        _sut.SetLabels(new InventoryLabels("Inventory", "Close", "Clear tool", "Select tool"));
+        _sut.SelectModeClicked += () => selectModeCount++;
+        _sut.LookModeClicked += () => lookModeCount++;
+        _sut.SetLabels(new InventoryLabels("Inventory", "Close", "Clear tool", "Select tool", "Look"));
 
         HeadlessGumForms.FindButton(_sut.Root, "Close").PerformClick(null);
         HeadlessGumForms.FindButton(_sut.Root, "Clear tool").PerformClick(null);
+        HeadlessGumForms.FindToggleButton(_sut.Root, "Select tool").PerformClick(null);
+        HeadlessGumForms.FindToggleButton(_sut.Root, "Look").PerformClick(null);
 
         closeCount.ShouldBe(1);
         clearToolCount.ShouldBe(1);
+        selectModeCount.ShouldBe(1);
+        lookModeCount.ShouldBe(1);
     }
 
     [Fact]
-    public void SetItems_WhenInteractOrSelectClicked_RaisesEventsWithItemId()
+    public void SetMode_UpdatesModeButtonCheckedState()
     {
-        var interactedId = string.Empty;
+        _sut.SetLabels(new InventoryLabels("Inventory", "Close", "Clear tool", "Select tool", "Look"));
+
+        _sut.SetMode(InventoryActionMode.Look);
+
+        HeadlessGumForms.FindToggleButton(_sut.Root, "Look").IsChecked.ShouldBe(true);
+        HeadlessGumForms.FindToggleButton(_sut.Root, "Select tool").IsChecked.ShouldBe(false);
+        _sut.SetMode(InventoryActionMode.Select);
+        HeadlessGumForms.FindToggleButton(_sut.Root, "Look").IsChecked.ShouldBe(false);
+        HeadlessGumForms.FindToggleButton(_sut.Root, "Select tool").IsChecked.ShouldBe(true);
+    }
+
+    [Fact]
+    public void SetItems_WhenItemClicked_RaisesEventWithItemIdAndShowsActiveState()
+    {
         var clickedId = string.Empty;
-        _sut.ItemInteracted += id => interactedId = id;
         _sut.ItemClicked += id => clickedId = id;
-        _sut.SetLabels(new InventoryLabels("Inventory", "Close", "Clear tool", "Select tool"));
+        _sut.SetLabels(new InventoryLabels("Inventory", "Close", "Clear tool", "Select tool", "Look"));
         _sut.SetItems([
-            new InventoryItemVisualState("letter", "Letter", "A sealed letter", "letter-icon", 1, true, false)
+            new InventoryItemVisualState("letter", "Letter", "letter-icon", 1, true),
+            new InventoryItemVisualState("key", "Key", "key-icon", 2, false)
         ]);
 
-        HeadlessGumForms.FindButton(_sut.Root, "Letter").PerformClick(null);
-        var selectTool = HeadlessGumForms.FindToggleButton(_sut.Root, "Select tool");
-        selectTool.PerformClick(null);
+        var letterButton = HeadlessGumForms.FindToggleButton(_sut.Root, "Letter");
+        letterButton.IsChecked.ShouldBe(true);
+        HeadlessGumForms.FindToggleButton(_sut.Root, "Key").IsChecked.ShouldBe(false);
+        letterButton.PerformClick(null);
 
-        interactedId.ShouldBe("letter");
         clickedId.ShouldBe("letter");
-        selectTool.IsChecked.ShouldBe(true);
+        HeadlessGumForms.Descendants(_sut.Root).OfType<Image>().Count().ShouldBe(2);
     }
 
     [Fact]
     public void SetItems_WithEmptyList_RemovesPreviousItemRows()
     {
-        _sut.SetLabels(new InventoryLabels("Inventory", "Close", "Clear tool", "Select tool"));
+        _sut.SetLabels(new InventoryLabels("Inventory", "Close", "Clear tool", "Select tool", "Look"));
         _sut.SetItems([
-            new InventoryItemVisualState("letter", "Letter", "A sealed letter", "letter-icon", 1, false, false)
+            new InventoryItemVisualState("letter", "Letter", "letter-icon", 1, false)
         ]);
         _sut.SetItems([]);
 
-        HeadlessGumForms.Descendants(_sut.Root).OfType<Button>()
+        HeadlessGumForms.Descendants(_sut.Root).OfType<ToggleButton>()
             .ShouldNotContain(button => button.Text == "Letter");
+    }
+
+    [Fact]
+    public void SetInfo_UpdatesDedicatedInfoAreaLabels()
+    {
+        _sut.SetInfo("Letter", "A sealed letter");
+
+        HeadlessGumForms.FindLabel(_sut.Root, "Letter").IsVisible.ShouldBeTrue();
+        HeadlessGumForms.FindLabel(_sut.Root, "A sealed letter").IsVisible.ShouldBeTrue();
     }
 }

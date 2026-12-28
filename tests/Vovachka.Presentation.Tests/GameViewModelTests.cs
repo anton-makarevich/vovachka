@@ -911,8 +911,8 @@ public class GameViewModelTests
         game.MessageLog.Entries.ShouldContain(entry => entry.Text == "I picked up the letter.");
 
         game.Inventory.Open();
-        game.Toolbar.SelectVerb(Verbs.Look);
-        game.Inventory.InteractWithItem(Items.Letter);
+        game.Inventory.LookMode();
+        game.Inventory.ActivateItem(Items.Letter);
         game.Inventory.IsOpen.ShouldBeFalse();
         game.Dialogue.IsActive.ShouldBeTrue();
         game.Dialogue.DialogueId.ShouldBe(Dialogues.GrandfatherLetter);
@@ -978,6 +978,7 @@ public class GameViewModelTests
         game.InventoryCloseLabel.ShouldBe("loc:" + PresentationTexts.InventoryClose.Value);
         game.InventoryClearToolLabel.ShouldBe("loc:" + PresentationTexts.InventoryClearTool.Value);
         game.InventorySelectToolLabel.ShouldBe("loc:" + PresentationTexts.InventorySelectTool.Value);
+        game.InventoryLookLabel.ShouldBe("loc:" + PresentationTexts.InventoryLook.Value);
         game.ToggleMenuCommand.ShouldBeSameAs(game.Menu.ToggleMenuCommand);
         game.PauseCommand.ShouldBeSameAs(game.Menu.PauseCommand);
         game.ResumeCommand.ShouldBeSameAs(game.Menu.ResumeCommand);

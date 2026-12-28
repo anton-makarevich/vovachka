@@ -28,6 +28,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     private string _inventoryCloseLabel;
     private string _inventoryClearToolLabel;
     private string _inventorySelectToolLabel;
+    private string _inventoryLookLabel;
 
     /// <summary>Creates the root game view model and its child view models.</summary>
     public GameViewModel(VovachkaQuest quest, ILocalizationService localization)
@@ -48,6 +49,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         _inventoryCloseLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryClose);
         _inventoryClearToolLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryClearTool);
         _inventorySelectToolLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventorySelectTool);
+        _inventoryLookLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryLook);
         Toolbar = components.Toolbar;
         Scene = components.Scene;
         Inventory = components.Inventory;
@@ -209,6 +211,13 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     {
         get => _inventorySelectToolLabel;
         private set => SetProperty(ref _inventorySelectToolLabel, value);
+    }
+
+    /// <summary>Localized inventory item look-mode label.</summary>
+    public string InventoryLookLabel
+    {
+        get => _inventoryLookLabel;
+        private set => SetProperty(ref _inventoryLookLabel, value);
     }
 
     /// <inheritdoc />
@@ -494,5 +503,6 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         InventoryCloseLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryClose);
         InventoryClearToolLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryClearTool);
         InventorySelectToolLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventorySelectTool);
+        InventoryLookLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryLook);
     }
 }

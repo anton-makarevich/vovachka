@@ -112,6 +112,25 @@ public class ResolverTests
     }
 
     [Fact]
+    public void Interact_InventoryItemWithTool_ResolvesCombinationRule()
+    {
+        var session = ToyWorld.CreateSession();
+        session.State.Inventory.Add(ToyWorld.Coin);
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = session.Interact(new InteractionRequest(
+            null,
+            ToyWorld.Coin,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter),
+            Approach: InteractionApproach.Immediate));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<ShowMessageEvent>().Select(item => item.Text).ShouldBe([ToyWorld.TextLetterCoin]);
+        session.State.Inventory.Contains(ToyWorld.Coin).ShouldBeTrue();
+        session.State.Inventory.Contains(ToyWorld.Letter).ShouldBeTrue();
+    }
+
+    [Fact]
     public void Interact_HigherPriorityRule_WinsAtSameSpecificity()
     {
         var session = ToyWorld.CreateSession();

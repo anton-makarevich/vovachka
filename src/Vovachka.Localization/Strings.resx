@@ -160,6 +160,7 @@ Grandfather and grandmother.</value></data>
   <data name="ui.inventory.close" xml:space="preserve"><value>Close</value></data>
   <data name="ui.inventory.clear-tool" xml:space="preserve"><value>Clear Tool</value></data>
   <data name="ui.inventory.select-tool" xml:space="preserve"><value>Select Tool</value></data>
+  <data name="ui.inventory.look" xml:space="preserve"><value>Look</value></data>
   <data name="ui.dialogue.continue" xml:space="preserve"><value>Continue</value></data>
   <data name="ui.saveload.title" xml:space="preserve"><value>Save / Load</value></data>
   <data name="ui.saveload.save" xml:space="preserve"><value>Save</value></data>

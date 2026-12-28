@@ -109,7 +109,7 @@ public class GameHotkeysTests
         var game = TestUiFactory.CreateGame();
         TestUiFactory.TakeHallLetterAndCloseWardrobe(game);
         game.Toolbar.SelectVerb(Verbs.Look);
-        game.Inventory.InteractWithItem(Items.Letter);
+        game.Inventory.LookAtItem(Items.Letter);
         var sut = new GameHotkeys(game);
 
         sut.Handle(GameHotkey.ContinueDialogue).ShouldBeTrue();
@@ -131,7 +131,7 @@ public class GameHotkeysTests
 
         TestUiFactory.TakeHallLetterAndCloseWardrobe(game);
         game.Toolbar.SelectVerb(Verbs.Look);
-        game.Inventory.InteractWithItem(Items.Letter);
+        game.Inventory.LookAtItem(Items.Letter);
         game.Dialogue.IsActive.ShouldBeTrue();
 
         sut.Handle(GameHotkey.SaveLoad).ShouldBeFalse();

@@ -14,37 +14,23 @@ public sealed class InventoryUiCommands
     {
         ArgumentNullException.ThrowIfNull(inventory);
         _inventory = inventory;
-        SelectItemByIdCommand = new RelayCommand<string>(
-            SelectItemById,
-            id => !string.IsNullOrWhiteSpace(id));
-        InteractItemByIdCommand = new RelayCommand<string>(
-            InteractItemById,
-            CanInteractItemById);
+        ActivateItemByIdCommand = new RelayCommand<string>(
+            ActivateItemById,
+            CanActivateItemById);
     }
 
-    /// <summary>Command selecting an owned item as the active tool by item id string.</summary>
-    public ICommand SelectItemByIdCommand { get; }
+    /// <summary>Command activating an owned inventory item by item id string.</summary>
+    public ICommand ActivateItemByIdCommand { get; }
 
-    /// <summary>Command interacting with an owned item by item id string.</summary>
-    public ICommand InteractItemByIdCommand { get; }
-
-    private void SelectItemById(string id)
+    private void ActivateItemById(string id)
     {
         if (!string.IsNullOrWhiteSpace(id))
         {
-            _inventory.SelectItem(new ItemId(id));
+            _inventory.ActivateItem(new ItemId(id));
         }
     }
 
-    private void InteractItemById(string id)
-    {
-        if (!string.IsNullOrWhiteSpace(id))
-        {
-            _inventory.InteractWithItem(new ItemId(id));
-        }
-    }
-
-    private bool CanInteractItemById(string id) =>
+    private bool CanActivateItemById(string id) =>
         !string.IsNullOrWhiteSpace(id) &&
-        _inventory.InteractItemCommand.CanExecute(new ItemId(id));
+        _inventory.ActivateItemCommand.CanExecute(new ItemId(id));
 }

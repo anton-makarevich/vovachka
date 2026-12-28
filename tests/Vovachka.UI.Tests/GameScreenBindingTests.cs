@@ -122,7 +122,7 @@ public class GameScreenBindingTests
         game.Toolbar.SelectVerb(Verbs.Look);
         game.Scene.ClickHotspot(Hotspots.HallWardrobe);
         await game.SaveLoad.SaveAsync("slot-1");
-        game.Inventory.InteractWithItem(Items.Letter);
+        game.Inventory.LookAtItem(Items.Letter);
         game.Dialogue.ContinueLabel.ShouldBe("Close-1");
         IReadOnlyList<InventoryItemVisualState>? items = null;
         IReadOnlyList<SaveSlotVisualState>? slots = null;

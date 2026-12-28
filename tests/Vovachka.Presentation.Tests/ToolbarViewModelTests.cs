@@ -412,7 +412,7 @@ public class ToolbarViewModelTests
         game.Toolbar.ActiveToolId.ShouldBe(PresentationTestWorld.Coin);
         game.Toolbar.QuickItemId.ShouldBe(PresentationTestWorld.Coin);
 
-        game.Inventory.InteractWithItem(PresentationTestWorld.Pills);
+        game.Inventory.ActivateItem(PresentationTestWorld.Pills);
 
         game.Session.State.Inventory.Contains(PresentationTestWorld.Coin).ShouldBeFalse();
         game.Toolbar.ActiveToolId.ShouldBeNull();

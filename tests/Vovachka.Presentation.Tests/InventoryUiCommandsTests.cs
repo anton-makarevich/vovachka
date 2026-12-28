@@ -20,65 +20,56 @@ public class InventoryUiCommandsTests
     }
 
     [Fact]
-    public void SelectItemByIdCommand_WithOwnedItemId_SelectsItemAsActiveTool()
+    public void ActivateItemByIdCommand_WithOwnedItemIdInSelectMode_SelectsItemAsToolAndShowsInfo()
     {
         GiveCoin();
 
-        _sut.SelectItemByIdCommand.Execute(PresentationTestWorld.Coin.Value);
+        _sut.ActivateItemByIdCommand.Execute(PresentationTestWorld.Coin.Value);
 
         _game.Toolbar.ActiveToolId.ShouldBe(PresentationTestWorld.Coin);
         _game.Inventory.ActiveToolId.ShouldBe(PresentationTestWorld.Coin);
+        _game.Inventory.InfoItemName.ShouldBe("loc:text.test.coin.name");
+    }
+
+    [Fact]
+    public void ActivateItemByIdCommand_InLookMode_ForwardsLookInteraction()
+    {
+        GiveCoin();
+        _game.Inventory.LookMode();
+
+        _sut.ActivateItemByIdCommand.Execute(PresentationTestWorld.Coin.Value);
+
+        _game.MessageLog.Entries[0].Text.ShouldBe("loc:text.test.coin.look");
+        _game.Toolbar.ActiveToolId.ShouldBeNull();
     }
 
     [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
-    public void SelectItemByIdCommand_WithBlankId_IsDisabledAndDoesNotSelectTool(string? id)
+    public void ActivateItemByIdCommand_WithBlankId_IsDisabledAndDoesNotSelectTool(string? id)
     {
         GiveCoin();
 
-        _sut.SelectItemByIdCommand.CanExecute(id).ShouldBeFalse();
-        _sut.SelectItemByIdCommand.Execute(id);
+        _sut.ActivateItemByIdCommand.CanExecute(id).ShouldBeFalse();
+        _sut.ActivateItemByIdCommand.Execute(id);
 
         _game.Toolbar.ActiveToolId.ShouldBeNull();
     }
 
     [Fact]
-    public void InteractItemByIdCommand_WithOwnedItemId_ForwardsInteractionToInventory()
+    public void ActivateItemByIdCommand_WhenInventoryCannotInteract_IsDisabled()
     {
         GiveCoin();
-        _game.Toolbar.SelectVerb(PresentationTestWorld.Look);
-
-        _sut.InteractItemByIdCommand.Execute(PresentationTestWorld.Coin.Value);
-
-        _game.MessageLog.Entries[0].Text.ShouldBe("loc:text.test.coin.look");
-    }
-
-    [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    [InlineData("   ")]
-    public void InteractItemByIdCommand_WithBlankId_IsDisabled(string? id)
-    {
-        GiveCoin();
-
-        _sut.InteractItemByIdCommand.CanExecute(id).ShouldBeFalse();
-    }
-
-    [Fact]
-    public void InteractItemByIdCommand_WhenInventoryCannotInteract_IsDisabled()
-    {
-        GiveCoin();
-        _sut.InteractItemByIdCommand.CanExecute(PresentationTestWorld.Coin.Value).ShouldBeTrue();
+        _sut.ActivateItemByIdCommand.CanExecute(PresentationTestWorld.Coin.Value).ShouldBeTrue();
 
         _game.Menu.Open();
 
-        _sut.InteractItemByIdCommand.CanExecute(PresentationTestWorld.Coin.Value).ShouldBeFalse();
+        _sut.ActivateItemByIdCommand.CanExecute(PresentationTestWorld.Coin.Value).ShouldBeFalse();
 
         _game.Menu.Close();
 
-        _sut.InteractItemByIdCommand.CanExecute(PresentationTestWorld.Coin.Value).ShouldBeTrue();
+        _sut.ActivateItemByIdCommand.CanExecute(PresentationTestWorld.Coin.Value).ShouldBeTrue();
     }
 
     private void GiveCoin()
