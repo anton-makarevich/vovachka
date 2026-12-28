@@ -221,10 +221,10 @@ public class DialogueViewModelTests
 
         outcome.Accepted.ShouldBeTrue();
         game.Dialogue.IsActive.ShouldBeFalse();
-        game.Inventory.OpenCommand.CanExecute(null).ShouldBeTrue();
+        game.Inventory.OpenCommand.CanExecute(null).ShouldBeFalse();
         game.OpenMenuCommand.CanExecute(null).ShouldBeTrue();
         observations.ShouldContain(observation =>
-            !observation.IsActive && observation.CanOpenInventory && observation.CanOpenMenu);
+            !observation.IsActive && !observation.CanOpenInventory && observation.CanOpenMenu);
     }
 
     [Fact]

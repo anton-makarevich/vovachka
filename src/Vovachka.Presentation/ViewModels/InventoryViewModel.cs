@@ -319,10 +319,7 @@ public sealed class InventoryViewModel : BaseViewModel
             item.IsActiveTool = activeTool == item.Id;
         }
 
-        if (activeTool is { } activeToolId)
-        {
-            SetInfoItem(activeToolId);
-        }
+        SetInfoItem(activeTool);
 
         NotifyPropertyChanged(nameof(ActiveToolId));
         NotifyPropertyChanged(nameof(ActiveToolKey));

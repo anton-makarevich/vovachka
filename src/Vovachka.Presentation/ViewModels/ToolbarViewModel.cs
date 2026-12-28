@@ -3,7 +3,6 @@ using Sanet.Localization;
 using Sanet.MVVM.Core.ViewModels;
 using Sanet.Quest.Core;
 using Assets = Sanet.Vovachka.Game.Ids.Assets;
-using FlagIds = Sanet.Vovachka.Game.Ids.Flags;
 using VerbIds = Sanet.Vovachka.Game.Ids.Verbs;
 
 namespace Sanet.Vovachka.Presentation.ViewModels;
@@ -357,7 +356,7 @@ public sealed class ToolbarViewModel : BaseViewModel
     }
 
     private bool ResolveHasInventory() =>
-        _host.Quest.Session.State.Flags.Contains(FlagIds.BagAcquired);
+        _host.Quest.HasInventory;
 
     private ItemId? ResolveQuickItemId()
     {

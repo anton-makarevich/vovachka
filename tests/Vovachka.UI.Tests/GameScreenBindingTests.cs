@@ -191,6 +191,7 @@ public class GameScreenBindingTests
     public void OverlayState_FollowsViewModelState()
     {
         var game = TestUiFactory.CreateGame();
+        TestUiFactory.TakeHallBag(game);
         using var fixture = CreateFixture(game);
         fixture.Binding.Attach();
 

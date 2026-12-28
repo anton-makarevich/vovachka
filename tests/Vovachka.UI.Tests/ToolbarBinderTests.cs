@@ -77,6 +77,7 @@ public class ToolbarBinderTests
     public void VisualActionClicks_InvokeRootCommandsAndUpdateOverlayState()
     {
         var game = TestUiFactory.CreateGame();
+        TestUiFactory.TakeHallBag(game);
         var visual = Substitute.For<IToolbarVisual>();
         using var sut = new ToolbarBinder(game, visual);
         sut.Attach();

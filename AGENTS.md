@@ -26,6 +26,7 @@ Read `README.md` first. Its architecture section is normative.
 8. Do not add a project without updating `Vovachka.slnx`, the architecture description in `README.md` if the layout changes, and the architecture tests when the layer layout changes.
 9. Keep changes focused. Do not reformat or refactor unrelated files.
 10. Do not commit build outputs, local IDE state, or secrets. Do not commit unless the user asks.
+11. The project is pre-release: do not implement version or backward-compatibility concerns (such as format-version bumps, migrations, or compatibility shims) unless explicitly requested; treat review findings based only on compatibility as out of scope until release.
 
 ## Conventions
 

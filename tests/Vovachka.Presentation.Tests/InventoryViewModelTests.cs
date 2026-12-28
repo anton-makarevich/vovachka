@@ -11,7 +11,7 @@ public class InventoryViewModelTests
     [Fact]
     public void RefreshFromState_ProjectsItemsCountsIconsAndLocalizedText()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
 
@@ -30,7 +30,7 @@ public class InventoryViewModelTests
     [Fact]
     public void RefreshFromState_GiveCountRemoveTransformEffects_UpdateInventoryItems()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
         game.Scene.ClickHotspot(PresentationTestWorld.CountChest);
@@ -50,7 +50,7 @@ public class InventoryViewModelTests
     [Fact]
     public void Open_WhenClosed_PausesWithInventoryReason()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
 
         var outcome = game.Inventory.Open();
 
@@ -64,7 +64,7 @@ public class InventoryViewModelTests
     [Fact]
     public void Close_WhenOpen_ResumesInventoryPause()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Inventory.Open();
 
         var outcome = game.Inventory.Close();
@@ -79,7 +79,7 @@ public class InventoryViewModelTests
     [Fact]
     public void Open_WhenAlreadyOpen_DoesNotStackPauseReason()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Inventory.Open();
 
         var secondOpen = game.Inventory.Open();
@@ -92,7 +92,7 @@ public class InventoryViewModelTests
     [Fact]
     public void OpenCloseCommands_WhenExecuted_ToggleInventoryAndPauseState()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
 
         game.Inventory.OpenCommand.Execute(null);
         game.Inventory.IsOpen.ShouldBeTrue();
@@ -105,7 +105,7 @@ public class InventoryViewModelTests
     [Fact]
     public void Open_ResetsModeToSelectAndShowsActiveToolInfo()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
         game.Inventory.SelectItem(PresentationTestWorld.Coin);
@@ -122,7 +122,7 @@ public class InventoryViewModelTests
     [Fact]
     public void SelectItem_WhenOwned_SetsToolMarksItemActiveAndShowsDescription()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
 
@@ -142,7 +142,7 @@ public class InventoryViewModelTests
     [Fact]
     public void SelectItem_WhenNotOwned_KeepsCurrentToolAndInfo()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
         game.Inventory.SelectItem(PresentationTestWorld.Coin);
@@ -156,9 +156,26 @@ public class InventoryViewModelTests
     }
 
     [Fact]
+    public void ToolbarSelectVerb_WhenToolActive_ClearsInventoryInfo()
+    {
+        var game = TestGameFactory.CreateCustomGameWithBag();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Inventory.Open();
+        game.Inventory.SelectItem(PresentationTestWorld.Coin);
+
+        game.Toolbar.SelectVerb(PresentationTestWorld.Walk);
+
+        game.Toolbar.ActiveToolId.ShouldBeNull();
+        game.Inventory.ActiveToolId.ShouldBeNull();
+        game.Inventory.InfoItemName.ShouldBe(string.Empty);
+        game.Inventory.InfoItemDescription.ShouldBe(string.Empty);
+    }
+
+    [Fact]
     public void LookAtItem_WhenNotOwned_IsRejectedWithoutShowingInfo()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
 
         var outcome = game.Inventory.LookAtItem(PresentationTestWorld.Coin);
 
@@ -172,7 +189,7 @@ public class InventoryViewModelTests
     [Fact]
     public void ActivateItem_InSelectModeWithNoTool_SelectsItemAndShowsDescription()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
         game.Inventory.Open();
@@ -191,7 +208,7 @@ public class InventoryViewModelTests
     [Fact]
     public void CombineItems_WhenInventoryOpen_ExecutesInteractionAndKeepsInventoryOpen()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
         game.Scene.ClickHotspot(PresentationTestWorld.Workbench);
@@ -213,7 +230,7 @@ public class InventoryViewModelTests
     [Fact]
     public void CombineItems_WhenInventoryClosed_ExecutesInteraction()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
         game.Scene.ClickHotspot(PresentationTestWorld.Workbench);
@@ -230,7 +247,7 @@ public class InventoryViewModelTests
     [Fact]
     public void ActivateItem_InLookMode_ShowsLookMessageDescriptionAndReopensInventory()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
         game.Inventory.Open();
@@ -249,7 +266,7 @@ public class InventoryViewModelTests
     [Fact]
     public void ActivateItem_WhenToolSelected_CombinesItems()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
         game.Scene.ClickHotspot(PresentationTestWorld.Workbench);
@@ -269,7 +286,7 @@ public class InventoryViewModelTests
     [Fact]
     public void ActivateItem_WhenTargetIsActiveTool_KeepsSelectionAndShowsDescription()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
         game.Inventory.SelectItem(PresentationTestWorld.Coin);
@@ -285,7 +302,7 @@ public class InventoryViewModelTests
     [Fact]
     public void ActivateItem_WhenTargetIsNotOwned_IsRejected()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
 
         var outcome = game.Inventory.ActivateItem(PresentationTestWorld.Coin);
 
@@ -296,7 +313,7 @@ public class InventoryViewModelTests
     [Fact]
     public void CombineItems_WhenTargetIsNotOwned_IsRejectedWithoutChangingInventory()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
 
@@ -311,7 +328,7 @@ public class InventoryViewModelTests
     [Fact]
     public void LookAtItem_WhenGameEnded_IsRejectedWithGameEndedReason()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
         game.Scene.ClickHotspot(PresentationTestWorld.EndingChest);
@@ -327,7 +344,7 @@ public class InventoryViewModelTests
     [Fact]
     public void LookAtItem_WhenInputLocked_IsRejectedWithInputLockedReason()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
         game.OpenMenu();
@@ -342,7 +359,7 @@ public class InventoryViewModelTests
     [Fact]
     public void Info_WhenShownItemLeavesInventory_IsCleared()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
         game.Inventory.LookAtItem(PresentationTestWorld.Coin);
@@ -359,7 +376,7 @@ public class InventoryViewModelTests
     [Fact]
     public void StateChanges_SelectToolOpenCloseAndCombine_OnlyMutateThroughSessionCommands()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
         var snapshotBefore = game.Session.CreateSave();
@@ -379,7 +396,7 @@ public class InventoryViewModelTests
     [Fact]
     public void Open_WhenMenuOpen_IsRejectedAndCommandDisabled()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.OpenMenu();
 
         var outcome = game.Inventory.Open();
@@ -394,7 +411,7 @@ public class InventoryViewModelTests
     [Fact]
     public void Open_WhenDialogueActive_IsRejectedAndCommandDisabled()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.StartLetterDialogue();
 
         var outcome = game.Inventory.Open();
@@ -407,7 +424,7 @@ public class InventoryViewModelTests
     [Fact]
     public void Open_WhenInventoryOpens_NotifiesCommandAvailabilityAfterIsOpenChanges()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         var observations = new List<(bool IsOpen, bool CanExecute)>();
         game.Inventory.ActivateItemCommand.CanExecuteChanged += (_, _) =>
             observations.Add((
@@ -422,7 +439,7 @@ public class InventoryViewModelTests
     [Fact]
     public void CombineItems_WhenInventoryOpen_ReopenNotifiesCommandAvailability()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
         game.Scene.ClickHotspot(PresentationTestWorld.Workbench);
@@ -442,7 +459,7 @@ public class InventoryViewModelTests
     [Fact]
     public void ActivateItem_WhenLookStartsDialogue_NotifiesRootAvailabilityAfterDialogueStarts()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.Workbench);
         game.Inventory.Open();
@@ -486,7 +503,7 @@ public class InventoryViewModelTests
             ["text.test.coin.description"] = "Desc-1"
         };
         var localization = TestGameFactory.CreateLocalization(translations);
-        var game = TestGameFactory.CreateCustomGame(localization);
+        var game = TestGameFactory.CreateCustomGameWithBag(localization);
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
         game.Inventory.SelectItem(PresentationTestWorld.Coin);
@@ -516,7 +533,7 @@ public class InventoryViewModelTests
             ["text.test.coin.name"] = "Coin-1"
         };
         var localization = TestGameFactory.CreateLocalization(translations);
-        var game = TestGameFactory.CreateCustomGame(localization);
+        var game = TestGameFactory.CreateCustomGameWithBag(localization);
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
         game.Inventory.AttachHandlers();
@@ -535,7 +552,7 @@ public class InventoryViewModelTests
     [Fact]
     public void Commands_ToggleSelectLookClearAndActivate_UpdateInventoryAndToolbarState()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
 
@@ -556,7 +573,7 @@ public class InventoryViewModelTests
     [Fact]
     public void ActivateItemCommand_WithActiveTool_CombinesItems()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
         game.Scene.ClickHotspot(PresentationTestWorld.Workbench);
@@ -571,7 +588,7 @@ public class InventoryViewModelTests
     [Fact]
     public void Open_AfterGameEndedAndCloseWhenNotOpen_AreRejected()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         var closeOutcome = game.Inventory.Close();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.EndingChest);
@@ -588,10 +605,10 @@ public class InventoryViewModelTests
     [Fact]
     public void ActivateItem_WhenGameEndedOrInputLocked_IsRejected()
     {
-        var endedGame = TestGameFactory.CreateCustomGame();
+        var endedGame = TestGameFactory.CreateCustomGameWithBag();
         endedGame.Toolbar.SelectVerb(PresentationTestWorld.Use);
         endedGame.Scene.ClickHotspot(PresentationTestWorld.EndingChest);
-        var lockedGame = TestGameFactory.CreateCustomGame();
+        var lockedGame = TestGameFactory.CreateCustomGameWithBag();
         lockedGame.OpenMenu();
 
         var endedOutcome = endedGame.Inventory.ActivateItem(PresentationTestWorld.Coin);

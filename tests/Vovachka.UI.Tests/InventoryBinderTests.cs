@@ -33,6 +33,7 @@ public class InventoryBinderTests
     public void OpenAndClose_UpdateOverlayVisibility()
     {
         var game = TestUiFactory.CreateGame();
+        TestUiFactory.TakeHallBag(game);
         var visual = Substitute.For<IInventoryVisual>();
         using var sut = new InventoryBinder(game, new InventoryUiCommands(game.Inventory), visual);
         sut.Attach();
@@ -149,6 +150,7 @@ public class InventoryBinderTests
     public void Detach_StopsInventorySubscriptionsAndVisualInput()
     {
         var game = TestUiFactory.CreateGame();
+        TestUiFactory.TakeHallBag(game);
         var visual = Substitute.For<IInventoryVisual>();
         using var sut = new InventoryBinder(game, new InventoryUiCommands(game.Inventory), visual);
         sut.Attach();

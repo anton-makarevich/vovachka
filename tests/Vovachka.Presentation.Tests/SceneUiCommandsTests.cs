@@ -6,7 +6,7 @@ namespace Sanet.Vovachka.Presentation.Tests;
 
 public class SceneUiCommandsTests
 {
-    private readonly GameViewModel _game = TestGameFactory.CreateCustomGame();
+    private readonly GameViewModel _game = TestGameFactory.CreateCustomGameWithBag();
     private readonly SceneUiCommands _sut;
 
     public SceneUiCommandsTests()

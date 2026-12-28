@@ -671,9 +671,6 @@ public class ValidationTests
             new Conditional(new VariableAtLeast(new VariableId(""), 0), []),
             new Conditional(new VariableAtMost(new VariableId(""), 0), []),
             new Conditional(new HasItem(new ItemId("item.toy.missing"), -1), []),
-            new Conditional(new ItemVariableEquals(new ItemId("item.toy.missing"), new VariableId(""), 0), []),
-            new Conditional(new ItemVariableAtLeast(new ItemId("item.toy.missing"), new VariableId(""), 0), []),
-            new Conditional(new ItemVariableAtMost(new ItemId("item.toy.missing"), new VariableId(""), 0), []),
             new Conditional(new SceneIs(new SceneId("scene.toy.missing")), []),
             new Conditional(new ChapterIs(new ChapterId("chapter.toy.missing")), []),
             new Conditional(new Visited(), []),
@@ -703,6 +700,66 @@ public class ValidationTests
         AssertError(QuestValidationErrorCode.UnknownReference, "unknown hotspot 'hotspot.toy.missing'");
         AssertError(QuestValidationErrorCode.InvalidDefinition, "AllOf requires conditions");
         AssertError(QuestValidationErrorCode.InvalidDefinition, "AnyOf requires conditions");
+    }
+
+    [Fact]
+    public void Validate_ItemVariableEqualsWithUnknownItemAndEmptyVariable_ReturnsExpectedErrors()
+    {
+        var condition = new ItemVariableEquals(
+            new ItemId("item.toy.missing"),
+            new VariableId(""),
+            0);
+        var result = ValidateWithSequence(new ApplyEffectsStep(
+        [
+            new Conditional(condition, [])
+        ]));
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.UnknownReference &&
+            error.Message.Contains("unknown item 'item.toy.missing'", StringComparison.Ordinal));
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidOrDuplicateId &&
+            error.Message.Contains("item variable id is empty", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Validate_ItemVariableAtLeastWithUnknownItemAndEmptyVariable_ReturnsExpectedErrors()
+    {
+        var condition = new ItemVariableAtLeast(
+            new ItemId("item.toy.missing"),
+            new VariableId(""),
+            0);
+        var result = ValidateWithSequence(new ApplyEffectsStep(
+        [
+            new Conditional(condition, [])
+        ]));
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.UnknownReference &&
+            error.Message.Contains("unknown item 'item.toy.missing'", StringComparison.Ordinal));
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidOrDuplicateId &&
+            error.Message.Contains("item variable id is empty", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Validate_ItemVariableAtMostWithUnknownItemAndEmptyVariable_ReturnsExpectedErrors()
+    {
+        var condition = new ItemVariableAtMost(
+            new ItemId("item.toy.missing"),
+            new VariableId(""),
+            0);
+        var result = ValidateWithSequence(new ApplyEffectsStep(
+        [
+            new Conditional(condition, [])
+        ]));
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.UnknownReference &&
+            error.Message.Contains("unknown item 'item.toy.missing'", StringComparison.Ordinal));
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidOrDuplicateId &&
+            error.Message.Contains("item variable id is empty", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -1953,26 +2010,20 @@ public class ValidationTests
         [
             new ClearFlag(new FlagId("")),
             new SetItemCount(ToyWorld.Coin, -1),
-            new SetItemCount(new ItemId("item.toy.missing"), 1),
-            new TransformItem(new ItemId("item.toy.missing"), ToyWorld.CookedSausage, 0, 1),
+            new TransformItem(ToyWorld.Coin, ToyWorld.CookedSausage, 0, 1),
             new PlayAnimation(new AnimationCueId(""), Actor: new ActorId("actor.toy.missing")),
             new PlayAnimation(new AnimationCueId("anim.toy.valid")),
             new ShowMessage(new TextKey(""), Speaker: new TextKey("")),
             new ShowMessage(
                 ToyWorld.TextWorldDefault,
-                Arguments:
-                [
-                    new VariableReference(new VariableId("")),
-                    new VariableReference(new VariableId("variable.toy.valid"), new ItemId("item.toy.missing"))
-                ]),
-            new SetItemVariable(new ItemId("item.toy.missing"), new VariableId(""), 1)
+                Arguments: [new VariableReference(new VariableId(""))]),
+            new SetItemVariable(ToyWorld.Coin, new VariableId(""), 1)
         ];
 
         var result = ValidateWithSequence(new ApplyEffectsStep(effects));
 
         result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.InvalidOrDuplicateId && error.Message.Contains("flag"));
         result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.InvalidDefinition && error.Message.Contains("item count cannot be negative"));
-        result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.UnknownReference && error.Message.Contains("unknown item"));
         result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.InvalidDefinition && error.Message.Contains("item count must be positive"));
         result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.InvalidOrDuplicateId && error.Message.Contains("animation cue"));
         result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.UnknownReference && error.Message.Contains("unknown actor"));
@@ -1980,6 +2031,68 @@ public class ValidationTests
         result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.MissingTextKey && error.Message.Contains("speaker text"));
         result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.InvalidOrDuplicateId && error.Message.Contains("message argument variable id is empty"));
         result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.InvalidOrDuplicateId && error.Message.Contains("item variable id is empty"));
+    }
+
+    [Fact]
+    public void Validate_ShowMessageArgumentWithUnknownItem_ReturnsUnknownItemError()
+    {
+        var result = ValidateWithSequence(new ApplyEffectsStep(
+        [
+            new ShowMessage(
+                ToyWorld.TextWorldDefault,
+                Arguments:
+                [
+                    new VariableReference(
+                        new VariableId("variable.toy.valid"),
+                        new ItemId("item.toy.missing"))
+                ])
+        ]));
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.UnknownReference &&
+            error.Message.Contains("unknown item 'item.toy.missing'", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Validate_SetItemCountWithUnknownItem_ReturnsUnknownItemError()
+    {
+        var result = ValidateWithSequence(new ApplyEffectsStep(
+        [
+            new SetItemCount(new ItemId("item.toy.missing"), 1)
+        ]));
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.UnknownReference &&
+            error.Message.Contains("unknown item 'item.toy.missing'", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Validate_TransformItemWithUnknownItem_ReturnsUnknownItemError()
+    {
+        var result = ValidateWithSequence(new ApplyEffectsStep(
+        [
+            new TransformItem(new ItemId("item.toy.missing"), ToyWorld.CookedSausage, 1, 1)
+        ]));
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.UnknownReference &&
+            error.Message.Contains("unknown item 'item.toy.missing'", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Validate_SetItemVariableWithUnknownItem_ReturnsUnknownItemError()
+    {
+        var result = ValidateWithSequence(new ApplyEffectsStep(
+        [
+            new SetItemVariable(
+                new ItemId("item.toy.missing"),
+                new VariableId("variable.toy.valid"),
+                1)
+        ]));
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.UnknownReference &&
+            error.Message.Contains("unknown item 'item.toy.missing'", StringComparison.Ordinal));
     }
 
     [Fact]

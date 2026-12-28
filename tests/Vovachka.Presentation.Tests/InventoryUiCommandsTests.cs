@@ -5,7 +5,7 @@ namespace Sanet.Vovachka.Presentation.Tests;
 
 public class InventoryUiCommandsTests
 {
-    private readonly GameViewModel _game = TestGameFactory.CreateCustomGame();
+    private readonly GameViewModel _game = TestGameFactory.CreateCustomGameWithBag();
     private readonly InventoryUiCommands _sut;
 
     public InventoryUiCommandsTests()

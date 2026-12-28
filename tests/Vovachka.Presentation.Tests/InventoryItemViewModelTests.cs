@@ -52,4 +52,29 @@ public class InventoryItemViewModelTests
 
         sut.Description.ShouldBe("Contains 150 rubles");
     }
+
+    [Fact]
+    public void Constructor_WithMalformedDescriptionTemplate_ReturnsRawTemplate()
+    {
+        var variable = new VariableId("variable.test.money");
+        var definition = new ItemDefinition(
+            new ItemId("item.test"),
+            new TextKey("text.test.item.name"),
+            new TextKey("text.test.item.description"),
+            DescriptionArguments: [new VariableReference(variable)]);
+        var localization = TestGameFactory.CreateLocalization(new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["text.test.item.name"] = "Wallet",
+            ["text.test.item.description"] = "Contains {0"
+        });
+
+        var sut = new InventoryItemViewModel(
+            definition,
+            1,
+            false,
+            localization,
+            [150]);
+
+        sut.Description.ShouldBe("Contains {0");
+    }
 }

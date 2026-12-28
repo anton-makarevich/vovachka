@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using Sanet.Quest.Core;
 
 namespace Sanet.Quest.State;
@@ -157,5 +158,5 @@ public sealed class InventoryState
         return clone;
     }
 
-    private static readonly Dictionary<VariableId, int> EmptyVariables = [];
+    private static readonly FrozenDictionary<VariableId, int> EmptyVariables = [];
 }

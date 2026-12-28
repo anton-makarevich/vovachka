@@ -102,6 +102,31 @@ public class InventoryOverlayTests
     }
 
     [Fact]
+    public void SetItems_WithMoreThanTwoRows_UsesScrollableGridAboveInfoArea()
+    {
+        _sut.SetLabels(new InventoryLabels("Inventory", "Close", "Clear tool", "Select tool", "Look"));
+        _sut.SetInfo("First item", "Description");
+        var items = Enumerable.Range(0, 15)
+            .Select(index => new InventoryItemVisualState(
+                $"item{index}",
+                $"Item {index}",
+                $"icon{index}",
+                1,
+                false))
+            .ToArray();
+
+        _sut.SetItems(items);
+
+        var viewport = HeadlessGumForms.Descendants(_sut.Root).OfType<ScrollViewer>()
+            .ShouldHaveSingleItem();
+        var infoLabel = HeadlessGumForms.FindLabel(_sut.Root, "First item");
+        infoLabel.Y.ShouldBeGreaterThanOrEqualTo(viewport.Y + viewport.Height);
+        HeadlessGumForms.Descendants(_sut.Root).OfType<ToggleButton>()
+            .Count(button => button.Text?.StartsWith("Item ", StringComparison.Ordinal) == true)
+            .ShouldBe(15);
+    }
+
+    [Fact]
     public void SetInfo_UpdatesDedicatedInfoAreaLabels()
     {
         _sut.SetInfo("Letter", "A sealed letter");

@@ -21,10 +21,17 @@ internal static class LocalizationHelper
             return template;
         }
 
-        return string.Format(
-            CultureInfo.InvariantCulture,
-            template,
-            arguments.Select(value => (object)value).ToArray());
+        try
+        {
+            return string.Format(
+                CultureInfo.InvariantCulture,
+                template,
+                arguments.Select(value => (object)value).ToArray());
+        }
+        catch (FormatException)
+        {
+            return template;
+        }
     }
 
     internal static string? ResolveNullable(ILocalizationService localization, TextKey? key) =>

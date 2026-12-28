@@ -227,6 +227,36 @@ public class ToolbarViewModelTests
     }
 
     [Fact]
+    public void InventoryAvailability_WhenBagNotAcquired_BlocksToolbarAndInventoryOpen()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+
+        var outcome = game.Inventory.Open();
+
+        game.Toolbar.HasInventory.ShouldBeFalse();
+        game.CanOpenInventory.ShouldBeFalse();
+        game.Inventory.OpenCommand.CanExecute(null).ShouldBeFalse();
+        outcome.Accepted.ShouldBeFalse();
+        game.Inventory.IsOpen.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void InventoryAvailability_WhenBagAcquired_AllowsToolbarAndInventoryOpen()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Session.State.Flags.Add(Flags.BagAcquired);
+        game.Toolbar.RefreshFromSession();
+
+        game.Toolbar.HasInventory.ShouldBeTrue();
+        game.CanOpenInventory.ShouldBeTrue();
+
+        var outcome = game.Inventory.Open();
+
+        outcome.Accepted.ShouldBeTrue();
+        game.Inventory.IsOpen.ShouldBeTrue();
+    }
+
+    [Fact]
     public void Constructor_WithoutWalkVerb_FallsBackToFirstSceneVerbOrFirstVerb()
     {
         var sceneFallbackDefinition = PresentationTestWorld.CreateDefinition() with

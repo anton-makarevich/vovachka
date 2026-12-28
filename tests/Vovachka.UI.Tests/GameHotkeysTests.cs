@@ -24,6 +24,7 @@ public class GameHotkeysTests
     public void Handle_InventoryMenuAndSaveHotkeys_ToggleOverlaysAndCancelClosesTopmost()
     {
         var game = TestUiFactory.CreateGame();
+        TestUiFactory.TakeHallBag(game);
         var sut = new GameHotkeys(game);
 
         sut.Handle(GameHotkey.Inventory).ShouldBeTrue();
@@ -42,6 +43,18 @@ public class GameHotkeysTests
         game.SaveLoad.IsOpen.ShouldBeFalse();
 
         sut.Handle(GameHotkey.Cancel).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Handle_InventoryHotkey_WhenBagNotAcquired_IsIgnored()
+    {
+        var game = TestUiFactory.CreateGame();
+        var sut = new GameHotkeys(game);
+
+        var handled = sut.Handle(GameHotkey.Inventory);
+
+        handled.ShouldBeFalse();
+        game.Inventory.IsOpen.ShouldBeFalse();
     }
 
     [Fact]
@@ -122,6 +135,7 @@ public class GameHotkeysTests
     public void Handle_SaveLoadWhenInventoryOrDialogueOpen_IsIgnored()
     {
         var game = TestUiFactory.CreateGame();
+        TestUiFactory.TakeHallLetterAndCloseWardrobe(game);
         var sut = new GameHotkeys(game);
 
         sut.Handle(GameHotkey.Inventory).ShouldBeTrue();
@@ -129,7 +143,6 @@ public class GameHotkeysTests
         game.SaveLoad.IsOpen.ShouldBeFalse();
         game.Inventory.Close();
 
-        TestUiFactory.TakeHallLetterAndCloseWardrobe(game);
         game.Toolbar.SelectVerb(Verbs.Look);
         game.Inventory.LookAtItem(Items.Letter);
         game.Dialogue.IsActive.ShouldBeTrue();
