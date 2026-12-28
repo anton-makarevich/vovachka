@@ -191,7 +191,7 @@ public class Act1WalkthroughTests
     }
 
     [Fact]
-    public void Walkthrough_SuccessfulActions_AwardScoreOnlyForGameplayProgress()
+    public void Walkthrough_ActionScores_UsePerActionValuesAndAwardOnlyOnce()
     {
         var session = Act1TestDriver.NewSession();
         session.State.Score.ShouldBe(0);
@@ -208,27 +208,39 @@ public class Act1WalkthroughTests
             Verbs.Use,
             new InteractionTarget.Hotspot(Hotspots.HallWardrobe));
         open.Accepted.ShouldBeTrue();
-        session.State.Score.ShouldBe(ScoreValues.SuccessfulAction);
+        session.State.Score.ShouldBe(1);
 
         var rejected = Act1TestDriver.Act(
             session,
             Verbs.Use,
             new InteractionTarget.Hotspot(Hotspots.HallWardrobe));
         rejected.Accepted.ShouldBeFalse();
-        session.State.Score.ShouldBe(ScoreValues.SuccessfulAction);
+        session.State.Score.ShouldBe(1);
 
         Act1TestDriver.Act(
             session,
             Verbs.Use,
             new InteractionTarget.Hotspot(Hotspots.HallWardrobeInterior));
-        session.State.Score.ShouldBe(ScoreValues.SuccessfulAction * 2);
+        session.State.Score.ShouldBe(11);
+
+        Act1TestDriver.Act(
+            session,
+            Verbs.Use,
+            new InteractionTarget.Hotspot(Hotspots.HallWardrobeDoor));
+        session.State.Score.ShouldBe(11);
+
+        Act1TestDriver.Act(
+            session,
+            Verbs.Use,
+            new InteractionTarget.Hotspot(Hotspots.HallWardrobe));
+        session.State.Score.ShouldBe(11);
 
         var lookFloor = Act1TestDriver.Act(
             session,
             Verbs.Look,
             new InteractionTarget.Hotspot(Hotspots.HallFloor));
         lookFloor.Accepted.ShouldBeTrue();
-        session.State.Score.ShouldBe(ScoreValues.SuccessfulAction * 2);
+        session.State.Score.ShouldBe(11);
 
         Act1TestDriver.Act(
             session,
@@ -238,7 +250,7 @@ public class Act1WalkthroughTests
             session,
             Verbs.Use,
             new InteractionTarget.Hotspot(Hotspots.HallLetter));
-        session.State.Score.ShouldBe(ScoreValues.SuccessfulAction * 4);
+        session.State.Score.ShouldBe(16);
     }
 
     [Fact]

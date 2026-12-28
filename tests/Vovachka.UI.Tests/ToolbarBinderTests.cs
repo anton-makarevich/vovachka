@@ -60,8 +60,8 @@ public class ToolbarBinderTests
 
         TestUiFactory.TakeHallBag(game);
 
-        game.Toolbar.Score.ShouldBe(ScoreValues.SuccessfulAction * 2);
-        visual.Received().SetScore("Score: 2");
+        game.Toolbar.Score.ShouldBe(11);
+        visual.Received().SetScore("Score: 11");
     }
 
     [Fact]

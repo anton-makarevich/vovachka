@@ -138,7 +138,7 @@ There is no item ownership abstraction: an item is "owned" if its inventory imag
 | `fnam` | Current room form number (1–13) |
 | `cnum` | Walk animation frame counter |
 | `zdar` | Number of times the hero hit himself with the hammer |
-| `score` | Score; persisted by saves, set to zero on a new game, and restored by the rebuild's gameplay scoring |
+| `score` | Score; persisted by saves and reset to zero on a new game, but never incremented in the recovered legacy source or binaries |
 | `scau` | Toilet completed |
 | `osumk` | Bag acquired |
 | `Timer2` | Music restart/stop timer |

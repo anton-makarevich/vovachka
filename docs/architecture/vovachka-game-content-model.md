@@ -35,7 +35,25 @@ It should not provide:
 | Chapters | `act1`, `act2`, `act3` |
 | Endings | `ending.win`, `ending.suicide`, `ending.arrested`, `ending.wrong-village`, `ending.toilet-accident` |
 
-The rebuild restores the legacy player score as gameplay state: every successful action that advances game state (flags, variables, inventory, scene transitions, sequences, dialogue or endings) awards `ScoreValues.SuccessfulAction` (1), while message-only and rejected actions do not score. The engine persists the score in saves and the presentation displays it in the side rail between the inventory action and the menu/save buttons.
+The rebuild restores the legacy player score as gameplay state. Selected progress actions declare explicit per-action values in `Vovachka.Game/Rules/ScoreValues.cs`, each scoring action is awarded at most once per playthrough, and message-only, navigation, toggle-close, rejection and failure actions do not score. The engine persists the score and awarded-action state in saves, and the presentation displays the score in the side rail between the inventory action and the menu/save buttons.
+
+### Score values
+
+| Rule id | Action | Score |
+| --- | --- | ---: |
+| `hall.wardrobe.open` | Open the hallway wardrobe | 1 |
+| `hall.bag.take` | Take the bag | 10 |
+| `hall.letter.take` | Take grandfather's letter | 5 |
+| `hall.exit.street` | Unlock the street door with the key | 10 |
+| `bedroom.hammer.take` | Take the hammer | 5 |
+| `bedroom.lamp-switch.use` | Turn off the bedroom lamp | 1 |
+| `living.cabinet.open` | Close the living-room door | 1 |
+| `living.key.take` | Take the key | 5 |
+| `living.wallet.take` | Take the wallet | 5 |
+| `corridor.toilet.use` | Open the corridor toilet | 1 |
+| `corridor.toilet.seat.use` | Complete the toilet sequence | 10 |
+
+Each scoring rule is wrapped with a persisted `flag.score.<rule id>` guard and `AddScore`, so repeating the same action never awards score again.
 
 The old `zdar` hammer counter, `scau` toilet flag and `osumk` bag flag become named flags/variables:
 

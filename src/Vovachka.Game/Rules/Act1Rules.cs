@@ -9,7 +9,7 @@ namespace Sanet.Vovachka.Game.Rules;
 internal static class Act1Rules
 {
     internal static IReadOnlyList<QuestRule> Create() =>
-        RuleScoring.ApplyProgressScores(
+        RuleScoring.ApplyActionScores(
         [
             new QuestRule(
                 RuleIds.WorldDefault,

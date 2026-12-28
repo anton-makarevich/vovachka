@@ -1,5 +1,7 @@
 using Sanet.Quest.Core;
 using Sanet.Quest.Definitions;
+using Sanet.Quest.Rules;
+using Sanet.Quest.Rules.Conditions;
 using Sanet.Quest.Rules.Effects;
 using Sanet.Quest.Validation;
 using Sanet.Vovachka.Game.Ids;
@@ -168,22 +170,18 @@ public class WorldValidationTests
     }
 
     [Fact]
-    public void World_ProgressRules_AwardScoreAndNonProgressRulesDoNot()
+    public void World_ActionScoreRules_AwardOnceWithPerActionValuesAndSkipNonScoringRules()
     {
         var world = VovachkaWorld.Create();
 
-        world.FindRule(RuleIds.HallWardrobeOpen)!.Effects!
-            .OfType<AddScore>()
-            .ShouldContain(effect => effect.Amount == ScoreValues.SuccessfulAction);
-        world.FindRule(RuleIds.HallLetterTake)!.Effects!
-            .OfType<AddScore>()
-            .ShouldContain(effect => effect.Amount == ScoreValues.SuccessfulAction);
-        world.FindRule(RuleIds.HallWardrobeLook)!.Effects!
-            .OfType<AddScore>()
-            .ShouldBeEmpty();
-        world.FindRule(RuleIds.HallExitStreetUseLocked)!.Effects!
-            .OfType<AddScore>()
-            .ShouldBeEmpty();
+        AssertOneTimeScore(world.FindRule(RuleIds.HallWardrobeOpen)!, 1);
+        AssertOneTimeScore(world.FindRule(RuleIds.HallBagTake)!, 10);
+        AssertOneTimeScore(world.FindRule(RuleIds.HallLetterTake)!, 5);
+        AssertOneTimeScore(world.FindRule(RuleIds.CorridorToiletSeatUse)!, 10);
+        AssertNoScore(world.FindRule(RuleIds.HallWardrobeLook)!);
+        AssertNoScore(world.FindRule(RuleIds.HallWardrobeDoorAlreadyClosed)!);
+        AssertNoScore(world.FindRule(RuleIds.HallExitStreetUseLocked)!);
+        AssertNoScore(world.FindRule(RuleIds.SelfHammerHit1)!);
     }
 
     [Fact]
@@ -249,6 +247,25 @@ public class WorldValidationTests
     }
 
     private static SceneId ChaptersStartScene(QuestDefinition world) => world.Chapters[0].StartScene;
+
+    private static void AssertOneTimeScore(QuestRule rule, int expectedAmount)
+    {
+        var conditional = rule.Effects!.OfType<Conditional>().ShouldHaveSingleItem();
+        var condition = conditional.Condition.ShouldBeOfType<FlagClear>();
+        var setFlag = conditional.ThenEffects.OfType<SetFlag>().ShouldHaveSingleItem();
+        var addScore = conditional.ThenEffects.OfType<AddScore>().ShouldHaveSingleItem();
+        condition.Flag.ShouldBe(setFlag.Flag);
+        addScore.Amount.ShouldBe(expectedAmount);
+        rule.Effects!.OfType<AddScore>().ShouldBeEmpty();
+    }
+
+    private static void AssertNoScore(QuestRule rule)
+    {
+        rule.Effects!.OfType<AddScore>().ShouldBeEmpty();
+        rule.Effects!.OfType<Conditional>().SelectMany(effect => effect.ThenEffects)
+            .OfType<AddScore>()
+            .ShouldBeEmpty();
+    }
 
     private static void AssertConnection(
         QuestDefinition world,

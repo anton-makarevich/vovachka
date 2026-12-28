@@ -168,20 +168,24 @@ public class PersistenceTests
     }
 
     [Fact]
-    public async Task Facade_SaveLoad_RoundTripsScore()
+    public async Task Facade_SaveLoad_RoundTripsScoreAndAwardedActionState()
     {
         var store = new InMemorySaveStore();
         var time = new ManualTimeProvider(WrittenNow);
         var quest = new VovachkaQuest(store, Act1TestDriver.FixedNow, time);
         Act1TestDriver.DismissIntro(quest.Session);
-        quest.Session.State.Score = 7;
+        Act1TestDriver.Act(quest.Session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallWardrobe));
+        quest.Session.State.Score.ShouldBe(1);
 
         await quest.SaveAsync("slot-1");
         quest.NewGame();
         quest.Session.State.Score.ShouldBe(0);
         (await quest.LoadAsync("slot-1")).ShouldBeTrue();
 
-        quest.Session.State.Score.ShouldBe(7);
+        quest.Session.State.Score.ShouldBe(1);
+        Act1TestDriver.Act(quest.Session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallWardrobeDoor));
+        Act1TestDriver.Act(quest.Session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallWardrobe));
+        quest.Session.State.Score.ShouldBe(1);
     }
 
     [Fact]
