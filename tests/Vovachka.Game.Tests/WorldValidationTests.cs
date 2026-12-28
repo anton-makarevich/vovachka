@@ -156,7 +156,7 @@ public class WorldValidationTests
                  {
                      RuleIds.HallWardrobeLook,
                      RuleIds.HallWardrobePanelUse,
-                     RuleIds.HallExitBedroomWalkBlocked,
+                     RuleIds.HallExitBedroomWalk,
                      RuleIds.LivingCabinetAlreadyOpen,
                      RuleIds.SelfHammerHit1,
                      RuleIds.SelfHammerHit2,

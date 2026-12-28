@@ -567,18 +567,18 @@ public class GameViewModelTests
         cues.OfType<MusicHostCue>().ShouldHaveSingleItem().Cue.ShouldBe(AudioCues.MusicHall);
         cues.OfType<StopMusicHostCue>().ShouldBeEmpty();
 
-        var route = new (HotspotId Hotspot, SceneId ExpectedScene)[]
+        var route = new (HotspotId Hotspot, VerbId Verb, SceneId ExpectedScene)[]
         {
-            (Hotspots.HallExitBedroom, Scenes.HomeBedroom),
-            (Hotspots.BedroomExitHall, Scenes.HomeHall),
-            (Hotspots.HallExitLiving, Scenes.HomeLiving),
-            (Hotspots.LivingExitHall, Scenes.HomeHall),
-            (Hotspots.HallExitCorridor, Scenes.HomeCorridor),
-            (Hotspots.CorridorExitHall, Scenes.HomeHall)
+            (Hotspots.HallExitBedroom, Verbs.Use, Scenes.HomeBedroom),
+            (Hotspots.BedroomExitHall, Verbs.Use, Scenes.HomeHall),
+            (Hotspots.HallExitLiving, Verbs.Walk, Scenes.HomeLiving),
+            (Hotspots.LivingExitHall, Verbs.Walk, Scenes.HomeHall),
+            (Hotspots.HallExitCorridor, Verbs.Walk, Scenes.HomeCorridor),
+            (Hotspots.CorridorExitHall, Verbs.Walk, Scenes.HomeHall)
         };
-        foreach (var (hotspot, expectedScene) in route)
+        foreach (var (hotspot, verb, expectedScene) in route)
         {
-            game.Toolbar.SelectVerb(Verbs.Walk);
+            game.Toolbar.SelectVerb(verb);
             game.Scene.ClickHotspot(hotspot);
             game.Update(TimeSpan.FromSeconds(5));
             game.Scene.CurrentSceneId.ShouldBe(expectedScene);
@@ -750,7 +750,7 @@ public class GameViewModelTests
         var cues = new List<HostCue>();
         game.HostCueRequested += (_, cue) => cues.Add(cue);
         game.Toolbar.SelectVerb(Verbs.Walk);
-        game.Scene.ClickHotspot(Hotspots.HallExitBedroom);
+        game.Scene.ClickHotspot(Hotspots.HallExitLiving);
 
         game.Update(TimeSpan.FromMilliseconds(300));
 

@@ -56,9 +56,6 @@ public static class RuleIds
     /// <summary>Hallway exit to bedroom use rule.</summary>
     public static readonly RuleId HallExitBedroomUse = new("hall.exit.bedroom.use");
 
-    /// <summary>Hallway exit to bedroom open-wardrobe walk fallback.</summary>
-    public static readonly RuleId HallExitBedroomWalkBlocked = new("hall.exit.bedroom.walk-blocked");
-
     /// <summary>Hallway exit to bedroom open-wardrobe use fallback.</summary>
     public static readonly RuleId HallExitBedroomUseBlocked = new("hall.exit.bedroom.use-blocked");
 
@@ -74,9 +71,6 @@ public static class RuleIds
     /// <summary>Hallway exit to living-room open-wardrobe walk fallback.</summary>
     public static readonly RuleId HallExitLivingWalkBlocked = new("hall.exit.living.walk-blocked");
 
-    /// <summary>Hallway exit to living-room open-wardrobe use fallback.</summary>
-    public static readonly RuleId HallExitLivingUseBlocked = new("hall.exit.living.use-blocked");
-
     /// <summary>Hallway exit to corridor look rule.</summary>
     public static readonly RuleId HallExitCorridorLook = new("hall.exit.corridor.look");
 
@@ -88,9 +82,6 @@ public static class RuleIds
 
     /// <summary>Hallway exit to corridor open-wardrobe walk fallback.</summary>
     public static readonly RuleId HallExitCorridorWalkBlocked = new("hall.exit.corridor.walk-blocked");
-
-    /// <summary>Hallway exit to corridor open-wardrobe use fallback.</summary>
-    public static readonly RuleId HallExitCorridorUseBlocked = new("hall.exit.corridor.use-blocked");
 
     /// <summary>Hallway street-door look rule.</summary>
     public static readonly RuleId HallExitStreetLook = new("hall.exit.street.look");

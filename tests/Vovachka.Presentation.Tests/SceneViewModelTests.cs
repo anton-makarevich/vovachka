@@ -282,7 +282,7 @@ public class SceneViewModelTests
         game.Update(TimeSpan.FromSeconds(5));
         game.Scene.ClickHotspot(Hotspots.HallWardrobeInterior);
         game.Scene.ClickHotspot(Hotspots.HallWardrobeDoor);
-        game.Toolbar.SelectVerb(Verbs.Walk);
+        game.Toolbar.SelectVerb(Verbs.Use);
         game.Scene.ClickHotspot(Hotspots.HallExitBedroom);
         game.Update(TimeSpan.FromSeconds(5));
 

@@ -75,7 +75,7 @@ public class Act1WalkthroughTests
             .ShouldContain(item => item.Dialogue == Dialogues.GrandfatherLetter);
         session.State.ActiveDialogue.ShouldBeNull();
 
-        Act1TestDriver.Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.HallExitBedroom), events: events);
+        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallExitBedroom), events: events);
         session.State.CurrentScene.ShouldBe(Scenes.HomeBedroom);
         session.State.CurrentSpawn.ShouldBe(Spawns.HomeBedroomFromHall);
         events.OfType<SceneChangedEvent>().ShouldContain(item =>
@@ -95,7 +95,7 @@ public class Act1WalkthroughTests
         Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.BedroomExitHall), events: events);
         session.State.CurrentScene.ShouldBe(Scenes.HomeHall);
 
-        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallExitLiving), events: events);
+        Act1TestDriver.Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.HallExitLiving), events: events);
         session.State.CurrentScene.ShouldBe(Scenes.HomeLiving);
 
         Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingCabinet), events: events);
@@ -136,10 +136,10 @@ public class Act1WalkthroughTests
         Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingCabinetClose), events: events);
         session.State.Flags.ShouldNotContain(Flags.LivingCabinetOpen);
 
-        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingExitHall), events: events);
+        Act1TestDriver.Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.LivingExitHall), events: events);
         session.State.CurrentScene.ShouldBe(Scenes.HomeHall);
 
-        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallExitCorridor), events: events);
+        Act1TestDriver.Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.HallExitCorridor), events: events);
         session.State.CurrentScene.ShouldBe(Scenes.HomeCorridor);
 
         Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.CorridorToilet), events: events);
@@ -162,7 +162,7 @@ public class Act1WalkthroughTests
         repeatToilet.Events.OfType<ShowMessageEvent>()
             .ShouldContain(item => item.Text == Texts.CorridorToiletAlreadyDone);
 
-        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.CorridorExitHall), events: events);
+        Act1TestDriver.Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.CorridorExitHall), events: events);
         session.State.CurrentScene.ShouldBe(Scenes.HomeHall);
 
         var lockedOutcome = Act1TestDriver.Act(
@@ -280,7 +280,7 @@ public class Act1WalkthroughTests
         session.State.Inventory.Contains(Items.Hammer).ShouldBeFalse();
 
         Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.BedroomExitHall), events: events);
-        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallExitLiving), events: events);
+        Act1TestDriver.Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.HallExitLiving), events: events);
         Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingCabinet), events: events);
         Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingKey), events: events);
         Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingWallet), events: events);
@@ -307,8 +307,8 @@ public class Act1WalkthroughTests
         session.State.Inventory.Contains(Items.Letter).ShouldBeFalse();
         letter.Accepted.ShouldBeTrue();
 
-        Act1TestDriver.Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.HallExitBedroom), events: events);
-        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallExitLiving), events: events);
+        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallExitBedroom), events: events);
+        Act1TestDriver.Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.HallExitLiving), events: events);
         Act1TestDriver.Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.HallExitCorridor), events: events);
         events.OfType<ShowMessageEvent>().Count(item => item.Text == Texts.HallCloseWardrobeFirst)
             .ShouldBeGreaterThanOrEqualTo(4);
@@ -333,7 +333,7 @@ public class Act1WalkthroughTests
         events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.HallExitStreetLocked);
         session.State.CurrentScene.ShouldBe(Scenes.HomeHall);
 
-        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallExitCorridor), events: events);
+        Act1TestDriver.Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.HallExitCorridor), events: events);
         session.State.CurrentScene.ShouldBe(Scenes.HomeCorridor);
 
         Act1TestDriver.Act(session, Verbs.Look, new InteractionTarget.Hotspot(Hotspots.CorridorBath), events: events);
@@ -474,5 +474,70 @@ public class Act1WalkthroughTests
         ExpectHotspot(Verbs.Use, Hotspots.CorridorToilet, Texts.CorridorToiletKeyJoke, Items.Key);
         ExpectHotspot(Verbs.Use, Hotspots.CorridorBath, Texts.CorridorBathKeyJoke, Items.Key);
         ExpectHotspot(Verbs.Use, Hotspots.CorridorKitchen, Texts.CorridorKitchenKeyJoke, Items.Key);
+    }
+
+    [Fact]
+    public void RoomExits_OnlyLegacyVerb_TriggersTransition()
+    {
+        var routes = new (HotspotId Exit, SceneId From, SpawnId Spawn, SceneId To, VerbId Allowed, VerbId Disallowed)[]
+        {
+            (Hotspots.HallExitBedroom, Scenes.HomeHall, Spawns.HomeHallStart, Scenes.HomeBedroom, Verbs.Use, Verbs.Walk),
+            (Hotspots.BedroomExitHall, Scenes.HomeBedroom, Spawns.HomeBedroomFromHall, Scenes.HomeHall, Verbs.Use, Verbs.Walk),
+            (Hotspots.HallExitLiving, Scenes.HomeHall, Spawns.HomeHallStart, Scenes.HomeLiving, Verbs.Walk, Verbs.Use),
+            (Hotspots.LivingExitHall, Scenes.HomeLiving, Spawns.HomeLivingFromHall, Scenes.HomeHall, Verbs.Walk, Verbs.Use),
+            (Hotspots.HallExitCorridor, Scenes.HomeHall, Spawns.HomeHallStart, Scenes.HomeCorridor, Verbs.Walk, Verbs.Use),
+            (Hotspots.CorridorExitHall, Scenes.HomeCorridor, Spawns.HomeCorridorFromHall, Scenes.HomeHall, Verbs.Walk, Verbs.Use)
+        };
+
+        foreach (var route in routes)
+        {
+            var session = Act1TestDriver.NewSession();
+            session.EnterScene(route.From, route.Spawn).Accepted.ShouldBeTrue();
+
+            Act1TestDriver.Act(session, route.Disallowed, new InteractionTarget.Hotspot(route.Exit));
+            session.State.CurrentScene.ShouldBe(route.From, route.Exit + " should ignore " + route.Disallowed + ".");
+
+            Act1TestDriver.Act(session, route.Allowed, new InteractionTarget.Hotspot(route.Exit));
+            session.State.CurrentScene.ShouldBe(route.To, route.Exit + " should accept " + route.Allowed + ".");
+        }
+    }
+
+    [Fact]
+    public void RoomExits_InventoryItems_DoNotTriggerTransition()
+    {
+        var exits = new (HotspotId Exit, SceneId From, SpawnId Spawn)[]
+        {
+            (Hotspots.HallExitBedroom, Scenes.HomeHall, Spawns.HomeHallStart),
+            (Hotspots.BedroomExitHall, Scenes.HomeBedroom, Spawns.HomeBedroomFromHall),
+            (Hotspots.HallExitLiving, Scenes.HomeHall, Spawns.HomeHallStart),
+            (Hotspots.LivingExitHall, Scenes.HomeLiving, Spawns.HomeLivingFromHall),
+            (Hotspots.HallExitCorridor, Scenes.HomeHall, Spawns.HomeHallStart),
+            (Hotspots.CorridorExitHall, Scenes.HomeCorridor, Spawns.HomeCorridorFromHall),
+            (Hotspots.HallExitStreet, Scenes.HomeHall, Spawns.HomeHallStart)
+        };
+        var tools = new[] { Items.Wallet, Items.Hammer };
+
+        foreach (var exit in exits)
+        {
+            var session = Act1TestDriver.NewSession();
+            session.EnterScene(exit.From, exit.Spawn).Accepted.ShouldBeTrue();
+            foreach (var tool in tools)
+            {
+                session.State.Inventory.Add(tool);
+                session.Interact(new InteractionRequest(null, tool, new InteractionTarget.Hotspot(exit.Exit)));
+                Act1TestDriver.Drive(session);
+                session.State.CurrentScene.ShouldBe(exit.From, exit.Exit + " should ignore tool-only " + tool + ".");
+
+                Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(exit.Exit), tool: tool);
+                session.State.CurrentScene.ShouldBe(exit.From, exit.Exit + " should ignore verb+tool " + tool + ".");
+            }
+        }
+
+        var street = Act1TestDriver.NewSession();
+        street.State.Inventory.Add(Items.Key);
+        street.State.Inventory.Add(Items.Wallet);
+        Act1TestDriver.Act(street, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallExitStreet), tool: Items.Wallet);
+        street.State.CurrentScene.ShouldBe(Scenes.HomeHall);
+        street.State.Inventory.Contains(Items.Key).ShouldBeTrue();
     }
 }

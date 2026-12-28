@@ -72,7 +72,7 @@ internal sealed class InteractionRuleSelector
 
         foreach (var connection in scene.Connections)
         {
-            if (IsHotspotConnection(connection, hotspot))
+            if (request.Tool is null && IsHotspotConnection(connection, hotspot))
             {
                 AddIfMatches(
                     candidates,
@@ -115,7 +115,8 @@ internal sealed class InteractionRuleSelector
 
     private bool IsPortalCandidate(SceneConnectionDefinition connection, InteractionRequest request)
     {
-        if (connection.Trigger != SceneConnectionTrigger.Portal ||
+        if (request.Tool is not null ||
+            connection.Trigger != SceneConnectionTrigger.Portal ||
             connection.TriggerArea is null ||
             request.Target is not InteractionTarget.Scene sceneTarget)
         {

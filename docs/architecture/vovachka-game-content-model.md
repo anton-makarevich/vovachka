@@ -141,6 +141,7 @@ Vovachka uses the engine's generic scene connections. Each connection declares s
 Navigation notes:
 
 - Connection ids follow `connection.<from>.<to>`; the table above is the canonical topology. Rules gate connections and call `NavigateScene(connectionId)`; they do not repeat target/spawn.
+- Act I room exits keep the legacy action mapping: hallway to living room/corridor and living room/corridor back to the hallway use walk; hallway to bedroom and bedroom back to the hallway use the use-hand verb; the street door requires the key tool. Other verbs and inventory tools never trigger a room transition.
 - `scene.home.hall -> scene.street` is the Act I/II chapter gate. The connection is the graph edge; the Act II start is an arrival effect (`StartChapter(act2)`), not a second edge. The legacy toilet check is an explicit street-entry event; the key is consumed into the door.
 - `scene.bus-stop -> scene.village` is a scripted/travel transition, not a walk-through. The connection is the graph edge; the Act III start is an arrival effect. The wrong destination uses `NavigateTo`/`EndGame` with `ending.wrong-village` instead.
 - `scene.village -> scene.grandfather.yard` is walkable once the route is open; the win condition is `flag.dog.dead` plus the scene-entry event.

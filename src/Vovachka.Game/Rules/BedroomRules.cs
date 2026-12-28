@@ -123,10 +123,6 @@ internal static class BedroomRules
             Approach: InteractionApproach.WalkThenApply);
 
     private static QuestRule ExitWalkRule() =>
-        new(
-            RuleIds.BedroomExitHallWalk,
-            RuleMatch.ForHotspot(Hotspots.BedroomExitHall, Verbs.Walk),
-            Effects: [new NavigateScene(Connections.BedroomToHall)],
-            Approach: InteractionApproach.WalkThenApply);
+        HotspotRuleHelpers.NoOpRule(RuleIds.BedroomExitHallWalk, Hotspots.BedroomExitHall, Verbs.Walk);
 
 }

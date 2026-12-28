@@ -28,6 +28,11 @@ internal static class RuleMatcher
             return false;
         }
 
+        if (match.Tool is null && match.Verb is not null && request.Tool is not null)
+        {
+            return false;
+        }
+
         return true;
     }
 
