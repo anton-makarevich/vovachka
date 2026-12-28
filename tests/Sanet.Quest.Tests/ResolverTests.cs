@@ -112,6 +112,38 @@ public class ResolverTests
     }
 
     [Fact]
+    public void Interact_WithToolOnVerbSpecificTargetRule_SkipsVerbOnlyRule()
+    {
+        var session = ToyWorld.CreateSession();
+        session.State.Inventory.Add(ToyWorld.Coin);
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Look,
+            ToyWorld.Coin,
+            new InteractionTarget.Hotspot(ToyWorld.Chest),
+            Approach: InteractionApproach.Immediate));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<ShowMessageEvent>().Select(item => item.Text).ShouldBe([ToyWorld.TextChestDefault]);
+    }
+
+    [Fact]
+    public void Interact_WithToolOnVerbSpecificSceneRule_SkipsVerbOnlyRule()
+    {
+        var session = ToyWorld.CreateSession();
+        session.State.Inventory.Add(ToyWorld.Coin);
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Look,
+            ToyWorld.Coin,
+            new InteractionTarget.Hotspot(ToyWorld.Sign),
+            Approach: InteractionApproach.Immediate));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<ShowMessageEvent>().Select(item => item.Text).ShouldBe([ToyWorld.TextHallCoin]);
+    }
+
+    [Fact]
     public void Interact_InventoryItemWithTool_ResolvesCombinationRule()
     {
         var session = ToyWorld.CreateSession();
