@@ -34,6 +34,7 @@ public class ToolbarBinderTests
             string.Empty,
             null,
             false,
+            false,
             "loc:ui.toolbar.quick-item"));
         visual.Received(1).SetInventoryAvailable(false, Assets.BagIcon);
         visual.Received(1).SetOverlayState(false, false, false);
@@ -166,14 +167,17 @@ public class ToolbarBinderTests
             "loc:item.letter.name",
             Assets.LetterIcon,
             true,
+            true,
             "loc:item.letter.name"));
         visual.VerbClicked += Raise.Event<Action<string>>(Verbs.Look.Value);
         game.Toolbar.ActiveToolId.ShouldBeNull();
+        quickItem!.IsSelected.ShouldBeFalse();
         visual.QuickItemClicked += Raise.Event<Action>();
 
         game.Toolbar.ActiveToolId.ShouldBe(Items.Letter);
         game.Toolbar.QuickItemId.ShouldBe(Items.Letter);
         game.Toolbar.ActiveVerbId.ShouldBeNull();
+        quickItem.IsSelected.ShouldBeTrue();
     }
 
     [Fact]
@@ -211,6 +215,7 @@ public class ToolbarBinderTests
                 null,
                 string.Empty,
                 null,
+                false,
                 false,
                 "Quick-1"));
         }

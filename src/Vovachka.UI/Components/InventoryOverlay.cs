@@ -12,12 +12,9 @@ public sealed class InventoryOverlay : IInventoryVisual
 {
     private const int GridColumns = 7;
     private const int GridVisibleRows = 2;
-    private const float CellWidth = 96;
-    private const float CellHeight = 96;
-    private const float IconSize = 48;
     private const float ActionButtonWidth = 150;
     private const float GridHeight =
-        (CellHeight * GridVisibleRows) + (UiStyles.Spacing * (GridVisibleRows - 1));
+        (UiStyles.InventoryTileHeight * GridVisibleRows) + (UiStyles.Spacing * (GridVisibleRows - 1));
     private const float InfoAreaHeight = 180;
 
     private readonly Panel _root;
@@ -30,7 +27,7 @@ public sealed class InventoryOverlay : IInventoryVisual
     private readonly Label _infoNameLabel;
     private readonly Label _infoDescriptionLabel;
     private readonly List<StackPanel> _gridRows = [];
-    private readonly List<ToggleButton> _itemButtons = [];
+    private readonly List<IconTileButton> _itemButtons = [];
     private InventoryActionMode _mode = InventoryActionMode.Select;
 
     /// <summary>Creates the Gum inventory overlay controls.</summary>
@@ -170,7 +167,7 @@ public sealed class InventoryOverlay : IInventoryVisual
                 WidthUnits = DimensionUnitType.Absolute,
                 Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
                 HeightUnits = DimensionUnitType.Absolute,
-                Height = CellHeight
+                Height = UiStyles.InventoryTileHeight
             };
             var end = Math.Min(index + GridColumns, items.Count);
             for (var column = index; column < end; column++)
@@ -223,51 +220,26 @@ public sealed class InventoryOverlay : IInventoryVisual
         Height = UiStyles.ControlHeight
     };
 
-    private StackPanel BuildItemCell(InventoryItemVisualState item)
+    private IconTileButton BuildItemCell(InventoryItemVisualState item)
     {
-        var cell = new StackPanel
+        var tile = new IconTileButton(UiStyles.InventoryTileWidth, UiStyles.InventoryTileHeight)
         {
-            Orientation = Orientation.Vertical,
-            Spacing = 4,
-            WidthUnits = DimensionUnitType.Absolute,
-            Width = CellWidth,
-            HeightUnits = DimensionUnitType.Absolute,
-            Height = CellHeight
-        };
-        var icon = new Image
-        {
-            X = (CellWidth - IconSize) / 2,
-            WidthUnits = DimensionUnitType.Absolute,
-            Width = IconSize,
-            HeightUnits = DimensionUnitType.Absolute,
-            Height = IconSize,
-            Source = item.IconKey ?? string.Empty
-        };
-        icon.Visual.HasEvents = false;
-        var button = new ToggleButton
-        {
-            WidthUnits = DimensionUnitType.Absolute,
-            Width = CellWidth,
-            HeightUnits = DimensionUnitType.Absolute,
-            Height = UiStyles.ControlHeight,
-            Text = item.Name,
             IsChecked = item.IsActiveTool,
             ToolTip = item.Count > 1 ? $"{item.Name} x{item.Count}" : item.Name
         };
+        tile.SetContent(item.IconKey, item.Name);
         var itemId = item.Id;
         var wasActiveTool = item.IsActiveTool;
-        button.Click += (_, _) =>
+        tile.Click += (_, _) =>
         {
             ItemClicked?.Invoke(itemId);
-            if (_itemButtons.Contains(button))
+            if (_itemButtons.Contains(tile))
             {
-                button.IsChecked = wasActiveTool;
+                tile.IsChecked = wasActiveTool;
             }
         };
-        _itemButtons.Add(button);
-        cell.AddChild(icon);
-        cell.AddChild(button);
-        return cell;
+        _itemButtons.Add(tile);
+        return tile;
     }
 
     private void ApplyMode()

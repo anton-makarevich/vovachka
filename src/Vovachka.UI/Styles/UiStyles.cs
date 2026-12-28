@@ -51,11 +51,35 @@ public static class UiStyles
     /// <summary>Spacing between toolbar groups in the side rail.</summary>
     public const float SideRailSpacing = 12;
 
-    /// <summary>Size of a side-rail toolbar icon.</summary>
-    public const float SideRailIconSize = 32;
+    /// <summary>Size of an icon in an item tile, shared by side-rail and inventory tiles.</summary>
+    public const float TileIconSize = 48;
 
-    /// <summary>Spacing between a side-rail icon and its control.</summary>
-    public const float SideRailIconSpacing = 4;
+    /// <summary>Spacing between a tile icon and its label.</summary>
+    public const float TileIconLabelSpacing = 4;
+
+    /// <summary>Height reserved for the label underneath a tile icon.</summary>
+    public const float TileLabelHeight = 28;
+
+    /// <summary>Horizontal inset of a tile label from the tile edges.</summary>
+    public const float TileLabelHorizontalPadding = 2;
+
+    /// <summary>Combined vertical extent of a tile icon and label.</summary>
+    public const float TileContentHeight = TileIconSize + TileIconLabelSpacing + TileLabelHeight;
+
+    /// <summary>Number of side-rail tile columns.</summary>
+    public const int SideRailTileColumns = 2;
+
+    /// <summary>Width of one side-rail tile.</summary>
+    public const float SideRailTileWidth = (SideRailContentWidth - Spacing) / SideRailTileColumns;
+
+    /// <summary>Height of one side-rail tile.</summary>
+    public const float SideRailTileHeight = 86;
+
+    /// <summary>Width of one inventory grid tile.</summary>
+    public const float InventoryTileWidth = 96;
+
+    /// <summary>Height of one inventory grid tile.</summary>
+    public const float InventoryTileHeight = 96;
 
     /// <summary>Default font size in Gum units.</summary>
     public const float DefaultFontSize = 16;
@@ -67,7 +91,7 @@ public static class UiStyles
     public const float SmallFontSize = 12;
 
     /// <summary>Height of the inline side-rail event feed beneath the toolbar controls.</summary>
-    public const float EventFeedHeight = 478;
+    public const float EventFeedHeight = 390;
 
     /// <summary>Height of one event feed entry card.</summary>
     public const float EventFeedEntryHeight = 72;

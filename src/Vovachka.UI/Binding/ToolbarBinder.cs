@@ -138,11 +138,15 @@ public sealed class ToolbarBinder : IDisposable
     {
         var isAvailable = _toolbar.HasQuickItem;
         var name = _toolbar.QuickItemName ?? string.Empty;
+        var isSelected = isAvailable
+            && !string.IsNullOrEmpty(_toolbar.ActiveToolKey)
+            && string.Equals(_toolbar.ActiveToolKey, _toolbar.QuickItemKey, StringComparison.Ordinal);
         _visual.SetQuickItem(new QuickItemVisualState(
             _toolbar.QuickItemKey,
             name,
             _toolbar.QuickItemIconKey,
             isAvailable,
+            isSelected,
             isAvailable ? name : _toolbar.QuickItemLabel));
     }
 

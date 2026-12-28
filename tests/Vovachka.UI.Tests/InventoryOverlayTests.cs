@@ -80,8 +80,16 @@ public class InventoryOverlayTests
         ]);
 
         var letterButton = HeadlessGumForms.FindToggleButton(_sut.Root, "Letter");
+        letterButton.ShouldBeOfType<IconTileButton>();
         letterButton.IsChecked.ShouldBe(true);
         HeadlessGumForms.FindToggleButton(_sut.Root, "Key").IsChecked.ShouldBe(false);
+        var letterChildren = HeadlessGumForms.Descendants(letterButton);
+        var letterIcon = letterChildren.OfType<Image>().ShouldHaveSingleItem();
+        var letterLabel = letterChildren.OfType<Label>().ShouldHaveSingleItem();
+        letterIcon.Visual.HasEvents.ShouldBeFalse();
+        letterLabel.Visual.HasEvents.ShouldBeFalse();
+        letterLabel.Text.ShouldBe("Letter");
+        letterLabel.Y.ShouldBeGreaterThanOrEqualTo(letterIcon.Y + letterIcon.Height);
         letterButton.PerformClick(null);
 
         clickedId.ShouldBe("letter");
