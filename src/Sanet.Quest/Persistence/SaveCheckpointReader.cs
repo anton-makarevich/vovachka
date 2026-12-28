@@ -47,6 +47,14 @@ internal static class SaveCheckpointReader
         foreach (var item in save.Inventory)
         {
             checkpoint.Inventory[item.Id] = item.Count;
+            if (item.Variables is null || item.Variables.Count == 0)
+            {
+                continue;
+            }
+
+            checkpoint.InventoryVariables[item.Id] = item.Variables.ToDictionary(
+                entry => entry.Key,
+                entry => entry.Value);
         }
     }
 

@@ -11,4 +11,5 @@ public sealed record ItemDefinition(
     bool Stackable = false,
     TextKey? LookText = null,
     TextKey? UseText = null,
-    IReadOnlyList<string>? Tags = null);
+    IReadOnlyList<string>? Tags = null,
+    IReadOnlyList<VariableReference>? DescriptionArguments = null);

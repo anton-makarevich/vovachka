@@ -55,7 +55,7 @@ internal static class Act1Sequences
                 [
                     new GiveItem(Items.Wallet),
                     new HideHotspot(Hotspots.LivingWallet),
-                    new AddVariable(Variables.Money, 150),
+                    new SetItemVariable(Items.Wallet, ItemVariables.WalletMoney, 150),
                     new PlaySound(AudioCues.Item),
                     new ShowMessage(Texts.LivingWalletTaken)
                 ])

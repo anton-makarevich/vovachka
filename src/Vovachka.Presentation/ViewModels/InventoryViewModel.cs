@@ -284,16 +284,22 @@ public sealed class InventoryViewModel : BaseViewModel
             }
 
             var view = FindView(id);
+            var descriptionArguments = ResolveArguments(definition.DescriptionArguments);
             if (view is null)
             {
-                view = new InventoryItemViewModel(definition, count, activeTool == id, _localization);
+                view = new InventoryItemViewModel(
+                    definition,
+                    count,
+                    activeTool == id,
+                    _localization,
+                    descriptionArguments);
                 _itemViews.Add(view);
             }
             else
             {
                 view.Count = count;
                 view.IsActiveTool = activeTool == id;
-                view.RefreshLocalization(_localization);
+                view.RefreshLocalization(_localization, descriptionArguments);
             }
 
             Items.Add(view);
@@ -406,7 +412,21 @@ public sealed class InventoryViewModel : BaseViewModel
         }
 
         InfoItemName = LocalizationHelper.Resolve(_localization, definition.Name);
-        InfoItemDescription = LocalizationHelper.Resolve(_localization, definition.Description);
+        InfoItemDescription = LocalizationHelper.Resolve(
+            _localization,
+            definition.Description,
+            ResolveArguments(definition.DescriptionArguments));
+    }
+
+    private int[]? ResolveArguments(IReadOnlyList<VariableReference>? arguments)
+    {
+        if (arguments is null || arguments.Count == 0)
+        {
+            return null;
+        }
+
+        var state = _host.Quest.Session.State;
+        return [.. arguments.Select(state.GetVariable)];
     }
 
     private void SetIsOpen(bool isOpen) => IsOpen = isOpen;

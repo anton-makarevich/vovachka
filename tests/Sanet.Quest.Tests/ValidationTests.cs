@@ -649,6 +649,9 @@ public class ValidationTests
             new Conditional(new VariableAtLeast(new VariableId(""), 0), []),
             new Conditional(new VariableAtMost(new VariableId(""), 0), []),
             new Conditional(new HasItem(new ItemId("item.toy.missing"), -1), []),
+            new Conditional(new ItemVariableEquals(new ItemId("item.toy.missing"), new VariableId(""), 0), []),
+            new Conditional(new ItemVariableAtLeast(new ItemId("item.toy.missing"), new VariableId(""), 0), []),
+            new Conditional(new ItemVariableAtMost(new ItemId("item.toy.missing"), new VariableId(""), 0), []),
             new Conditional(new SceneIs(new SceneId("scene.toy.missing")), []),
             new Conditional(new ChapterIs(new ChapterId("chapter.toy.missing")), []),
             new Conditional(new Visited(), []),
@@ -755,7 +758,12 @@ public class ValidationTests
                 IconKey: "",
                 LookText: new TextKey(""),
                 UseText: new TextKey(""),
-                Tags: [""])
+                Tags: [""],
+                DescriptionArguments:
+                [
+                    new VariableReference(new VariableId(""), ToyWorld.Coin),
+                    new VariableReference(new VariableId("variable.toy.valid"), new ItemId("item.toy.missing"))
+                ])
         };
         var verbs = new List<VerbDefinition>(world.Verbs)
         {
@@ -779,6 +787,8 @@ public class ValidationTests
         result.Errors.ShouldContain(error => error.Message.Contains("item use key is empty", StringComparison.Ordinal));
         result.Errors.ShouldContain(error => error.Message.Contains("empty item icon", StringComparison.Ordinal));
         result.Errors.ShouldContain(error => error.Message.Contains("empty item tag", StringComparison.Ordinal));
+        result.Errors.ShouldContain(error => error.Message.Contains("item description argument variable id is empty", StringComparison.Ordinal));
+        result.Errors.ShouldContain(error => error.Message.Contains("description argument references unknown item", StringComparison.Ordinal));
         result.Errors.ShouldContain(error => error.Message.Contains("verb id is empty", StringComparison.Ordinal));
         result.Errors.ShouldContain(error => error.Message.Contains("duplicate verb", StringComparison.Ordinal));
         result.Errors.ShouldContain(error => error.Message.Contains("verb name key is empty", StringComparison.Ordinal));
@@ -1925,7 +1935,15 @@ public class ValidationTests
             new TransformItem(new ItemId("item.toy.missing"), ToyWorld.CookedSausage, 0, 1),
             new PlayAnimation(new AnimationCueId(""), Actor: new ActorId("actor.toy.missing")),
             new PlayAnimation(new AnimationCueId("anim.toy.valid")),
-            new ShowMessage(new TextKey(""), Speaker: new TextKey(""))
+            new ShowMessage(new TextKey(""), Speaker: new TextKey("")),
+            new ShowMessage(
+                ToyWorld.TextWorldDefault,
+                Arguments:
+                [
+                    new VariableReference(new VariableId("")),
+                    new VariableReference(new VariableId("variable.toy.valid"), new ItemId("item.toy.missing"))
+                ]),
+            new SetItemVariable(new ItemId("item.toy.missing"), new VariableId(""), 1)
         ];
 
         var result = ValidateWithSequence(new ApplyEffectsStep(effects));
@@ -1938,6 +1956,8 @@ public class ValidationTests
         result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.UnknownReference && error.Message.Contains("unknown actor"));
         result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.MissingTextKey && error.Message.Contains("message text"));
         result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.MissingTextKey && error.Message.Contains("speaker text"));
+        result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.InvalidOrDuplicateId && error.Message.Contains("message argument variable id is empty"));
+        result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.InvalidOrDuplicateId && error.Message.Contains("item variable id is empty"));
     }
 
     [Fact]

@@ -251,4 +251,26 @@ public class MessageLogViewModelTests
         game.MessageLog.Entries.ShouldHaveSingleItem().ShouldBeSameAs(entry);
         entry.AgeSeconds.ShouldBe(0d);
     }
+
+    [Fact]
+    public void ProcessEvent_ShowMessageWithArguments_FormatsTemplateAndRefreshesOnLanguageChange()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["text.test.lever.look"] = "Money: {0}"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var log = new MessageLogViewModel(localization);
+        log.AttachHandlers();
+
+        log.ProcessEvent(new ShowMessageEvent(
+            PresentationTestWorld.TextLeverLook,
+            Arguments: [42]));
+
+        log.Entries.Single().Text.ShouldBe("Money: 42");
+        translations["text.test.lever.look"] = "Cash: {0}";
+        TestGameFactory.RaiseLanguageChanged(localization);
+        log.Entries.Single().Text.ShouldBe("Cash: 42");
+        log.DetachHandlers();
+    }
 }

@@ -14,18 +14,21 @@ public sealed class MessageLogEntry : BindableBase, IDisposable
     private float _verticalOffset;
     private bool _isNewest;
     private bool _isDisposed;
+    private readonly IReadOnlyList<int>? _arguments;
 
     internal MessageLogEntry(
         long id,
         TextKey textKey,
         TextKey? speakerKey,
-        ILocalizationService localization)
+        ILocalizationService localization,
+        IReadOnlyList<int>? arguments = null)
     {
         ArgumentNullException.ThrowIfNull(localization);
         Id = id;
         TextKey = textKey;
         SpeakerKey = speakerKey;
-        _text = LocalizationHelper.Resolve(localization, textKey);
+        _arguments = arguments;
+        _text = LocalizationHelper.Resolve(localization, textKey, arguments);
         _speaker = LocalizationHelper.ResolveNullable(localization, speakerKey);
     }
 
@@ -131,7 +134,7 @@ public sealed class MessageLogEntry : BindableBase, IDisposable
             return;
         }
 
-        Text = LocalizationHelper.Resolve(localization, TextKey);
+        Text = LocalizationHelper.Resolve(localization, TextKey, _arguments);
         Speaker = LocalizationHelper.ResolveNullable(localization, SpeakerKey);
     }
 }

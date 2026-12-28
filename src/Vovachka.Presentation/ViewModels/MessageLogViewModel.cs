@@ -75,7 +75,7 @@ public sealed class MessageLogViewModel : BaseViewModel
         ArgumentNullException.ThrowIfNull(questEvent);
         if (questEvent is ShowMessageEvent message)
         {
-            AddMessage(message.Text, message.Speaker);
+            AddMessage(message.Text, message.Speaker, message.Arguments);
         }
     }
 
@@ -117,9 +117,12 @@ public sealed class MessageLogViewModel : BaseViewModel
         UpdateHasEntries();
     }
 
-    private void AddMessage(TextKey textKey, TextKey? speakerKey)
+    private void AddMessage(
+        TextKey textKey,
+        TextKey? speakerKey,
+        IReadOnlyList<int>? arguments = null)
     {
-        var entry = new MessageLogEntry(++_nextId, textKey, speakerKey, _localization);
+        var entry = new MessageLogEntry(++_nextId, textKey, speakerKey, _localization, arguments);
         Entries.Insert(0, entry);
         while (Entries.Count > MaxVisibleEntries)
         {

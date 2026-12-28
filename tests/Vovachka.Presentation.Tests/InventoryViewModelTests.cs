@@ -1,5 +1,6 @@
 using Sanet.Quest.Core;
 using Sanet.Vovachka.Game;
+using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Presentation.Tests.Fixtures;
 using Sanet.Vovachka.Presentation.ViewModels;
 
@@ -543,5 +544,37 @@ public class InventoryViewModelTests
         outcome.Accepted.ShouldBeTrue();
         game.Inventory.ActiveToolId.ShouldBe(PresentationTestWorld.Coin);
         game.Inventory.InfoItemDescription.ShouldBe("loc:text.test.coin.description");
+    }
+
+    [Fact]
+    public void Wallet_MoneyDisplay_ReflectsCurrentMoneyInDescriptionAndLookMessage()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["item.wallet.description"] = "A wallet with {0} rubles inside.",
+            ["item.wallet.look"] = "I have {0} rubles."
+        };
+        var game = TestGameFactory.CreateAct1Game(TestGameFactory.CreateLocalization(translations));
+        game.Session.State.Inventory.Add(Items.Wallet);
+        game.Session.State.Inventory.SetVariable(Items.Wallet, ItemVariables.WalletMoney, 150);
+        game.Inventory.RefreshFromSession();
+
+        game.Inventory.SelectItem(Items.Wallet);
+
+        game.Inventory.Items.Single(item => item.Id == Items.Wallet).Description
+            .ShouldBe("A wallet with 150 rubles inside.");
+        game.Inventory.InfoItemDescription.ShouldBe("A wallet with 150 rubles inside.");
+
+        var outcome = game.Inventory.LookAtItem(Items.Wallet);
+
+        outcome.Accepted.ShouldBeTrue();
+        game.MessageLog.Entries[0].Text.ShouldBe("I have 150 rubles.");
+
+        game.Session.State.Inventory.SetVariable(Items.Wallet, ItemVariables.WalletMoney, 90);
+        game.Inventory.RefreshFromSession();
+
+        game.Inventory.Items.Single(item => item.Id == Items.Wallet).Description
+            .ShouldBe("A wallet with 90 rubles inside.");
+        game.Inventory.InfoItemDescription.ShouldBe("A wallet with 90 rubles inside.");
     }
 }

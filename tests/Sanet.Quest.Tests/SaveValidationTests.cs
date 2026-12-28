@@ -197,6 +197,16 @@ public class SaveValidationTests
         AssertRejected(save with { Inventory = [new SaveInventoryItem(ToyWorld.Key, -1)] });
         AssertRejected(save with
         {
+            Inventory =
+            [
+                new SaveInventoryItem(ToyWorld.Key, 1)
+                {
+                    Variables = new Dictionary<VariableId, int> { [new VariableId("")] = 1 }
+                }
+            ]
+        });
+        AssertRejected(save with
+        {
             SceneRuntime = new Dictionary<SceneId, SaveSceneRuntime>(save.SceneRuntime)
             {
                 [missingScene] = new SaveSceneRuntime()

@@ -18,7 +18,8 @@ public sealed class InventoryItemViewModel : BindableBase
         ItemDefinition definition,
         int count,
         bool isActiveTool,
-        ILocalizationService localization)
+        ILocalizationService localization,
+        IReadOnlyList<int>? descriptionArguments = null)
     {
         ArgumentNullException.ThrowIfNull(definition);
         ArgumentNullException.ThrowIfNull(localization);
@@ -29,7 +30,7 @@ public sealed class InventoryItemViewModel : BindableBase
         _count = count;
         _isActiveTool = isActiveTool;
         _name = LocalizationHelper.Resolve(localization, NameKey);
-        _description = LocalizationHelper.Resolve(localization, DescriptionKey);
+        _description = LocalizationHelper.Resolve(localization, DescriptionKey, descriptionArguments);
     }
 
     /// <summary>Stable item identifier.</summary>
@@ -75,9 +76,11 @@ public sealed class InventoryItemViewModel : BindableBase
         internal set => SetProperty(ref _isActiveTool, value);
     }
 
-    internal void RefreshLocalization(ILocalizationService localization)
+    internal void RefreshLocalization(
+        ILocalizationService localization,
+        IReadOnlyList<int>? descriptionArguments = null)
     {
         Name = LocalizationHelper.Resolve(localization, NameKey);
-        Description = LocalizationHelper.Resolve(localization, DescriptionKey);
+        Description = LocalizationHelper.Resolve(localization, DescriptionKey, descriptionArguments);
     }
 }

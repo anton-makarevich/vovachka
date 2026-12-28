@@ -36,8 +36,8 @@
   <data name="item.hammer.look" xml:space="preserve"><value>A hammer.</value></data>
   <data name="item.hammer.use" xml:space="preserve"><value>I should use it on something.</value></data>
   <data name="item.wallet.name" xml:space="preserve"><value>Wallet</value></data>
-  <data name="item.wallet.description" xml:space="preserve"><value>A wallet, probably with money inside.</value></data>
-  <data name="item.wallet.look" xml:space="preserve"><value>A wallet (probably with money).</value></data>
+  <data name="item.wallet.description" xml:space="preserve"><value>A wallet with {0} rubles inside.</value></data>
+  <data name="item.wallet.look" xml:space="preserve"><value>I have {0} rubles.</value></data>
   <data name="item.wallet.use" xml:space="preserve"><value>I had better keep it in the bag.</value></data>
   <data name="item.key.name" xml:space="preserve"><value>Key</value></data>
   <data name="item.key.description" xml:space="preserve"><value>The key to the street door.</value></data>

@@ -17,7 +17,12 @@ internal static class InventoryRules
         ItemRule(RuleIds.InventoryHammerUse, Items.Hammer, Verbs.Use, Texts.ItemHammerUse),
         ItemRule(RuleIds.InventoryKeyLook, Items.Key, Verbs.Look, Texts.ItemKeyLook),
         ItemRule(RuleIds.InventoryKeyUse, Items.Key, Verbs.Use, Texts.ItemKeyUse),
-        ItemRule(RuleIds.InventoryWalletLook, Items.Wallet, Verbs.Look, Texts.ItemWalletLook),
+        ItemRule(
+            RuleIds.InventoryWalletLook,
+            Items.Wallet,
+            Verbs.Look,
+            Texts.ItemWalletLook,
+            arguments: [new VariableReference(ItemVariables.WalletMoney, Items.Wallet)]),
         ItemRule(RuleIds.InventoryWalletUse, Items.Wallet, Verbs.Use, Texts.ItemWalletUse)
     ];
 
@@ -35,10 +40,15 @@ internal static class InventoryRules
             Effects: [new ShowMessage(Texts.InventoryLetterKeyJoke)],
             Approach: InteractionApproach.Immediate);
 
-    private static QuestRule ItemRule(RuleId id, ItemId item, VerbId verb, TextKey text) =>
+    private static QuestRule ItemRule(
+        RuleId id,
+        ItemId item,
+        VerbId verb,
+        TextKey text,
+        IReadOnlyList<VariableReference>? arguments = null) =>
         new(
             id,
             RuleMatch.ForInventoryItem(item, verb),
-            Effects: [new ShowMessage(text)],
+            Effects: [new ShowMessage(text, Arguments: arguments)],
             Approach: InteractionApproach.Immediate);
 }

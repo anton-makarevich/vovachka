@@ -273,5 +273,5 @@ These are intentionally left for implementation sessions:
 - Scene transitions: explicit connections plus `NavigateTo` for scripted travel; add async activation acknowledgement if streaming needs it.
 - Pathfinding complexity: straight-line clipping first, polygon pathfinding later if needed.
 - Whether to keep score/journal at all for Vovachka. Recommendation: keep the engine capability, do not require it in content.
-- Whether the wallet is an inventory item or an immediate money pickup. Recommendation: item plus money for fidelity, or a direct 150-money effect for simplicity.
+- The wallet is an inventory item that owns its money as an item-scoped variable (`variable.wallet.money`); picking it up initialises 150 money on the wallet itself.
 - Whether to preserve the aspirin price bug. Recommendation: fix to 48.

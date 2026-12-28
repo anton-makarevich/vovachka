@@ -979,6 +979,56 @@ public class StateAndInventoryTests
     }
 
     [Fact]
+    public void ItemVariables_EffectsAndConditions_ReadAndUpdateOwnedItemState()
+    {
+        var variable = new VariableId("variable.toy.item.charge");
+        var session = ToyWorld.CreateSessionWithEffects(
+        [
+            new GiveItem(ToyWorld.Coin),
+            new SetItemVariable(ToyWorld.Coin, variable, 150),
+            new AddItemVariable(ToyWorld.Coin, variable, -20)
+        ]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        session.State.Inventory.GetVariable(ToyWorld.Coin, variable).ShouldBe(130);
+        session.State.GetVariable(new VariableReference(variable, ToyWorld.Coin)).ShouldBe(130);
+        QuestConditionEvaluator.Evaluate(
+            session.Definition,
+            session.State,
+            new ItemVariableEquals(ToyWorld.Coin, variable, 130)).ShouldBeTrue();
+        QuestConditionEvaluator.Evaluate(
+            session.Definition,
+            session.State,
+            new ItemVariableAtLeast(ToyWorld.Coin, variable, 131)).ShouldBeFalse();
+        QuestConditionEvaluator.Evaluate(
+            session.Definition,
+            session.State,
+            new ItemVariableAtMost(ToyWorld.Coin, variable, 130)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void RestartChapter_RestoresItemVariables()
+    {
+        var variable = new VariableId("variable.toy.item.charge");
+        var session = ToyWorld.CreateSessionWithEffects([new RestartChapter()]);
+        session.State.ChapterStart.ShouldNotBeNull();
+        session.State.ChapterStart!.Inventory[ToyWorld.Coin] = 1;
+        session.State.ChapterStart.InventoryVariables[ToyWorld.Coin] = new Dictionary<VariableId, int>
+        {
+            [variable] = 150
+        };
+        session.State.Inventory.Add(ToyWorld.Letter);
+        session.State.Inventory.Add(ToyWorld.Coin);
+        session.State.Inventory.SetVariable(ToyWorld.Coin, variable, 40);
+
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        session.State.Inventory.GetVariable(ToyWorld.Coin, variable).ShouldBe(150);
+    }
+
+    [Fact]
     public void RestartChapter_WhenQuickItemStillOwned_KeepsQuickItem()
     {
         var session = ToyWorld.CreateSessionWithEffects([new RestartChapter()]);

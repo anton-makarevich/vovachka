@@ -48,6 +48,15 @@ internal static class SaveGameReader
         foreach (var item in save.Inventory)
         {
             state.Inventory.SetCount(item.Id, item.Count);
+            if (item.Variables is null)
+            {
+                continue;
+            }
+
+            foreach (var variable in item.Variables)
+            {
+                state.Inventory.SetVariable(item.Id, variable.Key, variable.Value);
+            }
         }
 
         foreach (var entry in save.Journal)

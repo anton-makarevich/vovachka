@@ -49,7 +49,8 @@ internal static class Act1Catalog
             Texts.ItemWalletDescription,
             Assets.WalletIcon,
             LookText: Texts.ItemWalletLook,
-            UseText: Texts.ItemWalletUse),
+            UseText: Texts.ItemWalletUse,
+            DescriptionArguments: [new VariableReference(ItemVariables.WalletMoney, Items.Wallet)]),
         new ItemDefinition(
             Items.Key,
             Texts.ItemKeyName,
