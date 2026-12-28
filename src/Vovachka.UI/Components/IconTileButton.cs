@@ -41,7 +41,7 @@ public sealed class IconTileButton : ToggleButton
         _label = new Label
         {
             X = UiStyles.TileLabelHorizontalPadding,
-            Y = contentTop + UiStyles.TileIconSize + UiStyles.TileIconLabelSpacing,
+            Y = (_height - UiStyles.TileLabelHeight) / 2f,
             WidthUnits = DimensionUnitType.Absolute,
             Width = width - (UiStyles.TileLabelHorizontalPadding * 2),
             HeightUnits = DimensionUnitType.Absolute,

@@ -15,7 +15,8 @@ internal static class Act1Dialogues
                 new SayNode(
                     "page",
                     Texts.DocumentGrandfatherLetter,
-                    ContinueText: Texts.DocumentGrandfatherLetterClose)
+                    ContinueText: Texts.DocumentGrandfatherLetterClose,
+                    CloseOnContinue: true)
             ])
     ];
 }

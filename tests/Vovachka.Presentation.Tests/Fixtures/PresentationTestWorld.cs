@@ -358,6 +358,11 @@ internal static class PresentationTestWorld
                         new SetItemCount(Pills, 2),
                         new ShowMessage(TextCombined)
                     ],
+                    Approach: InteractionApproach.Immediate),
+                new QuestRule(
+                    new RuleId("rule.test.combine.dialogue"),
+                    RuleMatch.ForInventoryItem(Coin, tool: Pills),
+                    Effects: [new StartDialogue(LetterDialogue)],
                     Approach: InteractionApproach.Immediate)
             ],
             Dialogues =

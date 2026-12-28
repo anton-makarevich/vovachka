@@ -25,6 +25,16 @@ public class IconTileButtonTests
     }
 
     [Fact]
+    public void Constructor_WithoutIcon_CentersLabelVertically()
+    {
+        var sut = new IconTileButton(UiStyles.SideRailTileWidth, UiStyles.SideRailTileHeight);
+
+        var label = HeadlessGumForms.Descendants(sut).OfType<Label>().ShouldHaveSingleItem();
+
+        label.Y.ShouldBe((UiStyles.SideRailTileHeight - UiStyles.TileLabelHeight) / 2);
+    }
+
+    [Fact]
     public void SetContent_WithIcon_PlacesLabelUnderTileIcon()
     {
         var sut = new IconTileButton(UiStyles.InventoryTileWidth, UiStyles.InventoryTileHeight);

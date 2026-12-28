@@ -5,7 +5,6 @@ using Sanet.MVVM.Core.ViewModels;
 using Sanet.Quest.Core;
 using Sanet.Quest.Definitions;
 using Sanet.Quest.Runtime;
-using Texts = Sanet.Vovachka.Game.Ids.Texts;
 
 namespace Sanet.Vovachka.Presentation.ViewModels;
 
@@ -24,6 +23,7 @@ public sealed class DialogueViewModel : BaseViewModel
     private string? _speaker;
     private string _continueLabel;
     private TextKey? _continueTextKey;
+    private bool _isContinueClose;
     private IReadOnlyList<int>? _textArguments;
 
     /// <summary>Creates a dialogue view model for the supplied host.</summary>
@@ -114,7 +114,7 @@ public sealed class DialogueViewModel : BaseViewModel
     }
 
     /// <summary>Whether the continue action closes a read-only message rather than advancing a conversation.</summary>
-    public bool IsContinueClose => _continueTextKey == Texts.DocumentGrandfatherLetterClose;
+    public bool IsContinueClose => _isContinueClose;
 
     /// <summary>Continues past the current dialogue line.</summary>
     public ICommand ContinueCommand { get; }
@@ -189,13 +189,14 @@ public sealed class DialogueViewModel : BaseViewModel
         Speaker = null;
         Options.Clear();
         _isAwaitingContinuation = false;
+        _isContinueClose = false;
         var dialogue = session.Definition.FindDialogue(active.Dialogue);
         var node = dialogue is null ? null : FindNode(dialogue, active.NodeId);
         var canResolve = false;
         switch (node)
         {
             case SayNode say:
-                HandleShowLine(say.Text, say.Speaker, say.ContinueText);
+                HandleShowLine(say.Text, say.Speaker, say.ContinueText, closeOnContinue: say.CloseOnContinue);
                 canResolve = true;
                 break;
             case ChoiceNode:
@@ -229,6 +230,7 @@ public sealed class DialogueViewModel : BaseViewModel
         Speaker = null;
         Options.Clear();
         _isAwaitingContinuation = false;
+        _isContinueClose = false;
         SetContinueText(null);
         NotifyChoiceState();
         _host.Execute(session => session.Pause(PauseReason.Dialogue));
@@ -238,13 +240,15 @@ public sealed class DialogueViewModel : BaseViewModel
         TextKey textKey,
         TextKey? speakerKey,
         TextKey? continueTextKey = null,
-        IReadOnlyList<int>? arguments = null)
+        IReadOnlyList<int>? arguments = null,
+        bool closeOnContinue = false)
     {
         TextKey = textKey;
         SpeakerKey = speakerKey;
         _textArguments = arguments;
         Text = LocalizationHelper.Resolve(_localization, textKey, arguments);
         Speaker = LocalizationHelper.ResolveNullable(_localization, speakerKey);
+        _isContinueClose = closeOnContinue;
         SetContinueText(continueTextKey);
         _isAwaitingContinuation = true;
         Options.Clear();
@@ -265,6 +269,7 @@ public sealed class DialogueViewModel : BaseViewModel
         }
 
         _isAwaitingContinuation = false;
+        _isContinueClose = false;
         SetContinueText(null);
         NotifyChoiceState();
     }
@@ -293,6 +298,7 @@ public sealed class DialogueViewModel : BaseViewModel
         Text = null;
         Speaker = null;
         Options.Clear();
+        _isContinueClose = false;
         SetContinueText(null);
         NotifyChoiceState();
     }

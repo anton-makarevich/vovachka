@@ -268,7 +268,9 @@ public sealed class InventoryViewModel : BaseViewModel
     /// <summary>Combines a tool item with another inventory item through the session.</summary>
     public InteractionOutcome CombineItems(ItemId tool, ItemId target)
     {
-        var outcome = _interactions.ExecuteCombination(tool, target, IsOpen, SetIsOpen);
+        var wasOpen = IsOpen;
+        var outcome = _interactions.ExecuteCombination(tool, target, wasOpen, SetIsOpen);
+        _reopenAfterDialogue = wasOpen && _host.Quest.Session.State.ActiveDialogue is not null;
         SetInfoItem(target);
         return outcome;
     }
@@ -346,13 +348,14 @@ public sealed class InventoryViewModel : BaseViewModel
             return;
         }
 
-        _reopenAfterDialogue = false;
         var session = _host.Quest.Session;
-        if (IsOpen ||
-            session.Status != QuestStatus.Running ||
-            session.IsBusy ||
-            session.IsPaused ||
-            session.State.ActiveDialogue is not null)
+        if (IsOpen || session.Status != QuestStatus.Running)
+        {
+            _reopenAfterDialogue = false;
+            return;
+        }
+
+        if (session.IsBusy || session.IsPaused || session.State.ActiveDialogue is not null)
         {
             return;
         }
@@ -360,6 +363,7 @@ public sealed class InventoryViewModel : BaseViewModel
         var outcome = _host.Execute(current => current.Pause(PauseReason.Inventory));
         if (outcome.Accepted)
         {
+            _reopenAfterDialogue = false;
             IsOpen = true;
         }
     }

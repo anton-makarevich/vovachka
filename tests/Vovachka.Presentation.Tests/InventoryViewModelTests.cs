@@ -287,6 +287,50 @@ public class InventoryViewModelTests
     }
 
     [Fact]
+    public void CombineItems_WhenCombinationStartsDialogue_ReturnsToInventoryAfterDialogueCloses()
+    {
+        var game = TestGameFactory.CreateCustomGameWithBag();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Scene.ClickHotspot(PresentationTestWorld.Workbench);
+        game.Inventory.Open();
+
+        game.Inventory.CombineItems(PresentationTestWorld.Pills, PresentationTestWorld.Coin);
+        game.Inventory.IsOpen.ShouldBeFalse();
+        game.Dialogue.IsActive.ShouldBeTrue();
+
+        game.Dialogue.Continue();
+        game.Dialogue.ChooseOption("close");
+
+        game.Dialogue.IsActive.ShouldBeFalse();
+        game.Inventory.IsOpen.ShouldBeTrue();
+        game.Session.IsPaused.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void ActivateItem_InLookMode_WhenOtherPauseActiveAtDialogueEnd_DefersInventoryReopen()
+    {
+        var game = TestGameFactory.CreateCustomGameWithBag();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Scene.ClickHotspot(PresentationTestWorld.Workbench);
+        game.Inventory.Open();
+        game.Inventory.LookMode();
+        game.Inventory.ActivateItem(PresentationTestWorld.Pills);
+        game.Session.Pause(PauseReason.Menu);
+
+        game.Dialogue.Continue();
+        game.Dialogue.ChooseOption("close");
+        game.Inventory.IsOpen.ShouldBeFalse();
+
+        game.Session.Resume(PauseReason.Menu);
+        game.Update(TimeSpan.Zero);
+
+        game.Inventory.IsOpen.ShouldBeTrue();
+        game.Session.IsPaused.ShouldBeTrue();
+    }
+
+    [Fact]
     public void ActivateItem_WhenToolSelected_CombinesItems()
     {
         var game = TestGameFactory.CreateCustomGameWithBag();

@@ -220,10 +220,9 @@ public sealed class SceneView : ISceneVisual
     /// <inheritdoc />
     public void SetInputEnabled(bool isEnabled) => _root.IsEnabled = isEnabled;
 
-    /// <summary>Advances hero frame playback and pointer hover tracking for the elapsed time.</summary>
+    /// <summary>Advances hero frame playback for the elapsed time.</summary>
     public void Advance(TimeSpan delta)
     {
-        UpdatePointerHover();
         if (_heroState is not { IsVisible: true, IsMoving: true } ||
             _heroFrameKeys.Count < 2 ||
             delta <= TimeSpan.Zero)
@@ -367,7 +366,8 @@ public sealed class SceneView : ISceneVisual
         SceneClicked?.Invoke(new ScenePointer(x, y, viewport.Width, viewport.Height));
     }
 
-    private void UpdatePointerHover()
+    /// <summary>Polls the pointer position and raises a move event when it changes.</summary>
+    public void UpdatePointerHover()
     {
         var cursor = FrameworkElement.MainCursor;
         if (cursor is null)
