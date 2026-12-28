@@ -713,13 +713,16 @@ public class GameViewModelTests
             new InMemorySaveStore().Store,
             TestGameFactory.FixedNow,
             new ManualTimeProvider(TestGameFactory.FixedNow));
+        quest.Session.State.Flags.Add(Flags.BagAcquired);
         var game = new GameViewModel(quest, TestGameFactory.CreateLocalization());
         var cues = new List<HostCue>();
         game.HostCueRequested += (_, cue) => cues.Add(cue);
         game.Update(TimeSpan.Zero);
         cues.OfType<MusicHostCue>().ShouldHaveSingleItem().Cue.ShouldBe(PresentationTestWorld.MusicCue);
 
-        game.Inventory.Open();
+        var openOutcome = game.Inventory.Open();
+        openOutcome.Accepted.ShouldBeTrue();
+        game.Inventory.IsOpen.ShouldBeTrue();
         game.Update(TimeSpan.Zero);
         game.Inventory.Close();
         game.OpenMenu();

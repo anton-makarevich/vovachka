@@ -281,6 +281,7 @@ public class InventoryViewModelTests
         game.Toolbar.ActiveVerbId.ShouldBe(PresentationTestWorld.Walk);
         game.MessageLog.Entries[0].Text.ShouldBe("loc:text.test.combined");
         game.Inventory.IsOpen.ShouldBeTrue();
+        game.Inventory.InfoItemName.ShouldBe("loc:text.test.pills.name");
     }
 
     [Fact]

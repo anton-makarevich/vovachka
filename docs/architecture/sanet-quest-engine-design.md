@@ -404,12 +404,12 @@ Composable effects:
 - State: `SetFlag`, `ClearFlag`, `SetVariable`, `AddVariable`, `AddScore`.
 - Inventory: `GiveItem`, `RemoveItem`, `SetItemCount`, `TransformItem`, `SetItemVariable`, `AddItemVariable`.
 - World: `ShowHotspot`, `HideHotspot`, `EnableHotspot`, `DisableHotspot`, `SetActorVisible`, `MoveActor`, `PlaceActor(ActorId, SceneId, ScenePoint)`.
-- Presentation: `ShowMessage(TextKey, speakerKey?)`, `PlaySound(AudioCueId, loop)`, `PlayMusic(AudioCueId)`, `StopMusic`, `PlayAnimation(AnimationCueId)`, `ShakeScreen`.
+- Presentation: `ShowMessage(TextKey, speakerKey?, arguments?)`, `PlaySound(AudioCueId, loop)`, `PlayMusic(AudioCueId)`, `StopMusic`, `PlayAnimation(AnimationCueId)`, `ShakeScreen`.
 - Control: `Conditional(condition, thenEffects, elseEffects)`.
 - Flow: `NavigateScene(SceneConnectionId)`, `ChangeScene(SceneId, SpawnId)`, `StartDialogue(DialogueId)`, `StartSequence(SequenceId)`, `StartChapter(ChapterId)`, `EndChapter`, `EndGame(EndingId)`, `RestartChapter`.
 - Rules: `RunRule` / `RunRules` for composition.
 
-Effects are applied in order. `Conditional` covers the "if X then EndGame" cases without a new rule; `NavigateScene` uses the canonical connection topology, while `ChangeScene` is for scripted travel without a connection. `GiveItem` is idempotent for non-stackable items; `TransformItem` handles item variants without encoding item names in the engine.
+Effects are applied in order. `Conditional` covers the "if X then EndGame" cases without a new rule; `NavigateScene` uses the canonical connection topology, while `ChangeScene` is for scripted travel without a connection. `GiveItem` is idempotent for non-stackable items; `TransformItem` handles item variants without encoding item names in the engine. `ShowMessage` accepts optional `VariableReference` arguments resolved when the effect runs; the emitted `ShowMessageEvent` captures their numeric values, and presentation formats the localized template with those values.
 
 ## 6. State model
 
@@ -621,7 +621,7 @@ public sealed record InteractionOutcome(
 
 Typical events:
 
-- `ShowMessage(TextKey text, TextKey? speaker)`
+- `ShowMessage(TextKey text, TextKey? speaker, IReadOnlyList<int>? arguments)`
 - `PlaySound(AudioCueId cue, bool loop)`
 - `PlayMusic(AudioCueId cue)`
 - `SceneChanged(from, to, spawn, style, cause)`

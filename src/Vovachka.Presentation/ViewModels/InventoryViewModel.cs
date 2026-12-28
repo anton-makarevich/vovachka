@@ -255,8 +255,9 @@ public sealed class InventoryViewModel : BaseViewModel
     /// <summary>Combines a tool item with another inventory item through the session.</summary>
     public InteractionOutcome CombineItems(ItemId tool, ItemId target)
     {
+        var outcome = _interactions.ExecuteCombination(tool, target, IsOpen, SetIsOpen);
         SetInfoItem(target);
-        return _interactions.ExecuteCombination(tool, target, IsOpen, SetIsOpen);
+        return outcome;
     }
 
     /// <summary>Reprojects inventory items from the active session state.</summary>
