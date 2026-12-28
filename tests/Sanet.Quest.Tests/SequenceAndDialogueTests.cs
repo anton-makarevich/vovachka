@@ -429,6 +429,31 @@ public class SequenceAndDialogueTests
     }
 
     [Fact]
+    public void Dialogue_SayWithContinueText_EmitsContinueLabelInMessageEvent()
+    {
+        var dialogueId = new DialogueId("dialogue.test.continue-label");
+        var continueText = new TextKey("text.toy.dialogue.close");
+        var session = CreateCustomDialogueSession(
+            dialogueId,
+            "start",
+            [
+                new SayNode(
+                    "start",
+                    ToyWorld.TextShopGreeting,
+                    ToyWorld.TextSpeakerShop,
+                    Next: "end",
+                    ContinueText: continueText),
+                new EndNode("end")
+            ]);
+
+        var outcome = StartCustomDialogue(session);
+
+        var message = outcome.Events.OfType<ShowMessageEvent>().ShouldHaveSingleItem();
+        message.Speaker.ShouldBe(ToyWorld.TextSpeakerShop);
+        message.ContinueText.ShouldBe(continueText);
+    }
+
+    [Fact]
     public void Dialogue_ChoiceOptionWithoutNext_EndsDialogueAndIgnoresNestedStart()
     {
         var dialogueId = new DialogueId("dialogue.test.choice-close");

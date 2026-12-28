@@ -63,6 +63,25 @@ public class SaveLoadAndWalkthroughTests
     }
 
     [Fact]
+    public void CreateSave_AfterChapterTransitionWithItemVariable_RoundTripsCheckpointItemVariable()
+    {
+        var variable = new VariableId("variable.toy.item.charge");
+        var session = ToyWorld.CreateSession();
+        session.State.Inventory.Add(ToyWorld.Coin);
+        session.State.Inventory.SetVariable(ToyWorld.Coin, variable, 150);
+
+        session.Navigation.Navigate(ToyWorld.HallToYard);
+        var save = session.CreateSave();
+        var restored = ToyWorld.CreateSession();
+        restored.Restore(save);
+
+        save.ChapterCheckpoint.ShouldNotBeNull();
+        save.ChapterCheckpoint!.Inventory.Single(item => item.Id == ToyWorld.Coin).Variables![variable].ShouldBe(150);
+        restored.State.ChapterStart.ShouldNotBeNull();
+        restored.State.ChapterStart!.InventoryVariables[ToyWorld.Coin][variable].ShouldBe(150);
+    }
+
+    [Fact]
     public void Restore_WhenCheckpointContainsJournal_RestoresCheckpointJournal()
     {
         var session = ToyWorld.CreateSession();

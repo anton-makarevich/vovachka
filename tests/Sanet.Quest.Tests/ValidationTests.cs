@@ -533,6 +533,28 @@ public class ValidationTests
     }
 
     [Fact]
+    public void Validate_ConnectionItemVariableBoundConflicts_ReturnConditionDeadlock()
+    {
+        var itemVariable = new VariableId("variable.toy.item.charge");
+        var rangeConflict = WithCellarConditions(
+            ToyWorld.Create(),
+            new ItemVariableAtLeast(ToyWorld.Coin, itemVariable, 5),
+            new ItemVariableAtMost(ToyWorld.Coin, itemVariable, 3));
+        var equalityConflict = WithCellarConditions(
+            ToyWorld.Create(),
+            new ItemVariableEquals(ToyWorld.Coin, itemVariable, 1),
+            new ItemVariableEquals(ToyWorld.Coin, itemVariable, 2));
+        var differentItems = WithCellarConditions(
+            ToyWorld.Create(),
+            new ItemVariableEquals(ToyWorld.Coin, itemVariable, 1),
+            new ItemVariableEquals(ToyWorld.Letter, itemVariable, 2));
+
+        rangeConflict.Validate().Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.ConditionDeadlock);
+        equalityConflict.Validate().Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.ConditionDeadlock);
+        differentItems.Validate().Errors.ShouldNotContain(error => error.Code == QuestValidationErrorCode.ConditionDeadlock);
+    }
+
+    [Fact]
     public void Validate_ConnectionSceneChapterAndAnyOfConflicts_ReturnConditionDeadlock()
     {
         var sceneConflict = WithCellarConditions(
@@ -1958,6 +1980,27 @@ public class ValidationTests
         result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.MissingTextKey && error.Message.Contains("speaker text"));
         result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.InvalidOrDuplicateId && error.Message.Contains("message argument variable id is empty"));
         result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.InvalidOrDuplicateId && error.Message.Contains("item variable id is empty"));
+    }
+
+    [Fact]
+    public void Validate_ApplyEffectsStepWithItemVariableEffects_ValidatesItemAndVariableReferences()
+    {
+        var itemVariable = new VariableId("variable.toy.item.charge");
+        IQuestEffect[] effects =
+        [
+            new SetItemVariable(ToyWorld.Coin, itemVariable, 1),
+            new AddItemVariable(ToyWorld.Coin, itemVariable, -1),
+            new AddItemVariable(new ItemId("item.toy.missing"), new VariableId(""), 1)
+        ];
+
+        var result = ValidateWithSequence(new ApplyEffectsStep(effects));
+
+        result.Errors.Count(error =>
+            error.Code == QuestValidationErrorCode.UnknownReference &&
+            error.Message.Contains("unknown item", StringComparison.Ordinal)).ShouldBe(1);
+        result.Errors.Count(error =>
+            error.Code == QuestValidationErrorCode.InvalidOrDuplicateId &&
+            error.Message.Contains("item variable id is empty", StringComparison.Ordinal)).ShouldBe(1);
     }
 
     [Fact]

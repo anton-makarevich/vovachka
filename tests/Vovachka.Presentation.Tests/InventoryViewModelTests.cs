@@ -140,6 +140,36 @@ public class InventoryViewModelTests
     }
 
     [Fact]
+    public void SelectItem_WhenNotOwned_KeepsCurrentToolAndInfo()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Inventory.SelectItem(PresentationTestWorld.Coin);
+
+        game.Inventory.SelectItem(PresentationTestWorld.Key);
+
+        game.Toolbar.ActiveToolId.ShouldBe(PresentationTestWorld.Coin);
+        game.Inventory.ActiveToolId.ShouldBe(PresentationTestWorld.Coin);
+        game.Inventory.InfoItemName.ShouldBe("loc:text.test.coin.name");
+        game.Inventory.InfoItemDescription.ShouldBe("loc:text.test.coin.description");
+    }
+
+    [Fact]
+    public void LookAtItem_WhenNotOwned_IsRejectedWithoutShowingInfo()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+
+        var outcome = game.Inventory.LookAtItem(PresentationTestWorld.Coin);
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("item is not owned");
+        game.Inventory.InfoItemName.ShouldBe(string.Empty);
+        game.Inventory.InfoItemDescription.ShouldBe(string.Empty);
+        game.MessageLog.Entries.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void ActivateItem_InSelectModeWithNoTool_SelectsItemAndShowsDescription()
     {
         var game = TestGameFactory.CreateCustomGame();
@@ -261,6 +291,52 @@ public class InventoryViewModelTests
 
         outcome.Accepted.ShouldBeFalse();
         outcome.RejectionReason.ShouldBe("item is not owned");
+    }
+
+    [Fact]
+    public void CombineItems_WhenTargetIsNotOwned_IsRejectedWithoutChangingInventory()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+
+        var outcome = game.Inventory.CombineItems(PresentationTestWorld.Coin, PresentationTestWorld.Pills);
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("item is not owned");
+        game.Inventory.Items.ShouldHaveSingleItem().Id.ShouldBe(PresentationTestWorld.Coin);
+        game.MessageLog.Entries.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void LookAtItem_WhenGameEnded_IsRejectedWithGameEndedReason()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Scene.ClickHotspot(PresentationTestWorld.EndingChest);
+        var logCount = game.MessageLog.Entries.Count;
+
+        var outcome = game.Inventory.LookAtItem(PresentationTestWorld.Coin);
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("game ended");
+        game.MessageLog.Entries.Count.ShouldBe(logCount);
+    }
+
+    [Fact]
+    public void LookAtItem_WhenInputLocked_IsRejectedWithInputLockedReason()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.OpenMenu();
+
+        var outcome = game.Inventory.LookAtItem(PresentationTestWorld.Coin);
+
+        outcome.Accepted.ShouldBeFalse();
+        outcome.RejectionReason.ShouldBe("input locked");
+        game.MessageLog.Entries.ShouldBeEmpty();
     }
 
     [Fact]
