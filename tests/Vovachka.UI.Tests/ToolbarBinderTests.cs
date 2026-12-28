@@ -35,7 +35,23 @@ public class ToolbarBinderTests
             null,
             false,
             "loc:ui.toolbar.quick-item"));
+        visual.Received(1).SetInventoryAvailable(false, Assets.BagIcon);
         visual.Received(1).SetOverlayState(false, false, false);
+    }
+
+    [Fact]
+    public void InventoryAvailability_WhenBagIsPickedUp_ShowsInventoryActionOnVisual()
+    {
+        var game = TestUiFactory.CreateGame();
+        var visual = Substitute.For<IToolbarVisual>();
+        using var sut = new ToolbarBinder(game, visual);
+        sut.Attach();
+        visual.ClearReceivedCalls();
+
+        TestUiFactory.TakeHallBag(game);
+
+        game.Toolbar.HasInventory.ShouldBeTrue();
+        visual.Received(1).SetInventoryAvailable(true, Assets.BagIcon);
     }
 
     [Fact]

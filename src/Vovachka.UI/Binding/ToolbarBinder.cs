@@ -112,6 +112,7 @@ public sealed class ToolbarBinder : IDisposable
         ApplyVerbs();
         ApplyLabels();
         ApplyQuickItem();
+        ApplyInventoryAvailability();
         ApplyOverlayState();
     }
 
@@ -145,6 +146,9 @@ public sealed class ToolbarBinder : IDisposable
             isAvailable ? name : _toolbar.QuickItemLabel));
     }
 
+    private void ApplyInventoryAvailability() =>
+        _visual.SetInventoryAvailable(_toolbar.HasInventory, _toolbar.InventoryIconKey);
+
     private void ApplyOverlayState() =>
         _visual.SetOverlayState(
             _game.Inventory.IsOpen,
@@ -153,6 +157,12 @@ public sealed class ToolbarBinder : IDisposable
 
     private void OnToolbarPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(ToolbarViewModel.HasInventory))
+        {
+            ApplyInventoryAvailability();
+            return;
+        }
+
         ApplyVerbs();
         ApplyLabels();
         ApplyQuickItem();

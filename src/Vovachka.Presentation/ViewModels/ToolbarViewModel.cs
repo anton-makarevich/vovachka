@@ -2,6 +2,8 @@ using System.Windows.Input;
 using Sanet.Localization;
 using Sanet.MVVM.Core.ViewModels;
 using Sanet.Quest.Core;
+using Assets = Sanet.Vovachka.Game.Ids.Assets;
+using FlagIds = Sanet.Vovachka.Game.Ids.Flags;
 using VerbIds = Sanet.Vovachka.Game.Ids.Verbs;
 
 namespace Sanet.Vovachka.Presentation.ViewModels;
@@ -18,6 +20,7 @@ public sealed class ToolbarViewModel : BaseViewModel
     private ItemId? _activeToolId;
     private ItemId? _projectedQuickItemId;
     private string? _quickItemName;
+    private bool _hasInventory;
     private string _inventoryLabel;
     private string _menuLabel;
     private string _saveLabel;
@@ -36,6 +39,7 @@ public sealed class ToolbarViewModel : BaseViewModel
         _quickItemLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.ToolbarQuickItem);
         _projectedQuickItemId = ResolveQuickItemId();
         _quickItemName = ResolveQuickItemName(_projectedQuickItemId);
+        _hasInventory = ResolveHasInventory();
         foreach (var verb in host.Quest.Definition.Verbs)
         {
             _verbs.Add(new VerbViewModel(verb, localization));
@@ -154,6 +158,12 @@ public sealed class ToolbarViewModel : BaseViewModel
             return ActiveVerb?.CursorKey;
         }
     }
+
+    /// <summary>Whether the hero has picked up the bag that unlocks inventory access.</summary>
+    public bool HasInventory => _hasInventory;
+
+    /// <summary>Asset key for the inventory toolbar action icon.</summary>
+    public string InventoryIconKey { get; } = Assets.BagIcon;
 
     /// <summary>Localized inventory button label.</summary>
     public string InventoryLabel
@@ -310,23 +320,30 @@ public sealed class ToolbarViewModel : BaseViewModel
         RefreshFromSession();
     }
 
-    /// <summary>Refreshes quick-item projection from the active session.</summary>
+    /// <summary>Refreshes quick-item and inventory-availability projection from the active session.</summary>
     public void RefreshFromSession()
     {
         var currentQuickItemId = ResolveQuickItemId();
-        if (currentQuickItemId == _projectedQuickItemId)
+        if (currentQuickItemId != _projectedQuickItemId)
+        {
+            _projectedQuickItemId = currentQuickItemId;
+            _quickItemName = ResolveQuickItemName(currentQuickItemId);
+            NotifyPropertyChanged(nameof(QuickItemId));
+            NotifyPropertyChanged(nameof(QuickItemKey));
+            NotifyPropertyChanged(nameof(HasQuickItem));
+            NotifyPropertyChanged(nameof(QuickItemName));
+            NotifyPropertyChanged(nameof(QuickItemIconKey));
+            _selectQuickItemCommand.RaiseCanExecuteChanged();
+        }
+
+        var hasInventory = ResolveHasInventory();
+        if (hasInventory == _hasInventory)
         {
             return;
         }
 
-        _projectedQuickItemId = currentQuickItemId;
-        _quickItemName = ResolveQuickItemName(currentQuickItemId);
-        NotifyPropertyChanged(nameof(QuickItemId));
-        NotifyPropertyChanged(nameof(QuickItemKey));
-        NotifyPropertyChanged(nameof(HasQuickItem));
-        NotifyPropertyChanged(nameof(QuickItemName));
-        NotifyPropertyChanged(nameof(QuickItemIconKey));
-        _selectQuickItemCommand.RaiseCanExecuteChanged();
+        _hasInventory = hasInventory;
+        NotifyPropertyChanged(nameof(HasInventory));
     }
 
     internal void RaiseCommandStates()
@@ -338,6 +355,9 @@ public sealed class ToolbarViewModel : BaseViewModel
 
         _selectQuickItemCommand.RaiseCanExecuteChanged();
     }
+
+    private bool ResolveHasInventory() =>
+        _host.Quest.Session.State.Flags.Contains(FlagIds.BagAcquired);
 
     private ItemId? ResolveQuickItemId()
     {

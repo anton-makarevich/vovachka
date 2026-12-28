@@ -2,6 +2,7 @@ using Sanet.Localization;
 using Sanet.Quest.Core;
 using Sanet.Quest.Definitions;
 using Sanet.Vovachka.Game;
+using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Presentation.ViewModels;
 using Sanet.Vovachka.Presentation.Tests.Fixtures;
 
@@ -207,6 +208,22 @@ public class ToolbarViewModelTests
         game.Toolbar.InventoryLabel.ShouldBe("loc:" + PresentationTexts.ToolbarInventory.Value);
         game.Toolbar.MenuLabel.ShouldBe("loc:" + PresentationTexts.ToolbarMenu.Value);
         game.Toolbar.SaveLabel.ShouldBe("loc:" + PresentationTexts.ToolbarSave.Value);
+        game.Toolbar.InventoryIconKey.ShouldBe(Assets.BagIcon);
+    }
+
+    [Fact]
+    public void HasInventory_TracksBagAcquisitionAndNotifies()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.HasInventory.ShouldBeFalse();
+        var changed = new List<string?>();
+        game.Toolbar.PropertyChanged += (_, args) => changed.Add(args.PropertyName);
+
+        game.Session.State.Flags.Add(Flags.BagAcquired);
+        game.Toolbar.RefreshFromSession();
+
+        game.Toolbar.HasInventory.ShouldBeTrue();
+        changed.ShouldContain(nameof(ToolbarViewModel.HasInventory));
     }
 
     [Fact]
