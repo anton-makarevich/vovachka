@@ -46,6 +46,42 @@ public class SaveLoadAndWalkthroughTests
     }
 
     [Fact]
+    public void CreateSave_WithItemVariable_RoundTripsItemVariableWithoutStoryVariable()
+    {
+        var variable = new VariableId("variable.toy.item.charge");
+        var session = ToyWorld.CreateSession();
+        session.State.Inventory.Add(ToyWorld.Coin);
+        session.State.Inventory.SetVariable(ToyWorld.Coin, variable, 150);
+        var save = session.CreateSave();
+
+        var restored = ToyWorld.CreateSession();
+        restored.Restore(save);
+
+        save.Inventory.Single(item => item.Id == ToyWorld.Coin).Variables![variable].ShouldBe(150);
+        restored.State.Inventory.GetVariable(ToyWorld.Coin, variable).ShouldBe(150);
+        restored.State.Variables.ContainsKey(variable).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void CreateSave_AfterChapterTransitionWithItemVariable_RoundTripsCheckpointItemVariable()
+    {
+        var variable = new VariableId("variable.toy.item.charge");
+        var session = ToyWorld.CreateSession();
+        session.State.Inventory.Add(ToyWorld.Coin);
+        session.State.Inventory.SetVariable(ToyWorld.Coin, variable, 150);
+
+        session.Navigation.Navigate(ToyWorld.HallToYard);
+        var save = session.CreateSave();
+        var restored = ToyWorld.CreateSession();
+        restored.Restore(save);
+
+        save.ChapterCheckpoint.ShouldNotBeNull();
+        save.ChapterCheckpoint!.Inventory.Single(item => item.Id == ToyWorld.Coin).Variables![variable].ShouldBe(150);
+        restored.State.ChapterStart.ShouldNotBeNull();
+        restored.State.ChapterStart!.InventoryVariables[ToyWorld.Coin][variable].ShouldBe(150);
+    }
+
+    [Fact]
     public void Restore_WhenCheckpointContainsJournal_RestoresCheckpointJournal()
     {
         var session = ToyWorld.CreateSession();
@@ -427,6 +463,7 @@ public class SaveLoadAndWalkthroughTests
         actual.VisitedHotspots.SetEquals(expected.VisitedHotspots).ShouldBeTrue();
         actual.Variables.ShouldBe(expected.Variables);
         actual.Inventory.Items.ShouldBe(expected.Inventory.Items);
+        AssertInventoryVariablesEquivalent(expected.Inventory, actual.Inventory);
         actual.QuickItemId.ShouldBe(expected.QuickItemId);
         actual.Score.ShouldBe(expected.Score);
         AssertActorsEquivalent(expected, actual);
@@ -436,6 +473,22 @@ public class SaveLoadAndWalkthroughTests
         actual.PendingInteraction.ShouldBe(expected.PendingInteraction);
         AssertCheckpointEquivalent(expected.ChapterStart, actual.ChapterStart);
         actual.Journal.Entries.ShouldBe(expected.Journal.Entries);
+    }
+
+    private static void AssertInventoryVariablesEquivalent(InventoryState expected, InventoryState actual)
+    {
+        foreach (var item in expected.Items.Keys)
+        {
+            var expectedVariables = expected.GetVariables(item)
+                .OrderBy(entry => entry.Key.Value, StringComparer.Ordinal)
+                .Select(entry => (entry.Key, entry.Value))
+                .ToList();
+            var actualVariables = actual.GetVariables(item)
+                .OrderBy(entry => entry.Key.Value, StringComparer.Ordinal)
+                .Select(entry => (entry.Key, entry.Value))
+                .ToList();
+            actualVariables.ShouldBe(expectedVariables);
+        }
     }
 
     private static void AssertActorsEquivalent(QuestState expected, QuestState actual)
@@ -516,6 +569,13 @@ public class SaveLoadAndWalkthroughTests
         actual.VisitedHotspots.SetEquals(expected.VisitedHotspots).ShouldBeTrue();
         actual.Variables.ShouldBe(expected.Variables);
         actual.Inventory.ShouldBe(expected.Inventory);
+        actual.InventoryVariables.Keys.OrderBy(id => id.Value).ShouldBe(
+            expected.InventoryVariables.Keys.OrderBy(id => id.Value));
+        foreach (var entry in expected.InventoryVariables)
+        {
+            actual.InventoryVariables[entry.Key].ShouldBe(entry.Value);
+        }
+
         actual.Journal.Entries.ShouldBe(expected.Journal.Entries);
         actual.Actors.Keys.OrderBy(id => id.Value).ShouldBe(expected.Actors.Keys.OrderBy(id => id.Value));
         foreach (var entry in expected.Actors)

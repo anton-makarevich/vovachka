@@ -1,13 +1,18 @@
+using Sanet.Vovachka.Presentation;
+
 namespace Sanet.Vovachka.UI.Binding;
 
 /// <summary>Visual surface for the inventory overlay.</summary>
 public interface IInventoryVisual
 {
-    /// <summary>Raised when an inventory item is selected as the active tool.</summary>
+    /// <summary>Raised when an inventory item is clicked.</summary>
     event Action<string>? ItemClicked;
 
-    /// <summary>Raised when an inventory item is interacted with using the active verb or tool.</summary>
-    event Action<string>? ItemInteracted;
+    /// <summary>Raised when the select/use action mode is clicked.</summary>
+    event Action? SelectModeClicked;
+
+    /// <summary>Raised when the look action mode is clicked.</summary>
+    event Action? LookModeClicked;
 
     /// <summary>Raised when the clear-tool button is clicked.</summary>
     event Action? ClearToolClicked;
@@ -26,4 +31,10 @@ public interface IInventoryVisual
 
     /// <summary>Applies localized inventory labels.</summary>
     void SetLabels(InventoryLabels labels);
+
+    /// <summary>Applies the current item click mode.</summary>
+    void SetMode(InventoryActionMode mode);
+
+    /// <summary>Applies the dedicated item info area content.</summary>
+    void SetInfo(string? itemName, string? description);
 }

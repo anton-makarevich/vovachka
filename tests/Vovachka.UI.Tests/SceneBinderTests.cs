@@ -426,6 +426,7 @@ public class SceneBinderTests
     {
         var game = TestUiFactory.CreateGame();
         game.Session.State.Flags.Add(Flags.CorridorToiletOpen);
+        game.Session.State.Flags.Add(Flags.BagAcquired);
         game.Execute(session => session.EnterScene(Scenes.HomeCorridor, Spawns.HomeCorridorFromHall));
         var visual = Substitute.For<ISceneVisual>();
         CursorFeedback? feedback = null;

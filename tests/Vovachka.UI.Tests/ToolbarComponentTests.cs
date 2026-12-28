@@ -96,6 +96,31 @@ public class ToolbarComponentTests
         button.IsEnabled.ShouldBeTrue();
     }
 
+    [Fact]
+    public void SetInventoryAvailable_TogglesIconTextActionVisibility()
+    {
+        using var sut = new ToolbarComponent();
+        sut.SetLabels(new ToolbarLabels("Inventory", "Menu", "Save", "Quick Item"));
+        var clickCount = 0;
+        sut.InventoryClicked += () => clickCount++;
+        HeadlessGumForms.Descendants(sut.Root).OfType<ToggleButton>()
+            .ShouldNotContain(button => button.Text == "Inventory");
+
+        sut.SetInventoryAvailable(true, "item.bag.icon");
+
+        var inventoryButton = HeadlessGumForms.FindToggleButton(sut.Root, "Inventory");
+        var icon = HeadlessGumForms.Descendants(sut.Root).OfType<Image>().ShouldHaveSingleItem();
+        icon.Visual.HasEvents.ShouldBeFalse();
+        inventoryButton.PerformClick(null);
+        clickCount.ShouldBe(1);
+
+        sut.SetInventoryAvailable(false, "item.bag.icon");
+
+        HeadlessGumForms.Descendants(sut.Root).OfType<ToggleButton>()
+            .ShouldNotContain(button => button.Text == "Inventory");
+        HeadlessGumForms.Descendants(sut.Root).OfType<Image>().ShouldBeEmpty();
+    }
+
     [Theory]
     [InlineData(1280, 800)]
     [InlineData(1600, 900)]

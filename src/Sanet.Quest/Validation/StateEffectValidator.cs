@@ -1,3 +1,4 @@
+using Sanet.Quest.Core;
 using Sanet.Quest.Definitions;
 using Sanet.Quest.Rules.Effects;
 
@@ -40,6 +41,12 @@ internal static class StateEffectValidator
             case TransformItem transform:
                 ValidateTransform(transform, definition, errors, owner);
                 return true;
+            case SetItemVariable setItemVariable:
+                ValidateItemVariable(setItemVariable.Item, setItemVariable.Variable, definition, errors, owner);
+                return true;
+            case AddItemVariable addItemVariable:
+                ValidateItemVariable(addItemVariable.Item, addItemVariable.Variable, definition, errors, owner);
+                return true;
             default:
                 return false;
         }
@@ -66,5 +73,16 @@ internal static class StateEffectValidator
     {
         EffectValidationHelpers.RequireItemCount(transform.From, transform.FromCount, definition, errors, owner);
         EffectValidationHelpers.RequireItemCount(transform.To, transform.ToCount, definition, errors, owner);
+    }
+
+    private static void ValidateItemVariable(
+        ItemId item,
+        VariableId variable,
+        QuestDefinition definition,
+        List<QuestValidationError> errors,
+        string owner)
+    {
+        EffectValidationHelpers.RequireItem(item, definition, errors, owner);
+        EffectValidationHelpers.RequireIdentifier(variable.Value, "item variable", errors, owner);
     }
 }

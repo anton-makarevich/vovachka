@@ -24,6 +24,9 @@ public interface IToolbarVisual
     /// <summary>Applies the quick-item shortcut state.</summary>
     void SetQuickItem(QuickItemVisualState quickItem);
 
+    /// <summary>Applies whether the inventory action and its icon are visible.</summary>
+    void SetInventoryAvailable(bool isAvailable, string? iconKey);
+
     /// <summary>Applies localized toolbar button labels.</summary>
     void SetLabels(ToolbarLabels labels);
 

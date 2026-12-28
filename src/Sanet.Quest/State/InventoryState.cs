@@ -1,3 +1,5 @@
+using System.Collections.Frozen;
+using System.Collections.ObjectModel;
 using Sanet.Quest.Core;
 
 namespace Sanet.Quest.State;
@@ -6,6 +8,7 @@ namespace Sanet.Quest.State;
 public sealed class InventoryState
 {
     private readonly Dictionary<ItemId, int> _items = [];
+    private readonly Dictionary<ItemId, Dictionary<VariableId, int>> _itemVariables = [];
 
     /// <summary>Raised after an item is removed from the inventory.</summary>
     public event Action<ItemId>? ItemRemoved;
@@ -18,6 +21,51 @@ public sealed class InventoryState
 
     /// <summary>Returns whether at least one of <paramref name="id"/> is held.</summary>
     public bool Contains(ItemId id) => Count(id) > 0;
+
+    /// <summary>Returns an item-scoped variable value, or zero when the item or variable is absent.</summary>
+    public int GetVariable(ItemId id, VariableId variable) =>
+        _itemVariables.TryGetValue(id, out var variables)
+            ? variables.GetValueOrDefault(variable)
+            : 0;
+
+    /// <summary>Returns all item-scoped variables on <paramref name="id"/>.</summary>
+    public IReadOnlyDictionary<VariableId, int> GetVariables(ItemId id) =>
+        _itemVariables.TryGetValue(id, out var variables)
+            ? new ReadOnlyDictionary<VariableId, int>(variables)
+            : EmptyVariables;
+
+    /// <summary>Sets an item-scoped variable on an owned item; zero removes the variable.</summary>
+    public void SetVariable(ItemId id, VariableId variable, int value)
+    {
+        if (!_items.ContainsKey(id))
+        {
+            return;
+        }
+
+        if (value == 0)
+        {
+            if (_itemVariables.TryGetValue(id, out var existing) &&
+                existing.Remove(variable) &&
+                existing.Count == 0)
+            {
+                _itemVariables.Remove(id);
+            }
+
+            return;
+        }
+
+        if (!_itemVariables.TryGetValue(id, out var variables))
+        {
+            variables = [];
+            _itemVariables[id] = variables;
+        }
+
+        variables[variable] = value;
+    }
+
+    /// <summary>Adds a delta to an item-scoped variable on an owned item.</summary>
+    public void AddVariable(ItemId id, VariableId variable, int delta) =>
+        SetVariable(id, variable, GetVariable(id, variable) + delta);
 
     /// <summary>Adds <paramref name="count"/> of <paramref name="id"/>.</summary>
     public void Add(ItemId id, int count = 1)
@@ -42,6 +90,7 @@ public sealed class InventoryState
         {
             if (_items.Remove(id))
             {
+                _itemVariables.Remove(id);
                 ItemRemoved?.Invoke(id);
             }
 
@@ -68,6 +117,7 @@ public sealed class InventoryState
         if (existing == count)
         {
             _items.Remove(id);
+            _itemVariables.Remove(id);
             ItemRemoved?.Invoke(id);
         }
         else
@@ -78,11 +128,12 @@ public sealed class InventoryState
         return true;
     }
 
-    /// <summary>Removes all items.</summary>
+    /// <summary>Removes all items and item-scoped variables.</summary>
     public void Clear()
     {
         var removedIds = _items.Keys.ToList();
         _items.Clear();
+        _itemVariables.Clear();
         foreach (var id in removedIds)
         {
             ItemRemoved?.Invoke(id);
@@ -98,6 +149,15 @@ public sealed class InventoryState
             clone._items[entry.Key] = entry.Value;
         }
 
+        foreach (var entry in _itemVariables)
+        {
+            clone._itemVariables[entry.Key] = entry.Value.ToDictionary(
+                variable => variable.Key,
+                variable => variable.Value);
+        }
+
         return clone;
     }
+
+    private static readonly FrozenDictionary<VariableId, int> EmptyVariables = [];
 }

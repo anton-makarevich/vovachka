@@ -62,6 +62,15 @@ internal static class ChapterCheckpointStore
         foreach (var item in state.Inventory.Items)
         {
             checkpoint.Inventory[item.Key] = item.Value;
+            var variables = state.Inventory.GetVariables(item.Key);
+            if (variables.Count == 0)
+            {
+                continue;
+            }
+
+            checkpoint.InventoryVariables[item.Key] = variables.ToDictionary(
+                entry => entry.Key,
+                entry => entry.Value);
         }
     }
 
@@ -97,6 +106,15 @@ internal static class ChapterCheckpointStore
         foreach (var item in checkpoint.Inventory)
         {
             state.Inventory.SetCount(item.Key, item.Value);
+            if (!checkpoint.InventoryVariables.TryGetValue(item.Key, out var variables))
+            {
+                continue;
+            }
+
+            foreach (var variable in variables)
+            {
+                state.Inventory.SetVariable(item.Key, variable.Key, variable.Value);
+            }
         }
 
         state.RestoreQuickItem(quickItemId);

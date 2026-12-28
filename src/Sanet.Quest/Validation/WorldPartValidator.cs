@@ -94,6 +94,7 @@ internal static class WorldPartValidator
             RequireOptionalText(item.UseText, "item use", errors, owner);
             RequireOptionalString(item.IconKey, "item icon", errors, owner);
             ValidateTags(item.Tags, errors, owner);
+            ValidateDescriptionArguments(item.DescriptionArguments, definition, errors, owner);
         }
     }
 
@@ -255,6 +256,35 @@ internal static class WorldPartValidator
         foreach (var text in textSequence)
         {
             ValidationHelpers.RequireText(text, "ending text", errors, owner);
+        }
+    }
+
+    private static void ValidateDescriptionArguments(
+        IReadOnlyList<VariableReference>? arguments,
+        QuestDefinition definition,
+        List<QuestValidationError> errors,
+        string owner)
+    {
+        if (arguments is null)
+        {
+            return;
+        }
+
+        foreach (var argument in arguments)
+        {
+            ValidationHelpers.RequireIdentifier(
+                argument.Variable.Value,
+                "item description argument variable",
+                errors,
+                owner);
+            if (argument.Item is not null && definition.FindItem(argument.Item.Value) is null)
+            {
+                ValidationHelpers.Add(
+                    errors,
+                    QuestValidationErrorCode.UnknownReference,
+                    $"Item '{owner}' description argument references unknown item '{argument.Item.Value}'.",
+                    owner);
+            }
         }
     }
 

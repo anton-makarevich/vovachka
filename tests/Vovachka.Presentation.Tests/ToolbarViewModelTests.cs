@@ -2,6 +2,7 @@ using Sanet.Localization;
 using Sanet.Quest.Core;
 using Sanet.Quest.Definitions;
 using Sanet.Vovachka.Game;
+using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Presentation.ViewModels;
 using Sanet.Vovachka.Presentation.Tests.Fixtures;
 
@@ -207,6 +208,52 @@ public class ToolbarViewModelTests
         game.Toolbar.InventoryLabel.ShouldBe("loc:" + PresentationTexts.ToolbarInventory.Value);
         game.Toolbar.MenuLabel.ShouldBe("loc:" + PresentationTexts.ToolbarMenu.Value);
         game.Toolbar.SaveLabel.ShouldBe("loc:" + PresentationTexts.ToolbarSave.Value);
+        game.Toolbar.InventoryIconKey.ShouldBe(Assets.BagIcon);
+    }
+
+    [Fact]
+    public void HasInventory_TracksBagAcquisitionAndNotifies()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.HasInventory.ShouldBeFalse();
+        var changed = new List<string?>();
+        game.Toolbar.PropertyChanged += (_, args) => changed.Add(args.PropertyName);
+
+        game.Session.State.Flags.Add(Flags.BagAcquired);
+        game.Toolbar.RefreshFromSession();
+
+        game.Toolbar.HasInventory.ShouldBeTrue();
+        changed.ShouldContain(nameof(ToolbarViewModel.HasInventory));
+    }
+
+    [Fact]
+    public void InventoryAvailability_WhenBagNotAcquired_BlocksToolbarAndInventoryOpen()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+
+        var outcome = game.Inventory.Open();
+
+        game.Toolbar.HasInventory.ShouldBeFalse();
+        game.CanOpenInventory.ShouldBeFalse();
+        game.Inventory.OpenCommand.CanExecute(null).ShouldBeFalse();
+        outcome.Accepted.ShouldBeFalse();
+        game.Inventory.IsOpen.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void InventoryAvailability_WhenBagAcquired_AllowsToolbarAndInventoryOpen()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Session.State.Flags.Add(Flags.BagAcquired);
+        game.Toolbar.RefreshFromSession();
+
+        game.Toolbar.HasInventory.ShouldBeTrue();
+        game.CanOpenInventory.ShouldBeTrue();
+
+        var outcome = game.Inventory.Open();
+
+        outcome.Accepted.ShouldBeTrue();
+        game.Inventory.IsOpen.ShouldBeTrue();
     }
 
     [Fact]
@@ -412,7 +459,7 @@ public class ToolbarViewModelTests
         game.Toolbar.ActiveToolId.ShouldBe(PresentationTestWorld.Coin);
         game.Toolbar.QuickItemId.ShouldBe(PresentationTestWorld.Coin);
 
-        game.Inventory.InteractWithItem(PresentationTestWorld.Pills);
+        game.Inventory.ActivateItem(PresentationTestWorld.Pills);
 
         game.Session.State.Inventory.Contains(PresentationTestWorld.Coin).ShouldBeFalse();
         game.Toolbar.ActiveToolId.ShouldBeNull();

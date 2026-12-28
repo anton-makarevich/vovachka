@@ -16,6 +16,8 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
     private bool _quickItemIconAttached;
     private readonly StackPanel _actionsPanel;
     private readonly SideRailEventFeed _eventFeed;
+    private readonly StackPanel _inventoryEntry;
+    private readonly Image _inventoryIcon;
     private readonly ToggleButton _inventoryButton;
     private readonly ToggleButton _menuButton;
     private readonly ToggleButton _saveButton;
@@ -24,6 +26,7 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
     private ToolbarLabels _labels = new(string.Empty, string.Empty, string.Empty, string.Empty);
     private QuickItemVisualState _quickItemState = new(null, string.Empty, null, false, string.Empty);
     private bool _inventoryOpen;
+    private bool _inventoryEntryAttached;
     private bool _saveLoadOpen;
     private bool _menuOpen;
 
@@ -100,14 +103,39 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
             Height = UiStyles.ControlHeight
         };
         _quickItemEntry.AddChild(_quickItemButton);
-        _inventoryButton = CreateActionButton();
-        _menuButton = CreateActionButton();
-        _saveButton = CreateActionButton();
+        _inventoryIcon = new Image
+        {
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = UiStyles.SideRailIconSize,
+            HeightUnits = DimensionUnitType.Absolute,
+            Height = UiStyles.SideRailIconSize
+        };
+        _inventoryIcon.Visual.HasEvents = false;
+        _inventoryButton = new ToggleButton
+        {
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = UiStyles.SideRailContentWidth - UiStyles.SideRailIconSize - UiStyles.SideRailIconSpacing,
+            HeightUnits = DimensionUnitType.Absolute,
+            Height = UiStyles.ControlHeight
+        };
         _inventoryButton.Click += (_, _) =>
         {
             InventoryClicked?.Invoke();
             RestoreOverlayState();
         };
+        _inventoryEntry = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = UiStyles.SideRailIconSpacing,
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = UiStyles.SideRailContentWidth,
+            HeightUnits = DimensionUnitType.Absolute,
+            Height = UiStyles.ControlHeight
+        };
+        _inventoryEntry.AddChild(_inventoryIcon);
+        _inventoryEntry.AddChild(_inventoryButton);
+        _menuButton = CreateActionButton();
+        _saveButton = CreateActionButton();
         _menuButton.Click += (_, _) =>
         {
             MenuClicked?.Invoke();
@@ -118,7 +146,6 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
             SaveClicked?.Invoke();
             RestoreOverlayState();
         };
-        _actionsPanel.AddChild(_inventoryButton);
         _actionsPanel.AddChild(_menuButton);
         _actionsPanel.AddChild(_saveButton);
         contentPanel.AddChild(_verbsPanel);
@@ -216,6 +243,36 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
         ArgumentNullException.ThrowIfNull(quickItem);
         _quickItemState = quickItem;
         RefreshQuickItem();
+    }
+
+    /// <inheritdoc />
+    public void SetInventoryAvailable(bool isAvailable, string? iconKey)
+    {
+        if (isAvailable)
+        {
+            if (!string.IsNullOrWhiteSpace(iconKey))
+            {
+                _inventoryIcon.Source = iconKey!;
+            }
+
+            if (!_inventoryEntryAttached)
+            {
+                _actionsPanel.RemoveChild(_menuButton);
+                _actionsPanel.RemoveChild(_saveButton);
+                _actionsPanel.AddChild(_inventoryEntry);
+                _actionsPanel.AddChild(_menuButton);
+                _actionsPanel.AddChild(_saveButton);
+                _inventoryEntryAttached = true;
+            }
+
+            return;
+        }
+
+        if (_inventoryEntryAttached)
+        {
+            _actionsPanel.RemoveChild(_inventoryEntry);
+            _inventoryEntryAttached = false;
+        }
     }
 
     /// <inheritdoc />

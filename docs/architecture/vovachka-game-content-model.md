@@ -48,7 +48,7 @@ The old `intro.score` is always zero and unused; the rebuild may keep a score fi
 | `Form3.Picture1.Visible` | `flag.living.cabinet.open` |
 | `Form10.Kuded` | `flag.bus.correct-destination` or two flags `bus.destination.varoni` / `bus.destination.wrong` |
 | `Form12.zdoh` | `flag.dog.dead` |
-| `Sumk.grosh` | `variable.money` |
+| `Sumk.grosh` | `variable.wallet.money` (item-scoped on `item.wallet`) |
 | `Sumk.son` | `item.sausage.sleeping` (or `item.sausage.sleeping-doctors` when `doc` is also set) |
 | `Sumk.doc` | `item.sausage.doctors` (or `item.sausage.sleeping-doctors` when `son` is also set) |
 
@@ -253,7 +253,7 @@ Legacy inventory images map to stable item ids.
 | --- | --- | --- | --- |
 | `Image1` | `item.letter` | `item.letter.name` | Hallway letter; readable document |
 | `Image2` | `item.hammer` | `item.hammer.name` | Bedroom; break windows, scare dog, self-harm |
-| `Image3` | `item.wallet` | `item.wallet.name` | Living room; adds 150 money |
+| `Image3` | `item.wallet` | `item.wallet.name` | Living room; wallet starts with 150 money |
 | `Image4` | `item.key` | `item.key.name` | Living room cabinet; opens street door |
 | `Image5` | `item.bread` | `item.bread.name` | Shop, 19 |
 | `Image6` | `item.baton` | `item.baton.name` | Shop, 27 |
@@ -280,7 +280,7 @@ The legacy "Molotov cocktail" is a message-only rule when vitamins/aspirin are u
 
 The old game also lets the key be used on the letter for a joke. That becomes a rule with a message and no state change.
 
-Money is `variable.money`; the wallet adds 150 once. Shops check affordability and subtract price. The legacy aspirin button displays 48 but subtracts 38 (`Aptek.Command2_Click`); the rebuild should choose one price and keep the UI/data consistent. Recommended: 48, matching the label, unless preserving the bug is intentional.
+Money is the wallet's item-scoped variable `variable.wallet.money`; the wallet starts with 150 once. Shops check affordability and subtract price from the wallet's item variable. The legacy aspirin button displays 48 but subtracts 38 (`Aptek.Command2_Click`); the rebuild should choose one price and keep the UI/data consistent. Recommended: 48, matching the label, unless preserving the bug is intentional.
 
 ### Actors
 
@@ -308,7 +308,7 @@ Convert the fixed button form into a `DialogueDefinition` with one `Choice` node
 | `shop.sausage` | 45 | `item.sausage` |
 | `shop.leave` | 0 | ends dialogue |
 
-Each purchase option has conditions `VariableAtLeast(variable.money, price)` and `not HasItem(item)`; effects are `AddVariable(money, -price)` and `GiveItem(item)`. Shop stock visibility derives from `not HasItem`. The legacy "not enough money" message becomes a condition fallback or a separate declined option.
+Each purchase option has conditions `ItemVariableAtLeast(item.wallet, variable.wallet.money, price)` and `not HasItem(item)`; effects are `AddItemVariable(item.wallet, variable.wallet.money, -price)` and `GiveItem(item)`. Shop stock visibility derives from `not HasItem`. The legacy "not enough money" message becomes a condition fallback or a separate declined option.
 
 ### Pharmacy (`Aptek`)
 
@@ -341,10 +341,10 @@ A readable document dialogue with one text page and a single close button labell
 ### Act I — "Непрыемныя навіны" (Unpleasant news)
 
 - Start scene: `scene.home.hall`.
-- Start state: no bag, no key, no money, `flag.toilet.done = false`. A fresh Act I session starts with the grandfather-letter dialogue active (Act I chapter `StartEffects`); restored sessions clear startup events so loading a save never replays the letter.
+- Start state: no bag, no key, no wallet or wallet money, `flag.toilet.done = false`. A fresh Act I session starts with the grandfather-letter dialogue active (Act I chapter `StartEffects`); restored sessions clear startup events so loading a save never replays the letter.
 - Core objectives:
   - Acquire the bag (`flag.bag.acquired`), which is required before taking the key, wallet, hammer and letter. The bag itself is taken immediately; the other pickups check it.
-  - Acquire the key (required to leave) and the wallet/money (required for Act II purchases).
+  - Acquire the key (required to leave) and the wallet with its 150 money (required for Act II purchases).
   - Use the toilet (`flag.toilet.done = true`); the street entry rule depends on it.
   - Optionally take the hammer, take the letter and read it.
 - Exit condition: hero enters `scene.street` with the key and toilet done. The legacy timed "forgot key/toilet" checks become explicit entry rules.

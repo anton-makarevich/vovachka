@@ -76,6 +76,30 @@ internal static class SaveSnapshotValueValidator
             {
                 return Invalid($"{owner} inventory contains a negative count for item '{item.Id}'.");
             }
+
+            var variablesError = ValidateItemVariables(item, owner);
+            if (variablesError is not null)
+            {
+                return variablesError;
+            }
+        }
+
+        return null;
+    }
+
+    private static SaveGameValidationError? ValidateItemVariables(SaveInventoryItem item, string owner)
+    {
+        if (item.Variables is null)
+        {
+            return null;
+        }
+
+        foreach (var variable in item.Variables)
+        {
+            if (string.IsNullOrWhiteSpace(variable.Key.Value))
+            {
+                return Invalid($"{owner} inventory contains an empty variable id for item '{item.Id}'.");
+            }
         }
 
         return null;

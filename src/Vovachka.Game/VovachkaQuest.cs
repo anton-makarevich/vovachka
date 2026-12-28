@@ -1,6 +1,7 @@
 using System.Globalization;
 using Sanet.Quest.Definitions;
 using Sanet.Quest.Runtime;
+using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Game.Persistence;
 
 namespace Sanet.Vovachka.Game;
@@ -11,8 +12,8 @@ public sealed class VovachkaQuest
     private readonly ISaveStore _saveStore;
     private readonly DateTimeOffset? _startTime;
     private readonly TimeProvider _timeProvider;
-    private readonly object _sessionGate = new();
-    private readonly object _writeStampGate = new();
+    private readonly Lock _sessionGate = new();
+    private readonly Lock _writeStampGate = new();
     private QuestDefinition _definition;
     private QuestSession _session;
     private long _sessionRevision;
@@ -79,6 +80,9 @@ public sealed class VovachkaQuest
             }
         }
     }
+
+    /// <summary>Whether the active session has acquired the bag that unlocks inventory access.</summary>
+    public bool HasInventory => Session.State.Flags.Contains(Flags.BagAcquired);
 
     /// <summary>Loads and validates the default Vovachka content, starting a new game.</summary>
     public QuestDefinition LoadContent()

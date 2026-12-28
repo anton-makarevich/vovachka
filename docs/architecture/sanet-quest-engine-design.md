@@ -389,7 +389,7 @@ A pure `walk` request with a scene position is handled by `MovementService` dire
 Composable conditions:
 
 - `FlagSet(FlagId)`, `FlagClear(FlagId)`.
-- `VariableEquals/AtLeast/AtMost(VariableId, int)`.
+- `VariableEquals/AtLeast/AtMost(VariableId, int)` and item-scoped `ItemVariableEquals/AtLeast/AtMost(ItemId, VariableId, int)`.
 - `HasItem(ItemId, minCount)`.
 - `SceneIs(SceneId)`, `ChapterIs(ChapterId)`, `Visited(SceneId/HotspotId)`.
 - `AllOf`, `AnyOf`, `Not`.
@@ -402,14 +402,14 @@ Conditions are content. A game can build them in code or deserialize them from J
 Composable effects:
 
 - State: `SetFlag`, `ClearFlag`, `SetVariable`, `AddVariable`, `AddScore`.
-- Inventory: `GiveItem`, `RemoveItem`, `SetItemCount`, `TransformItem`.
+- Inventory: `GiveItem`, `RemoveItem`, `SetItemCount`, `TransformItem`, `SetItemVariable`, `AddItemVariable`.
 - World: `ShowHotspot`, `HideHotspot`, `EnableHotspot`, `DisableHotspot`, `SetActorVisible`, `MoveActor`, `PlaceActor(ActorId, SceneId, ScenePoint)`.
-- Presentation: `ShowMessage(TextKey, speakerKey?)`, `PlaySound(AudioCueId, loop)`, `PlayMusic(AudioCueId)`, `StopMusic`, `PlayAnimation(AnimationCueId)`, `ShakeScreen`.
+- Presentation: `ShowMessage(TextKey, speakerKey?, arguments?)`, `PlaySound(AudioCueId, loop)`, `PlayMusic(AudioCueId)`, `StopMusic`, `PlayAnimation(AnimationCueId)`, `ShakeScreen`.
 - Control: `Conditional(condition, thenEffects, elseEffects)`.
 - Flow: `NavigateScene(SceneConnectionId)`, `ChangeScene(SceneId, SpawnId)`, `StartDialogue(DialogueId)`, `StartSequence(SequenceId)`, `StartChapter(ChapterId)`, `EndChapter`, `EndGame(EndingId)`, `RestartChapter`.
 - Rules: `RunRule` / `RunRules` for composition.
 
-Effects are applied in order. `Conditional` covers the "if X then EndGame" cases without a new rule; `NavigateScene` uses the canonical connection topology, while `ChangeScene` is for scripted travel without a connection. `GiveItem` is idempotent for non-stackable items; `TransformItem` handles item variants without encoding item names in the engine.
+Effects are applied in order. `Conditional` covers the "if X then EndGame" cases without a new rule; `NavigateScene` uses the canonical connection topology, while `ChangeScene` is for scripted travel without a connection. `GiveItem` is idempotent for non-stackable items; `TransformItem` handles item variants without encoding item names in the engine. `ShowMessage` accepts optional `VariableReference` arguments resolved when the effect runs; the emitted `ShowMessageEvent` captures their numeric values, and presentation formats the localized template with those values.
 
 ## 6. State model
 
@@ -451,12 +451,18 @@ public sealed class QuestState
 public sealed class InventoryState
 {
     Dictionary<ItemId, int> _items;
+    Dictionary<ItemId, Dictionary<VariableId, int>> _itemVariables;
     public int Count(ItemId id);
     public bool Contains(ItemId id);
     public void Add(ItemId id, int count = 1);
     public bool Remove(ItemId id, int count = 1);
+    public int GetVariable(ItemId id, VariableId variable);
+    public void SetVariable(ItemId id, VariableId variable, int value);
+    public void AddVariable(ItemId id, VariableId variable, int delta);
 }
 ```
+
+Item-scoped variables belong to the owned item instance (for example, a wallet owns its money) and are removed when the item leaves the inventory. Global story variables remain in `QuestState.Variables`.
 
 Item transformations (sausage variants) should normally be modelled as distinct `ItemId`s plus `TransformItem`, not as hidden booleans. This makes the state explicit and the inventory UI can show the correct name.
 
@@ -513,7 +519,7 @@ DialogueDefinition
     └── End
 ```
 
-`DialogueRunner` advances one node at a time and emits `ShowMessage`/`ShowChoices` outcomes. A `Say` node may carry an optional continue-button label (used by the single-click `Dedlist` letter close). Presentation calls `Choose(optionId)` and `Continue()`. Shops are dialogues whose options use `VariableAtLeast(variable.money, price)` and `HasItem` conditions with `GiveItem`/`AddVariable(-price)` effects. This turns `Krama`, `Aptek`, `Pryp` and `Dedlist` into content rather than forms.
+`DialogueRunner` advances one node at a time and emits `ShowMessage`/`ShowChoices` outcomes. A `Say` node may carry an optional continue-button label (used by the single-click `Dedlist` letter close). Presentation calls `Choose(optionId)` and `Continue()`. Shops are dialogues whose options use `ItemVariableAtLeast(item.wallet, variable.wallet.money, price)` and `HasItem` conditions with `GiveItem`/`AddItemVariable(item.wallet, variable.wallet.money, -price)` effects. This turns `Krama`, `Aptek`, `Pryp` and `Dedlist` into content rather than forms.
 
 ## 9. Chapters and endings
 
@@ -540,8 +546,11 @@ Vovachka's three acts map to three chapters. The bus destination, dog kill and t
   "spawn": "spawn.default",
   "hero": { "actor": "actor.hero", "scene": "scene.home.hall", "x": 480, "y": 430, "facing": "right" },
   "flags": ["flag.hall.wardrobe.open", "flag.toilet.done"],
-  "variables": { "variable.money": 150, "variable.hammer.hits": 0 },
-  "inventory": [{ "id": "item.letter", "count": 1 }],
+  "variables": { "variable.hammer.hits": 0 },
+  "inventory": [
+    { "id": "item.letter", "count": 1 },
+    { "id": "item.wallet", "count": 1, "variables": { "variable.wallet.money": 150 } }
+  ],
   "actors": { "actor.mentor": { "scene": "scene.street", "visible": false, "x": 0, "y": 0 } },
   "sceneRuntime": { "scene.home.hall": { "hotspots": { "hotspot.hall.wardrobe": { "enabled": true } } } },
   "activeSequences": [{ "id": "sequence.mentor-arrives", "step": 3, "scope": "Chapter" }],
@@ -612,7 +621,7 @@ public sealed record InteractionOutcome(
 
 Typical events:
 
-- `ShowMessage(TextKey text, TextKey? speaker)`
+- `ShowMessage(TextKey text, TextKey? speaker, IReadOnlyList<int>? arguments)`
 - `PlaySound(AudioCueId cue, bool loop)`
 - `PlayMusic(AudioCueId cue)`
 - `SceneChanged(from, to, spawn, style, cause)`

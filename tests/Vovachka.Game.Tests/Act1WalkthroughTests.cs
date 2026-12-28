@@ -106,14 +106,32 @@ public class Act1WalkthroughTests
 
         Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingWallet), events: events);
         session.State.Inventory.Contains(Items.Wallet).ShouldBeTrue();
-        session.State.Variables[Variables.Money].ShouldBe(150);
+        session.State.Inventory.GetVariable(Items.Wallet, ItemVariables.WalletMoney).ShouldBe(150);
+
+        var walletLook = session.Interact(new InteractionRequest(
+            Verbs.Look,
+            null,
+            new InteractionTarget.InventoryItem(Items.Wallet)));
+        walletLook.Accepted.ShouldBeTrue();
+        var walletLookMessage = walletLook.Events.OfType<ShowMessageEvent>().ShouldHaveSingleItem();
+        walletLookMessage.Text.ShouldBe(Texts.ItemWalletLook);
+        walletLookMessage.Arguments.ShouldBe([150]);
+
+        session.State.Inventory.SetVariable(Items.Wallet, ItemVariables.WalletMoney, 90);
+        var updatedWalletLook = session.Interact(new InteractionRequest(
+            Verbs.Look,
+            null,
+            new InteractionTarget.InventoryItem(Items.Wallet)));
+        updatedWalletLook.Events.OfType<ShowMessageEvent>().ShouldHaveSingleItem()
+            .Arguments.ShouldBe([90]);
+        session.State.Inventory.SetVariable(Items.Wallet, ItemVariables.WalletMoney, 150);
 
         var repeatWallet = session.Interact(new InteractionRequest(
             Verbs.Use,
             null,
             new InteractionTarget.Hotspot(Hotspots.LivingWallet)));
         repeatWallet.Accepted.ShouldBeFalse();
-        session.State.Variables[Variables.Money].ShouldBe(150);
+        session.State.Inventory.GetVariable(Items.Wallet, ItemVariables.WalletMoney).ShouldBe(150);
 
         Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingCabinetClose), events: events);
         session.State.Flags.ShouldNotContain(Flags.LivingCabinetOpen);
@@ -270,7 +288,7 @@ public class Act1WalkthroughTests
         events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.LivingWalletNeedBag);
         session.State.Inventory.Contains(Items.Key).ShouldBeFalse();
         session.State.Inventory.Contains(Items.Wallet).ShouldBeFalse();
-        session.State.Variables.GetValueOrDefault(Variables.Money).ShouldBe(0);
+        session.State.Inventory.GetVariable(Items.Wallet, ItemVariables.WalletMoney).ShouldBe(0);
     }
 
     [Fact]

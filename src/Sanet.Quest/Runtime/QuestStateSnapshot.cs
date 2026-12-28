@@ -73,6 +73,10 @@ internal sealed class QuestStateSnapshot
         foreach (var item in _inventory.Items)
         {
             state.Inventory.SetCount(item.Key, item.Value);
+            foreach (var variable in _inventory.GetVariables(item.Key))
+            {
+                state.Inventory.SetVariable(item.Key, variable.Key, variable.Value);
+            }
         }
 
         state.RestoreQuickItem(_quickItemId);

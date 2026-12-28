@@ -32,7 +32,7 @@ public class DialogueBinderTests
         using var sut = new DialogueBinder(game.Dialogue, visual);
         sut.Attach();
 
-        game.Inventory.InteractWithItem(Items.Letter);
+        game.Inventory.LookAtItem(Items.Letter);
 
         visual.Received().SetVisible(true);
         visual.Received().SetLine(Arg.Any<string?>(), "loc:document.grandfather-letter");
@@ -53,7 +53,7 @@ public class DialogueBinderTests
         var game = TestUiFactory.CreateGame();
         TestUiFactory.TakeHallLetterAndCloseWardrobe(game);
         game.Toolbar.SelectVerb(Verbs.Look);
-        game.Inventory.InteractWithItem(Items.Letter);
+        game.Inventory.LookAtItem(Items.Letter);
         var visual = Substitute.For<IDialogueVisual>();
         using var sut = new DialogueBinder(game.Dialogue, visual);
         sut.Attach();

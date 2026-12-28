@@ -26,6 +26,9 @@ public sealed class ChapterCheckpoint
     /// <summary>Inventory at chapter start.</summary>
     public Dictionary<ItemId, int> Inventory { get; init; } = [];
 
+    /// <summary>Item-scoped variables at chapter start.</summary>
+    public Dictionary<ItemId, Dictionary<VariableId, int>> InventoryVariables { get; init; } = [];
+
     /// <summary>Actor states at chapter start.</summary>
     public Dictionary<ActorId, ActorState> Actors { get; init; } = [];
 

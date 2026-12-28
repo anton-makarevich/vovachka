@@ -1,21 +1,37 @@
 using Gum.DataTypes;
 using Gum.Forms.Controls;
 using Gum.Wireframe;
+using Sanet.Vovachka.Presentation;
 using Sanet.Vovachka.UI.Binding;
 using Sanet.Vovachka.UI.Styles;
 
 namespace Sanet.Vovachka.UI.Components;
 
-/// <summary>Gum inventory overlay with item list, selection state, and tool controls.</summary>
+/// <summary>Gum inventory overlay with an item icon grid, action buttons, and dedicated info area.</summary>
 public sealed class InventoryOverlay : IInventoryVisual
 {
+    private const int GridColumns = 7;
+    private const int GridVisibleRows = 2;
+    private const float CellWidth = 96;
+    private const float CellHeight = 96;
+    private const float IconSize = 48;
+    private const float ActionButtonWidth = 150;
+    private const float GridHeight =
+        (CellHeight * GridVisibleRows) + (UiStyles.Spacing * (GridVisibleRows - 1));
+    private const float InfoAreaHeight = 180;
+
     private readonly Panel _root;
     private readonly Label _titleLabel;
     private readonly Button _closeButton;
+    private readonly ToggleButton _selectModeButton;
+    private readonly ToggleButton _lookModeButton;
     private readonly Button _clearToolButton;
-    private readonly StackPanel _itemsPanel;
-    private readonly List<StackPanel> _itemRows = [];
-    private InventoryLabels _labels = new(string.Empty, string.Empty, string.Empty, string.Empty);
+    private readonly ScrollViewer _gridViewport;
+    private readonly Label _infoNameLabel;
+    private readonly Label _infoDescriptionLabel;
+    private readonly List<StackPanel> _gridRows = [];
+    private readonly List<ToggleButton> _itemButtons = [];
+    private InventoryActionMode _mode = InventoryActionMode.Select;
 
     /// <summary>Creates the Gum inventory overlay controls.</summary>
     public InventoryOverlay()
@@ -41,38 +57,77 @@ public sealed class InventoryOverlay : IInventoryVisual
         _root.AddChild(_titleLabel);
         _closeButton = new Button
         {
-            X = UiStyles.OverlayWidth - 120,
+            X = UiStyles.OverlayWidth - 136,
             Y = UiStyles.OverlayPadding,
             WidthUnits = DimensionUnitType.Absolute,
-            Width = 104,
+            Width = 120,
             HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.ControlHeight
         };
         _closeButton.Click += (_, _) => CloseClicked?.Invoke();
         _root.AddChild(_closeButton);
+        _gridViewport = new ScrollViewer
+        {
+            X = UiStyles.OverlayPadding,
+            Y = UiStyles.OverlayPadding + UiStyles.LabelHeight + (UiStyles.Spacing * 2),
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
+            HeightUnits = DimensionUnitType.Absolute,
+            Height = GridHeight,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden
+        };
+        _gridViewport.InnerPanel.StackSpacing = UiStyles.Spacing;
+        _root.AddChild(_gridViewport);
+        var infoY = UiStyles.OverlayPadding + UiStyles.LabelHeight + (UiStyles.Spacing * 2) + GridHeight + UiStyles.Spacing;
+        _infoNameLabel = new Label
+        {
+            X = UiStyles.OverlayPadding,
+            Y = infoY,
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
+            HeightUnits = DimensionUnitType.Absolute,
+            Height = UiStyles.LabelHeight
+        };
+        _root.AddChild(_infoNameLabel);
+        _infoDescriptionLabel = new Label
+        {
+            X = UiStyles.OverlayPadding,
+            Y = infoY + UiStyles.LabelHeight + (UiStyles.Spacing / 2),
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
+            HeightUnits = DimensionUnitType.Absolute,
+            Height = InfoAreaHeight - UiStyles.LabelHeight
+        };
+        _infoDescriptionLabel.Visual.Wrap = true;
+        _root.AddChild(_infoDescriptionLabel);
+        const float actionsY = UiStyles.OverlayHeight - UiStyles.ControlHeight - UiStyles.OverlayPadding;
+        const float actionStride = ActionButtonWidth + UiStyles.Spacing;
+        _selectModeButton = CreateModeButton(UiStyles.OverlayPadding, actionsY);
+        _selectModeButton.Click += (_, _) =>
+        {
+            SelectModeClicked?.Invoke();
+            ApplyMode();
+        };
+        _root.AddChild(_selectModeButton);
+        _lookModeButton = CreateModeButton(UiStyles.OverlayPadding + actionStride, actionsY);
+        _lookModeButton.Click += (_, _) =>
+        {
+            LookModeClicked?.Invoke();
+            ApplyMode();
+        };
+        _root.AddChild(_lookModeButton);
         _clearToolButton = new Button
         {
-            X = UiStyles.OverlayWidth - 180,
-            Y = UiStyles.OverlayPadding + UiStyles.ControlHeight + UiStyles.Spacing,
+            X = UiStyles.OverlayPadding + (actionStride * 2),
+            Y = actionsY,
             WidthUnits = DimensionUnitType.Absolute,
-            Width = 164,
+            Width = ActionButtonWidth,
             HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.ControlHeight
         };
         _clearToolButton.Click += (_, _) => ClearToolClicked?.Invoke();
         _root.AddChild(_clearToolButton);
-        _itemsPanel = new StackPanel
-        {
-            X = UiStyles.OverlayPadding,
-            Y = UiStyles.OverlayPadding + UiStyles.LabelHeight + (UiStyles.ControlHeight * 2) + (UiStyles.Spacing * 2),
-            WidthUnits = DimensionUnitType.Absolute,
-            Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
-            HeightUnits = DimensionUnitType.Absolute,
-            Height = UiStyles.OverlayHeight - (UiStyles.OverlayPadding * 2) - UiStyles.LabelHeight - (UiStyles.ControlHeight * 2) - (UiStyles.Spacing * 2),
-            Orientation = Orientation.Vertical,
-            Spacing = UiStyles.Spacing
-        };
-        _root.AddChild(_itemsPanel);
+        ApplyMode();
     }
 
     /// <summary>Root Gum element for host composition.</summary>
@@ -82,7 +137,10 @@ public sealed class InventoryOverlay : IInventoryVisual
     public event Action<string>? ItemClicked;
 
     /// <inheritdoc />
-    public event Action<string>? ItemInteracted;
+    public event Action? SelectModeClicked;
+
+    /// <inheritdoc />
+    public event Action? LookModeClicked;
 
     /// <inheritdoc />
     public event Action? ClearToolClicked;
@@ -96,89 +154,125 @@ public sealed class InventoryOverlay : IInventoryVisual
     /// <inheritdoc />
     public void SetItems(IReadOnlyList<InventoryItemVisualState> items)
     {
-        foreach (var row in _itemRows)
+        foreach (var row in _gridRows)
         {
-            _itemsPanel.RemoveChild(row);
+            _gridViewport.RemoveChild(row);
         }
 
-        _itemRows.Clear();
-        foreach (var item in items)
+        _gridRows.Clear();
+        _itemButtons.Clear();
+        for (var index = 0; index < items.Count; index += GridColumns)
         {
-            var row = BuildItemRow(item);
-            _itemRows.Add(row);
-            _itemsPanel.AddChild(row);
+            var row = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = UiStyles.Spacing,
+                WidthUnits = DimensionUnitType.Absolute,
+                Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
+                HeightUnits = DimensionUnitType.Absolute,
+                Height = CellHeight
+            };
+            var end = Math.Min(index + GridColumns, items.Count);
+            for (var column = index; column < end; column++)
+            {
+                row.AddChild(BuildItemCell(items[column]));
+            }
+
+            _gridRows.Add(row);
+            _gridViewport.AddChild(row);
         }
     }
 
     /// <inheritdoc />
-    public void SetHasItems(bool hasItems) => _itemsPanel.IsVisible = hasItems;
+    public void SetHasItems(bool hasItems) => _gridViewport.IsVisible = hasItems;
 
     /// <inheritdoc />
     public void SetLabels(InventoryLabels labels)
     {
-        _labels = labels;
         _titleLabel.Text = labels.Title;
         _closeButton.Text = labels.Close;
+        _selectModeButton.Text = labels.SelectTool;
+        _lookModeButton.Text = labels.Look;
         _clearToolButton.Text = labels.ClearTool;
     }
 
-    private StackPanel BuildItemRow(InventoryItemVisualState item)
+    /// <inheritdoc />
+    public void SetMode(InventoryActionMode mode)
     {
-        var row = new StackPanel
+        _mode = mode;
+        ApplyMode();
+    }
+
+    /// <inheritdoc />
+    public void SetInfo(string? itemName, string? description)
+    {
+        var hasInfo = !string.IsNullOrEmpty(itemName) || !string.IsNullOrEmpty(description);
+        _infoNameLabel.Text = itemName ?? string.Empty;
+        _infoDescriptionLabel.Text = description ?? string.Empty;
+        _infoNameLabel.IsVisible = hasInfo;
+        _infoDescriptionLabel.IsVisible = hasInfo;
+    }
+
+    private static ToggleButton CreateModeButton(float x, float y) => new()
+    {
+        X = x,
+        Y = y,
+        WidthUnits = DimensionUnitType.Absolute,
+        Width = ActionButtonWidth,
+        HeightUnits = DimensionUnitType.Absolute,
+        Height = UiStyles.ControlHeight
+    };
+
+    private StackPanel BuildItemCell(InventoryItemVisualState item)
+    {
+        var cell = new StackPanel
         {
-            Orientation = Orientation.Horizontal,
-            Spacing = UiStyles.Spacing,
+            Orientation = Orientation.Vertical,
+            Spacing = 4,
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = CellWidth,
             HeightUnits = DimensionUnitType.Absolute,
-            Height = 48
+            Height = CellHeight
         };
         var icon = new Image
         {
+            X = (CellWidth - IconSize) / 2,
             WidthUnits = DimensionUnitType.Absolute,
-            Width = 32,
+            Width = IconSize,
             HeightUnits = DimensionUnitType.Absolute,
-            Height = 32,
+            Height = IconSize,
             Source = item.IconKey ?? string.Empty
         };
+        icon.Visual.HasEvents = false;
+        var button = new ToggleButton
+        {
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = CellWidth,
+            HeightUnits = DimensionUnitType.Absolute,
+            Height = UiStyles.ControlHeight,
+            Text = item.Name,
+            IsChecked = item.IsActiveTool,
+            ToolTip = item.Count > 1 ? $"{item.Name} x{item.Count}" : item.Name
+        };
         var itemId = item.Id;
-        var interactButton = new Button
-        {
-            WidthUnits = DimensionUnitType.Absolute,
-            Width = 180,
-            HeightUnits = DimensionUnitType.Absolute,
-            Height = UiStyles.ControlHeight,
-            Text = item.Name
-        };
-        interactButton.Click += (_, _) => ItemInteracted?.Invoke(itemId);
-        var selectButton = new ToggleButton
-        {
-            WidthUnits = DimensionUnitType.Absolute,
-            Width = 100,
-            HeightUnits = DimensionUnitType.Absolute,
-            Height = UiStyles.ControlHeight,
-            Text = _labels.SelectTool,
-            IsChecked = item.IsActiveTool
-        };
         var wasActiveTool = item.IsActiveTool;
-        selectButton.Click += (_, _) =>
+        button.Click += (_, _) =>
         {
             ItemClicked?.Invoke(itemId);
-            if (_itemRows.Contains(row))
+            if (_itemButtons.Contains(button))
             {
-                selectButton.IsChecked = wasActiveTool;
+                button.IsChecked = wasActiveTool;
             }
         };
-        var description = new Label
-        {
-            WidthUnits = DimensionUnitType.Absolute,
-            Width = 258,
-            HeightUnits = DimensionUnitType.Absolute,
-            Height = UiStyles.ControlHeight,
-            Text = item.Description
-        };
-        row.AddChild(icon);
-        row.AddChild(interactButton);
-        row.AddChild(selectButton);
-        row.AddChild(description);
-        return row;
+        _itemButtons.Add(button);
+        cell.AddChild(icon);
+        cell.AddChild(button);
+        return cell;
+    }
+
+    private void ApplyMode()
+    {
+        _selectModeButton.IsChecked = _mode == InventoryActionMode.Select;
+        _lookModeButton.IsChecked = _mode == InventoryActionMode.Look;
     }
 }

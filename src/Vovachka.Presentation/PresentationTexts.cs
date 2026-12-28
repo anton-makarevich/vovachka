@@ -80,6 +80,9 @@ public static class PresentationTexts
     /// <summary>Inventory item tool-selection label.</summary>
     public static readonly TextKey InventorySelectTool = new("ui.inventory.select-tool");
 
+    /// <summary>Inventory item look-mode label.</summary>
+    public static readonly TextKey InventoryLook = new("ui.inventory.look");
+
     /// <summary>Dialogue continue button label.</summary>
     public static readonly TextKey DialogueContinue = new("ui.dialogue.continue");
 

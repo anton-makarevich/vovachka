@@ -8,7 +8,7 @@ namespace Sanet.Vovachka.UI.Tests;
 public class InventoryBinderTests
 {
     [Fact]
-    public void Attach_ProjectsHiddenEmptyInventoryAndLabels()
+    public void Attach_ProjectsHiddenEmptyInventoryLabelsModeAndInfo()
     {
         var game = TestUiFactory.CreateGame();
         var visual = Substitute.For<IInventoryVisual>();
@@ -18,18 +18,22 @@ public class InventoryBinderTests
 
         visual.Received(1).SetVisible(false);
         visual.Received(1).SetHasItems(false);
+        visual.Received(1).SetMode(InventoryActionMode.Select);
+        visual.Received(1).SetInfo(string.Empty, string.Empty);
         visual.Received(1).SetItems(Arg.Is<IReadOnlyList<InventoryItemVisualState>>(items => items.Count == 0));
         visual.Received(1).SetLabels(new InventoryLabels(
             "loc:ui.inventory.title",
             "loc:ui.inventory.close",
             "loc:ui.inventory.clear-tool",
-            "loc:ui.inventory.select-tool"));
+            "loc:ui.inventory.select-tool",
+            "loc:ui.inventory.look"));
     }
 
     [Fact]
     public void OpenAndClose_UpdateOverlayVisibility()
     {
         var game = TestUiFactory.CreateGame();
+        TestUiFactory.TakeHallBag(game);
         var visual = Substitute.For<IInventoryVisual>();
         using var sut = new InventoryBinder(game, new InventoryUiCommands(game.Inventory), visual);
         sut.Attach();
@@ -43,7 +47,7 @@ public class InventoryBinderTests
     }
 
     [Fact]
-    public void ItemsCollectionChange_ProjectsLocalizedItemAndActiveToolState()
+    public void ItemsCollectionChange_ProjectsGridItemsAndActivationSelectsToolAndShowsInfo()
     {
         var game = TestUiFactory.CreateGame();
         var visual = Substitute.For<IInventoryVisual>();
@@ -58,8 +62,8 @@ public class InventoryBinderTests
         var letter = items.ShouldHaveSingleItem();
         letter.Id.ShouldBe(Items.Letter.Value);
         letter.Name.ShouldBe("loc:item.letter.name");
-        letter.Description.ShouldBe("loc:item.letter.description");
         letter.IconKey.ShouldBe(Assets.LetterIcon);
+        letter.Count.ShouldBe(1);
         letter.IsActiveTool.ShouldBeFalse();
 
         visual.ItemClicked += Raise.Event<Action<string>>(Items.Letter.Value);
@@ -67,25 +71,27 @@ public class InventoryBinderTests
         game.Toolbar.ActiveToolId.ShouldBe(Items.Letter);
         items.ShouldNotBeNull();
         items.ShouldHaveSingleItem().IsActiveTool.ShouldBeTrue();
+        visual.Received().SetInfo("loc:item.letter.name", "loc:item.letter.description");
     }
 
     [Fact]
-    public void VisualItemInteraction_WithLookVerb_OpensDialogueInsteadOfSelectingTool()
+    public void VisualItemAction_InLookMode_OpensDialogueInsteadOfSelectingTool()
     {
         var game = TestUiFactory.CreateGame();
         TestUiFactory.TakeHallLetterAndCloseWardrobe(game);
-        game.Toolbar.SelectVerb(Verbs.Look);
         game.Inventory.OpenCommand.Execute(null);
         var visual = Substitute.For<IInventoryVisual>();
         using var sut = new InventoryBinder(game, new InventoryUiCommands(game.Inventory), visual);
         sut.Attach();
 
-        visual.ItemInteracted += Raise.Event<Action<string>>(Items.Letter.Value);
+        visual.LookModeClicked += Raise.Event<Action>();
+        visual.ItemClicked += Raise.Event<Action<string>>(Items.Letter.Value);
 
         game.Dialogue.IsActive.ShouldBeTrue();
         game.Dialogue.Text.ShouldBe("loc:document.grandfather-letter");
-        game.Toolbar.ActiveVerbId.ShouldBe(Verbs.Look);
+        game.Toolbar.ActiveVerbId.ShouldBe(Verbs.Use);
         game.Toolbar.ActiveToolId.ShouldBeNull();
+        visual.Received().SetMode(InventoryActionMode.Look);
     }
 
     [Fact]
@@ -105,6 +111,23 @@ public class InventoryBinderTests
     }
 
     [Fact]
+    public void VisualModeButtons_SwitchBetweenSelectAndLookModes()
+    {
+        var game = TestUiFactory.CreateGame();
+        var visual = Substitute.For<IInventoryVisual>();
+        using var sut = new InventoryBinder(game, new InventoryUiCommands(game.Inventory), visual);
+        sut.Attach();
+
+        visual.LookModeClicked += Raise.Event<Action>();
+        game.Inventory.Mode.ShouldBe(InventoryActionMode.Look);
+        visual.SelectModeClicked += Raise.Event<Action>();
+        game.Inventory.Mode.ShouldBe(InventoryActionMode.Select);
+
+        visual.Received().SetMode(InventoryActionMode.Look);
+        visual.Received().SetMode(InventoryActionMode.Select);
+    }
+
+    [Fact]
     public void VisualClearAndClose_InvokeToolbarAndCloseCommands()
     {
         var game = TestUiFactory.CreateGame();
@@ -119,6 +142,7 @@ public class InventoryBinderTests
         visual.CloseClicked += Raise.Event<Action>();
 
         game.Toolbar.ActiveToolId.ShouldBeNull();
+        game.Inventory.InfoItemName.ShouldBe(string.Empty);
         game.Inventory.IsOpen.ShouldBeFalse();
     }
 
@@ -126,6 +150,7 @@ public class InventoryBinderTests
     public void Detach_StopsInventorySubscriptionsAndVisualInput()
     {
         var game = TestUiFactory.CreateGame();
+        TestUiFactory.TakeHallBag(game);
         var visual = Substitute.For<IInventoryVisual>();
         using var sut = new InventoryBinder(game, new InventoryUiCommands(game.Inventory), visual);
         sut.Attach();

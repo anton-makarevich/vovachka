@@ -3,24 +3,27 @@ using System.Windows.Input;
 using Sanet.Localization;
 using Sanet.MVVM.Core.ViewModels;
 using Sanet.Quest.Core;
-using Sanet.Quest.Rules;
 using Sanet.Quest.Runtime;
 
 namespace Sanet.Vovachka.Presentation.ViewModels;
 
-/// <summary>Projects owned inventory, tool selection, and item combination into UI state.</summary>
+/// <summary>Projects owned inventory, tool selection, look mode, and item combination into UI state.</summary>
 public sealed class InventoryViewModel : BaseViewModel
 {
     private readonly IGameSessionHost _host;
     private readonly ILocalizationService _localization;
+    private readonly InventoryInteractionRunner _interactions;
     private readonly List<InventoryItemViewModel> _itemViews = [];
     private readonly RelayCommand _openCommand;
     private readonly RelayCommand _closeCommand;
     private readonly RelayCommand _toggleCommand;
-    private readonly RelayCommand<ItemId> _interactItemCommand;
-    private readonly RelayCommand<ItemCombination> _combineItemsCommand;
+    private readonly RelayCommand<ItemId> _activateItemCommand;
     private bool _isAttached;
     private bool _isOpen;
+    private InventoryActionMode _mode = InventoryActionMode.Select;
+    private ItemId? _infoItemId;
+    private string _infoItemName = string.Empty;
+    private string _infoItemDescription = string.Empty;
 
     /// <summary>Creates the inventory view model and projects the current inventory.</summary>
     public InventoryViewModel(IGameSessionHost host, ILocalizationService localization)
@@ -29,20 +32,20 @@ public sealed class InventoryViewModel : BaseViewModel
         ArgumentNullException.ThrowIfNull(localization);
         _host = host;
         _localization = localization;
+        _interactions = new InventoryInteractionRunner(host);
         _openCommand = new RelayCommand(() => Open(), () => !IsOpen && _host.CanOpenInventory);
         _closeCommand = new RelayCommand(() => Close(), () => IsOpen);
         _toggleCommand = new RelayCommand(() => Toggle(), () => IsOpen || _host.CanOpenInventory);
         OpenCommand = _openCommand;
         CloseCommand = _closeCommand;
         ToggleCommand = _toggleCommand;
-        SelectItemCommand = new RelayCommand<ItemId>(SelectItem);
-        ClearToolCommand = new RelayCommand(ClearTool);
-        _interactItemCommand = new RelayCommand<ItemId>(id => InteractWithItem(id), _ => _host.CanInteractWithInventory);
-        _combineItemsCommand = new RelayCommand<ItemCombination>(
-            combination => CombineItems(combination.Tool, combination.Target),
+        _activateItemCommand = new RelayCommand<ItemId>(
+            itemId => ActivateItem(itemId),
             _ => _host.CanInteractWithInventory);
-        InteractItemCommand = _interactItemCommand;
-        CombineItemsCommand = _combineItemsCommand;
+        ActivateItemCommand = _activateItemCommand;
+        ClearToolCommand = new RelayCommand(ClearTool);
+        SelectModeCommand = new RelayCommand(SelectMode);
+        LookModeCommand = new RelayCommand(LookMode);
         RefreshFromSession();
     }
 
@@ -75,6 +78,39 @@ public sealed class InventoryViewModel : BaseViewModel
     /// <summary>String form of the active tool identifier for UI bindings.</summary>
     public string? ActiveToolKey => _host.Toolbar.ActiveToolKey;
 
+    /// <summary>Current inventory click mode.</summary>
+    public InventoryActionMode Mode
+    {
+        get => _mode;
+        private set
+        {
+            if (_mode == value)
+            {
+                return;
+            }
+
+            SetProperty(ref _mode, value, nameof(Mode));
+            NotifyPropertyChanged(nameof(IsLookMode));
+        }
+    }
+
+    /// <summary>Whether item clicks use the look verb.</summary>
+    public bool IsLookMode => _mode == InventoryActionMode.Look;
+
+    /// <summary>Localized name of the item currently shown in the info area.</summary>
+    public string InfoItemName
+    {
+        get => _infoItemName;
+        private set => SetProperty(ref _infoItemName, value);
+    }
+
+    /// <summary>Localized description of the item currently shown in the info area.</summary>
+    public string InfoItemDescription
+    {
+        get => _infoItemDescription;
+        private set => SetProperty(ref _infoItemDescription, value);
+    }
+
     /// <summary>Opens the inventory and pauses the game with <see cref="PauseReason.Inventory"/>.</summary>
     public ICommand OpenCommand { get; }
 
@@ -84,17 +120,17 @@ public sealed class InventoryViewModel : BaseViewModel
     /// <summary>Toggles the inventory open or closed.</summary>
     public ICommand ToggleCommand { get; }
 
-    /// <summary>Selects an owned item as the active tool.</summary>
-    public ICommand SelectItemCommand { get; }
+    /// <summary>Activates an owned item according to the current <see cref="Mode"/>.</summary>
+    public ICommand ActivateItemCommand { get; }
 
     /// <summary>Clears the active tool.</summary>
     public ICommand ClearToolCommand { get; }
 
-    /// <summary>Interacts with an inventory item using the active verb or tool.</summary>
-    public ICommand InteractItemCommand { get; }
+    /// <summary>Switches item clicks to selection/combination mode.</summary>
+    public ICommand SelectModeCommand { get; }
 
-    /// <summary>Combines a tool item with another inventory item.</summary>
-    public ICommand CombineItemsCommand { get; }
+    /// <summary>Switches item clicks to look mode.</summary>
+    public ICommand LookModeCommand { get; }
 
     /// <inheritdoc />
     public override void AttachHandlers()
@@ -125,26 +161,11 @@ public sealed class InventoryViewModel : BaseViewModel
     /// <summary>Opens the inventory and pauses the session.</summary>
     public InteractionOutcome Open()
     {
-        if (IsOpen)
-        {
-            var current = _host.Quest.Session;
-            return InteractionOutcome.Rejected(current.Status, current.InputLocked, "inventory is already open");
-        }
-
-        var session = _host.Quest.Session;
-        if (session.Status != QuestStatus.Running)
-        {
-            return InteractionOutcome.Rejected(session.Status, session.InputLocked, "game ended");
-        }
-
-        if (!_host.CanOpenInventory)
-        {
-            return InteractionOutcome.Rejected(session.Status, session.InputLocked, "input locked");
-        }
-
-        var outcome = _host.Execute(current => current.Pause(PauseReason.Inventory));
+        var outcome = _interactions.PauseInventory(IsOpen);
         if (outcome.Accepted)
         {
+            Mode = InventoryActionMode.Select;
+            SetInfoItem(_host.Toolbar.ActiveToolId);
             IsOpen = true;
         }
 
@@ -154,13 +175,7 @@ public sealed class InventoryViewModel : BaseViewModel
     /// <summary>Closes the inventory and resumes the session.</summary>
     public InteractionOutcome Close()
     {
-        if (!IsOpen)
-        {
-            var current = _host.Quest.Session;
-            return InteractionOutcome.Rejected(current.Status, current.InputLocked, "inventory is not open");
-        }
-
-        var outcome = _host.Execute(session => session.Resume(PauseReason.Inventory));
+        var outcome = _interactions.ResumeInventory(IsOpen);
         if (outcome.Accepted)
         {
             IsOpen = false;
@@ -172,50 +187,77 @@ public sealed class InventoryViewModel : BaseViewModel
     /// <summary>Toggles the inventory open state.</summary>
     public InteractionOutcome Toggle() => IsOpen ? Close() : Open();
 
-    /// <summary>Selects an owned item as the active tool.</summary>
+    /// <summary>Switches item clicks to selection/combination mode.</summary>
+    public void SelectMode() => Mode = InventoryActionMode.Select;
+
+    /// <summary>Switches item clicks to look mode.</summary>
+    public void LookMode() => Mode = InventoryActionMode.Look;
+
+    /// <summary>Selects an owned item as the active tool and shows its description.</summary>
     public void SelectItem(ItemId itemId)
     {
-        if (_host.Quest.Session.State.Inventory.Contains(itemId))
+        if (!_host.Quest.Session.State.Inventory.Contains(itemId))
         {
-            _host.Toolbar.SelectTool(itemId);
+            return;
         }
+
+        _host.Toolbar.SelectTool(itemId);
+        SetInfoItem(itemId);
     }
 
-    /// <summary>Clears the active tool.</summary>
-    public void ClearTool() => _host.Toolbar.ClearTool();
-
-    /// <summary>Interacts with an inventory item using the active tool or verb.</summary>
-    public InteractionOutcome InteractWithItem(ItemId targetItem)
+    /// <summary>Clears the active tool and selection information.</summary>
+    public void ClearTool()
     {
-        var toolbar = _host.Toolbar;
-        if (toolbar.ActiveToolId is { } tool)
+        _host.Toolbar.ClearTool();
+        SetInfoItem(null);
+    }
+
+    /// <summary>
+    /// Activates a clicked owned item: looks at it in look mode, combines it with the active tool,
+    /// or selects it as the active tool and shows its description.
+    /// </summary>
+    public InteractionOutcome ActivateItem(ItemId itemId)
+    {
+        var validation = _interactions.ValidateItemActivation(itemId);
+        if (!validation.Accepted)
         {
-            return tool == targetItem ? RejectSameItem() : CombineItems(tool, targetItem);
+            return validation;
         }
 
-        if (toolbar.ActiveVerbId is not { } verb)
+        if (Mode == InventoryActionMode.Look)
+        {
+            return LookAtItem(itemId);
+        }
+
+        var toolbar = _host.Toolbar;
+        if (toolbar.ActiveToolId is { } tool && tool != itemId)
+        {
+            return CombineItems(tool, itemId);
+        }
+
+        SelectItem(itemId);
+        return validation;
+    }
+
+    /// <summary>Looks at an owned inventory item through the session's look verb.</summary>
+    public InteractionOutcome LookAtItem(ItemId itemId)
+    {
+        if (!_host.Quest.Session.State.Inventory.Contains(itemId))
         {
             var session = _host.Quest.Session;
-            return InteractionOutcome.Rejected(session.Status, session.InputLocked, "no active verb or tool");
+            return InteractionOutcome.Rejected(session.Status, session.InputLocked, "item is not owned");
         }
 
-        var request = new InteractionRequest(
-            verb,
-            null,
-            new InteractionTarget.InventoryItem(targetItem),
-            Approach: InteractionApproach.Auto);
-        return ExecuteInventoryInteraction(request);
+        SetInfoItem(itemId);
+        return _interactions.ExecuteLook(itemId, IsOpen, SetIsOpen);
     }
 
     /// <summary>Combines a tool item with another inventory item through the session.</summary>
     public InteractionOutcome CombineItems(ItemId tool, ItemId target)
     {
-        var request = new InteractionRequest(
-            null,
-            tool,
-            new InteractionTarget.InventoryItem(target),
-            Approach: InteractionApproach.Auto);
-        return ExecuteInventoryInteraction(request);
+        var outcome = _interactions.ExecuteCombination(tool, target, IsOpen, SetIsOpen);
+        SetInfoItem(target);
+        return outcome;
     }
 
     /// <summary>Reprojects inventory items from the active session state.</summary>
@@ -243,21 +285,28 @@ public sealed class InventoryViewModel : BaseViewModel
             }
 
             var view = FindView(id);
+            var descriptionArguments = ResolveArguments(definition.DescriptionArguments);
             if (view is null)
             {
-                view = new InventoryItemViewModel(definition, count, activeTool == id, _localization);
+                view = new InventoryItemViewModel(
+                    definition,
+                    count,
+                    activeTool == id,
+                    _localization,
+                    descriptionArguments);
                 _itemViews.Add(view);
             }
             else
             {
                 view.Count = count;
                 view.IsActiveTool = activeTool == id;
-                view.RefreshLocalization(_localization);
+                view.RefreshLocalization(_localization, descriptionArguments);
             }
 
             Items.Add(view);
         }
 
+        RefreshInfoItem();
         NotifyPropertyChanged(nameof(HasItems));
         NotifyPropertyChanged(nameof(ActiveToolId));
         NotifyPropertyChanged(nameof(ActiveToolKey));
@@ -271,6 +320,8 @@ public sealed class InventoryViewModel : BaseViewModel
             item.IsActiveTool = activeTool == item.Id;
         }
 
+        SetInfoItem(activeTool);
+
         NotifyPropertyChanged(nameof(ActiveToolId));
         NotifyPropertyChanged(nameof(ActiveToolKey));
     }
@@ -278,8 +329,10 @@ public sealed class InventoryViewModel : BaseViewModel
     internal void ResetForSession()
     {
         IsOpen = false;
+        Mode = InventoryActionMode.Select;
         _itemViews.Clear();
         Items.Clear();
+        SetInfoItem(null);
         RefreshFromSession();
     }
 
@@ -288,8 +341,7 @@ public sealed class InventoryViewModel : BaseViewModel
         _openCommand.RaiseCanExecuteChanged();
         _closeCommand.RaiseCanExecuteChanged();
         _toggleCommand.RaiseCanExecuteChanged();
-        _interactItemCommand.RaiseCanExecuteChanged();
-        _combineItemsCommand.RaiseCanExecuteChanged();
+        _activateItemCommand.RaiseCanExecuteChanged();
     }
 
     private void RemoveStaleViews()
@@ -317,61 +369,65 @@ public sealed class InventoryViewModel : BaseViewModel
         return null;
     }
 
-    private InteractionOutcome ExecuteInventoryInteraction(InteractionRequest request)
+    private void RefreshInfoItem()
     {
-        var session = _host.Quest.Session;
-        if (session.Status == QuestStatus.Ended)
-        {
-            return InteractionOutcome.Rejected(session.Status, session.InputLocked, "game ended");
-        }
-
-        if (!_host.CanInteractWithInventory)
-        {
-            return InteractionOutcome.Rejected(session.Status, session.InputLocked, "input locked");
-        }
-
-        var wasOpen = IsOpen;
-        if (wasOpen)
-        {
-            var resume = _host.Execute(current => current.Resume(PauseReason.Inventory));
-            if (resume.Accepted)
-            {
-                IsOpen = false;
-            }
-        }
-
-        try
-        {
-            return _host.Execute(current => current.Interact(request));
-        }
-        finally
-        {
-            ReopenAfterInteraction(wasOpen);
-        }
-    }
-
-    private void ReopenAfterInteraction(bool wasOpen)
-    {
-        var session = _host.Quest.Session;
-        if (!wasOpen ||
-            session.Status != QuestStatus.Running ||
-            session.State.ActiveDialogue is not null)
+        if (_infoItemId is null)
         {
             return;
         }
 
-        var pause = _host.Execute(current => current.Pause(PauseReason.Inventory));
-        if (pause.Accepted)
+        if (!_host.Quest.Session.State.Inventory.Contains(_infoItemId.Value))
         {
-            IsOpen = true;
+            SetInfoItem(null);
+            return;
         }
+
+        ApplyInfoText(_infoItemId.Value);
     }
 
-    private InteractionOutcome RejectSameItem()
+    private void SetInfoItem(ItemId? itemId)
     {
-        var session = _host.Quest.Session;
-        return InteractionOutcome.Rejected(session.Status, session.InputLocked, "tool and target are the same item");
+        if (itemId is not { } id ||
+            !_host.Quest.Session.State.Inventory.Contains(id) ||
+            _host.Quest.Definition.FindItem(id) is null)
+        {
+            _infoItemId = null;
+            InfoItemName = string.Empty;
+            InfoItemDescription = string.Empty;
+            return;
+        }
+
+        _infoItemId = id;
+        ApplyInfoText(id);
     }
+
+    private void ApplyInfoText(ItemId itemId)
+    {
+        var definition = _host.Quest.Definition.FindItem(itemId);
+        if (definition is null)
+        {
+            return;
+        }
+
+        InfoItemName = LocalizationHelper.Resolve(_localization, definition.Name);
+        InfoItemDescription = LocalizationHelper.Resolve(
+            _localization,
+            definition.Description,
+            ResolveArguments(definition.DescriptionArguments));
+    }
+
+    private int[]? ResolveArguments(IReadOnlyList<VariableReference>? arguments)
+    {
+        if (arguments is null || arguments.Count == 0)
+        {
+            return null;
+        }
+
+        var state = _host.Quest.Session.State;
+        return [.. arguments.Select(state.GetVariable)];
+    }
+
+    private void SetIsOpen(bool isOpen) => IsOpen = isOpen;
 
     private void OnLanguageChanged(object? sender, EventArgs e) => RefreshFromSession();
 }

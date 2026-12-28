@@ -23,6 +23,7 @@ public sealed class DialogueViewModel : BaseViewModel
     private string? _speaker;
     private string _continueLabel;
     private TextKey? _continueTextKey;
+    private IReadOnlyList<int>? _textArguments;
 
     /// <summary>Creates a dialogue view model for the supplied host.</summary>
     public DialogueViewModel(IGameSessionHost host, ILocalizationService localization)
@@ -229,11 +230,16 @@ public sealed class DialogueViewModel : BaseViewModel
         _host.Execute(session => session.Pause(PauseReason.Dialogue));
     }
 
-    internal void HandleShowLine(TextKey textKey, TextKey? speakerKey, TextKey? continueTextKey = null)
+    internal void HandleShowLine(
+        TextKey textKey,
+        TextKey? speakerKey,
+        TextKey? continueTextKey = null,
+        IReadOnlyList<int>? arguments = null)
     {
         TextKey = textKey;
         SpeakerKey = speakerKey;
-        Text = LocalizationHelper.Resolve(_localization, textKey);
+        _textArguments = arguments;
+        Text = LocalizationHelper.Resolve(_localization, textKey, arguments);
         Speaker = LocalizationHelper.ResolveNullable(_localization, speakerKey);
         SetContinueText(continueTextKey);
         _isAwaitingContinuation = true;
@@ -245,6 +251,7 @@ public sealed class DialogueViewModel : BaseViewModel
     {
         TextKey = null;
         SpeakerKey = null;
+        _textArguments = null;
         Text = null;
         Speaker = null;
         Options.Clear();
@@ -278,6 +285,7 @@ public sealed class DialogueViewModel : BaseViewModel
         DialogueId = null;
         TextKey = null;
         SpeakerKey = null;
+        _textArguments = null;
         Text = null;
         Speaker = null;
         Options.Clear();
@@ -320,7 +328,7 @@ public sealed class DialogueViewModel : BaseViewModel
     {
         if (TextKey is not null)
         {
-            Text = LocalizationHelper.Resolve(_localization, TextKey.Value);
+            Text = LocalizationHelper.Resolve(_localization, TextKey.Value, _textArguments);
         }
 
         if (SpeakerKey is not null)

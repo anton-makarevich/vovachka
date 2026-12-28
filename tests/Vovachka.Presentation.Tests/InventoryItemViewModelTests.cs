@@ -15,24 +15,66 @@ public class InventoryItemViewModelTests
             new TextKey("text.test.item.name"),
             new TextKey("text.test.item.description"),
             "icon.test",
-            Stackable: true,
-            LookText: new TextKey("text.test.item.look"),
-            UseText: new TextKey("text.test.item.use"));
-
+            Stackable: true);
         var sut = new InventoryItemViewModel(definition, 3, true, TestGameFactory.CreateLocalization());
 
         sut.IdValue.ShouldBe("item.test");
         sut.NameKey.ShouldBe(new TextKey("text.test.item.name"));
         sut.DescriptionKey.ShouldBe(new TextKey("text.test.item.description"));
-        sut.LookKey.ShouldBe(new TextKey("text.test.item.look"));
-        sut.UseKey.ShouldBe(new TextKey("text.test.item.use"));
         sut.IconKey.ShouldBe("icon.test");
-        sut.Stackable.ShouldBeTrue();
         sut.Count.ShouldBe(3);
         sut.Name.ShouldBe("loc:text.test.item.name");
         sut.Description.ShouldBe("loc:text.test.item.description");
-        sut.LookText.ShouldBe("loc:text.test.item.look");
-        sut.UseText.ShouldBe("loc:text.test.item.use");
         sut.IsActiveTool.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Constructor_WithDescriptionArguments_FormatsDescription()
+    {
+        var variable = new VariableId("variable.test.money");
+        var definition = new ItemDefinition(
+            new ItemId("item.test"),
+            new TextKey("text.test.item.name"),
+            new TextKey("text.test.item.description"),
+            DescriptionArguments: [new VariableReference(variable)]);
+        var localization = TestGameFactory.CreateLocalization(new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["text.test.item.name"] = "Wallet",
+            ["text.test.item.description"] = "Contains {0} rubles"
+        });
+
+        var sut = new InventoryItemViewModel(
+            definition,
+            1,
+            false,
+            localization,
+            [150]);
+
+        sut.Description.ShouldBe("Contains 150 rubles");
+    }
+
+    [Fact]
+    public void Constructor_WithMalformedDescriptionTemplate_ReturnsRawTemplate()
+    {
+        var variable = new VariableId("variable.test.money");
+        var definition = new ItemDefinition(
+            new ItemId("item.test"),
+            new TextKey("text.test.item.name"),
+            new TextKey("text.test.item.description"),
+            DescriptionArguments: [new VariableReference(variable)]);
+        var localization = TestGameFactory.CreateLocalization(new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["text.test.item.name"] = "Wallet",
+            ["text.test.item.description"] = "Contains {0"
+        });
+
+        var sut = new InventoryItemViewModel(
+            definition,
+            1,
+            false,
+            localization,
+            [150]);
+
+        sut.Description.ShouldBe("Contains {0");
     }
 }

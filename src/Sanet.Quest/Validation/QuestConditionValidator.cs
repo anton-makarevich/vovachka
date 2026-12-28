@@ -1,3 +1,4 @@
+using Sanet.Quest.Core;
 using Sanet.Quest.Definitions;
 using Sanet.Quest.Rules.Conditions;
 
@@ -68,6 +69,15 @@ internal static class QuestConditionValidator
                 return true;
             case HasItem hasItem:
                 ValidateHasItem(hasItem, definition, errors, owner);
+                return true;
+            case ItemVariableEquals equals:
+                ValidateItemVariable(equals.Item, equals.Variable, definition, errors, owner);
+                return true;
+            case ItemVariableAtLeast atLeast:
+                ValidateItemVariable(atLeast.Item, atLeast.Variable, definition, errors, owner);
+                return true;
+            case ItemVariableAtMost atMost:
+                ValidateItemVariable(atMost.Item, atMost.Variable, definition, errors, owner);
                 return true;
             case SceneIs sceneIs:
                 ValidateSceneIs(sceneIs, definition, errors, owner);
@@ -146,6 +156,21 @@ internal static class QuestConditionValidator
         {
             Add(errors, QuestValidationErrorCode.InvalidDefinition, $"{owner}: HasItem min count cannot be negative.", owner);
         }
+    }
+
+    private static void ValidateItemVariable(
+        ItemId item,
+        VariableId variable,
+        QuestDefinition definition,
+        List<QuestValidationError> errors,
+        string owner)
+    {
+        if (definition.FindItem(item) is null)
+        {
+            Add(errors, QuestValidationErrorCode.UnknownReference, $"{owner}: unknown item '{item}'.", owner);
+        }
+
+        RequireIdentifier(variable.Value, "item variable", errors, owner);
     }
 
     private static void ValidateSceneIs(

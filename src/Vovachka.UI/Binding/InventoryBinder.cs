@@ -42,8 +42,9 @@ public sealed class InventoryBinder : IDisposable
         _scope.AddPropertyChanged(_inventory, OnInventoryPropertyChanged);
         _scope.AddCollectionChanged(_inventory.Items, OnItemsChanged);
         _scope.AddPropertyChanged(_game, OnGamePropertyChanged);
-        _visual.ItemClicked += SelectItem;
-        _visual.ItemInteracted += InteractItem;
+        _visual.ItemClicked += ActivateItem;
+        _visual.SelectModeClicked += SelectMode;
+        _visual.LookModeClicked += LookMode;
         _visual.ClearToolClicked += ClearTool;
         _visual.CloseClicked += Close;
         ApplyAll();
@@ -58,19 +59,23 @@ public sealed class InventoryBinder : IDisposable
         }
 
         _isAttached = false;
-        _visual.ItemClicked -= SelectItem;
-        _visual.ItemInteracted -= InteractItem;
+        _visual.ItemClicked -= ActivateItem;
+        _visual.SelectModeClicked -= SelectMode;
+        _visual.LookModeClicked -= LookMode;
         _visual.ClearToolClicked -= ClearTool;
         _visual.CloseClicked -= Close;
         _scope.Clear();
         _itemScope.Clear();
     }
 
-    /// <summary>Selects an owned item as the active tool by item identifier.</summary>
-    public void SelectItem(string itemId) => _commands.SelectItemByIdCommand.Execute(itemId);
+    /// <summary>Activates an owned item by item identifier.</summary>
+    public void ActivateItem(string itemId) => _commands.ActivateItemByIdCommand.Execute(itemId);
 
-    /// <summary>Interacts with an owned item by item identifier.</summary>
-    public void InteractItem(string itemId) => _commands.InteractItemByIdCommand.Execute(itemId);
+    /// <summary>Switches inventory clicks to selection/combination mode.</summary>
+    public void SelectMode() => _inventory.SelectModeCommand.Execute(null);
+
+    /// <summary>Switches inventory clicks to look mode.</summary>
+    public void LookMode() => _inventory.LookModeCommand.Execute(null);
 
     /// <summary>Clears the active inventory tool.</summary>
     public void ClearTool() => _inventory.ClearToolCommand.Execute(null);
@@ -89,6 +94,8 @@ public sealed class InventoryBinder : IDisposable
     {
         _visual.SetVisible(_inventory.IsOpen);
         ApplyLabels();
+        _visual.SetMode(_inventory.Mode);
+        ApplyInfo();
         ApplyItems();
     }
 
@@ -102,11 +109,9 @@ public sealed class InventoryBinder : IDisposable
             items.Add(new InventoryItemVisualState(
                 item.IdValue,
                 item.Name,
-                item.Description,
                 item.IconKey,
                 item.Count,
-                item.IsActiveTool,
-                item.Stackable));
+                item.IsActiveTool));
         }
 
         _visual.SetHasItems(_inventory.HasItems);
@@ -118,13 +123,30 @@ public sealed class InventoryBinder : IDisposable
             _game.InventoryTitleLabel,
             _game.InventoryCloseLabel,
             _game.InventoryClearToolLabel,
-            _game.InventorySelectToolLabel));
+            _game.InventorySelectToolLabel,
+            _game.InventoryLookLabel));
+
+    private void ApplyInfo() =>
+        _visual.SetInfo(_inventory.InfoItemName, _inventory.InfoItemDescription);
 
     private void OnInventoryPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(InventoryViewModel.IsOpen))
         {
             _visual.SetVisible(_inventory.IsOpen);
+            return;
+        }
+
+        if (e.PropertyName == nameof(InventoryViewModel.Mode))
+        {
+            _visual.SetMode(_inventory.Mode);
+            return;
+        }
+
+        if (e.PropertyName is nameof(InventoryViewModel.InfoItemName)
+            or nameof(InventoryViewModel.InfoItemDescription))
+        {
+            ApplyInfo();
             return;
         }
 
@@ -145,7 +167,8 @@ public sealed class InventoryBinder : IDisposable
         if (e.PropertyName is nameof(GameViewModel.InventoryTitleLabel)
             or nameof(GameViewModel.InventoryCloseLabel)
             or nameof(GameViewModel.InventoryClearToolLabel)
-            or nameof(GameViewModel.InventorySelectToolLabel))
+            or nameof(GameViewModel.InventorySelectToolLabel)
+            or nameof(GameViewModel.InventoryLookLabel))
         {
             ApplyLabels();
             ApplyItems();

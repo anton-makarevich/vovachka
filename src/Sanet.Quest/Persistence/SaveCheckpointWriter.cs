@@ -29,7 +29,10 @@ internal static class SaveCheckpointWriter
             checkpoint.Variables.ToDictionary(entry => entry.Key, entry => entry.Value),
             checkpoint.Inventory
                 .OrderBy(entry => entry.Key.Value, StringComparer.Ordinal)
-                .Select(entry => new SaveInventoryItem(entry.Key, entry.Value))
+                .Select(entry => SaveInventoryWriter.ToSave(
+                    entry.Key,
+                    entry.Value,
+                    checkpoint.InventoryVariables.GetValueOrDefault(entry.Key)))
                 .ToList(),
             actors,
             scenes,

@@ -17,7 +17,7 @@ public class GameViewModelTests
     [Fact]
     public void Constructor_ProjectsSessionAndChildren()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
 
         game.Status.ShouldBe(QuestStatus.Running);
         game.InputLocked.ShouldBeFalse();
@@ -83,7 +83,7 @@ public class GameViewModelTests
     [Fact]
     public void CloseMenu_WhenMenuCloses_InvalidatesInventoryCommands()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.OpenMenu();
         game.Inventory.OpenCommand.CanExecute(null).ShouldBeFalse();
         var observations = new List<(bool IsMenuOpen, bool CanExecute)>();
@@ -100,7 +100,7 @@ public class GameViewModelTests
     [Fact]
     public void CloseInventory_WhenInventoryCloses_InvalidatesMenuCommands()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Inventory.Open();
         game.OpenMenuCommand.CanExecute(null).ShouldBeFalse();
         var observations = new List<(bool IsInventoryOpen, bool CanExecute)>();
@@ -117,7 +117,7 @@ public class GameViewModelTests
     [Fact]
     public void MenuCommands_WhenExecuted_PauseAndResumeWithMenuReason()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
 
         game.OpenMenuCommand.Execute(null);
         game.IsMenuOpen.ShouldBeTrue();
@@ -136,7 +136,7 @@ public class GameViewModelTests
     [Fact]
     public void OpenMenu_WhenInventoryOpen_IsRejectedAndDoesNotStackPauseReasons()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Inventory.Open();
 
         var outcome = game.OpenMenu();
@@ -152,7 +152,7 @@ public class GameViewModelTests
     [Fact]
     public void OpenMenu_WhenDialogueActive_IsRejectedAndDoesNotStackPauseReasons()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.StartLetterDialogue();
 
         var outcome = game.OpenMenu();
@@ -165,7 +165,7 @@ public class GameViewModelTests
     [Fact]
     public void OpenMenu_WhenSaveLoadOpen_IsRejectedAndOverlaysStayExclusive()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.SaveLoad.Open();
 
         var outcome = game.OpenMenu();
@@ -181,7 +181,7 @@ public class GameViewModelTests
     [Fact]
     public void SaveLoadOpenAndClose_NotifiesMenuCommandAvailability()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.OpenMenuCommand.CanExecute(null).ShouldBeTrue();
         var propertyChanges = new List<string?>();
         game.PropertyChanged += (_, args) => propertyChanges.Add(args.PropertyName);
@@ -204,7 +204,7 @@ public class GameViewModelTests
     [Fact]
     public void CanOpenSaveLoad_WhenInventoryMenuOrDialogueOpen_IsFalse()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.CanOpenSaveLoad.ShouldBeTrue();
 
         game.Inventory.Open();
@@ -226,7 +226,7 @@ public class GameViewModelTests
     [Fact]
     public void HasBlockingOverlay_WhenBlockingOverlaysOpen_ReflectsBlockingState()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.HasBlockingOverlay.ShouldBeFalse();
 
         game.Inventory.Open();
@@ -248,7 +248,7 @@ public class GameViewModelTests
     [Fact]
     public void SaveLoadOpen_DisablesGameplayInputAndSceneCommands()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.CanAcceptGameplayInput.ShouldBeTrue();
         game.Scene.ClickHotspotCommand.CanExecute(PresentationTestWorld.Door).ShouldBeTrue();
@@ -272,7 +272,7 @@ public class GameViewModelTests
     [Fact]
     public void HostCues_FromOutcomeEvents_AreRaisedForHost()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         var cues = new List<HostCue>();
         game.HostCueRequested += (_, cue) => cues.Add(cue);
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
@@ -290,7 +290,7 @@ public class GameViewModelTests
     [Fact]
     public void HostCue_FromSceneChanged_RaisesSceneTransitionCue()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         var cues = new List<HostCue>();
         game.HostCueRequested += (_, cue) => cues.Add(cue);
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
@@ -308,7 +308,7 @@ public class GameViewModelTests
     [Fact]
     public void EndGameEvent_WhenRaised_UpdatesStatusEndingAndMessageLog()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
 
         game.Scene.ClickHotspot(PresentationTestWorld.EndingChest);
@@ -323,7 +323,7 @@ public class GameViewModelTests
     [Fact]
     public void OnSessionReplaced_WhenSessionStartsNewGame_ResetsPresentationState()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
         game.Toolbar.SelectVerb(PresentationTestWorld.Look);
@@ -713,13 +713,16 @@ public class GameViewModelTests
             new InMemorySaveStore().Store,
             TestGameFactory.FixedNow,
             new ManualTimeProvider(TestGameFactory.FixedNow));
+        quest.Session.State.Flags.Add(Flags.BagAcquired);
         var game = new GameViewModel(quest, TestGameFactory.CreateLocalization());
         var cues = new List<HostCue>();
         game.HostCueRequested += (_, cue) => cues.Add(cue);
         game.Update(TimeSpan.Zero);
         cues.OfType<MusicHostCue>().ShouldHaveSingleItem().Cue.ShouldBe(PresentationTestWorld.MusicCue);
 
-        game.Inventory.Open();
+        var openOutcome = game.Inventory.Open();
+        openOutcome.Accepted.ShouldBeTrue();
+        game.Inventory.IsOpen.ShouldBeTrue();
         game.Update(TimeSpan.Zero);
         game.Inventory.Close();
         game.OpenMenu();
@@ -772,7 +775,7 @@ public class GameViewModelTests
     [Fact]
     public void Update_WhileHeroMoves_RefreshesHeroWithoutRebuildingHotspots()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.MoveHeroChest);
         var hotspots = game.Scene.Hotspots;
@@ -789,7 +792,7 @@ public class GameViewModelTests
     [Fact]
     public void Update_WhileTimedSequenceAdvances_AppliesEffectsAndShowsMessage()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Scene.ClickHotspot(PresentationTestWorld.TimedChest);
         var hotspots = game.Scene.Hotspots;
@@ -811,7 +814,7 @@ public class GameViewModelTests
             ["text.test.scene.hall"] = "Hall-1"
         };
         var localization = TestGameFactory.CreateLocalization(translations);
-        var game = TestGameFactory.CreateCustomGame(localization);
+        var game = TestGameFactory.CreateCustomGameWithBag(localization);
         await game.SaveLoad.RefreshAsync();
         game.AttachHandlers();
 
@@ -828,7 +831,7 @@ public class GameViewModelTests
     [Fact]
     public void PresentationOnlyActions_DoNotMutateEngineState()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Toolbar.SelectVerb(PresentationTestWorld.Look);
         game.Toolbar.SelectVerb(PresentationTestWorld.Use);
         game.Inventory.Open();
@@ -838,7 +841,8 @@ public class GameViewModelTests
         game.MessageLog.Update(TimeSpan.FromSeconds(1));
 
         game.Session.State.CurrentScene.ShouldBe(PresentationTestWorld.Hall);
-        game.Session.State.Flags.ShouldBeEmpty();
+        game.Session.State.Flags.Count.ShouldBe(1);
+        game.Session.State.Flags.ShouldContain(Flags.BagAcquired);
         game.Session.State.Inventory.Items.ShouldBeEmpty();
         game.Session.State.HeroState.Position.ShouldBe(new ScenePoint(100, 100));
         game.Session.Clock.UtcNow.ShouldBe(TestGameFactory.FixedNow);
@@ -911,8 +915,8 @@ public class GameViewModelTests
         game.MessageLog.Entries.ShouldContain(entry => entry.Text == "I picked up the letter.");
 
         game.Inventory.Open();
-        game.Toolbar.SelectVerb(Verbs.Look);
-        game.Inventory.InteractWithItem(Items.Letter);
+        game.Inventory.LookMode();
+        game.Inventory.ActivateItem(Items.Letter);
         game.Inventory.IsOpen.ShouldBeFalse();
         game.Dialogue.IsActive.ShouldBeTrue();
         game.Dialogue.DialogueId.ShouldBe(Dialogues.GrandfatherLetter);
@@ -968,7 +972,7 @@ public class GameViewModelTests
     public void Constructor_ProjectsLocalizedLabelsAndForwardedCommands()
     {
         var localization = TestGameFactory.CreateLocalization();
-        var game = TestGameFactory.CreateCustomGame(localization);
+        var game = TestGameFactory.CreateCustomGameWithBag(localization);
 
         game.Localization.ShouldBeSameAs(localization);
         game.MenuTitle.ShouldBe("loc:" + PresentationTexts.MenuTitle.Value);
@@ -978,6 +982,7 @@ public class GameViewModelTests
         game.InventoryCloseLabel.ShouldBe("loc:" + PresentationTexts.InventoryClose.Value);
         game.InventoryClearToolLabel.ShouldBe("loc:" + PresentationTexts.InventoryClearTool.Value);
         game.InventorySelectToolLabel.ShouldBe("loc:" + PresentationTexts.InventorySelectTool.Value);
+        game.InventoryLookLabel.ShouldBe("loc:" + PresentationTexts.InventoryLook.Value);
         game.ToggleMenuCommand.ShouldBeSameAs(game.Menu.ToggleMenuCommand);
         game.PauseCommand.ShouldBeSameAs(game.Menu.PauseCommand);
         game.ResumeCommand.ShouldBeSameAs(game.Menu.ResumeCommand);
@@ -995,7 +1000,7 @@ public class GameViewModelTests
     [Fact]
     public void Execute_SnapshotChangedEvent_RefreshesProjectionFromSession()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         game.Session.Pause(PauseReason.Inventory);
         game.IsPaused.ShouldBeFalse();
         game.InputLocked.ShouldBeFalse();
@@ -1013,7 +1018,7 @@ public class GameViewModelTests
     [Fact]
     public void HostCue_FromStopMusicEvent_RaisesStopMusicCue()
     {
-        var game = TestGameFactory.CreateCustomGame();
+        var game = TestGameFactory.CreateCustomGameWithBag();
         var cues = new List<HostCue>();
         game.HostCueRequested += (_, cue) => cues.Add(cue);
 
@@ -1037,7 +1042,7 @@ public class GameViewModelTests
             [PresentationTexts.DialogueContinue.Value] = "Continue-1"
         };
         var localization = TestGameFactory.CreateLocalization(translations);
-        var game = TestGameFactory.CreateCustomGame(localization);
+        var game = TestGameFactory.CreateCustomGameWithBag(localization);
 
         game.AttachHandlers();
         game.AttachHandlers();

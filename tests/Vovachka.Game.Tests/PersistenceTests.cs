@@ -168,6 +168,25 @@ public class PersistenceTests
     }
 
     [Fact]
+    public async Task Facade_SaveLoad_RoundTripsWalletMoney()
+    {
+        var store = new InMemorySaveStore();
+        var time = new ManualTimeProvider(WrittenNow);
+        var quest = new VovachkaQuest(store, Act1TestDriver.FixedNow, time);
+        Act1TestDriver.DismissIntro(quest.Session);
+        Act1TestDriver.AcquireBagAndCloseWardrobe(quest.Session);
+        Act1TestDriver.Act(quest.Session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallExitLiving));
+        Act1TestDriver.Act(quest.Session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingWallet));
+        quest.Session.State.Inventory.GetVariable(Items.Wallet, ItemVariables.WalletMoney).ShouldBe(150);
+
+        await quest.SaveAsync("slot-1");
+        quest.NewGame();
+        (await quest.LoadAsync("slot-1")).ShouldBeTrue();
+
+        quest.Session.State.Inventory.GetVariable(Items.Wallet, ItemVariables.WalletMoney).ShouldBe(150);
+    }
+
+    [Fact]
     public async Task Facade_SaveNewAsync_AllocatesNewSlotWithoutReplacingExisting()
     {
         var store = new InMemorySaveStore();

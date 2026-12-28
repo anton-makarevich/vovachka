@@ -62,6 +62,12 @@ public sealed class QuestState
     /// <summary>Last owned inventory item selected as a tool, if any.</summary>
     public ItemId? QuickItemId { get; private set; }
 
+    /// <summary>Reads a story variable or item-scoped variable referenced by <paramref name="reference"/>.</summary>
+    public int GetVariable(VariableReference reference) =>
+        reference.Item is { } item
+            ? Inventory.GetVariable(item, reference.Variable)
+            : Variables.GetValueOrDefault(reference.Variable);
+
     /// <summary>Actor runtime states.</summary>
     public Dictionary<ActorId, ActorState> Actors { get; init; } = [];
 

@@ -12,13 +12,9 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
 {
     private readonly ILocalizationService _localization;
     private bool _isAttached;
+    private bool _hasInventory;
     private QuestSession? _projectedSession;
     private QuestSession? _startupEventsSession;
-    private QuestStatus _status = QuestStatus.Running;
-    private bool _inputLocked;
-    private bool _isPaused;
-    private bool _isEnded;
-    private EndingId? _endingId;
     internal double StepElapsedSeconds;
     internal string? ActiveAmbienceCue;
     private string _menuTitle;
@@ -28,6 +24,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     private string _inventoryCloseLabel;
     private string _inventoryClearToolLabel;
     private string _inventorySelectToolLabel;
+    private string _inventoryLookLabel;
 
     /// <summary>Creates the root game view model and its child view models.</summary>
     public GameViewModel(VovachkaQuest quest, ILocalizationService localization)
@@ -48,6 +45,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         _inventoryCloseLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryClose);
         _inventoryClearToolLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryClearTool);
         _inventorySelectToolLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventorySelectTool);
+        _inventoryLookLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryLook);
         Toolbar = components.Toolbar;
         Scene = components.Scene;
         Inventory = components.Inventory;
@@ -57,6 +55,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         Menu = components.Menu;
         host.AttachGame(this);
         _projectedSession = Quest.Session;
+        _hasInventory = Quest.HasInventory;
         RefreshFromSession();
     }
 
@@ -111,15 +110,15 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     /// <summary>Current session status.</summary>
     public QuestStatus Status
     {
-        get => _status;
-        private set => SetProperty(ref _status, value);
-    }
+        get;
+        private set => SetProperty(ref field, value);
+    } = QuestStatus.Running;
 
     /// <summary>Whether gameplay input is currently locked.</summary>
     public bool InputLocked
     {
-        get => _inputLocked;
-        private set => SetProperty(ref _inputLocked, value);
+        get;
+        private set => SetProperty(ref field, value);
     }
 
     /// <inheritdoc />
@@ -134,8 +133,8 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     /// <summary>Whether the session has at least one active pause reason.</summary>
     public bool IsPaused
     {
-        get => _isPaused;
-        private set => SetProperty(ref _isPaused, value);
+        get;
+        private set => SetProperty(ref field, value);
     }
 
     /// <summary>Whether the main/pause menu is open.</summary>
@@ -151,15 +150,15 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     /// <summary>Whether the game reached an ending.</summary>
     public bool IsEnded
     {
-        get => _isEnded;
-        private set => SetProperty(ref _isEnded, value);
+        get;
+        private set => SetProperty(ref field, value);
     }
 
     /// <summary>Ending reached by the session, if any.</summary>
     public EndingId? EndingId
     {
-        get => _endingId;
-        private set => SetProperty(ref _endingId, value);
+        get;
+        private set => SetProperty(ref field, value);
     }
 
     /// <summary>Localized pause menu title.</summary>
@@ -211,6 +210,13 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         private set => SetProperty(ref _inventorySelectToolLabel, value);
     }
 
+    /// <summary>Localized inventory item look-mode label.</summary>
+    public string InventoryLookLabel
+    {
+        get => _inventoryLookLabel;
+        private set => SetProperty(ref _inventoryLookLabel, value);
+    }
+
     /// <inheritdoc />
     public bool CanInteractWithInventory
     {
@@ -235,7 +241,8 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         get
         {
             var session = Quest.Session;
-            return session.Status == QuestStatus.Running &&
+            return Quest.HasInventory &&
+                   session.Status == QuestStatus.Running &&
                    !IsMenuOpen &&
                    !Dialogue.IsActive &&
                    !session.IsPaused &&
@@ -440,6 +447,13 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         IsEnded = session.Status == QuestStatus.Ended;
         EndingId = session.State.Ending;
         RefreshBusyState();
+        var hasInventory = Quest.HasInventory;
+        if (hasInventory != _hasInventory)
+        {
+            _hasInventory = hasInventory;
+            NotifyPropertyChanged(nameof(CanOpenInventory));
+        }
+
         if (Toolbar.ActiveToolId is { } activeTool &&
             !session.State.Inventory.Contains(activeTool))
         {
@@ -494,5 +508,6 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         InventoryCloseLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryClose);
         InventoryClearToolLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryClearTool);
         InventorySelectToolLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventorySelectTool);
+        InventoryLookLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryLook);
     }
 }

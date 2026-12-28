@@ -15,7 +15,7 @@ internal static class PresentationEffectValidator
         switch (effect)
         {
             case ShowMessage message:
-                ValidateMessage(message, errors, owner);
+                ValidateMessage(message, definition, errors, owner);
                 return true;
             case PlaySound sound:
                 EffectValidationHelpers.RequireIdentifier(sound.Cue.Value, "audio cue", errors, owner);
@@ -47,6 +47,7 @@ internal static class PresentationEffectValidator
 
     private static void ValidateMessage(
         ShowMessage message,
+        QuestDefinition definition,
         List<QuestValidationError> errors,
         string owner)
     {
@@ -54,6 +55,20 @@ internal static class PresentationEffectValidator
         if (message.Speaker is not null)
         {
             EffectValidationHelpers.RequireText(message.Speaker.Value, "speaker text", errors, owner);
+        }
+
+        if (message.Arguments is null)
+        {
+            return;
+        }
+
+        foreach (var argument in message.Arguments)
+        {
+            EffectValidationHelpers.RequireIdentifier(argument.Variable.Value, "message argument variable", errors, owner);
+            if (argument.Item is not null)
+            {
+                EffectValidationHelpers.RequireItem(argument.Item.Value, definition, errors, owner);
+            }
         }
     }
 }

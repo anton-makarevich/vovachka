@@ -1,5 +1,6 @@
 using Sanet.Localization;
 using Sanet.Vovachka.Game;
+using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Game.Persistence;
 using Sanet.Vovachka.Presentation.ViewModels;
 
@@ -30,7 +31,8 @@ internal static class TestGameFactory
     internal static GameViewModel CreateCustomGame(
         ILocalizationService? localization = null,
         ISaveStore? store = null,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        bool bagAcquired = false)
     {
         var loc = localization ?? CreateLocalization();
         var quest = new VovachkaQuest(
@@ -38,8 +40,19 @@ internal static class TestGameFactory
             store ?? new InMemorySaveStore().Store,
             FixedNow,
             timeProvider ?? new ManualTimeProvider(FixedNow));
+        if (bagAcquired)
+        {
+            quest.Session.State.Flags.Add(Flags.BagAcquired);
+        }
+
         return new GameViewModel(quest, loc);
     }
+
+    internal static GameViewModel CreateCustomGameWithBag(
+        ILocalizationService? localization = null,
+        ISaveStore? store = null,
+        TimeProvider? timeProvider = null) =>
+        CreateCustomGame(localization, store, timeProvider, bagAcquired: true);
 
     internal static GameViewModel CreateAct1Game(
         ILocalizationService? localization = null,
