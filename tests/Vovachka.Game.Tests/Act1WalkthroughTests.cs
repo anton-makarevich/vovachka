@@ -220,6 +220,7 @@ public class Act1WalkthroughTests
             new InteractionTarget.Actor(Actors.Hero)));
         hit3.Accepted.ShouldBeTrue();
         hit3.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.SelfHammerDeath);
+        hit3.Events.OfType<PlayMusicEvent>().ShouldContain(item => item.Cue == AudioCues.MusicFailure);
         hit3.Events.OfType<EndGameEvent>().ShouldContain(item =>
             item.Ending == Endings.Suicide && item.Kind == EndingKind.Failure);
         session.State.Variables[Variables.HammerHits].ShouldBe(3);
@@ -255,8 +256,91 @@ public class Act1WalkthroughTests
         session.State.Ending.ShouldBe(Endings.ToiletAccident);
         session.Status.ShouldBe(QuestStatus.Ended);
         events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.StreetToiletAccident);
+        events.OfType<PlayMusicEvent>().ShouldContain(item => item.Cue == AudioCues.MusicFailure);
         events.OfType<EndGameEvent>().ShouldContain(item =>
             item.Ending == Endings.ToiletAccident && item.Kind == EndingKind.Failure);
+    }
+
+    [Fact]
+    public void Walkthrough_MirrorHammerThreeHits_EndsWithSuicideAndFailureMusic()
+    {
+        var session = Act1TestDriver.NewSession();
+        session.State.Inventory.Add(Items.Hammer);
+        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallWardrobe));
+
+        for (var hit = 0; hit < 2; hit++)
+        {
+            var outcome = Act1TestDriver.Act(
+                session,
+                Verbs.Use,
+                new InteractionTarget.Hotspot(Hotspots.HallWardrobeMirror),
+                tool: Items.Hammer);
+            outcome.Accepted.ShouldBeTrue();
+        }
+
+        var finalEvents = new List<QuestEvent>();
+        var finalOutcome = Act1TestDriver.Act(
+            session,
+            Verbs.Use,
+            new InteractionTarget.Hotspot(Hotspots.HallWardrobeMirror),
+            tool: Items.Hammer,
+            events: finalEvents);
+
+        finalOutcome.Accepted.ShouldBeTrue();
+        finalEvents.OfType<PlayMusicEvent>().ShouldContain(item => item.Cue == AudioCues.MusicFailure);
+        session.Status.ShouldBe(QuestStatus.Ended);
+        session.State.Ending.ShouldBe(Endings.Suicide);
+    }
+
+    [Fact]
+    public void Wardrobe_BagPickup_PlaysItemSound()
+    {
+        var session = Act1TestDriver.NewSession();
+        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallWardrobe));
+        var events = new List<QuestEvent>();
+
+        var outcome = Act1TestDriver.Act(
+            session,
+            Verbs.Use,
+            new InteractionTarget.Hotspot(Hotspots.HallWardrobeInterior),
+            events: events);
+
+        outcome.Accepted.ShouldBeTrue();
+        session.State.Flags.ShouldContain(Flags.BagAcquired);
+        events.OfType<PlaySoundEvent>().ShouldContain(item => item.Cue == AudioCues.Item);
+    }
+
+    [Fact]
+    public void RoomExits_DoorTransitions_PlayDoorSound()
+    {
+        var routes = new (HotspotId Exit, SceneId From, SpawnId Spawn, SceneId To, VerbId Verb, ItemId? Tool)[]
+        {
+            (Hotspots.HallExitBedroom, Scenes.HomeHall, Spawns.HomeHallStart, Scenes.HomeBedroom, Verbs.Use, null),
+            (Hotspots.BedroomExitHall, Scenes.HomeBedroom, Spawns.HomeBedroomFromHall, Scenes.HomeHall, Verbs.Use, null),
+            (Hotspots.HallExitStreet, Scenes.HomeHall, Spawns.HomeHallStart, Scenes.Street, Verbs.Use, Items.Key)
+        };
+
+        foreach (var route in routes)
+        {
+            var session = Act1TestDriver.NewSession();
+            session.EnterScene(route.From, route.Spawn).Accepted.ShouldBeTrue();
+            if (route.Tool is { } tool)
+            {
+                session.State.Inventory.Add(tool);
+            }
+
+            var events = new List<QuestEvent>();
+            var outcome = Act1TestDriver.Act(
+                session,
+                route.Verb,
+                new InteractionTarget.Hotspot(route.Exit),
+                tool: route.Tool,
+                events: events);
+
+            outcome.Accepted.ShouldBeTrue();
+            session.State.CurrentScene.ShouldBe(route.To);
+            events.OfType<PlaySoundEvent>().ShouldContain(item => item.Cue == AudioCues.Door);
+        }
     }
 
     [Fact]

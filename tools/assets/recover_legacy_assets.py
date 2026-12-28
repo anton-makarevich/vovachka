@@ -20,6 +20,7 @@ import math
 import os
 import shutil
 import struct
+import sys
 import tempfile
 import wave
 from array import array
@@ -508,16 +509,57 @@ def convert_texture(entry: dict, source: Path | None, destination: Path) -> None
         validate_texture(entry, temporary_path)
 
 
+def read_wav_format_chunk_size(path: Path) -> int:
+    data = path.read_bytes()
+    if len(data) < 12 or data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+        raise ValueError(f"'{path}' is not a RIFF/WAVE file")
+    offset = 12
+    while offset + 8 <= len(data):
+        chunk_id = data[offset : offset + 4]
+        chunk_size = struct.unpack_from("<I", data, offset + 4)[0]
+        if chunk_id == b"fmt ":
+            return chunk_size
+        offset += 8 + chunk_size + (chunk_size & 1)
+    raise ValueError(f"'{path}' is missing a fmt chunk")
+
+
+def normalize_pcm_wav(source: Path, destination: Path) -> None:
+    with wave.open(str(source), "rb") as audio:
+        if audio.getcomptype() != "NONE":
+            raise ValueError(f"{source} must be uncompressed PCM")
+        channels = audio.getnchannels()
+        sample_rate = audio.getframerate()
+        source_width = audio.getsampwidth()
+        frames = audio.readframes(audio.getnframes())
+    if source_width == 1:
+        samples = array("h", ((value - 128) * 256 for value in frames))
+        if sys.byteorder == "big":
+            samples.byteswap()
+        pcm = samples.tobytes()
+    elif source_width == 2:
+        pcm = frames
+    else:
+        raise ValueError(f"{source} must be 8-bit or 16-bit PCM")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(destination), "wb") as output:
+        output.setnchannels(channels)
+        output.setsampwidth(2)
+        output.setframerate(sample_rate)
+        output.writeframes(pcm)
+
+
 def validate_audio(entry: dict, path: Path) -> None:
     conversion = entry["conversion"]
+    if read_wav_format_chunk_size(path) != 16:
+        raise ValueError(
+            f"Audio '{entry['cue']}' must use a standard 16-byte fmt chunk"
+        )
     with wave.open(str(path), "rb") as audio:
         if audio.getcomptype() != "NONE":
             raise ValueError(f"Audio '{entry['cue']}' must be uncompressed PCM")
-        if audio.getnchannels() != 1 or audio.getsampwidth() not in (1, 2):
-            raise ValueError(f"Audio '{entry['cue']}' must be mono 8-bit or 16-bit PCM")
-        if conversion == "mid-to-wav" and (
-            audio.getsampwidth() != 2 or audio.getframerate() != SAMPLE_RATE
-        ):
+        if audio.getnchannels() != 1 or audio.getsampwidth() != 2:
+            raise ValueError(f"Audio '{entry['cue']}' must be mono 16-bit PCM")
+        if conversion == "mid-to-wav" and audio.getframerate() != SAMPLE_RATE:
             raise ValueError(
                 f"Audio '{entry['cue']}' must be 16-bit PCM at {SAMPLE_RATE} Hz"
             )
@@ -527,13 +569,15 @@ def validate_audio(entry: dict, path: Path) -> None:
 
 def convert_audio(entry: dict, source: Path, destination: Path) -> None:
     conversion = entry["conversion"]
-    if conversion not in ("copy", "mid-to-wav"):
+    if conversion not in ("copy", "mid-to-wav", "wav-to-pcm"):
         raise ValueError(f"Unsupported audio conversion '{conversion}' for '{entry['cue']}'")
     with staged_destination(destination) as temporary_path:
         if conversion == "copy":
             shutil.copyfile(source, temporary_path)
-        else:
+        elif conversion == "mid-to-wav":
             render_midi_to_wav(source, temporary_path)
+        else:
+            normalize_pcm_wav(source, temporary_path)
         validate_audio(entry, temporary_path)
 
 
@@ -566,7 +610,7 @@ def main() -> int:
     audio_jobs = []
     for entry in manifest["audio"]:
         conversion = entry["conversion"]
-        if conversion not in ("copy", "mid-to-wav"):
+        if conversion not in ("copy", "mid-to-wav", "wav-to-pcm"):
             raise ValueError(f"Unsupported audio conversion '{conversion}' for '{entry['cue']}'")
         audio_jobs.append(
             (

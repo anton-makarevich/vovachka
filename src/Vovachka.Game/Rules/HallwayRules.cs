@@ -193,7 +193,12 @@ internal static class HallwayRules
         HotspotRuleHelpers.NoOpRule(RuleIds.HallExitBedroomWalk, Hotspots.HallExitBedroom, Verbs.Walk);
 
     private static QuestRule ExitBedroomUseRule() =>
-        ExitRule(RuleIds.HallExitBedroomUse, Hotspots.HallExitBedroom, Verbs.Use, Connections.HallToBedroom);
+        new(
+            RuleIds.HallExitBedroomUse,
+            RuleMatch.ForHotspot(Hotspots.HallExitBedroom, Verbs.Use),
+            Conditions: [new FlagClear(Flags.HallWardrobeOpen)],
+            Effects: [new PlaySound(AudioCues.Door), new NavigateScene(Connections.HallToBedroom)],
+            Approach: InteractionApproach.WalkThenApply);
 
     private static QuestRule ExitBedroomUseBlockedRule() =>
         WardrobeBlockedRule(RuleIds.HallExitBedroomUseBlocked, Hotspots.HallExitBedroom, Verbs.Use);
@@ -250,7 +255,7 @@ internal static class HallwayRules
             RuleIds.HallExitStreetKey,
             RuleMatch.ForHotspot(Hotspots.HallExitStreet, tool: Items.Key),
             Conditions: [new FlagClear(Flags.HallWardrobeOpen)],
-            Effects: [new NavigateScene(Connections.HallToStreet)],
+            Effects: [new PlaySound(AudioCues.Door), new NavigateScene(Connections.HallToStreet)],
             Approach: InteractionApproach.WalkThenApply);
 
 

@@ -498,14 +498,14 @@
       "cue": "sfx.door",
       "file": "Audio/sfx.door.wav",
       "source": "references/Old/Vovachka/GUKI/DVER.WAV",
-      "conversion": "copy",
+      "conversion": "wav-to-pcm",
       "loopable": false
     },
     {
       "cue": "sfx.item",
       "file": "Audio/sfx.item.wav",
       "source": "references/Old/Vovachka/GUKI/ITEM.WAV",
-      "conversion": "copy",
+      "conversion": "wav-to-pcm",
       "loopable": false
     },
     {
@@ -526,7 +526,7 @@
       "cue": "sfx.krok",
       "file": "Audio/sfx.krok.wav",
       "source": "references/Old/Vovachka/GUKI/KROK.WAV",
-      "conversion": "copy",
+      "conversion": "wav-to-pcm",
       "loopable": false
     },
     {
@@ -540,6 +540,13 @@
       "cue": "music.street",
       "file": "Audio/music.street.wav",
       "source": "references/Old/Vovachka/MUSIC/2.MID",
+      "conversion": "mid-to-wav",
+      "loopable": true
+    },
+    {
+      "cue": "music.failure",
+      "file": "Audio/music.failure.wav",
+      "source": "references/Old/Vovachka/MUSIC/5.MID",
       "conversion": "mid-to-wav",
       "loopable": true
     }

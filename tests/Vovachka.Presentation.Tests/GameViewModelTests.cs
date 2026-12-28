@@ -614,7 +614,11 @@ public class GameViewModelTests
     public void Update_EnteringStreetWithoutToilet_EndsWithToiletAccident()
     {
         var game = TestGameFactory.CreateAct1Game();
+        var cues = new List<HostCue>();
+        game.HostCueRequested += (_, cue) => cues.Add(cue);
         game.Update(TimeSpan.Zero);
+        cues.OfType<MusicHostCue>().ShouldHaveSingleItem().Cue.ShouldBe(AudioCues.MusicHall);
+        cues.Clear();
         game.Session.State.Inventory.Add(Items.Key);
         game.Toolbar.SelectTool(Items.Key);
         game.Scene.ClickHotspot(Hotspots.HallExitStreet);
@@ -626,6 +630,81 @@ public class GameViewModelTests
         game.EndingId.ShouldBe(Endings.ToiletAccident);
         game.MessageLog.Entries.ShouldContain(entry =>
             entry.TextKey == Texts.StreetToiletAccident);
+        cues.OfType<MusicHostCue>().Select(cue => cue.Cue)
+            .ShouldBe([AudioCues.MusicFailure]);
+    }
+
+    [Fact]
+    public void Update_HallBedroomAndStreetDoors_RaisesDoorSoundCues()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        var cues = new List<HostCue>();
+        game.HostCueRequested += (_, cue) => cues.Add(cue);
+        game.Update(TimeSpan.Zero);
+        cues.Clear();
+
+        game.Toolbar.SelectVerb(Verbs.Use);
+        game.Scene.ClickHotspot(Hotspots.HallExitBedroom);
+        game.Update(TimeSpan.FromSeconds(5));
+        cues.OfType<SoundHostCue>().ShouldContain(cue => cue.Cue == AudioCues.Door);
+
+        cues.Clear();
+        game.Scene.ClickHotspot(Hotspots.BedroomExitHall);
+        game.Update(TimeSpan.FromSeconds(5));
+        cues.OfType<SoundHostCue>().ShouldContain(cue => cue.Cue == AudioCues.Door);
+
+        cues.Clear();
+        game.Session.State.Flags.Add(Flags.ToiletDone);
+        game.Session.State.Inventory.Add(Items.Key);
+        game.Toolbar.SelectTool(Items.Key);
+        game.Scene.ClickHotspot(Hotspots.HallExitStreet);
+        game.Update(TimeSpan.FromSeconds(5));
+        game.Scene.CurrentSceneId.ShouldBe(Scenes.Street);
+        cues.OfType<SoundHostCue>().ShouldContain(cue => cue.Cue == AudioCues.Door);
+    }
+
+    [Fact]
+    public void Execute_ThirdSelfHammerHit_EndsWithFailureMusic()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        var cues = new List<HostCue>();
+        game.HostCueRequested += (_, cue) => cues.Add(cue);
+        game.Update(TimeSpan.Zero);
+        cues.Clear();
+        game.Session.State.Inventory.Add(Items.Hammer);
+        game.Session.State.Variables[Variables.HammerHits] = 2;
+
+        var outcome = game.Execute(session => session.Interact(new InteractionRequest(
+            Verbs.Use,
+            Items.Hammer,
+            new InteractionTarget.Actor(Actors.Hero))));
+
+        outcome.Accepted.ShouldBeTrue();
+        game.IsEnded.ShouldBeTrue();
+        game.EndingId.ShouldBe(Endings.Suicide);
+        cues.OfType<MusicHostCue>().Select(cue => cue.Cue)
+            .ShouldBe([AudioCues.MusicFailure]);
+    }
+
+    [Fact]
+    public void OnSessionReplaced_AfterFailureEnding_RaisesHallMusic()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        var cues = new List<HostCue>();
+        game.HostCueRequested += (_, cue) => cues.Add(cue);
+        game.Update(TimeSpan.Zero);
+        game.Session.State.Inventory.Add(Items.Hammer);
+        game.Session.State.Variables[Variables.HammerHits] = 2;
+        game.Execute(session => session.Interact(new InteractionRequest(
+            Verbs.Use,
+            Items.Hammer,
+            new InteractionTarget.Actor(Actors.Hero))));
+        cues.Clear();
+
+        game.Quest.NewGame();
+        game.OnSessionReplaced();
+
+        cues.OfType<MusicHostCue>().ShouldHaveSingleItem().Cue.ShouldBe(AudioCues.MusicHall);
     }
 
     [Fact]
@@ -884,6 +963,7 @@ public class GameViewModelTests
         cues.OfType<SoundHostCue>().ShouldContain(cue => cue.Cue == AudioCues.Door);
         game.Scene.ClickHotspot(Hotspots.HallWardrobeInterior);
         game.Session.State.Flags.ShouldContain(Flags.BagAcquired);
+        cues.OfType<SoundHostCue>().ShouldContain(cue => cue.Cue == AudioCues.Item);
         game.MessageLog.Entries.ShouldContain(entry => entry.Text == "I took the bag.");
         game.Scene.ClickHotspot(Hotspots.HallWardrobeDoor);
         game.Session.State.Flags.ShouldNotContain(Flags.HallWardrobeOpen);

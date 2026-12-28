@@ -136,15 +136,16 @@ The logical scene-space placements of these overlays and of the in-room pickup s
 
 | Audio cue | File | Legacy source | Conversion | Loopable |
 | --- | --- | --- | --- | --- |
-| `sfx.door` | `Audio/sfx.door.wav` | `GUKI/DVER.WAV` | Copy (mono 8-bit PCM, 22050 Hz) | No |
-| `sfx.item` | `Audio/sfx.item.wav` | `GUKI/ITEM.WAV` | Copy (mono 8-bit PCM, 22050 Hz) | No |
+| `sfx.door` | `Audio/sfx.door.wav` | `GUKI/DVER.WAV` | WAV to PCM (mono 16-bit PCM, 22050 Hz) | No |
+| `sfx.item` | `Audio/sfx.item.wav` | `GUKI/ITEM.WAV` | WAV to PCM (mono 16-bit PCM, 22050 Hz) | No |
 | `sfx.bol` | `Audio/sfx.bol.wav` | `GUKI/BOL.WAV` | Copy (mono 16-bit PCM, 11025 Hz) | No |
 | `sfx.tual` | `Audio/sfx.tual.wav` | `GUKI/TUAL.WAV` | Copy (mono 16-bit PCM, 22050 Hz) | No |
-| `sfx.krok` | `Audio/sfx.krok.wav` | `GUKI/KROK.WAV` | Copy (mono 8-bit PCM, 22050 Hz) | No |
+| `sfx.krok` | `Audio/sfx.krok.wav` | `GUKI/KROK.WAV` | WAV to PCM (mono 16-bit PCM, 22050 Hz) | No |
 | `music.hall` | `Audio/music.hall.wav` | `MUSIC/1.MID` | MIDI to WAV (mono 16-bit PCM, 11025 Hz) | Yes |
 | `music.street` | `Audio/music.street.wav` | `MUSIC/2.MID` | MIDI to WAV (mono 16-bit PCM, 11025 Hz) | Yes |
+| `music.failure` | `Audio/music.failure.wav` | `MUSIC/5.MID` | MIDI to WAV (mono 16-bit PCM, 11025 Hz) | Yes |
 
-`KROK.WAV` is recovered and listed as `sfx.krok` for the walking footstep cue; `AudioCues.Step` maps to it and the presentation layer raises the step cue while the hero is walking.
+`KROK.WAV` is recovered and listed as `sfx.krok` for the walking footstep cue; `AudioCues.Step` maps to it and the presentation layer raises the step cue while the hero is walking. `MusicFailure` (`music.failure`) plays for failure endings before the game-over message resolves. `DVER.WAV`, `ITEM.WAV`, and `KROK.WAV` had legacy 8-bit PCM `fmt (18)` chunks with `fact` chunks that MonoGame's `SoundEffect.FromStream` cannot decode, so recovery normalizes them to standard 16-bit PCM.
 
 ## Runtime consumption
 
@@ -202,15 +203,19 @@ invalid destination.
   and each track's End-of-Track tick. Loop duration uses the End-of-Track time (so the
   original final rest is preserved: `music.street.wav` ends at tick 75360 rather than
   the last note-off at 73612). It renders mono 16-bit PCM WAV at 11025 Hz
-  (`music.hall.wav` is ~527.9 s, `music.street.wav` is ~67.5 s). It intentionally
+  (`music.hall.wav` is ~527.9 s, `music.street.wav` is ~67.5 s,
+  `music.failure.wav` is ~33.5 s). It intentionally
   ignores controller changes and pitch bend, and approximates the General MIDI
   instruments with simple deterministic waveforms; note timing, melody, tempo changes,
   and channel/percussion roles are preserved from the original MIDI. No external
   soundfont or audio tool is required. `HostAudioService` loops music through
   `SoundEffectInstance.IsLooped`, so the WAV files are loopable and use a PCM format
   accepted by `SoundEffect.FromStream`.
-- **Copy**: JPEG, ICO-adjacent and WAV sources whose format MonoGame consumes directly
-  are copied byte-for-byte. Backgrounds, hero frames, overlays, and SFX copies were
+- **WAV to PCM**: the stdlib `wave` reader decodes legacy 8-bit or 16-bit mono PCM and
+  writes standard 16-bit PCM with a 16-byte `fmt ` chunk and no `fact` chunk, so MonoGame
+  can decode the legacy Act I sound effects.
+- **Copy**: JPEG and standard 16-bit WAV sources whose format MonoGame consumes directly
+  are copied byte-for-byte. Backgrounds, hero frames, overlays, and direct SFX copies were
   verified byte-identical to their legacy sources.
 
 ## Validation
@@ -230,10 +235,10 @@ exception for tests that read repository files):
 - hero frames cover idle plus four five-frame walk cycles (`VOV0..VOV20`);
 - item icons, verb cursors and hotspot cursors are converted `32x32` PNGs, their `CursorLayout` opaque bounds
   match the PNG alpha bounds with opaque hotspot pixels, and the four Act I overlays resolve;
-- every audio file is structurally valid mono PCM WAV (`8` or `16` bit) with validated
-  chunk boundaries, non-empty aligned data, and loopable `11025` Hz `16`-bit PCM music;
-  negative tests cover truncated/negative/zero or missing chunks, non-PCM tags, and
-  misaligned PCM data;
+- every audio file is structurally valid 16-bit mono PCM WAV with a standard 16-byte
+  `fmt ` chunk, validated chunk boundaries, non-empty aligned data, and loopable
+  `11025` Hz PCM music; negative tests cover truncated/negative/zero or missing chunks,
+  non-PCM tags, extended `fmt ` chunks, 8-bit PCM, and misaligned PCM data;
 - the shared renderer output contains exactly the declared files under `Content/`,
   byte-identical to `assets/`, and each output texture/audio copy is independently
   validated (dimensions/format and WAV structure, not just byte equality).
@@ -256,6 +261,6 @@ Remaining legacy material stays under `references/Old/Vovachka` for later recove
 - **Sprites**: dog/chase and mentor frames, bus animation, ending art, and other form
   embedded images.
 - **Audio**: `MENT.WAV`, `AKNO.WAV`, `MKROK.WAV`, `ALARM.WAV`, `AEDE.WAV`, `ASTOP.WAV`,
-  `SUKA*.WAV`, `BOL1.WAV`, and music tracks `3.MID`, `4.MID`, `5.MID`.
+  `SUKA*.WAV`, `BOL1.WAV`, and music tracks `3.MID`, `4.MID`.
 - **`references/MG`**: checked only for naming/sprite conventions; no files were copied
   and it is not part of the build or runtime.
