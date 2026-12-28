@@ -25,4 +25,7 @@ public static class AudioCues
 
     /// <summary>Street music theme.</summary>
     public static readonly AudioCueId MusicStreet = new("music.street");
+
+    /// <summary>Failure ending music theme.</summary>
+    public static readonly AudioCueId MusicFailure = new("music.failure");
 }

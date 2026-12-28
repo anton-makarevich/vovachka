@@ -119,7 +119,7 @@ internal static class BedroomRules
         new(
             RuleIds.BedroomExitHallUse,
             RuleMatch.ForHotspot(Hotspots.BedroomExitHall, Verbs.Use),
-            Effects: [new NavigateScene(Connections.BedroomToHall)],
+            Effects: [new PlaySound(AudioCues.Door), new NavigateScene(Connections.BedroomToHall)],
             Approach: InteractionApproach.WalkThenApply);
 
     private static QuestRule ExitWalkRule() =>

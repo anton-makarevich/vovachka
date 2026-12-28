@@ -65,7 +65,7 @@ public class AssetContentTests
                 asset.Source,
                 asset.Conversion,
                 asset.AdditionalSources,
-                ["copy", "mid-to-wav"]);
+                ["copy", "mid-to-wav", "wav-to-pcm"]);
         }
     }
 
@@ -130,6 +130,7 @@ public class AssetContentTests
         declaredCues.ShouldContain("sfx.krok");
         declaredCues.ShouldContain("music.hall");
         declaredCues.ShouldContain("music.street");
+        declaredCues.ShouldContain("music.failure");
         audioByCue.ShouldContainKey("sfx.krok");
     }
 
@@ -340,7 +341,7 @@ public class AssetContentTests
         }
 
         var musicCues = Manifest.Audio.Where(asset => asset.Loopable).Select(asset => asset.Cue);
-        musicCues.ShouldBe(["music.hall", "music.street"], ignoreOrder: true);
+        musicCues.ShouldBe(["music.hall", "music.street", "music.failure"], ignoreOrder: true);
     }
 
     [Fact]
@@ -447,6 +448,22 @@ public class AssetContentTests
         Should.Throw<InvalidOperationException>(() => ParseWavFormat(nonPcm, "non-pcm.wav"));
     }
 
+    [Fact]
+    public void WavValidation_RejectsExtendedFormatChunk()
+    {
+        var extended = BuildTestWav(data: [0, 0, 0, 0], formatChunkSize: 18);
+
+        Should.Throw<InvalidOperationException>(() => ParseWavFormat(extended, "extended-fmt.wav"));
+    }
+
+    [Fact]
+    public void WavValidation_RejectsEightBitPcm()
+    {
+        var eightBit = BuildTestWav(data: [0, 0], bitsPerSample: 8);
+
+        Should.Throw<InvalidOperationException>(() => ParseWavFormat(eightBit, "eight-bit.wav"));
+    }
+
     private static void AssertProvenance(
         string source,
         string conversion,
@@ -521,17 +538,16 @@ public class AssetContentTests
         var format = ReadWavFormat(path);
         format.Channels.ShouldBe(1, $"Audio '{asset.Cue}' must be mono.");
         format.FormatTag.ShouldBe(1, $"Audio '{asset.Cue}' must be PCM.");
-        format.BitsPerSample.ShouldBeOneOf(8, 16);
+        format.BitsPerSample.ShouldBe(16, $"Audio '{asset.Cue}' must be 16-bit PCM.");
         format.DataBytes.ShouldBeGreaterThan(0);
         if (asset.Loopable)
         {
             asset.Conversion.ShouldBe("mid-to-wav");
-            format.BitsPerSample.ShouldBe(16);
             format.SampleRate.ShouldBe(11025);
         }
         else
         {
-            asset.Conversion.ShouldBe("copy");
+            asset.Conversion.ShouldBeOneOf("copy", "wav-to-pcm");
         }
     }
 
@@ -752,9 +768,9 @@ public class AssetContentTests
                     throw new InvalidOperationException($"'{description}' has more than one fmt chunk.");
                 }
 
-                if (chunkSize < 16)
+                if (chunkSize != 16)
                 {
-                    throw new InvalidOperationException($"'{description}' has a fmt chunk shorter than 16 bytes.");
+                    throw new InvalidOperationException($"'{description}' must have a standard 16-byte fmt chunk.");
                 }
 
                 formatTag = BinaryPrimitives.ReadInt16LittleEndian(bytes.AsSpan(dataStart, 2));
@@ -770,6 +786,11 @@ public class AssetContentTests
                 if (channels <= 0 || bitsPerSample <= 0 || bitsPerSample % 8 != 0 || sampleRate <= 0)
                 {
                     throw new InvalidOperationException($"'{description}' has an invalid fmt chunk.");
+                }
+
+                if (bitsPerSample != 16)
+                {
+                    throw new InvalidOperationException($"'{description}' must be 16-bit PCM.");
                 }
 
                 frameSize = channels * (bitsPerSample / 8);
@@ -831,12 +852,13 @@ public class AssetContentTests
         int sampleRate = 11025,
         short bitsPerSample = 16,
         bool includeFormatChunk = true,
-        bool includeDataChunk = true)
+        bool includeDataChunk = true,
+        int formatChunkSize = 16)
     {
         var chunks = new List<byte>();
         if (includeFormatChunk)
         {
-            var format = new byte[16];
+            var format = new byte[formatChunkSize];
             BinaryPrimitives.WriteInt16LittleEndian(format.AsSpan(0, 2), formatTag);
             BinaryPrimitives.WriteInt16LittleEndian(format.AsSpan(2, 2), channels);
             BinaryPrimitives.WriteInt32LittleEndian(format.AsSpan(4, 4), sampleRate);

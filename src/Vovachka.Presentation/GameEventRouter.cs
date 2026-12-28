@@ -56,6 +56,12 @@ internal static class GameEventRouter
             return;
         }
 
+        if (game.Session.Status == QuestStatus.Ended)
+        {
+            game.ActiveAmbienceCue = null;
+            return;
+        }
+
         var definition = game.Quest.Definition;
         var state = game.Session.State;
         var scene = definition.FindScene(state.CurrentScene);

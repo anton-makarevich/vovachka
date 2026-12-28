@@ -1,6 +1,5 @@
 using Sanet.Quest.Core;
 using Sanet.Quest.Definitions;
-using Sanet.Quest.Rules.Conditions;
 using Sanet.Quest.Rules.Effects;
 using Sanet.Vovachka.Game.Ids;
 
@@ -69,24 +68,6 @@ internal static class Act1Sequences
                 new WaitStep(TimeSpan.FromMilliseconds(200)),
                 new ShowMessageStep(Texts.BedroomLampOn)
             ]),
-        new SequenceDefinition(
-            Sequences.StreetTransition,
-            SequenceScope.Scene,
-            [
-                new ApplyEffectsStep(
-                [
-                    new Conditional(
-                        new FlagClear(Flags.ToiletDone),
-                        [
-                            new ShowMessage(Texts.StreetToiletAccident),
-                            new EndGame(Endings.ToiletAccident)
-                        ],
-                        [
-                            new Conditional(
-                                new NotCondition(new HasItem(Items.Key)),
-                                [new ShowMessage(Texts.StreetForgotKey)])
-                        ])
-                ])
-            ])
+        StreetTransitionSequence.Create()
     ];
 }

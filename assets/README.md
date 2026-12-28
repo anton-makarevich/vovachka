@@ -10,8 +10,9 @@ under `references/Old/Vovachka` and consumed by the MonoGame host at runtime.
   verb/cursor icons, and original UI action icons (Menu/Save). Original JPEGs are copied
   as-is; `.ico` icons are converted to RGBA `.png`; authored UI icons are generated as
   RGBA `.png` by the recovery script.
-- `Audio/` contains the recovered WAV sound effects (copied as-is) and loopable WAV
-  music rendered from the legacy MIDI tracks.
+- `Audio/` contains the recovered WAV sound effects (copied when already standard
+  16-bit PCM, otherwise normalized by the recovery script) and loopable WAV music
+  rendered from the legacy MIDI tracks.
 
 The shared MonoGame renderer project
 (`src/Vovachka.Monogame/Vovachka.Monogame/Vovachka.Monogame.csproj`) explicitly copies the
