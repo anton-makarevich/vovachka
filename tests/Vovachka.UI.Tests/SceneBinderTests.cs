@@ -455,7 +455,9 @@ public class SceneBinderTests
         feedback.CursorKey.ShouldBe(Assets.PipeCursor);
 
         game.Inventory.OpenCommand.Execute(null);
-        feedback.CursorKey.ShouldBeNull();
+        feedback.CursorKey.ShouldBe(Assets.UseCursor);
+        game.Inventory.LookModeCommand.Execute(null);
+        feedback.CursorKey.ShouldBe(Assets.LookCursor);
         game.Inventory.CloseCommand.Execute(null);
         feedback.CursorKey.ShouldBe(Assets.PipeCursor);
 

@@ -32,6 +32,9 @@ public interface IInventoryVisual
     /// <summary>Applies localized inventory labels.</summary>
     void SetLabels(InventoryLabels labels);
 
+    /// <summary>Applies icon asset keys for the select/use and look action modes.</summary>
+    void SetModeIcons(string selectModeIconKey, string lookModeIconKey);
+
     /// <summary>Applies the current item click mode.</summary>
     void SetMode(InventoryActionMode mode);
 

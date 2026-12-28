@@ -75,6 +75,7 @@ public sealed class DialogueBinder : IDisposable
         _visual.SetHasChoices(_viewModel.HasChoices);
         _visual.SetCanContinue(_viewModel.ContinueCommand.CanExecute(null));
         _visual.SetContinueLabel(_viewModel.ContinueLabel);
+        _visual.SetContinueClose(_viewModel.IsContinueClose);
         ApplyOptions();
     }
 

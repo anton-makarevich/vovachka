@@ -164,6 +164,12 @@ public sealed class ToolbarViewModel : BaseViewModel
     /// <summary>Asset key for the inventory toolbar action icon.</summary>
     public string InventoryIconKey { get; } = Assets.BagIcon;
 
+    /// <summary>Asset key for the menu toolbar action icon.</summary>
+    public string MenuIconKey { get; } = Assets.MenuIcon;
+
+    /// <summary>Asset key for the save toolbar action icon.</summary>
+    public string SaveIconKey { get; } = Assets.SaveIcon;
+
     /// <summary>Localized inventory button label.</summary>
     public string InventoryLabel
     {

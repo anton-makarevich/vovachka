@@ -15,6 +15,7 @@ internal static class GameEventRouter
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(outcome);
         ProcessEvents(game, outcome.Events);
+        ReopenInventoryAfterDialogue(game);
         game.RefreshFromSession();
         UpdateSceneAmbience(game);
     }
@@ -33,6 +34,7 @@ internal static class GameEventRouter
         var requiresFullRefresh = events.Count > 0 ||
                                   sequenceProgress != ComputeSequenceProgress(session.State);
         ProcessEvents(game, events);
+        ReopenInventoryAfterDialogue(game);
         if (requiresFullRefresh)
         {
             game.RefreshFromSession();
@@ -134,6 +136,14 @@ internal static class GameEventRouter
         if (HostCueTranslator.Translate(questEvent) is { } cue)
         {
             game.RaiseHostCue(cue);
+        }
+    }
+
+    private static void ReopenInventoryAfterDialogue(GameViewModel game)
+    {
+        if (!game.Dialogue.IsActive)
+        {
+            game.Inventory.ReopenAfterDialogueIfNeeded();
         }
     }
 

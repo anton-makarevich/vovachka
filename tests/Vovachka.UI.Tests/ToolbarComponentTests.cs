@@ -143,6 +143,7 @@ public class ToolbarComponentTests
         var inventoryButton = FindTile(sut, "Inventory");
         var icon = HeadlessGumForms.Descendants(inventoryButton).OfType<Image>().ShouldHaveSingleItem();
         var label = HeadlessGumForms.Descendants(inventoryButton).OfType<Label>().ShouldHaveSingleItem();
+        inventoryButton.Width.ShouldBe(UiStyles.SideRailWideTileWidth);
         inventoryButton.IconKey.ShouldBe("item.bag.icon");
         icon.Visual.HasEvents.ShouldBeFalse();
         label.Text.ShouldBe("Inventory");
@@ -157,9 +158,11 @@ public class ToolbarComponentTests
     }
 
     [Fact]
-    public void SetVerbs_LaysOutTilesInTwoColumnRows()
+    public void SetVerbs_LaysOutVerbsAndQuickItemInPrimaryTwoColumnGrid()
     {
         using var sut = new ToolbarComponent();
+        sut.SetLabels(new ToolbarLabels("Inventory", "Menu", "Save", "Quick Item"));
+        sut.SetQuickItem(new QuickItemVisualState(null, string.Empty, null, false, false, string.Empty));
         sut.SetVerbs([
             new VerbVisualState("walk", "Walk", true, "verb.walk.cursor"),
             new VerbVisualState("use", "Use", false, "verb.use.cursor"),
@@ -178,10 +181,24 @@ public class ToolbarComponentTests
         var walkTile = tiles.Single(tile => tile.Text == "Walk");
         var useTile = tiles.Single(tile => tile.Text == "Use");
         var lookTile = tiles.Single(tile => tile.Text == "Look");
+        var quickItemTile = FindTileByToolTip(sut, "Quick Item");
         walkTile.IsChecked.ShouldBe(true);
         walkTile.ParentFrameworkElement.ShouldBeSameAs(useTile.ParentFrameworkElement);
+        lookTile.ParentFrameworkElement.ShouldBeSameAs(quickItemTile.ParentFrameworkElement);
         lookTile.ParentFrameworkElement.ShouldNotBeSameAs(walkTile.ParentFrameworkElement);
         lookTile.ParentFrameworkElement!.Height.ShouldBe(UiStyles.SideRailTileHeight);
+    }
+
+    [Fact]
+    public void SetActionIcons_ShowsMenuAndSaveIcons()
+    {
+        using var sut = new ToolbarComponent();
+        sut.SetLabels(new ToolbarLabels("Inventory", "Menu", "Save", "Quick Item"));
+
+        sut.SetActionIcons("ui.menu.icon", "ui.save.icon");
+
+        FindTile(sut, "Menu").IconKey.ShouldBe("ui.menu.icon");
+        FindTile(sut, "Save").IconKey.ShouldBe("ui.save.icon");
     }
 
     [Theory]

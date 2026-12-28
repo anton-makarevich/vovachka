@@ -33,6 +33,9 @@ public static class UiStyles
     /// <summary>Default control height.</summary>
     public const float ControlHeight = 34;
 
+    /// <summary>Glyph used by compact modal close buttons.</summary>
+    public const string CloseSymbol = "×";
+
     /// <summary>Default label height.</summary>
     public const float LabelHeight = 24;
 
@@ -72,6 +75,9 @@ public static class UiStyles
     /// <summary>Width of one side-rail tile.</summary>
     public const float SideRailTileWidth = (SideRailContentWidth - Spacing) / SideRailTileColumns;
 
+    /// <summary>Width of a side-rail tile that spans both columns.</summary>
+    public const float SideRailWideTileWidth = (SideRailTileWidth * SideRailTileColumns) + Spacing;
+
     /// <summary>Height of one side-rail tile.</summary>
     public const float SideRailTileHeight = 86;
 
@@ -80,6 +86,9 @@ public static class UiStyles
 
     /// <summary>Height of one inventory grid tile.</summary>
     public const float InventoryTileHeight = 96;
+
+    /// <summary>Height of an inventory overlay action tile.</summary>
+    public const float InventoryActionTileHeight = 86;
 
     /// <summary>Default font size in Gum units.</summary>
     public const float DefaultFontSize = 16;

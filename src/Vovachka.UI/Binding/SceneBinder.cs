@@ -42,6 +42,7 @@ public sealed class SceneBinder : IDisposable
         _scope.AddPropertyChanged(_game, OnGamePropertyChanged);
         _scope.AddPropertyChanged(_game.Scene, OnScenePropertyChanged);
         _scope.AddPropertyChanged(_game.Toolbar, OnToolbarPropertyChanged);
+        _scope.AddPropertyChanged(_game.Inventory, OnInventoryPropertyChanged);
         _visual.SceneClicked += OnSceneClicked;
         _visual.ScenePointerMoved += OnScenePointerMoved;
         ApplyAll();
@@ -164,7 +165,24 @@ public sealed class SceneBinder : IDisposable
 
     private string? ResolveCursorKey()
     {
-        if (!_game.CanAcceptGameplayInput || _pointerOutsideScene)
+        if (_pointerOutsideScene)
+        {
+            return null;
+        }
+
+        if (_game.Inventory.IsOpen)
+        {
+            if (_game.Inventory.IsLookMode)
+            {
+                return _game.Inventory.LookModeIconKey;
+            }
+
+            return _game.Inventory.ActiveToolKey is null
+                ? _game.Inventory.SelectModeIconKey
+                : _game.Toolbar.CursorKey;
+        }
+
+        if (!_game.CanAcceptGameplayInput)
         {
             return null;
         }
@@ -270,6 +288,17 @@ public sealed class SceneBinder : IDisposable
             or nameof(ToolbarViewModel.ActiveToolName)
             or nameof(ToolbarViewModel.HasActiveTool))
         {
+            ApplyCursor();
+        }
+    }
+
+    private void OnInventoryPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(InventoryViewModel.IsOpen)
+            or nameof(InventoryViewModel.Mode)
+            or nameof(InventoryViewModel.ActiveToolKey))
+        {
+            RefreshHoverState();
             ApplyCursor();
         }
     }

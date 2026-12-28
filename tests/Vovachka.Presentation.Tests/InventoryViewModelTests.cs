@@ -264,6 +264,29 @@ public class InventoryViewModelTests
     }
 
     [Fact]
+    public void ActivateItem_InLookMode_WhenDialogueCloses_ReturnsToInventory()
+    {
+        var game = TestGameFactory.CreateCustomGameWithBag();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.GiveChest);
+        game.Scene.ClickHotspot(PresentationTestWorld.Workbench);
+        game.Inventory.Open();
+        game.Inventory.LookMode();
+
+        game.Inventory.ActivateItem(PresentationTestWorld.Pills);
+        game.Inventory.IsOpen.ShouldBeFalse();
+        game.Dialogue.IsActive.ShouldBeTrue();
+
+        game.Dialogue.ContinueCommand.Execute(null);
+        game.Dialogue.ChooseOptionCommand.Execute("close");
+
+        game.Dialogue.IsActive.ShouldBeFalse();
+        game.Inventory.IsOpen.ShouldBeTrue();
+        game.Inventory.IsLookMode.ShouldBeTrue();
+        game.Session.IsPaused.ShouldBeTrue();
+    }
+
+    [Fact]
     public void ActivateItem_WhenToolSelected_CombinesItems()
     {
         var game = TestGameFactory.CreateCustomGameWithBag();

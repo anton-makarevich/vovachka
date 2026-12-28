@@ -5,6 +5,7 @@ using Sanet.MVVM.Core.ViewModels;
 using Sanet.Quest.Core;
 using Sanet.Quest.Definitions;
 using Sanet.Quest.Runtime;
+using Texts = Sanet.Vovachka.Game.Ids.Texts;
 
 namespace Sanet.Vovachka.Presentation.ViewModels;
 
@@ -111,6 +112,9 @@ public sealed class DialogueViewModel : BaseViewModel
         get => _continueLabel;
         private set => SetProperty(ref _continueLabel, value);
     }
+
+    /// <summary>Whether the continue action closes a read-only message rather than advancing a conversation.</summary>
+    public bool IsContinueClose => _continueTextKey == Texts.DocumentGrandfatherLetterClose;
 
     /// <summary>Continues past the current dialogue line.</summary>
     public ICommand ContinueCommand { get; }
@@ -349,6 +353,7 @@ public sealed class DialogueViewModel : BaseViewModel
     private void SetContinueText(TextKey? continueTextKey)
     {
         _continueTextKey = continueTextKey;
+        NotifyPropertyChanged(nameof(IsContinueClose));
         ContinueLabel = LocalizationHelper.Resolve(
             _localization,
             _continueTextKey ?? PresentationTexts.DialogueContinue);

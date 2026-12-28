@@ -119,4 +119,10 @@ public static class Assets
 
     /// <summary>Pipe cursor shown while hovering the open toilet seat.</summary>
     public const string PipeCursor = "cursor.pipe";
+
+    /// <summary>Menu action icon id.</summary>
+    public const string MenuIcon = "ui.menu.icon";
+
+    /// <summary>Save action icon id.</summary>
+    public const string SaveIcon = "ui.save.icon";
 }

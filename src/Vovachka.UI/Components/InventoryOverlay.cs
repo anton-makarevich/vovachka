@@ -11,18 +11,22 @@ namespace Sanet.Vovachka.UI.Components;
 public sealed class InventoryOverlay : IInventoryVisual
 {
     private const int GridColumns = 7;
-    private const int GridVisibleRows = 2;
-    private const float ActionButtonWidth = 150;
+    private const int GridVisibleRows = 3;
+    private const float GridTop =
+        UiStyles.OverlayPadding + UiStyles.LabelHeight + (UiStyles.Spacing * 2);
     private const float GridHeight =
         (UiStyles.InventoryTileHeight * GridVisibleRows) + (UiStyles.Spacing * (GridVisibleRows - 1));
-    private const float InfoAreaHeight = 180;
+    private const float ActionsY =
+        UiStyles.OverlayHeight - UiStyles.InventoryActionTileHeight - UiStyles.OverlayPadding;
+    private const float InfoAreaTop = GridTop + GridHeight + UiStyles.Spacing;
+    private const float InfoAreaHeight = ActionsY - InfoAreaTop - UiStyles.Spacing;
 
     private readonly Panel _root;
     private readonly Label _titleLabel;
     private readonly Button _closeButton;
-    private readonly ToggleButton _selectModeButton;
-    private readonly ToggleButton _lookModeButton;
-    private readonly Button _clearToolButton;
+    private readonly IconTileButton _selectModeButton;
+    private readonly IconTileButton _lookModeButton;
+    private readonly IconTileButton _clearToolButton;
     private readonly ScrollViewer _gridViewport;
     private readonly Label _infoNameLabel;
     private readonly Label _infoDescriptionLabel;
@@ -54,10 +58,10 @@ public sealed class InventoryOverlay : IInventoryVisual
         _root.AddChild(_titleLabel);
         _closeButton = new Button
         {
-            X = UiStyles.OverlayWidth - 136,
+            X = UiStyles.OverlayWidth - UiStyles.OverlayPadding - UiStyles.ControlHeight,
             Y = UiStyles.OverlayPadding,
             WidthUnits = DimensionUnitType.Absolute,
-            Width = 120,
+            Width = UiStyles.ControlHeight,
             HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.ControlHeight
         };
@@ -66,7 +70,7 @@ public sealed class InventoryOverlay : IInventoryVisual
         _gridViewport = new ScrollViewer
         {
             X = UiStyles.OverlayPadding,
-            Y = UiStyles.OverlayPadding + UiStyles.LabelHeight + (UiStyles.Spacing * 2),
+            Y = GridTop,
             WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
             HeightUnits = DimensionUnitType.Absolute,
@@ -75,11 +79,10 @@ public sealed class InventoryOverlay : IInventoryVisual
         };
         _gridViewport.InnerPanel.StackSpacing = UiStyles.Spacing;
         _root.AddChild(_gridViewport);
-        var infoY = UiStyles.OverlayPadding + UiStyles.LabelHeight + (UiStyles.Spacing * 2) + GridHeight + UiStyles.Spacing;
         _infoNameLabel = new Label
         {
             X = UiStyles.OverlayPadding,
-            Y = infoY,
+            Y = InfoAreaTop,
             WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
             HeightUnits = DimensionUnitType.Absolute,
@@ -89,7 +92,7 @@ public sealed class InventoryOverlay : IInventoryVisual
         _infoDescriptionLabel = new Label
         {
             X = UiStyles.OverlayPadding,
-            Y = infoY + UiStyles.LabelHeight + (UiStyles.Spacing / 2),
+            Y = InfoAreaTop + UiStyles.LabelHeight + (UiStyles.Spacing / 2),
             WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.OverlayWidth - (UiStyles.OverlayPadding * 2),
             HeightUnits = DimensionUnitType.Absolute,
@@ -97,32 +100,27 @@ public sealed class InventoryOverlay : IInventoryVisual
         };
         _infoDescriptionLabel.Visual.Wrap = true;
         _root.AddChild(_infoDescriptionLabel);
-        const float actionsY = UiStyles.OverlayHeight - UiStyles.ControlHeight - UiStyles.OverlayPadding;
-        const float actionStride = ActionButtonWidth + UiStyles.Spacing;
-        _selectModeButton = CreateModeButton(UiStyles.OverlayPadding, actionsY);
+        const float actionStride = UiStyles.InventoryTileWidth + UiStyles.Spacing;
+        _selectModeButton = CreateModeTile(UiStyles.OverlayPadding);
         _selectModeButton.Click += (_, _) =>
         {
             SelectModeClicked?.Invoke();
             ApplyMode();
         };
         _root.AddChild(_selectModeButton);
-        _lookModeButton = CreateModeButton(UiStyles.OverlayPadding + actionStride, actionsY);
+        _lookModeButton = CreateModeTile(UiStyles.OverlayPadding + actionStride);
         _lookModeButton.Click += (_, _) =>
         {
             LookModeClicked?.Invoke();
             ApplyMode();
         };
         _root.AddChild(_lookModeButton);
-        _clearToolButton = new Button
+        _clearToolButton = CreateModeTile(UiStyles.OverlayPadding + (actionStride * 2));
+        _clearToolButton.Click += (_, _) =>
         {
-            X = UiStyles.OverlayPadding + (actionStride * 2),
-            Y = actionsY,
-            WidthUnits = DimensionUnitType.Absolute,
-            Width = ActionButtonWidth,
-            HeightUnits = DimensionUnitType.Absolute,
-            Height = UiStyles.ControlHeight
+            ClearToolClicked?.Invoke();
+            _clearToolButton.IsChecked = false;
         };
-        _clearToolButton.Click += (_, _) => ClearToolClicked?.Invoke();
         _root.AddChild(_clearToolButton);
         ApplyMode();
     }
@@ -187,10 +185,20 @@ public sealed class InventoryOverlay : IInventoryVisual
     public void SetLabels(InventoryLabels labels)
     {
         _titleLabel.Text = labels.Title;
-        _closeButton.Text = labels.Close;
-        _selectModeButton.Text = labels.SelectTool;
-        _lookModeButton.Text = labels.Look;
-        _clearToolButton.Text = labels.ClearTool;
+        _closeButton.Text = UiStyles.CloseSymbol;
+        _closeButton.ToolTip = labels.Close;
+        _selectModeButton.SetText(labels.SelectTool);
+        _lookModeButton.SetText(labels.Look);
+        _clearToolButton.SetText(labels.ClearTool);
+    }
+
+    /// <inheritdoc />
+    public void SetModeIcons(string selectModeIconKey, string lookModeIconKey)
+    {
+        ArgumentNullException.ThrowIfNull(selectModeIconKey);
+        ArgumentNullException.ThrowIfNull(lookModeIconKey);
+        _selectModeButton.SetIcon(selectModeIconKey);
+        _lookModeButton.SetIcon(lookModeIconKey);
     }
 
     /// <inheritdoc />
@@ -210,14 +218,12 @@ public sealed class InventoryOverlay : IInventoryVisual
         _infoDescriptionLabel.IsVisible = hasInfo;
     }
 
-    private static ToggleButton CreateModeButton(float x, float y) => new()
+    private static IconTileButton CreateModeTile(float x) => new(
+        UiStyles.InventoryTileWidth,
+        UiStyles.InventoryActionTileHeight)
     {
         X = x,
-        Y = y,
-        WidthUnits = DimensionUnitType.Absolute,
-        Width = ActionButtonWidth,
-        HeightUnits = DimensionUnitType.Absolute,
-        Height = UiStyles.ControlHeight
+        Y = ActionsY
     };
 
     private IconTileButton BuildItemCell(InventoryItemVisualState item)

@@ -94,6 +94,7 @@ public sealed class InventoryBinder : IDisposable
     {
         _visual.SetVisible(_inventory.IsOpen);
         ApplyLabels();
+        ApplyModeIcons();
         _visual.SetMode(_inventory.Mode);
         ApplyInfo();
         ApplyItems();
@@ -125,6 +126,9 @@ public sealed class InventoryBinder : IDisposable
             _game.InventoryClearToolLabel,
             _game.InventorySelectToolLabel,
             _game.InventoryLookLabel));
+
+    private void ApplyModeIcons() =>
+        _visual.SetModeIcons(_inventory.SelectModeIconKey, _inventory.LookModeIconKey);
 
     private void ApplyInfo() =>
         _visual.SetInfo(_inventory.InfoItemName, _inventory.InfoItemDescription);

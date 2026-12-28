@@ -26,11 +26,12 @@ from array import array
 from contextlib import contextmanager
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 REFERENCES_ROOT = (REPO_ROOT / "references").resolve()
 LEGACY_PREFIX = "references/Old/Vovachka/"
+AUTHORED_SOURCE = "authored"
 DEFAULT_SOURCE = "references/Old/Vovachka"
 DEFAULT_OUTPUT = "assets"
 DEFAULT_MANIFEST = "assets/manifest.json"
@@ -40,6 +41,12 @@ WAVETABLE_SIZE = 1024
 WAVETABLE_MASK = WAVETABLE_SIZE - 1
 NOISE_SIZE = 2048
 NOISE_MASK = NOISE_SIZE - 1
+UI_ICON_SIZE = 32
+BLACK = (0, 0, 0, 255)
+WHITE = (255, 255, 255, 255)
+NAVY = (0, 0, 128, 255)
+LIGHT_GREY = (192, 192, 192, 255)
+GREY = (128, 128, 128, 255)
 
 
 def parse_args() -> argparse.Namespace:
@@ -465,12 +472,34 @@ def validate_texture(entry: dict, path: Path) -> None:
             )
 
 
-def convert_texture(entry: dict, source: Path, destination: Path) -> None:
+def generate_ui_icon(key: str, destination: Path) -> None:
+    """Render an original pixel-art UI icon matching the recovered 32x32 icon format."""
+    image = Image.new("RGBA", (UI_ICON_SIZE, UI_ICON_SIZE), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    if key == "ui.menu.icon":
+        for y in (6, 14, 22):
+            draw.rectangle((6, y, 25, y + 3), fill=WHITE, outline=BLACK)
+    elif key == "ui.save.icon":
+        draw.polygon([(3, 3), (22, 3), (29, 10), (29, 29), (3, 29)], fill=BLACK)
+        draw.polygon([(4, 4), (21, 4), (28, 11), (28, 28), (4, 28)], fill=NAVY)
+        draw.rectangle((9, 4, 21, 12), fill=LIGHT_GREY, outline=BLACK)
+        draw.rectangle((16, 5, 20, 9), fill=BLACK)
+        draw.rectangle((7, 16, 24, 26), fill=WHITE, outline=BLACK)
+        draw.line((10, 20, 21, 20), fill=GREY)
+        draw.line((10, 23, 18, 23), fill=GREY)
+    else:
+        raise ValueError(f"Unsupported authored UI icon '{key}'")
+    image.save(destination, format="PNG")
+
+
+def convert_texture(entry: dict, source: Path | None, destination: Path) -> None:
     conversion = entry["conversion"]
-    if conversion not in ("copy", "ico-to-png"):
+    if conversion not in ("copy", "ico-to-png", "generated-png"):
         raise ValueError(f"Unsupported texture conversion '{conversion}' for '{entry['key']}'")
     with staged_destination(destination) as temporary_path:
-        if conversion == "copy":
+        if conversion == "generated-png":
+            generate_ui_icon(entry["key"], temporary_path)
+        elif conversion == "copy":
             shutil.copyfile(source, temporary_path)
         else:
             with Image.open(source) as image:
@@ -521,12 +550,16 @@ def main() -> int:
     texture_jobs = []
     for entry in manifest["textures"]:
         conversion = entry["conversion"]
-        if conversion not in ("copy", "ico-to-png"):
+        if conversion == "generated-png":
+            source = None
+        elif conversion in ("copy", "ico-to-png"):
+            source = resolve_legacy_source(source_root, entry["source"])
+        else:
             raise ValueError(f"Unsupported texture conversion '{conversion}' for '{entry['key']}'")
         texture_jobs.append(
             (
                 entry,
-                resolve_legacy_source(source_root, entry["source"]),
+                source,
                 resolve_destination(output_root, entry["file"]),
             )
         )

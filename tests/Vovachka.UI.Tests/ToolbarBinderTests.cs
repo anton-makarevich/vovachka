@@ -29,6 +29,7 @@ public class ToolbarBinderTests
             "loc:ui.toolbar.menu",
             "loc:ui.toolbar.save",
             "loc:ui.toolbar.quick-item"));
+        visual.Received(1).SetActionIcons(Assets.MenuIcon, Assets.SaveIcon);
         visual.Received(1).SetQuickItem(new QuickItemVisualState(
             null,
             string.Empty,

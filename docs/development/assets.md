@@ -96,6 +96,19 @@ the legacy form `FRX` payloads match the `GRAF` files byte-for-byte.
 | `verb.look.cursor` | `GRAF/VOKA.ICO` | `MAIN.FRX:091E` (`Main.Command3` / `Voka`), `SUMK.FRX:030A` (`Sumk.Command2`) | Look |
 | `cursor.pipe` | `GRAF/PIPE.ICO` | `FORM4.FRX:906E` (`FORM4.Label8` `MouseIcon`) | Hover cursor on the open toilet seat |
 
+### UI action icons
+
+The Menu and Save toolbar actions have original `32x32` pixel-art icons authored for the
+rebuild (`source: "authored"`, `conversion: "generated-png"`) and rendered deterministically
+by `tools/assets/recover_legacy_assets.py`. They keep the legacy black-outline palette and
+transparent padding so they match the recovered item and verb icons without introducing
+third-party licensing.
+
+| Asset key | File | Kind | Notes |
+| --- | --- | --- | --- |
+| `ui.menu.icon` | `Textures/ui.menu.icon.png` | `ui-icon` | Three horizontal menu bars |
+| `ui.save.icon` | `Textures/ui.save.icon.png` | `ui-icon` | Floppy disk save action |
+
 The recovered verb cursors, the pipe hotspot cursor, and item icons keep their original `32x32`
 pixels and transparent padding. Their opaque artwork bounds and pointer hotspots live in
 `Vovachka.UI.Binding.CursorLayout` / `CursorAssetLayout`: one entry for each recovered cursor
@@ -137,9 +150,9 @@ The logical scene-space placements of these overlays and of the in-room pickup s
 
 The MonoGame host consumes the recovered content without any placeholder fallback:
 
-- `GameAssetProvider` resolves any recovered key (`scene.*`, `actor.*`, `item.*`, `verb.*`,
-  `cursor.*`) from `Content/Textures/<key>.jpg` or `.png`; missing or undecodable recovered files throw
-  instead of generating stand-in graphics. `PlaceholderTextureFactory` has been retired.
+- `GameAssetProvider` resolves any recovered or authored key (`scene.*`, `actor.*`, `item.*`,
+  `verb.*`, `cursor.*`, `ui.*`) from `Content/Textures/<key>.jpg` or `.png`; missing or
+  undecodable content files throw instead of generating stand-in graphics. `PlaceholderTextureFactory` has been retired.
 - `HostAudioService` resolves `Audio/<cue>.wav` for every `AudioCues` value (SFX and looped
   music), ignoring missing cues and audio-device/OpenAL failures without interrupting play.
 - `Vovachka.Game` declares scene overlay/pickup sprites (`SceneDefinition.Sprites`),

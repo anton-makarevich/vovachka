@@ -5,22 +5,24 @@ using Sanet.Vovachka.UI.Styles;
 
 namespace Sanet.Vovachka.UI.Components;
 
-/// <summary>Gum toolbar component with verb tiles, item tiles, action tiles, and overlay toggles.</summary>
+/// <summary>Gum toolbar component with primary action tiles, inventory, and overlay toggles.</summary>
 public sealed class ToolbarComponent : IToolbarVisual, IDisposable
 {
     private readonly Panel _root;
-    private readonly StackPanel _verbsPanel;
-    private readonly StackPanel _itemsPanel;
+    private readonly StackPanel _contentPanel;
+    private readonly StackPanel _primaryPanel;
+    private readonly StackPanel _actionsPanel;
     private readonly IconTileButton _quickItemButton;
     private readonly IconTileButton _inventoryButton;
-    private readonly StackPanel _actionsPanel;
     private readonly SideRailEventFeed _eventFeed;
     private readonly IconTileButton _menuButton;
     private readonly IconTileButton _saveButton;
-    private readonly List<FrameworkElement> _verbEntries = [];
+    private readonly List<FrameworkElement> _primaryRows = [];
     private readonly List<IconTileButton> _verbButtons = [];
     private ToolbarLabels _labels = new(string.Empty, string.Empty, string.Empty, string.Empty);
     private QuickItemVisualState _quickItemState = new(null, string.Empty, null, false, false, string.Empty);
+    private string _menuIconKey = string.Empty;
+    private string _saveIconKey = string.Empty;
     private bool _inventoryOpen;
     private bool _inventoryEntryAttached;
     private bool _saveLoadOpen;
@@ -36,7 +38,7 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
             HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.DesignHeight
         };
-        var contentPanel = new StackPanel
+        _contentPanel = new StackPanel
         {
             X = UiStyles.SideRailPadding,
             Y = UiStyles.SideRailPadding,
@@ -47,7 +49,7 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
             HeightUnits = DimensionUnitType.RelativeToChildren,
             Height = 0
         };
-        _verbsPanel = new StackPanel
+        _primaryPanel = new StackPanel
         {
             Orientation = Orientation.Vertical,
             Spacing = UiStyles.Spacing,
@@ -56,7 +58,6 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
             HeightUnits = DimensionUnitType.RelativeToChildren,
             Height = 0
         };
-        _itemsPanel = CreateTileRow();
         _actionsPanel = CreateTileRow();
         _eventFeed = new SideRailEventFeed();
         _quickItemButton = CreateTile();
@@ -69,7 +70,9 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
 
             RefreshQuickItem();
         };
-        _inventoryButton = CreateTile();
+        _inventoryButton = new IconTileButton(
+            UiStyles.SideRailWideTileWidth,
+            UiStyles.SideRailTileHeight);
         _inventoryButton.Click += (_, _) =>
         {
             InventoryClicked?.Invoke();
@@ -87,14 +90,13 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
             SaveClicked?.Invoke();
             RestoreOverlayState();
         };
-        _itemsPanel.AddChild(_quickItemButton);
         _actionsPanel.AddChild(_menuButton);
         _actionsPanel.AddChild(_saveButton);
-        contentPanel.AddChild(_verbsPanel);
-        contentPanel.AddChild(_itemsPanel);
-        contentPanel.AddChild(_actionsPanel);
-        contentPanel.AddChild(_eventFeed.Root);
-        _root.AddChild(contentPanel);
+        _contentPanel.AddChild(_primaryPanel);
+        _contentPanel.AddChild(_actionsPanel);
+        _contentPanel.AddChild(_eventFeed.Root);
+        _root.AddChild(_contentPanel);
+        SetVerbs([]);
     }
 
     /// <summary>Root Gum element for host composition.</summary>
@@ -122,40 +124,46 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
     public void SetVerbs(IReadOnlyList<VerbVisualState> verbs)
     {
         ArgumentNullException.ThrowIfNull(verbs);
-        foreach (var entry in _verbEntries)
+        foreach (var entry in _primaryRows)
         {
-            _verbsPanel.RemoveChild(entry);
+            _primaryPanel.RemoveChild(entry);
         }
 
-        _verbEntries.Clear();
+        _primaryRows.Clear();
         _verbButtons.Clear();
-        for (var index = 0; index < verbs.Count; index += UiStyles.SideRailTileColumns)
+        var tiles = new List<IconTileButton>(verbs.Count + 1);
+        foreach (var verb in verbs)
+        {
+            var button = CreateTile();
+            button.SetContent(verb.CursorKey, verb.Text);
+            button.IsChecked = verb.IsSelected;
+            button.ToolTip = verb.Text;
+            var verbId = verb.Id;
+            var wasSelected = verb.IsSelected;
+            button.Click += (_, _) =>
+            {
+                VerbClicked?.Invoke(verbId);
+                if (_verbButtons.Contains(button))
+                {
+                    button.IsChecked = wasSelected;
+                }
+            };
+            _verbButtons.Add(button);
+            tiles.Add(button);
+        }
+
+        tiles.Add(_quickItemButton);
+        for (var index = 0; index < tiles.Count; index += UiStyles.SideRailTileColumns)
         {
             var row = CreateTileRow();
-            var end = Math.Min(index + UiStyles.SideRailTileColumns, verbs.Count);
+            var end = Math.Min(index + UiStyles.SideRailTileColumns, tiles.Count);
             for (var column = index; column < end; column++)
             {
-                var verb = verbs[column];
-                var button = CreateTile();
-                button.SetContent(verb.CursorKey, verb.Text);
-                button.IsChecked = verb.IsSelected;
-                button.ToolTip = verb.Text;
-                var verbId = verb.Id;
-                var wasSelected = verb.IsSelected;
-                button.Click += (_, _) =>
-                {
-                    VerbClicked?.Invoke(verbId);
-                    if (_verbButtons.Contains(button))
-                    {
-                        button.IsChecked = wasSelected;
-                    }
-                };
-                row.AddChild(button);
-                _verbButtons.Add(button);
+                row.AddChild(tiles[column]);
             }
 
-            _verbEntries.Add(row);
-            _verbsPanel.AddChild(row);
+            _primaryRows.Add(row);
+            _primaryPanel.AddChild(row);
         }
     }
 
@@ -175,7 +183,11 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
             _inventoryButton.SetContent(iconKey, _labels.Inventory);
             if (!_inventoryEntryAttached)
             {
-                _itemsPanel.AddChild(_inventoryButton);
+                _contentPanel.RemoveChild(_actionsPanel);
+                _contentPanel.RemoveChild(_eventFeed.Root);
+                _contentPanel.AddChild(_inventoryButton);
+                _contentPanel.AddChild(_actionsPanel);
+                _contentPanel.AddChild(_eventFeed.Root);
                 _inventoryEntryAttached = true;
             }
 
@@ -184,7 +196,7 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
 
         if (_inventoryEntryAttached)
         {
-            _itemsPanel.RemoveChild(_inventoryButton);
+            _contentPanel.RemoveChild(_inventoryButton);
             _inventoryEntryAttached = false;
         }
     }
@@ -196,6 +208,16 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
         _labels = labels;
         RefreshLabels();
         RefreshQuickItem();
+    }
+
+    /// <inheritdoc />
+    public void SetActionIcons(string menuIconKey, string saveIconKey)
+    {
+        ArgumentNullException.ThrowIfNull(menuIconKey);
+        ArgumentNullException.ThrowIfNull(saveIconKey);
+        _menuIconKey = menuIconKey;
+        _saveIconKey = saveIconKey;
+        RefreshLabels();
     }
 
     /// <inheritdoc />
@@ -237,8 +259,8 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
     private void RefreshLabels()
     {
         _inventoryButton.SetText(_labels.Inventory);
-        _menuButton.SetText(_labels.Menu);
-        _saveButton.SetText(_labels.Save);
+        _menuButton.SetContent(_menuIconKey, _labels.Menu);
+        _saveButton.SetContent(_saveIconKey, _labels.Save);
     }
 
     private void RefreshQuickItem()

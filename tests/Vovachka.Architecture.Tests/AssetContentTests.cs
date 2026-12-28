@@ -52,7 +52,7 @@ public class AssetContentTests
             Path.IsPathRooted(asset.File).ShouldBeFalse();
             asset.Width.ShouldBeGreaterThan(0);
             asset.Height.ShouldBeGreaterThan(0);
-            AssertProvenance(asset.Source, asset.Conversion, asset.LegacyCopies, ["copy", "ico-to-png"]);
+            AssertProvenance(asset.Source, asset.Conversion, asset.LegacyCopies, ["copy", "ico-to-png", "generated-png"]);
         }
 
         foreach (var asset in Manifest.Audio)
@@ -265,6 +265,24 @@ public class AssetContentTests
     }
 
     [Fact]
+    public void UiIcons_Are32PixelsAndGeneratedFromAuthoredDefinitions()
+    {
+        var uiIcons = Manifest.Textures.Where(asset => asset.Kind == "ui-icon").ToList();
+
+        uiIcons.Select(asset => asset.Key).ShouldBe(
+            ["ui.menu.icon", "ui.save.icon"],
+            ignoreOrder: true);
+        foreach (var icon in uiIcons)
+        {
+            icon.Width.ShouldBe(32);
+            icon.Height.ShouldBe(32);
+            icon.Source.ShouldBe("authored");
+            icon.Conversion.ShouldBe("generated-png");
+            File.Exists(ResolveAssetFile(icon.File)).ShouldBeTrue();
+        }
+    }
+
+    [Fact]
     public void CursorLayoutMetadata_RecoveredCursors_MatchOpaqueArtworkBoundsAndHotspots()
     {
         var cursorAssets = Manifest.Textures
@@ -435,8 +453,16 @@ public class AssetContentTests
         IReadOnlyList<string>? legacyCopies,
         IReadOnlyList<string> allowedConversions)
     {
-        source.ShouldStartWith(LegacyPrefix);
         allowedConversions.ShouldContain(conversion);
+        if (conversion == "generated-png")
+        {
+            source.ShouldBe("authored");
+        }
+        else
+        {
+            source.ShouldStartWith(LegacyPrefix);
+        }
+
         foreach (var copy in legacyCopies ?? [])
         {
             copy.ShouldStartWith(LegacyPrefix);
@@ -475,7 +501,7 @@ public class AssetContentTests
     private static void ValidateTextureAsset(TextureAsset asset, string path)
     {
         var extension = Path.GetExtension(asset.File);
-        if (asset.Conversion == "ico-to-png")
+        if (asset.Conversion is "ico-to-png" or "generated-png")
         {
             extension.ShouldBe(".png");
         }

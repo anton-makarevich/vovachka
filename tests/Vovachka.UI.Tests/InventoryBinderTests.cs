@@ -27,6 +27,7 @@ public class InventoryBinderTests
             "loc:ui.inventory.clear-tool",
             "loc:ui.inventory.select-tool",
             "loc:ui.inventory.look"));
+        visual.Received(1).SetModeIcons(Assets.UseCursor, Assets.LookCursor);
     }
 
     [Fact]

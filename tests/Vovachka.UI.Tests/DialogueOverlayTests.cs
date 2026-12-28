@@ -1,6 +1,7 @@
 using Gum.Forms.Controls;
 using Sanet.Vovachka.UI.Binding;
 using Sanet.Vovachka.UI.Components;
+using Sanet.Vovachka.UI.Styles;
 using Sanet.Vovachka.UI.Tests.Fixtures;
 
 namespace Sanet.Vovachka.UI.Tests;
@@ -69,6 +70,24 @@ public class DialogueOverlayTests
         HeadlessGumForms.FindButton(_sut.Root, "Continue").IsVisible.ShouldBeFalse();
         HeadlessGumForms.Descendants(_sut.Root).OfType<StackPanel>()
             .ShouldHaveSingleItem().IsVisible.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void SetContinueClose_WhenTrue_ShowsCompactCrossAtTopRight()
+    {
+        _sut.SetContinueLabel("Close");
+
+        _sut.SetContinueClose(true);
+
+        var closeButton = HeadlessGumForms.FindButton(_sut.Root, UiStyles.CloseSymbol);
+        closeButton.ToolTip.ShouldBe("Close");
+        closeButton.Width.ShouldBe(UiStyles.ControlHeight);
+        closeButton.Height.ShouldBe(UiStyles.ControlHeight);
+        closeButton.X.ShouldBe(UiStyles.OverlayWidth - UiStyles.OverlayPadding - UiStyles.ControlHeight);
+        closeButton.Y.ShouldBe(UiStyles.OverlayPadding);
+
+        _sut.SetContinueClose(false);
+        HeadlessGumForms.FindButton(_sut.Root, "Close").ShouldNotBeNull();
     }
 
     [Fact]

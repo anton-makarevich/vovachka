@@ -9,12 +9,15 @@ namespace Sanet.Vovachka.UI.Components;
 /// <summary>Gum dialogue overlay with speaker, text, choices, and continue button.</summary>
 public sealed class DialogueOverlay : IDialogueVisual
 {
+    private const float ContinueButtonWidth = 120;
     private readonly Panel _root;
     private readonly Label _speakerLabel;
     private readonly Label _textLabel;
     private readonly StackPanel _optionsPanel;
     private readonly Button _continueButton;
     private readonly List<Button> _optionButtons = [];
+    private string _continueLabel = string.Empty;
+    private bool _isContinueClose;
 
     /// <summary>Creates the Gum dialogue overlay controls.</summary>
     public DialogueOverlay()
@@ -62,10 +65,10 @@ public sealed class DialogueOverlay : IDialogueVisual
         _root.AddChild(_optionsPanel);
         _continueButton = new Button
         {
-            X = (UiStyles.OverlayWidth - 120) / 2,
+            X = (UiStyles.OverlayWidth - ContinueButtonWidth) / 2,
             Y = UiStyles.OverlayHeight - UiStyles.ControlHeight - UiStyles.OverlayPadding,
             WidthUnits = DimensionUnitType.Absolute,
-            Width = 120,
+            Width = ContinueButtonWidth,
             HeightUnits = DimensionUnitType.Absolute,
             Height = UiStyles.ControlHeight
         };
@@ -129,5 +132,35 @@ public sealed class DialogueOverlay : IDialogueVisual
     public void SetCanContinue(bool canContinue) => _continueButton.IsEnabled = canContinue;
 
     /// <inheritdoc />
-    public void SetContinueLabel(string label) => _continueButton.Text = label;
+    public void SetContinueLabel(string label)
+    {
+        _continueLabel = label;
+        ApplyContinueButton();
+    }
+
+    /// <inheritdoc />
+    public void SetContinueClose(bool isClose)
+    {
+        _isContinueClose = isClose;
+        ApplyContinueButton();
+    }
+
+    private void ApplyContinueButton()
+    {
+        _continueButton.Text = _isContinueClose ? UiStyles.CloseSymbol : _continueLabel;
+        _continueButton.ToolTip = _continueLabel;
+        if (_isContinueClose)
+        {
+            _continueButton.X = UiStyles.OverlayWidth - UiStyles.OverlayPadding - UiStyles.ControlHeight;
+            _continueButton.Y = UiStyles.OverlayPadding;
+            _continueButton.Width = UiStyles.ControlHeight;
+            _continueButton.Height = UiStyles.ControlHeight;
+            return;
+        }
+
+        _continueButton.X = (UiStyles.OverlayWidth - ContinueButtonWidth) / 2;
+        _continueButton.Y = UiStyles.OverlayHeight - UiStyles.ControlHeight - UiStyles.OverlayPadding;
+        _continueButton.Width = ContinueButtonWidth;
+        _continueButton.Height = UiStyles.ControlHeight;
+    }
 }

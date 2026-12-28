@@ -111,6 +111,7 @@ public sealed class ToolbarBinder : IDisposable
     {
         ApplyVerbs();
         ApplyLabels();
+        ApplyActionIcons();
         ApplyQuickItem();
         ApplyInventoryAvailability();
         ApplyOverlayState();
@@ -133,6 +134,9 @@ public sealed class ToolbarBinder : IDisposable
             _toolbar.MenuLabel,
             _toolbar.SaveLabel,
             _toolbar.QuickItemLabel));
+
+    private void ApplyActionIcons() =>
+        _visual.SetActionIcons(_toolbar.MenuIconKey, _toolbar.SaveIconKey);
 
     private void ApplyQuickItem()
     {

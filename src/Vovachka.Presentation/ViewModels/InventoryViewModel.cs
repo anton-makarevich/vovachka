@@ -4,6 +4,7 @@ using Sanet.Localization;
 using Sanet.MVVM.Core.ViewModels;
 using Sanet.Quest.Core;
 using Sanet.Quest.Runtime;
+using Assets = Sanet.Vovachka.Game.Ids.Assets;
 
 namespace Sanet.Vovachka.Presentation.ViewModels;
 
@@ -19,6 +20,7 @@ public sealed class InventoryViewModel : BaseViewModel
     private readonly RelayCommand _toggleCommand;
     private readonly RelayCommand<ItemId> _activateItemCommand;
     private bool _isAttached;
+    private bool _reopenAfterDialogue;
     private bool _isOpen;
     private InventoryActionMode _mode = InventoryActionMode.Select;
     private ItemId? _infoItemId;
@@ -97,6 +99,12 @@ public sealed class InventoryViewModel : BaseViewModel
     /// <summary>Whether item clicks use the look verb.</summary>
     public bool IsLookMode => _mode == InventoryActionMode.Look;
 
+    /// <summary>Asset key for the select/use action mode icon.</summary>
+    public string SelectModeIconKey { get; } = Assets.UseCursor;
+
+    /// <summary>Asset key for the look action mode icon.</summary>
+    public string LookModeIconKey { get; } = Assets.LookCursor;
+
     /// <summary>Localized name of the item currently shown in the info area.</summary>
     public string InfoItemName
     {
@@ -164,6 +172,7 @@ public sealed class InventoryViewModel : BaseViewModel
         var outcome = _interactions.PauseInventory(IsOpen);
         if (outcome.Accepted)
         {
+            _reopenAfterDialogue = false;
             Mode = InventoryActionMode.Select;
             SetInfoItem(_host.Toolbar.ActiveToolId);
             IsOpen = true;
@@ -178,6 +187,7 @@ public sealed class InventoryViewModel : BaseViewModel
         var outcome = _interactions.ResumeInventory(IsOpen);
         if (outcome.Accepted)
         {
+            _reopenAfterDialogue = false;
             IsOpen = false;
         }
 
@@ -249,7 +259,10 @@ public sealed class InventoryViewModel : BaseViewModel
         }
 
         SetInfoItem(itemId);
-        return _interactions.ExecuteLook(itemId, IsOpen, SetIsOpen);
+        var wasOpen = IsOpen;
+        var outcome = _interactions.ExecuteLook(itemId, wasOpen, SetIsOpen);
+        _reopenAfterDialogue = wasOpen && _host.Quest.Session.State.ActiveDialogue is not null;
+        return outcome;
     }
 
     /// <summary>Combines a tool item with another inventory item through the session.</summary>
@@ -326,8 +339,34 @@ public sealed class InventoryViewModel : BaseViewModel
         NotifyPropertyChanged(nameof(ActiveToolKey));
     }
 
+    internal void ReopenAfterDialogueIfNeeded()
+    {
+        if (!_reopenAfterDialogue)
+        {
+            return;
+        }
+
+        _reopenAfterDialogue = false;
+        var session = _host.Quest.Session;
+        if (IsOpen ||
+            session.Status != QuestStatus.Running ||
+            session.IsBusy ||
+            session.IsPaused ||
+            session.State.ActiveDialogue is not null)
+        {
+            return;
+        }
+
+        var outcome = _host.Execute(current => current.Pause(PauseReason.Inventory));
+        if (outcome.Accepted)
+        {
+            IsOpen = true;
+        }
+    }
+
     internal void ResetForSession()
     {
+        _reopenAfterDialogue = false;
         IsOpen = false;
         Mode = InventoryActionMode.Select;
         _itemViews.Clear();
