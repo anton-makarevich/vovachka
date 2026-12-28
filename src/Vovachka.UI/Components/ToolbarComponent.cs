@@ -14,6 +14,7 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
     private readonly StackPanel _actionsPanel;
     private readonly IconTileButton _quickItemButton;
     private readonly IconTileButton _inventoryButton;
+    private readonly Label _scoreLabel;
     private readonly SideRailEventFeed _eventFeed;
     private readonly IconTileButton _menuButton;
     private readonly IconTileButton _saveButton;
@@ -59,6 +60,13 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
             Height = 0
         };
         _actionsPanel = CreateTileRow();
+        _scoreLabel = new Label
+        {
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = UiStyles.SideRailContentWidth,
+            HeightUnits = DimensionUnitType.Absolute,
+            Height = UiStyles.ScoreHeight
+        };
         _eventFeed = new SideRailEventFeed();
         _quickItemButton = CreateTile();
         _quickItemButton.Click += (_, _) =>
@@ -93,6 +101,7 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
         _actionsPanel.AddChild(_menuButton);
         _actionsPanel.AddChild(_saveButton);
         _contentPanel.AddChild(_primaryPanel);
+        _contentPanel.AddChild(_scoreLabel);
         _contentPanel.AddChild(_actionsPanel);
         _contentPanel.AddChild(_eventFeed.Root);
         _root.AddChild(_contentPanel);
@@ -183,9 +192,11 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
             _inventoryButton.SetContent(iconKey, _labels.Inventory);
             if (!_inventoryEntryAttached)
             {
+                _contentPanel.RemoveChild(_scoreLabel);
                 _contentPanel.RemoveChild(_actionsPanel);
                 _contentPanel.RemoveChild(_eventFeed.Root);
                 _contentPanel.AddChild(_inventoryButton);
+                _contentPanel.AddChild(_scoreLabel);
                 _contentPanel.AddChild(_actionsPanel);
                 _contentPanel.AddChild(_eventFeed.Root);
                 _inventoryEntryAttached = true;
@@ -199,6 +210,13 @@ public sealed class ToolbarComponent : IToolbarVisual, IDisposable
             _contentPanel.RemoveChild(_inventoryButton);
             _inventoryEntryAttached = false;
         }
+    }
+
+    /// <inheritdoc />
+    public void SetScore(string scoreText)
+    {
+        ArgumentNullException.ThrowIfNull(scoreText);
+        _scoreLabel.Text = scoreText;
     }
 
     /// <inheritdoc />

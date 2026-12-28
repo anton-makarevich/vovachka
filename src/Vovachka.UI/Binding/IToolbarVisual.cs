@@ -33,6 +33,9 @@ public interface IToolbarVisual
     /// <summary>Applies icon asset keys for the menu and save actions.</summary>
     void SetActionIcons(string menuIconKey, string saveIconKey);
 
+    /// <summary>Applies the current score display text.</summary>
+    void SetScore(string scoreText);
+
     /// <summary>Applies active-state feedback for overlay toggle buttons.</summary>
     void SetOverlayState(bool inventoryOpen, bool saveLoadOpen, bool menuOpen);
 }

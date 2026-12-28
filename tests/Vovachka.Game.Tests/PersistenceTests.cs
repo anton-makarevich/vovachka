@@ -168,6 +168,23 @@ public class PersistenceTests
     }
 
     [Fact]
+    public async Task Facade_SaveLoad_RoundTripsScore()
+    {
+        var store = new InMemorySaveStore();
+        var time = new ManualTimeProvider(WrittenNow);
+        var quest = new VovachkaQuest(store, Act1TestDriver.FixedNow, time);
+        Act1TestDriver.DismissIntro(quest.Session);
+        quest.Session.State.Score = 7;
+
+        await quest.SaveAsync("slot-1");
+        quest.NewGame();
+        quest.Session.State.Score.ShouldBe(0);
+        (await quest.LoadAsync("slot-1")).ShouldBeTrue();
+
+        quest.Session.State.Score.ShouldBe(7);
+    }
+
+    [Fact]
     public async Task Facade_SaveLoad_RoundTripsWalletMoney()
     {
         var store = new InMemorySaveStore();

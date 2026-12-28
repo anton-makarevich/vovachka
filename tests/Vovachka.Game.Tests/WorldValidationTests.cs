@@ -168,6 +168,25 @@ public class WorldValidationTests
     }
 
     [Fact]
+    public void World_ProgressRules_AwardScoreAndNonProgressRulesDoNot()
+    {
+        var world = VovachkaWorld.Create();
+
+        world.FindRule(RuleIds.HallWardrobeOpen)!.Effects!
+            .OfType<AddScore>()
+            .ShouldContain(effect => effect.Amount == ScoreValues.SuccessfulAction);
+        world.FindRule(RuleIds.HallLetterTake)!.Effects!
+            .OfType<AddScore>()
+            .ShouldContain(effect => effect.Amount == ScoreValues.SuccessfulAction);
+        world.FindRule(RuleIds.HallWardrobeLook)!.Effects!
+            .OfType<AddScore>()
+            .ShouldBeEmpty();
+        world.FindRule(RuleIds.HallExitStreetUseLocked)!.Effects!
+            .OfType<AddScore>()
+            .ShouldBeEmpty();
+    }
+
+    [Fact]
     public void World_EveryHotspot_HasLookAndUseFallbackRules()
     {
         var world = VovachkaWorld.Create();

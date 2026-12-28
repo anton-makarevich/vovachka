@@ -201,6 +201,34 @@ public class ToolbarComponentTests
         FindTile(sut, "Save").IconKey.ShouldBe("ui.save.icon");
     }
 
+    [Fact]
+    public void SetScore_DisplaysScoreBetweenInventoryAndActionButtons()
+    {
+        using var sut = new ToolbarComponent();
+        sut.SetLabels(new ToolbarLabels("Inventory", "Menu", "Save", "Quick Item"));
+        sut.SetActionIcons("ui.menu.icon", "ui.save.icon");
+        sut.SetInventoryAvailable(true, "item.bag.icon");
+
+        sut.SetScore("Score: 7");
+
+        var inventoryButton = FindTile(sut, "Inventory");
+        var scoreLabel = HeadlessGumForms.FindLabel(sut.Root, "Score: 7");
+        var menuButton = FindTile(sut, "Menu");
+        var saveButton = FindTile(sut, "Save");
+        var elements = HeadlessGumForms.Descendants(sut.Root).ToList();
+        elements.IndexOf(inventoryButton).ShouldBeLessThan(elements.IndexOf(scoreLabel));
+        elements.IndexOf(scoreLabel).ShouldBeLessThan(elements.IndexOf(menuButton));
+        elements.IndexOf(menuButton).ShouldBeLessThan(elements.IndexOf(saveButton));
+        scoreLabel.Width.ShouldBe(UiStyles.SideRailContentWidth);
+        scoreLabel.Height.ShouldBe(UiStyles.ScoreHeight);
+
+        sut.SetInventoryAvailable(false, "item.bag.icon");
+
+        elements = HeadlessGumForms.Descendants(sut.Root).ToList();
+        elements.ShouldNotContain(inventoryButton);
+        elements.IndexOf(scoreLabel).ShouldBeLessThan(elements.IndexOf(menuButton));
+    }
+
     [Theory]
     [InlineData(1280, 800)]
     [InlineData(1600, 900)]
@@ -220,8 +248,9 @@ public class ToolbarComponentTests
         var rowsHeight =
             verbsHeight +
             UiStyles.SideRailTileHeight +
+            UiStyles.ScoreHeight +
             UiStyles.SideRailTileHeight +
-            (3 * UiStyles.SideRailSpacing) +
+            (4 * UiStyles.SideRailSpacing) +
             UiStyles.EventFeedHeight;
         var availableHeight = UiStyles.DesignHeight - (UiStyles.SideRailPadding * 2);
 

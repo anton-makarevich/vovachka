@@ -68,6 +68,9 @@ public static class PresentationTexts
     /// <summary>Toolbar quick-item shortcut label.</summary>
     public static readonly TextKey ToolbarQuickItem = new("ui.toolbar.quick-item");
 
+    /// <summary>Toolbar score display format.</summary>
+    public static readonly TextKey ToolbarScore = new("ui.toolbar.score");
+
     /// <summary>Inventory panel title.</summary>
     public static readonly TextKey InventoryTitle = new("ui.inventory.title");
 

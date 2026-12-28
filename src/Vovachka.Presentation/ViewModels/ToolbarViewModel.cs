@@ -24,6 +24,8 @@ public sealed class ToolbarViewModel : BaseViewModel
     private string _menuLabel;
     private string _saveLabel;
     private string _quickItemLabel;
+    private int _score;
+    private string _scoreLabel;
 
     /// <summary>Creates the toolbar from the quest definition.</summary>
     public ToolbarViewModel(IGameSessionHost host, ILocalizationService localization)
@@ -36,6 +38,8 @@ public sealed class ToolbarViewModel : BaseViewModel
         _menuLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.ToolbarMenu);
         _saveLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.ToolbarSave);
         _quickItemLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.ToolbarQuickItem);
+        _score = host.Quest.Session.State.Score;
+        _scoreLabel = ResolveScoreLabel(_score);
         _projectedQuickItemId = ResolveQuickItemId();
         _quickItemName = ResolveQuickItemName(_projectedQuickItemId);
         _hasInventory = ResolveHasInventory();
@@ -198,6 +202,16 @@ public sealed class ToolbarViewModel : BaseViewModel
         private set => SetProperty(ref _quickItemLabel, value);
     }
 
+    /// <summary>Current session score.</summary>
+    public int Score => _score;
+
+    /// <summary>Localized score display text.</summary>
+    public string ScoreLabel
+    {
+        get => _scoreLabel;
+        private set => SetProperty(ref _scoreLabel, value);
+    }
+
     /// <summary>Selects a verb by identifier, clearing any active tool.</summary>
     public ICommand SelectVerbCommand { get; }
 
@@ -325,9 +339,17 @@ public sealed class ToolbarViewModel : BaseViewModel
         RefreshFromSession();
     }
 
-    /// <summary>Refreshes quick-item and inventory-availability projection from the active session.</summary>
+    /// <summary>Refreshes quick-item, score, and inventory-availability projection from the active session.</summary>
     public void RefreshFromSession()
     {
+        var score = _host.Quest.Session.State.Score;
+        if (score != _score)
+        {
+            _score = score;
+            NotifyPropertyChanged(nameof(Score));
+            ScoreLabel = ResolveScoreLabel(score);
+        }
+
         var currentQuickItemId = ResolveQuickItemId();
         if (currentQuickItemId != _projectedQuickItemId)
         {
@@ -387,6 +409,9 @@ public sealed class ToolbarViewModel : BaseViewModel
         var definition = _host.Quest.Definition.FindItem(itemId);
         return definition is null ? null : LocalizationHelper.Resolve(_localization, definition.Name);
     }
+
+    private string ResolveScoreLabel(int score) =>
+        LocalizationHelper.Resolve(_localization, PresentationTexts.ToolbarScore, [score]);
 
     private VerbViewModel? FindVerb(VerbId id)
     {
@@ -455,6 +480,7 @@ public sealed class ToolbarViewModel : BaseViewModel
         MenuLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.ToolbarMenu);
         SaveLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.ToolbarSave);
         QuickItemLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.ToolbarQuickItem);
+        ScoreLabel = ResolveScoreLabel(_score);
         _quickItemName = ResolveQuickItemName(_projectedQuickItemId);
         NotifyPropertyChanged(nameof(ActiveVerb));
         NotifyPropertyChanged(nameof(ActiveVerbName));

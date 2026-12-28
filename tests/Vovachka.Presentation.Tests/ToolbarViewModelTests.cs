@@ -214,6 +214,59 @@ public class ToolbarViewModelTests
     }
 
     [Fact]
+    public void ScoreLabel_TracksSessionScoreAndLocalization()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            [PresentationTexts.ToolbarScore.Value] = "Score: {0}"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var game = TestGameFactory.CreateCustomGame(localization);
+        game.Toolbar.Score.ShouldBe(0);
+        game.Toolbar.ScoreLabel.ShouldBe("Score: 0");
+        var changed = new List<string?>();
+        game.Toolbar.PropertyChanged += (_, args) => changed.Add(args.PropertyName);
+        game.Toolbar.AttachHandlers();
+        try
+        {
+            game.Session.State.Score = 3;
+            game.Toolbar.RefreshFromSession();
+
+            game.Toolbar.Score.ShouldBe(3);
+            game.Toolbar.ScoreLabel.ShouldBe("Score: 3");
+            changed.ShouldContain(nameof(ToolbarViewModel.Score));
+            changed.ShouldContain(nameof(ToolbarViewModel.ScoreLabel));
+
+            translations[PresentationTexts.ToolbarScore.Value] = "Points: {0}";
+            TestGameFactory.RaiseLanguageChanged(localization);
+
+            game.Toolbar.ScoreLabel.ShouldBe("Points: 3");
+        }
+        finally
+        {
+            game.Toolbar.DetachHandlers();
+        }
+    }
+
+    [Fact]
+    public async Task Score_WhenSessionIsReplaced_ReflectsNewGameAndLoadedValue()
+    {
+        var store = new InMemorySaveStore();
+        var game = TestGameFactory.CreateCustomGame(store: store.Store);
+        game.Session.State.Score = 5;
+        game.Toolbar.RefreshFromSession();
+        await game.SaveLoad.SaveAsync("slot-1");
+
+        game.Quest.NewGame();
+        game.OnSessionReplaced();
+        game.Toolbar.Score.ShouldBe(0);
+
+        await game.SaveLoad.LoadCommand.ExecuteAsync("slot-1");
+
+        game.Toolbar.Score.ShouldBe(5);
+    }
+
+    [Fact]
     public void HasInventory_TracksBagAcquisitionAndNotifies()
     {
         var game = TestGameFactory.CreateCustomGame();

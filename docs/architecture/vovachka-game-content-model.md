@@ -35,7 +35,9 @@ It should not provide:
 | Chapters | `act1`, `act2`, `act3` |
 | Endings | `ending.win`, `ending.suicide`, `ending.arrested`, `ending.wrong-village`, `ending.toilet-accident` |
 
-The old `intro.score` is always zero and unused; the rebuild may keep a score field for future use, but it is not a gameplay requirement. The old `zdar` hammer counter, `scau` toilet flag and `osumk` bag flag become named flags/variables:
+The rebuild restores the legacy player score as gameplay state: every successful action that advances game state (flags, variables, inventory, scene transitions, sequences, dialogue or endings) awards `ScoreValues.SuccessfulAction` (1), while message-only and rejected actions do not score. The engine persists the score in saves and the presentation displays it in the side rail between the inventory action and the menu/save buttons.
+
+The old `zdar` hammer counter, `scau` toilet flag and `osumk` bag flag become named flags/variables:
 
 | Legacy | New |
 | --- | --- |

@@ -191,6 +191,57 @@ public class Act1WalkthroughTests
     }
 
     [Fact]
+    public void Walkthrough_SuccessfulActions_AwardScoreOnlyForGameplayProgress()
+    {
+        var session = Act1TestDriver.NewSession();
+        session.State.Score.ShouldBe(0);
+
+        var look = Act1TestDriver.Act(
+            session,
+            Verbs.Look,
+            new InteractionTarget.Hotspot(Hotspots.HallWardrobe));
+        look.Accepted.ShouldBeTrue();
+        session.State.Score.ShouldBe(0);
+
+        var open = Act1TestDriver.Act(
+            session,
+            Verbs.Use,
+            new InteractionTarget.Hotspot(Hotspots.HallWardrobe));
+        open.Accepted.ShouldBeTrue();
+        session.State.Score.ShouldBe(ScoreValues.SuccessfulAction);
+
+        var rejected = Act1TestDriver.Act(
+            session,
+            Verbs.Use,
+            new InteractionTarget.Hotspot(Hotspots.HallWardrobe));
+        rejected.Accepted.ShouldBeFalse();
+        session.State.Score.ShouldBe(ScoreValues.SuccessfulAction);
+
+        Act1TestDriver.Act(
+            session,
+            Verbs.Use,
+            new InteractionTarget.Hotspot(Hotspots.HallWardrobeInterior));
+        session.State.Score.ShouldBe(ScoreValues.SuccessfulAction * 2);
+
+        var lookFloor = Act1TestDriver.Act(
+            session,
+            Verbs.Look,
+            new InteractionTarget.Hotspot(Hotspots.HallFloor));
+        lookFloor.Accepted.ShouldBeTrue();
+        session.State.Score.ShouldBe(ScoreValues.SuccessfulAction * 2);
+
+        Act1TestDriver.Act(
+            session,
+            Verbs.Use,
+            new InteractionTarget.Hotspot(Hotspots.HallWardrobeDoor));
+        Act1TestDriver.Act(
+            session,
+            Verbs.Use,
+            new InteractionTarget.Hotspot(Hotspots.HallLetter));
+        session.State.Score.ShouldBe(ScoreValues.SuccessfulAction * 4);
+    }
+
+    [Fact]
     public void Walkthrough_SelfHammerThreeHits_EndsWithSuicideEnding()
     {
         var session = Act1TestDriver.NewSession();
