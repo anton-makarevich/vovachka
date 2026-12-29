@@ -232,7 +232,7 @@ public sealed class SceneViewModel : BaseViewModel
     public string? FindHotspotCursorKeyAt(double x, double y)
     {
         var point = new ScenePoint(x, y);
-        return SceneContentProjector.HitTestHero(_host.Quest.Session, HeroVisible, point) is null
+        return SceneContentProjector.HitTestHero(_host.Quest.Session, _host.Toolbar, HeroVisible, point) is null
             ? FindHotspotAt(point)?.CursorKey
             : null;
     }
@@ -240,7 +240,7 @@ public sealed class SceneViewModel : BaseViewModel
     /// <summary>Resolves the interaction target at a scene-space point, preferring the visible hero over hotspots.</summary>
     public InteractionTarget HitTestTarget(ScenePoint point)
     {
-        if (SceneContentProjector.HitTestHero(_host.Quest.Session, HeroVisible, point) is { } hero)
+        if (SceneContentProjector.HitTestHero(_host.Quest.Session, _host.Toolbar, HeroVisible, point) is { } hero)
         {
             return hero;
         }

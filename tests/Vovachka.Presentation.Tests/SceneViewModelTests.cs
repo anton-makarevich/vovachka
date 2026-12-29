@@ -72,6 +72,7 @@ public class SceneViewModelTests
         game.Execute(session => session.EnterScene(Scenes.HomeCorridor, Spawns.HomeCorridorFromHall));
         var point = new ScenePoint(280, 417);
         game.Scene.FindHotspotCursorKeyAt(point.X, point.Y).ShouldBe(Assets.PipeCursor);
+        game.Toolbar.SelectVerb(Verbs.Look);
 
         game.Session.State.HeroState.Position = point;
         game.Update(TimeSpan.Zero);
@@ -131,6 +132,7 @@ public class SceneViewModelTests
     public void HitTestTarget_WhenHeroCoversHotspots_PrefersHeroActorOverHotspotPriority()
     {
         var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Look);
         game.Session.State.HeroState.Position = new ScenePoint(250, 250);
         game.Update(TimeSpan.Zero);
         var leverPoint = new ScenePoint(270, 260);
@@ -156,6 +158,39 @@ public class SceneViewModelTests
 
         outcome.Accepted.ShouldBeTrue();
         game.MessageLog.Entries.First().TextKey.ShouldBe(Texts.SelfLook);
+    }
+
+    [Fact]
+    public void ClickScenePoint_WithWalkVerbOnHero_WalksToPointInsteadOfWorldDefault()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Walk);
+        var point = new ScenePoint(80, 40);
+        game.Scene.HitTestTarget(point).ShouldBe(new InteractionTarget.Scene(point));
+
+        var outcome = game.Scene.ClickScenePoint(point);
+
+        outcome.Accepted.ShouldBeTrue();
+        game.MessageLog.Entries.ShouldBeEmpty();
+        game.Scene.HeroIsMoving.ShouldBeTrue();
+        game.Update(TimeSpan.FromSeconds(5));
+        game.Scene.HeroPosition.ShouldBe(point);
+    }
+
+    [Fact]
+    public void ClickScenePoint_WithWalkVerbOnHeroOverFloorHotspot_WalksToFloorPoint()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        game.Toolbar.SelectVerb(Verbs.Walk);
+        var point = new ScenePoint(588, 560);
+        game.Scene.HitTestHotspot(point).ShouldBe(Hotspots.HallFloor);
+
+        var outcome = game.Scene.ClickScenePoint(point);
+
+        outcome.Accepted.ShouldBeTrue();
+        game.MessageLog.Entries.ShouldBeEmpty();
+        game.Update(TimeSpan.FromSeconds(5));
+        game.Scene.HeroPosition.ShouldBe(point);
     }
 
     [Fact]

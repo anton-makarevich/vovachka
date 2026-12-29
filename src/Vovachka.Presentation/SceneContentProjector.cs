@@ -12,10 +12,11 @@ internal static class SceneContentProjector
 {
     internal static InteractionTarget? HitTestHero(
         QuestSession session,
+        ToolbarViewModel toolbar,
         bool heroVisible,
         ScenePoint point)
     {
-        if (!heroVisible)
+        if (!heroVisible || IsSceneWalkSelection(toolbar))
         {
             return null;
         }
@@ -34,6 +35,10 @@ internal static class SceneContentProjector
             ? new InteractionTarget.Actor(state.Hero)
             : null;
     }
+
+    private static bool IsSceneWalkSelection(ToolbarViewModel toolbar) =>
+        toolbar.ActiveToolId is null &&
+        (toolbar.ActiveVerb is null || toolbar.ActiveVerb.AcceptsScenePosition);
 
     internal static List<HotspotViewModel> Build(
         QuestSession session,
