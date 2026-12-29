@@ -106,7 +106,7 @@ public static class UiStyles
     public const float EventFeedHeight = 350;
 
     /// <summary>Height of one event feed entry card.</summary>
-    public const float EventFeedEntryHeight = 72;
+    public const float EventFeedEntryHeight = 64;
 
     /// <summary>Vertical spacing between event feed entry cards.</summary>
     public const float EventFeedEntrySpacing = 6;

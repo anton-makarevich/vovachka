@@ -226,6 +226,7 @@ public class ToolbarComponentTests
 
         elements = HeadlessGumForms.Descendants(sut.Root).ToList();
         elements.ShouldNotContain(inventoryButton);
+        elements.ShouldContain(scoreLabel);
         elements.IndexOf(scoreLabel).ShouldBeLessThan(elements.IndexOf(menuButton));
     }
 
