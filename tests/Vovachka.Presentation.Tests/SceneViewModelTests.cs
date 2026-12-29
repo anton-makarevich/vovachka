@@ -64,6 +64,22 @@ public class SceneViewModelTests
     }
 
     [Fact]
+    public void FindHotspotCursorKeyAt_WhenVisibleHeroCoversHotspot_SuppressesHotspotCursor()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        game.Session.State.Flags.Add(Flags.CorridorToiletOpen);
+        game.Session.State.Flags.Add(Flags.BagAcquired);
+        game.Execute(session => session.EnterScene(Scenes.HomeCorridor, Spawns.HomeCorridorFromHall));
+        var point = new ScenePoint(280, 417);
+        game.Scene.FindHotspotCursorKeyAt(point.X, point.Y).ShouldBe(Assets.PipeCursor);
+
+        game.Session.State.HeroState.Position = point;
+        game.Update(TimeSpan.Zero);
+
+        game.Scene.FindHotspotCursorKeyAt(point.X, point.Y).ShouldBeNull();
+    }
+
+    [Fact]
     public void BuildRequest_WithActiveVerbAndTool_ContainsVerbToolTargetPositionAndAutoApproach()
     {
         var game = TestGameFactory.CreateCustomGame();
@@ -109,6 +125,80 @@ public class SceneViewModelTests
 
         outcome.Accepted.ShouldBeTrue();
         game.MessageLog.Entries[0].Text.ShouldBe("loc:text.test.lever.look");
+    }
+
+    [Fact]
+    public void HitTestTarget_WhenHeroCoversHotspots_PrefersHeroActorOverHotspotPriority()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Session.State.HeroState.Position = new ScenePoint(250, 250);
+        game.Update(TimeSpan.Zero);
+        var leverPoint = new ScenePoint(270, 260);
+        var overlapPoint = new ScenePoint(230, 230);
+
+        game.Scene.HitTestHotspot(leverPoint).ShouldBe(PresentationTestWorld.Lever);
+        game.Scene.HitTestHotspot(overlapPoint).ShouldBe(PresentationTestWorld.Overlap);
+        game.Scene.HitTestTarget(leverPoint).ShouldBe(
+            new InteractionTarget.Actor(PresentationTestWorld.Hero));
+        game.Scene.HitTestTarget(overlapPoint).ShouldBe(
+            new InteractionTarget.Actor(PresentationTestWorld.Hero));
+    }
+
+    [Fact]
+    public void ClickScenePoint_OnHeroOverFloorHotspot_TargetsHeroActorSelfLook()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        game.Toolbar.SelectVerb(Verbs.Look);
+        var point = new ScenePoint(588, 600);
+        game.Scene.HitTestHotspot(point).ShouldBe(Hotspots.HallFloor);
+
+        var outcome = game.Scene.ClickScenePoint(point);
+
+        outcome.Accepted.ShouldBeTrue();
+        game.MessageLog.Entries.First().TextKey.ShouldBe(Texts.SelfLook);
+    }
+
+    [Fact]
+    public void ClickScenePoint_WhenHeroHidden_InteractsWithHotspotUnderHero()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Look);
+        game.Session.State.HeroState.Position = new ScenePoint(250, 250);
+        game.Session.State.HeroState.Visible = false;
+        game.Update(TimeSpan.Zero);
+        var point = new ScenePoint(270, 260);
+
+        var outcome = game.Scene.ClickScenePoint(point);
+
+        outcome.Accepted.ShouldBeTrue();
+        game.Scene.HeroVisible.ShouldBeFalse();
+        game.Scene.HitTestTarget(point).ShouldBe(
+            new InteractionTarget.Hotspot(PresentationTestWorld.Lever));
+        game.MessageLog.Entries.First().TextKey.ShouldBe(PresentationTestWorld.TextLeverLook);
+    }
+
+    [Fact]
+    public void ClickScenePoint_OnHeroWithHammer_ThreeHitsEndWithSuicide()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        var cues = new List<HostCue>();
+        game.HostCueRequested += (_, cue) => cues.Add(cue);
+        game.Update(TimeSpan.Zero);
+        game.Session.State.Inventory.Add(Items.Hammer);
+        game.Toolbar.SelectTool(Items.Hammer);
+        var point = new ScenePoint(588, 600);
+
+        var first = game.Scene.ClickScenePoint(point);
+        var second = game.Scene.ClickScenePoint(point);
+        var third = game.Scene.ClickScenePoint(point);
+
+        first.Accepted.ShouldBeTrue();
+        second.Accepted.ShouldBeTrue();
+        third.Accepted.ShouldBeTrue();
+        game.Session.State.Variables[Variables.HammerHits].ShouldBe(3);
+        game.IsEnded.ShouldBeTrue();
+        game.EndingId.ShouldBe(Endings.Suicide);
+        cues.OfType<MusicHostCue>().ShouldContain(cue => cue.Cue == AudioCues.MusicFailure);
     }
 
     [Fact]

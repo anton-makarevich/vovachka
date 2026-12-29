@@ -7,14 +7,6 @@ namespace Sanet.Vovachka.UI.Tests;
 public class HeroSpriteLayoutTests
 {
     [Fact]
-    public void Frame_UsesLogicalHeroDimensionsAndFootAnchor()
-    {
-        HeroSpriteLayout.FrameWidth.ShouldBe(86);
-        HeroSpriteLayout.FrameHeight.ShouldBe(170);
-        HeroSpriteLayout.FootAnchorRatio.ShouldBe(0.9);
-    }
-
-    [Fact]
     public void MapTopLeft_WithBaseShellViewport_SubtractsHalfWidthAndNinetyPercentHeight()
     {
         var viewport = SceneViewportProjection.Fit(
@@ -49,7 +41,7 @@ public class HeroSpriteLayoutTests
             viewport.Height);
 
         topLeft.ShouldBe(new SceneCoordinate(131, 615));
-        (topLeft.Y + HeroSpriteLayout.FrameHeight).ShouldBeLessThanOrEqualTo(800);
+        (topLeft.Y + HeroFrameGeometry.FrameHeight).ShouldBeLessThanOrEqualTo(800);
     }
 
     [Fact]
