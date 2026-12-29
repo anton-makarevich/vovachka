@@ -12,18 +12,20 @@ namespace Sanet.Vovachka.UI.Tests;
 public class SideRailEventFeedTests
 {
     [Fact]
-    public void Constructor_CreatesHiddenClippedRootWithRailDimensions()
+    public void Constructor_CreatesHiddenContentSizedStackWithRailWidth()
     {
         var sut = new SideRailEventFeed();
 
-        var root = sut.Root.ShouldBeOfType<Panel>();
+        var root = sut.Root.ShouldBeOfType<StackPanel>();
 
         root.IsVisible.ShouldBeFalse();
         root.Width.ShouldBe(UiStyles.SideRailContentWidth);
-        root.Height.ShouldBe(UiStyles.EventFeedHeight);
         root.WidthUnits.ShouldBe(DimensionUnitType.Absolute);
-        root.HeightUnits.ShouldBe(DimensionUnitType.Absolute);
-        root.Visual.ClipsChildren.ShouldBeTrue();
+        root.HeightUnits.ShouldBe(DimensionUnitType.RelativeToChildren);
+        root.Height.ShouldBe(0);
+        root.Orientation.ShouldBe(Orientation.Vertical);
+        root.Spacing.ShouldBe(UiStyles.EventFeedEntrySpacing);
+        root.Visual.ClipsChildren.ShouldBeFalse();
     }
 
     [Fact]
@@ -64,33 +66,32 @@ public class SideRailEventFeedTests
         var newestRow = rows[0];
         newestRow.Y.ShouldBe(12f);
         newestRow.Width.ShouldBe(UiStyles.SideRailContentWidth);
-        newestRow.Height.ShouldBe(UiStyles.EventFeedEntryHeight);
+        newestRow.HeightUnits.ShouldBe(DimensionUnitType.RelativeToChildren);
+        newestRow.Height.ShouldBe(UiStyles.EventFeedEntryPadding);
         newestRow.IsNewest.ShouldBeTrue();
         newestRow.Opacity.ShouldBe(0.5f);
-        newestRow.Visual.ClipsChildren.ShouldBeTrue();
+        newestRow.Visual.ClipsChildren.ShouldBeFalse();
         var newestLabels = newestRow.Descendants().OfType<Label>().ToList();
         newestLabels.Count.ShouldBe(2);
         newestLabels[0].Text.ShouldBe("Speaker");
         newestLabels[0].IsVisible.ShouldBeTrue();
-        newestLabels[0].Y.ShouldBe(UiStyles.EventFeedEntryPadding);
         newestLabels[0].Width.ShouldBe(UiStyles.SideRailContentWidth - (UiStyles.EventFeedEntryPadding * 2));
-        newestLabels[0].Height.ShouldBe(UiStyles.EventFeedSpeakerHeight);
+        newestLabels[0].HeightUnits.ShouldBe(DimensionUnitType.RelativeToChildren);
         newestLabels[1].Text.ShouldBe("newest text");
-        newestLabels[1].Y.ShouldBe(UiStyles.EventFeedEntryPadding + UiStyles.EventFeedSpeakerHeight);
-        newestLabels[1].Height.ShouldBe(UiStyles.EventFeedTextHeight);
+        newestLabels[1].Width.ShouldBe(UiStyles.SideRailContentWidth - (UiStyles.EventFeedEntryPadding * 2));
+        newestLabels[1].HeightUnits.ShouldBe(DimensionUnitType.RelativeToChildren);
         newestLabels[1].Visual.Wrap.ShouldBeTrue();
         HeadlessGumForms.GetAppliedAlpha(newestLabels[0]).ShouldBe(128);
         HeadlessGumForms.GetAppliedAlpha(newestLabels[1]).ShouldBe(128);
 
         var olderRow = rows[1];
-        olderRow.Y.ShouldBe(UiStyles.EventFeedEntryHeight + UiStyles.EventFeedEntrySpacing);
+        olderRow.Y.ShouldBe(0f);
         olderRow.IsNewest.ShouldBeFalse();
         olderRow.Opacity.ShouldBe(1f);
         var olderLabels = olderRow.Descendants().OfType<Label>().ToList();
         olderLabels[0].Text.ShouldBe(string.Empty);
         olderLabels[0].IsVisible.ShouldBeFalse();
         olderLabels[1].Text.ShouldBe("older text");
-        olderLabels[1].Y.ShouldBe(UiStyles.EventFeedEntryPadding);
         HeadlessGumForms.GetAppliedAlpha(olderLabels[0]).ShouldBe(255);
         HeadlessGumForms.GetAppliedAlpha(olderLabels[1]).ShouldBe(255);
     }
@@ -123,8 +124,8 @@ public class SideRailEventFeedTests
         keptLabels[0].Text.ShouldBe("New Speaker");
         keptLabels[0].IsVisible.ShouldBeTrue();
         keptLabels[1].Text.ShouldBe("updated text");
-        keptLabels[1].Y.ShouldBe(UiStyles.EventFeedEntryPadding + UiStyles.EventFeedSpeakerHeight);
-        rows[1].Y.ShouldBe(UiStyles.EventFeedEntryHeight + UiStyles.EventFeedEntrySpacing);
+        keptLabels[1].HeightUnits.ShouldBe(DimensionUnitType.RelativeToChildren);
+        rows[1].Y.ShouldBe(0f);
         rows[1].IsNewest.ShouldBeFalse();
         var addedLabels = rows[1].Descendants().OfType<Label>().ToList();
         addedLabels[0].IsVisible.ShouldBeFalse();

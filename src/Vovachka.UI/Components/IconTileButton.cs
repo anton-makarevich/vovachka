@@ -110,5 +110,10 @@ public sealed class IconTileButton : ToggleButton
         {
             textComponent.SetProperty("HorizontalAlignment", HorizontalAlignment.Center);
         }
+
+        if (textComponent.TryGetProperty("VerticalAlignment", out _))
+        {
+            textComponent.SetProperty("VerticalAlignment", VerticalAlignment.Center);
+        }
     }
 }

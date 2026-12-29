@@ -251,13 +251,12 @@ public class ToolbarComponentTests
             UiStyles.SideRailTileHeight +
             UiStyles.ScoreHeight +
             UiStyles.SideRailTileHeight +
-            (4 * UiStyles.SideRailSpacing) +
-            UiStyles.EventFeedHeight;
+            (4 * UiStyles.SideRailSpacing);
         var availableHeight = UiStyles.DesignHeight - (UiStyles.SideRailPadding * 2);
 
         sut.Root.Width.ShouldBe(UiStyles.SideRailWidth);
         sut.Root.Height.ShouldBe(UiStyles.DesignHeight);
-        rowsHeight.ShouldBeLessThanOrEqualTo(availableHeight);
+        rowsHeight.ShouldBeLessThan(availableHeight);
         var contentTop = layout.SideRail.Y + (UiStyles.SideRailPadding * layout.ShellScale);
         var contentBottom = contentTop + (rowsHeight * layout.ShellScale);
         var paddedBottom = layout.SideRail.Y + layout.SideRail.Height - (UiStyles.SideRailPadding * layout.ShellScale);

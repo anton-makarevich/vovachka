@@ -1,3 +1,4 @@
+using Gum.DataTypes;
 using Gum.Forms;
 using Gum.Forms.Controls;
 using Gum.Wireframe;
@@ -89,10 +90,11 @@ public class GameScreenTests : IDisposable
         sut.Attach();
         game.Toolbar.SelectVerb(Verbs.Look);
         game.Scene.ClickHotspot(Hotspots.HallWardrobe);
-        var eventFeedRoot = sut.Descendants().OfType<Panel>().Single(panel =>
-            panel.Height == UiStyles.EventFeedHeight &&
-            panel.Width == UiStyles.SideRailContentWidth);
+        var eventFeedRoot = sut.Descendants().OfType<StackPanel>().Single(panel =>
+            panel.Spacing == UiStyles.EventFeedEntrySpacing &&
+            HeadlessGumForms.Descendants(panel).OfType<EventFeedEntryPanel>().Any());
         eventFeedRoot.IsVisible.ShouldBeTrue();
+        eventFeedRoot.HeightUnits.ShouldBe(DimensionUnitType.RelativeToChildren);
         eventFeedRoot.Descendants().OfType<EventFeedEntryPanel>().ShouldHaveSingleItem();
 
         sut.Dispose();
