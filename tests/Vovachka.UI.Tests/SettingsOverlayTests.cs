@@ -1,3 +1,4 @@
+using Gum.Forms.Controls;
 using Sanet.Vovachka.UI.Binding;
 using Sanet.Vovachka.UI.Components;
 using Sanet.Vovachka.UI.Tests.Fixtures;
@@ -44,6 +45,18 @@ public class SettingsOverlayTests
         english.PerformClick(null);
 
         selected.ShouldBe("en");
+    }
+
+    [Fact]
+    public void SetLanguages_WhenCalledAgain_ReplacesExistingOptions()
+    {
+        _sut.SetLanguages([new SettingsLanguageVisualState("be", "Беларуская", true)]);
+
+        _sut.SetLanguages([new SettingsLanguageVisualState("en", "English", true)]);
+
+        var toggle = HeadlessGumForms.Descendants(_sut.Root).OfType<ToggleButton>().ShouldHaveSingleItem();
+        toggle.Text.ShouldBe("English");
+        toggle.IsChecked.ShouldBe(true);
     }
 
     [Fact]

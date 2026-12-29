@@ -94,4 +94,89 @@ public class SettingsViewModelTests
         settings.IsOpen.ShouldBeFalse();
         settings.OpenCommand.CanExecute(null).ShouldBeFalse();
     }
+
+    [Fact]
+    public void Languages_WhenServiceProvidesLanguages_ReturnsThem()
+    {
+        var languages = new List<Language>
+        {
+            new(LocalizationResourcesAnchor.DefaultLanguageCode, true, "Беларуская"),
+            new(LocalizationResourcesAnchor.EnglishLanguageCode, false, "English")
+        };
+        var localization = Substitute.For<ILocalizationService>();
+        localization.Languages.Returns(languages);
+        var settings = new SettingsViewModel(localization);
+
+        settings.Languages.ShouldBe(languages);
+    }
+
+    [Fact]
+    public void LanguagesAndLanguageOptions_WhenServiceHasNoLanguages_AreEmpty()
+    {
+        var localization = Substitute.For<ILocalizationService>();
+        var settings = new SettingsViewModel(localization);
+
+        settings.Languages.ShouldBeEmpty();
+        settings.LanguageOptions.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void LanguageOptions_ProjectsDisplayNamesSelectionAndNameFallback()
+    {
+        var selected = new Language("en", false, "English");
+        var unnamed = new Language("xx", false, null);
+        var localization = Substitute.For<ILocalizationService>();
+        localization.Languages.Returns([selected, unnamed]);
+        localization.ActiveLanguage.Returns(selected);
+        var settings = new SettingsViewModel(localization);
+
+        var options = settings.LanguageOptions;
+
+        options.ShouldBe(
+        [
+            new SettingsLanguageOption("en", "English", true),
+            new SettingsLanguageOption("xx", "xx", false)
+        ]);
+    }
+
+    [Fact]
+    public void SelectLanguage_WhenCodeIsUnknown_LeavesActiveLanguageUnchanged()
+    {
+        var localization = CreateRealLocalization();
+        var settings = new SettingsViewModel(localization);
+
+        settings.SelectLanguage("unknown");
+
+        localization.ActiveLanguage.Code.ShouldBe(LocalizationResourcesAnchor.DefaultLanguageCode);
+    }
+
+    [Fact]
+    public void SelectLanguageCommand_WhenCodeIsAvailable_AppliesLanguage()
+    {
+        var localization = CreateRealLocalization();
+        var settings = new SettingsViewModel(localization);
+
+        settings.SelectLanguageCommand.CanExecute(
+            LocalizationResourcesAnchor.EnglishLanguageCode).ShouldBeTrue();
+        settings.SelectLanguageCommand.Execute(LocalizationResourcesAnchor.EnglishLanguageCode);
+
+        localization.ActiveLanguage.Code.ShouldBe(LocalizationResourcesAnchor.EnglishLanguageCode);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData("unknown")]
+    public void SelectLanguageCommand_WithUnavailableCode_CannotExecute(string languageCode)
+    {
+        var localization = CreateRealLocalization();
+        var settings = new SettingsViewModel(localization);
+
+        settings.SelectLanguageCommand.CanExecute(languageCode).ShouldBeFalse();
+    }
+
+    private static LocalizationService CreateRealLocalization() =>
+        new(new VovachkaLocalizationResourcesProvider(
+            typeof(LocalizationResourcesAnchor).Assembly,
+            LocalizationResourcesAnchor.ResourceBaseName));
 }
