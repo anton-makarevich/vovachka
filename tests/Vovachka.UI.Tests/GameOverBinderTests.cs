@@ -75,6 +75,7 @@ public class GameOverBinderTests
         visual.LoadClicked += Raise.Event<Action>();
 
         game.SaveLoad.IsOpen.ShouldBeTrue();
+        game.SaveLoad.IsLoadOnly.ShouldBeTrue();
     }
 
     [Fact]

@@ -51,6 +51,7 @@ public sealed class GameOverOverlay : IGameOverVisual
             HeightUnits = DimensionUnitType.Absolute,
             Height = 120
         };
+        _reasonLabel.Visual.Wrap = true;
         _root.AddChild(_reasonLabel);
         var buttonStartX = (PanelWidth - ((ButtonWidth * 3) + (UiStyles.Spacing * 2))) / 2;
         var buttonY = PanelHeight - UiStyles.ControlHeight - UiStyles.OverlayPadding;

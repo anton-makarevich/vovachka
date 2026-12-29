@@ -24,8 +24,10 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
     private readonly Button _cancelButton;
     private readonly List<FrameworkElement> _slotRows = [];
     private readonly List<Button> _slotActionButtons = [];
+    private readonly List<Button> _slotSaveButtons = [];
     private SaveLoadLabels _labels = new(string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty);
     private bool _isBusy;
+    private bool _isLoadOnly;
 
     /// <summary>Creates the Gum save/load overlay controls.</summary>
     public SaveLoadOverlay()
@@ -156,6 +158,7 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
 
         _slotRows.Clear();
         _slotActionButtons.Clear();
+        _slotSaveButtons.Clear();
         foreach (var slot in slots)
         {
             var row = BuildSlotRow(slot);
@@ -190,6 +193,17 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
     {
         _confirmationPanel.IsVisible = isOpen;
         _confirmationLabel.Text = message ?? string.Empty;
+    }
+
+    /// <inheritdoc />
+    public void SetLoadOnly(bool isLoadOnly)
+    {
+        _isLoadOnly = isLoadOnly;
+        _newSlotButton.IsVisible = !isLoadOnly;
+        foreach (var button in _slotSaveButtons)
+        {
+            button.IsVisible = !isLoadOnly;
+        }
     }
 
     /// <inheritdoc />
@@ -272,11 +286,13 @@ public sealed class SaveLoadOverlay : ISaveLoadVisual
         var loadButton = AddSlotButton(row, _labels.Load, slot.SlotId, () => LoadClicked);
         var deleteButton = AddSlotButton(row, _labels.Delete, slot.SlotId, () => DeleteClicked);
         saveButton.IsEnabled = !_isBusy;
+        saveButton.IsVisible = !_isLoadOnly;
         loadButton.IsEnabled = !_isBusy;
         deleteButton.IsEnabled = !_isBusy;
         _slotActionButtons.Add(saveButton);
         _slotActionButtons.Add(loadButton);
         _slotActionButtons.Add(deleteButton);
+        _slotSaveButtons.Add(saveButton);
         return row;
     }
 

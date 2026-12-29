@@ -112,6 +112,32 @@ public class GameOverViewModelTests
     }
 
     [Fact]
+    public async Task LoadCommand_OpensLoadOnlyAndBlocksSavingEndedSession()
+    {
+        var store = new InMemorySaveStore();
+        var game = TestGameFactory.CreateAct1Game(store: store.Store);
+        await game.SaveLoad.SaveAsync("slot-1");
+        var savedId = store.GetMetadata("slot-1")!.SaveId;
+        EndWithSuicide(game);
+
+        game.SaveLoad.SaveCommand.CanExecute("slot-1").ShouldBeFalse();
+        game.SaveLoad.SaveNewCommand.CanExecute(null).ShouldBeFalse();
+
+        game.GameOver.LoadCommand.Execute(null);
+
+        game.SaveLoad.IsOpen.ShouldBeTrue();
+        game.SaveLoad.IsLoadOnly.ShouldBeTrue();
+        game.SaveLoad.SaveCommand.CanExecute("slot-1").ShouldBeFalse();
+        game.SaveLoad.SaveNewCommand.CanExecute(null).ShouldBeFalse();
+
+        await game.SaveLoad.SaveAsync("slot-1");
+        await game.SaveLoad.SaveNewAsync();
+
+        store.Saves.Count.ShouldBe(1);
+        store.GetMetadata("slot-1")!.SaveId.ShouldBe(savedId);
+    }
+
+    [Fact]
     public void OnSessionReplaced_ClearsGameOverState()
     {
         var game = TestGameFactory.CreateAct1Game();
@@ -147,6 +173,30 @@ public class GameOverViewModelTests
         await game.GameOver.MainMenuCommand.ExecuteAsync();
 
         await navigation.Received(1).NavigateToViewModelAsync(mainMenu);
+    }
+
+    [Fact]
+    public async Task MainMenuCommand_WhileNavigationInFlight_BlocksReentryAndRestoresAvailability()
+    {
+        var localization = TestGameFactory.CreateLocalization();
+        var game = TestGameFactory.CreateAct1Game(localization: localization);
+        var navigation = Substitute.For<INavigationService>();
+        var pending = new TaskCompletionSource<MainMenuViewModel?>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        navigation.GetNewViewModelAsync<MainMenuViewModel>().Returns(pending.Task);
+        game.SetNavigationService(navigation);
+        EndWithSuicide(game);
+
+        var first = game.GameOver.MainMenuCommand.ExecuteAsync();
+
+        game.GameOver.MainMenuCommand.CanExecute(null).ShouldBeFalse();
+        await game.GameOver.MainMenuCommand.ExecuteAsync();
+        await navigation.Received(1).GetNewViewModelAsync<MainMenuViewModel>();
+
+        pending.SetResult(null);
+        await first;
+
+        game.GameOver.MainMenuCommand.CanExecute(null).ShouldBeTrue();
     }
 
     [Fact]

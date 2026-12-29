@@ -54,7 +54,7 @@ internal sealed class GameSessionHost : IGameSessionHost
 
     public InteractionOutcome RejectInput() => Game.RejectInput();
 
-    public void OpenSaveLoad() => Game.SaveLoad.Open();
+    public void OpenSaveLoad() => Game.SaveLoad.OpenLoadOnly();
 
     public async Task NavigateToMainMenuAsync()
     {

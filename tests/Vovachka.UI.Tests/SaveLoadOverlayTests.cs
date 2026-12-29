@@ -78,6 +78,23 @@ public class SaveLoadOverlayTests
     }
 
     [Fact]
+    public void SetLoadOnly_WhenTrue_HidesSaveActionsAndKeepsLoadAndDelete()
+    {
+        _sut.SetLabels(new SaveLoadLabels(
+            "Save / Load", "Save", "Load", "Delete", "Refresh", "Confirm", "Cancel", "Close"));
+        _sut.SetSlots([
+            new SaveSlotVisualState("slot-1", "Hall", "Act 1", "Home Hall", "2026-02-03 04:05")
+        ]);
+
+        _sut.SetLoadOnly(true);
+
+        HeadlessGumForms.FindButton(_sut.Root, "+ Save").IsVisible.ShouldBeFalse();
+        HeadlessGumForms.FindButton(_sut.Root, "Save").IsVisible.ShouldBeFalse();
+        HeadlessGumForms.FindButton(_sut.Root, "Load").IsVisible.ShouldBeTrue();
+        HeadlessGumForms.FindButton(_sut.Root, "Delete").IsVisible.ShouldBeTrue();
+    }
+
+    [Fact]
     public void SetBusy_WhenTrue_DisablesTopLevelAndSlotActionButtons()
     {
         _sut.SetLabels(new SaveLoadLabels(

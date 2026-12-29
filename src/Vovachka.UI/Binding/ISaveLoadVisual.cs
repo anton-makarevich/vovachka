@@ -45,6 +45,9 @@ public interface ISaveLoadVisual
     /// <summary>Applies delete confirmation visibility and prompt.</summary>
     void SetDeleteConfirmation(bool isOpen, string? message);
 
+    /// <summary>Applies whether save actions are available or the overlay is load-only.</summary>
+    void SetLoadOnly(bool isLoadOnly);
+
     /// <summary>Applies whether a save/load operation is busy.</summary>
     void SetBusy(bool isBusy);
 

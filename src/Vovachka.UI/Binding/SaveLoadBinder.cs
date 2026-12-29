@@ -110,6 +110,7 @@ public sealed class SaveLoadBinder : IDisposable
         _visual.SetStatus(_viewModel.StatusMessage);
         _visual.SetError(_viewModel.ErrorMessage);
         _visual.SetDeleteConfirmation(_viewModel.IsDeleteConfirmationOpen, _viewModel.ConfirmationMessage);
+        _visual.SetLoadOnly(_viewModel.IsLoadOnly);
         _visual.SetBusy(_viewModel.IsBusy);
         _visual.SetLabels(new SaveLoadLabels(
             _viewModel.Title,

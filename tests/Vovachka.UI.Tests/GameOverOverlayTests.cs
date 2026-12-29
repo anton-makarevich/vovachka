@@ -21,7 +21,9 @@ public class GameOverOverlayTests
         _sut.SetLabels(new GameOverLabels("Game Over", "Vovachka committed suicide.", "Load", "Main Menu", "Exit"));
 
         HeadlessGumForms.FindLabel(_sut.Root, "Game Over").ShouldNotBeNull();
-        HeadlessGumForms.FindLabel(_sut.Root, "Vovachka committed suicide.").ShouldNotBeNull();
+        var reasonLabel = HeadlessGumForms.FindLabel(_sut.Root, "Vovachka committed suicide.");
+        reasonLabel.ShouldNotBeNull();
+        reasonLabel.Visual.Wrap.ShouldBeTrue();
         HeadlessGumForms.FindButton(_sut.Root, "Load").ShouldNotBeNull();
         HeadlessGumForms.FindButton(_sut.Root, "Main Menu").ShouldNotBeNull();
         HeadlessGumForms.FindButton(_sut.Root, "Exit").ShouldNotBeNull();

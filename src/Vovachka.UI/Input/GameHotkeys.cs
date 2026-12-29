@@ -18,9 +18,9 @@ public sealed class GameHotkeys
     /// <summary>Executes the command mapped to <paramref name="hotkey"/> and returns whether it ran.</summary>
     public bool Handle(GameHotkey hotkey)
     {
-        if (_game.GameOver.IsOpen && !_game.SaveLoad.IsOpen)
+        if (_game.GameOver.IsOpen)
         {
-            return false;
+            return hotkey == GameHotkey.Cancel && CancelTopOverlay();
         }
 
         return hotkey switch

@@ -61,6 +61,14 @@ public class GameHotkeysTests
 
         game.GameOver.LoadCommand.Execute(null);
         game.SaveLoad.IsOpen.ShouldBeTrue();
+        sut.Handle(GameHotkey.Walk).ShouldBeFalse();
+        sut.Handle(GameHotkey.Use).ShouldBeFalse();
+        sut.Handle(GameHotkey.Look).ShouldBeFalse();
+        sut.Handle(GameHotkey.Inventory).ShouldBeFalse();
+        sut.Handle(GameHotkey.Menu).ShouldBeFalse();
+        sut.Handle(GameHotkey.SaveLoad).ShouldBeFalse();
+        game.Toolbar.ActiveVerbId.ShouldBe(Verbs.Use);
+        game.SaveLoad.IsOpen.ShouldBeTrue();
         sut.Handle(GameHotkey.Cancel).ShouldBeTrue();
         game.SaveLoad.IsOpen.ShouldBeFalse();
         game.GameOver.IsOpen.ShouldBeTrue();

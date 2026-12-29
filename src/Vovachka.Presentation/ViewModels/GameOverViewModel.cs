@@ -18,6 +18,7 @@ public sealed class GameOverViewModel : BaseViewModel
     private readonly RelayCommand _exitCommand;
     private bool _isAttached;
     private bool _isOpen;
+    private bool _isNavigatingMainMenu;
     private EndingId? _endingId;
     private IReadOnlyList<TextKey> _reasonKeys = [];
     private string _title;
@@ -39,8 +40,8 @@ public sealed class GameOverViewModel : BaseViewModel
         _exitLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.GameOverExit);
         _loadCommand = new RelayCommand(Load, () => IsOpen);
         _mainMenuCommand = new AsyncCommand(
-            () => _host.NavigateToMainMenuAsync(),
-            _ => IsOpen,
+            NavigateToMainMenuAsync,
+            _ => IsOpen && !_isNavigatingMainMenu,
             _ => HandleMainMenuException());
         _exitCommand = new RelayCommand(Exit, () => IsOpen);
         LoadCommand = _loadCommand;
@@ -217,6 +218,26 @@ public sealed class GameOverViewModel : BaseViewModel
         }
 
         return string.Join(Environment.NewLine, parts);
+    }
+
+    private async Task NavigateToMainMenuAsync()
+    {
+        if (_isNavigatingMainMenu)
+        {
+            return;
+        }
+
+        _isNavigatingMainMenu = true;
+        _mainMenuCommand.RaiseCanExecuteChanged();
+        try
+        {
+            await _host.NavigateToMainMenuAsync();
+        }
+        finally
+        {
+            _isNavigatingMainMenu = false;
+            _mainMenuCommand.RaiseCanExecuteChanged();
+        }
     }
 
     private void RaiseCommandStates()

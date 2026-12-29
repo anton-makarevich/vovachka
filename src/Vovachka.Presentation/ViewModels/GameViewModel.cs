@@ -154,7 +154,7 @@ public sealed class GameViewModel : BaseViewModel
     /// <summary>Whether the main/pause menu is open.</summary>
     public bool IsMenuOpen => Menu.IsOpen;
 
-    /// <summary>Whether any blocking overlay (inventory, dialogue, save/load or menu) is open.</summary>
+    /// <summary>Whether any blocking overlay (inventory, dialogue, save/load, menu or Game Over) is open.</summary>
     public bool HasBlockingOverlay =>
         IsMenuOpen ||
         Inventory.IsOpen ||
