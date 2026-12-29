@@ -27,6 +27,23 @@ public class GameOverBinderTests
     }
 
     [Fact]
+    public void Attach_WhenAlreadyAttached_DoesNotDuplicateSubscriptions()
+    {
+        var game = TestUiFactory.CreateGame();
+        var visual = Substitute.For<IGameOverVisual>();
+        using var sut = new GameOverBinder(game.GameOver, visual);
+        sut.Attach();
+        sut.Attach();
+        visual.ClearReceivedCalls();
+
+        TestUiFactory.EndWithSuicide(game);
+        visual.LoadClicked += Raise.Event<Action>();
+
+        visual.Received(1).SetVisible(true);
+        game.SaveLoad.IsOpen.ShouldBeTrue();
+    }
+
+    [Fact]
     public void FailureEnding_ShowsOverlayWithReason()
     {
         var game = TestUiFactory.CreateGame();

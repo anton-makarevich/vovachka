@@ -129,6 +129,20 @@ public class GameHotkeysTests
     }
 
     [Fact]
+    public void Handle_UnknownHotkey_ReturnsFalseWithoutChangingState()
+    {
+        var game = TestUiFactory.CreateGame();
+        var sut = new GameHotkeys(game);
+
+        var handled = sut.Handle((GameHotkey)(-1));
+
+        handled.ShouldBeFalse();
+        game.Inventory.IsOpen.ShouldBeFalse();
+        game.IsMenuOpen.ShouldBeFalse();
+        game.SaveLoad.IsOpen.ShouldBeFalse();
+    }
+
+    [Fact]
     public void Handle_ContinueDialogue_WhenNoDialogueActive_ReturnsFalse()
     {
         var game = TestUiFactory.CreateGame();

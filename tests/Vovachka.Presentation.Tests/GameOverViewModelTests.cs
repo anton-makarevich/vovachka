@@ -1,9 +1,13 @@
 using AsyncAwaitBestPractices.MVVM;
 using Sanet.MVVM.Core.Services;
 using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
 using Sanet.Quest.Rules;
+using Sanet.Quest.Rules.Effects;
 using Sanet.Quest.Runtime;
+using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Game.Ids;
+using Sanet.Vovachka.Game.Persistence;
 using Sanet.Vovachka.Presentation.Tests.Fixtures;
 using Sanet.Vovachka.Presentation.ViewModels;
 
@@ -184,6 +188,184 @@ public class GameOverViewModelTests
         game.GameOver.LoadLabel.ShouldBe("Load-2");
         game.GameOver.MainMenuLabel.ShouldBe("Menu-2");
         game.GameOver.ExitLabel.ShouldBe("Exit-2");
+    }
+
+    [Fact]
+    public void AttachHandlers_WhenAlreadyAttached_SubscribesToLanguageChangedOnce()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["ui.gameover.title"] = "Over-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var game = TestGameFactory.CreateAct1Game(localization: localization);
+
+        game.GameOver.AttachHandlers();
+        localization.ClearReceivedCalls();
+        translations["ui.gameover.title"] = "Over-2";
+        TestGameFactory.RaiseLanguageChanged(localization);
+
+        game.GameOver.Title.ShouldBe("Over-2");
+        localization.Received(1).GetString("ui.gameover.title");
+    }
+
+    [Fact]
+    public void Load_WhenGameOverClosed_DoesNotOpenSaveLoad()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+
+        game.GameOver.Load();
+
+        game.SaveLoad.IsOpen.ShouldBeFalse();
+        game.CanAcceptGameplayInput.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Exit_WhenGameOverClosed_DoesNotRequestApplicationExit()
+    {
+        var exit = Substitute.For<IApplicationExitService>();
+        var game = TestGameFactory.CreateAct1Game(applicationExit: exit);
+
+        game.GameOver.Exit();
+
+        exit.DidNotReceive().RequestExit();
+    }
+
+    [Fact]
+    public void FailureEnding_WithMultipleReasonKeys_JoinsLocalizedLines()
+    {
+        var first = new TextKey("ui.gameover.reason.first");
+        var second = new TextKey("ui.gameover.reason.second");
+        var third = new TextKey("ui.gameover.reason.third");
+        var endingId = new EndingId("ending.test.multiline-failure");
+        var definition = PresentationTestWorld.CreateDefinition() with
+        {
+            Endings =
+            [
+                new EndingDefinition(endingId, EndingKind.Failure, [first, second, third])
+            ],
+            Rules =
+            [
+                new QuestRule(
+                    new RuleId("rule.test.multiline-failure"),
+                    RuleMatch.ForHotspot(PresentationTestWorld.Lever, PresentationTestWorld.Use),
+                    Effects: [new EndGame(endingId)],
+                    Approach: InteractionApproach.Immediate)
+            ]
+        };
+        var quest = new VovachkaQuest(
+            definition,
+            new InMemorySaveStore().Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        var game = new GameViewModel(quest, TestGameFactory.CreateLocalization());
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+
+        game.Scene.ClickHotspot(PresentationTestWorld.Lever);
+
+        game.GameOver.IsOpen.ShouldBeTrue();
+        game.GameOver.EndingId.ShouldBe(endingId);
+        game.GameOver.Reason.ShouldBe(
+            "loc:ui.gameover.reason.first" + Environment.NewLine +
+            "loc:ui.gameover.reason.second" + Environment.NewLine +
+            "loc:ui.gameover.reason.third");
+    }
+
+    [Fact]
+    public void ExitCommand_WhenNoExitServiceInjected_LeavesGameOverStateUnchanged()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        EndWithSuicide(game);
+
+        game.GameOver.ExitCommand.Execute(null);
+
+        game.GameOver.IsOpen.ShouldBeTrue();
+        game.IsEnded.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task MainMenuCommand_WhenNavigationServiceNotSet_KeepsGameOverOpen()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        EndWithSuicide(game);
+
+        await game.GameOver.MainMenuCommand.ExecuteAsync();
+
+        game.GameOver.IsOpen.ShouldBeTrue();
+        game.CanAcceptGameplayInput.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task MainMenuCommand_WhenNavigationReturnsNull_DoesNotNavigateAndKeepsGameOverOpen()
+    {
+        var localization = TestGameFactory.CreateLocalization();
+        var game = TestGameFactory.CreateAct1Game(localization: localization);
+        var navigation = Substitute.For<INavigationService>();
+        navigation.GetNewViewModelAsync<MainMenuViewModel>()
+            .Returns(Task.FromResult<MainMenuViewModel?>(null));
+        game.SetNavigationService(navigation);
+        EndWithSuicide(game);
+
+        await game.GameOver.MainMenuCommand.ExecuteAsync();
+
+        await navigation.DidNotReceive().NavigateToViewModelAsync(Arg.Any<MainMenuViewModel>());
+        game.GameOver.IsOpen.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task MainMenuCommand_WhenNavigationThrowsInvalidOperation_KeepsGameOverOpenForRetry()
+    {
+        var localization = TestGameFactory.CreateLocalization();
+        var game = TestGameFactory.CreateAct1Game(localization: localization);
+        var mainMenu = new MainMenuViewModel(game.Quest, localization);
+        var navigation = Substitute.For<INavigationService>();
+        navigation.GetNewViewModelAsync<MainMenuViewModel>()
+            .Returns(Task.FromResult<MainMenuViewModel?>(mainMenu));
+        navigation.NavigateToViewModelAsync(Arg.Any<MainMenuViewModel>())
+            .Returns(_ => Task.FromException(new InvalidOperationException("View is not registered")),
+                _ => Task.CompletedTask);
+        game.SetNavigationService(navigation);
+        EndWithSuicide(game);
+
+        await game.GameOver.MainMenuCommand.ExecuteAsync();
+
+        game.GameOver.IsOpen.ShouldBeTrue();
+        await navigation.Received(1).NavigateToViewModelAsync(mainMenu);
+
+        await game.GameOver.MainMenuCommand.ExecuteAsync();
+
+        await navigation.Received(2).NavigateToViewModelAsync(mainMenu);
+    }
+
+    [Fact]
+    public async Task MainMenuCommand_WhenNavigationThrowsUnexpectedException_KeepsGameOverOpenForRetry()
+    {
+        var localization = TestGameFactory.CreateLocalization();
+        var game = TestGameFactory.CreateAct1Game(localization: localization);
+        var mainMenu = new MainMenuViewModel(game.Quest, localization);
+        var navigation = Substitute.For<INavigationService>();
+        var navigated = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        navigation.GetNewViewModelAsync<MainMenuViewModel>()
+            .Returns(_ => Task.FromException<MainMenuViewModel?>(new NotSupportedException("unregistered")));
+        game.SetNavigationService(navigation);
+        EndWithSuicide(game);
+
+        game.GameOver.MainMenuCommand.Execute(null);
+
+        game.GameOver.IsOpen.ShouldBeTrue();
+        navigation.GetNewViewModelAsync<MainMenuViewModel>()
+            .Returns(Task.FromResult<MainMenuViewModel?>(mainMenu));
+        navigation.NavigateToViewModelAsync(Arg.Any<MainMenuViewModel>())
+            .Returns(_ =>
+            {
+                navigated.TrySetResult();
+                return Task.CompletedTask;
+            });
+
+        game.GameOver.MainMenuCommand.Execute(null);
+        await navigated.Task;
+
+        await navigation.Received(1).NavigateToViewModelAsync(mainMenu);
     }
 
     private static void EndWithSuicide(GameViewModel game)
