@@ -59,9 +59,9 @@ public sealed class SideRailEventFeed : IMessageLogVisual, IDisposable
             _rows.Remove(id);
         }
 
-        for (var index = 0; index < entries.Count; index++)
+        var orderedRows = new List<EntryRow>(entries.Count);
+        foreach (var entry in entries)
         {
-            var entry = entries[index];
             if (!_rows.TryGetValue(entry.Id, out var row))
             {
                 row = new EntryRow();
@@ -69,7 +69,21 @@ public sealed class SideRailEventFeed : IMessageLogVisual, IDisposable
                 _root.AddChild(row.Root);
             }
 
+            orderedRows.Add(row);
             row.Apply(entry);
+        }
+
+        for (var index = 0; index < orderedRows.Count; index++)
+        {
+            var visual = orderedRows[index].Root.Visual;
+            var currentIndex = _root.Visual.Children.IndexOf(visual);
+            if (currentIndex == index)
+            {
+                continue;
+            }
+
+            _root.Visual.Children.RemoveAt(currentIndex);
+            _root.Visual.Children.Insert(index, visual);
         }
     }
 

@@ -137,6 +137,27 @@ public class SideRailEventFeedTests
     }
 
     [Fact]
+    public void SetEntries_WhenNewEntryPrecedesExistingRows_InsertsItsRowAtTheStart()
+    {
+        var sut = new SideRailEventFeed();
+        sut.SetEntries([new MessageVisualState(1, "older text", null, false, 0f, 1f, 0.1)]);
+        var olderRow = sut.Root.Descendants().OfType<EventFeedEntryPanel>().Single();
+
+        sut.SetEntries([
+            new MessageVisualState(2, "newest text", null, true, 0f, 1f, 0.2),
+            new MessageVisualState(1, "older text", null, false, 0f, 1f, 0.1)
+        ]);
+
+        var rows = sut.Root.Descendants().OfType<EventFeedEntryPanel>().ToList();
+        rows.Count.ShouldBe(2);
+        rows[0].ShouldNotBeSameAs(olderRow);
+        rows[0].IsNewest.ShouldBeTrue();
+        rows[0].Descendants().OfType<Label>().Last().Text.ShouldBe("newest text");
+        rows[1].ShouldBeSameAs(olderRow);
+        rows[1].IsNewest.ShouldBeFalse();
+    }
+
+    [Fact]
     public void UpdateEntry_WithKnownId_UpdatesExistingRowInPlace()
     {
         var sut = new SideRailEventFeed();
