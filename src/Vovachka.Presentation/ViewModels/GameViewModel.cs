@@ -460,6 +460,7 @@ public sealed class GameViewModel : BaseViewModel
         Inventory.RaiseCommandStates();
         Menu.RaiseCommandStates();
         SaveLoad.RaiseCommandStates();
+        Settings.RaiseCommandStates();
     }
 
     /// <inheritdoc />

@@ -88,9 +88,9 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
 
         BmfcSave.AddFontRange(CyrillicFontRange);
         GumService.Default.Initialize(this, DefaultVisualsVersion.V3);
+        _gumInitialized = true;
         GumService.Default.UseKernSmith();
         ReplaceEmbeddedDefaultFonts();
-        _gumInitialized = true;
         var previousSynchronizationContext = SynchronizationContext.Current;
         GumService.Default.UseSingleThreadedAsync();
         if (!ReferenceEquals(SynchronizationContext.Current, previousSynchronizationContext))
@@ -273,17 +273,17 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
                         OutputWidth = DefaultGumFontAtlasSize,
                         OutputHeight = DefaultGumFontAtlasSize
                     };
-                    var font = fontCreator.TryCreateFont(fontConfig);
-                    if (font is null)
-                    {
-                        continue;
-                    }
-
                     var fileName = Path.GetFileName(fontConfig.FontCacheFileName);
                     var cacheKey = LoaderManager.Self.CachedDisposables.Keys.FirstOrDefault(key =>
                         key.StartsWith("EmbeddedResource.", StringComparison.Ordinal) &&
                         key.EndsWith("." + fileName, StringComparison.OrdinalIgnoreCase));
                     if (cacheKey is null)
+                    {
+                        continue;
+                    }
+
+                    var font = fontCreator.TryCreateFont(fontConfig);
+                    if (font is null)
                     {
                         continue;
                     }

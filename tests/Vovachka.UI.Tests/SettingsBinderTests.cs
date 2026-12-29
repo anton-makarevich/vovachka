@@ -72,17 +72,21 @@ public class SettingsBinderTests
     [Fact]
     public void Detach_StopsVisualInput()
     {
-        var settings = new SettingsViewModel(CreateLocalization());
+        var localization = CreateLocalization();
+        var settings = new SettingsViewModel(localization);
         var visual = Substitute.For<ISettingsVisual>();
         using var sut = new SettingsBinder(settings, visual);
         sut.Attach();
+        sut.Open();
+        settings.IsOpen.ShouldBeTrue();
         sut.Detach();
 
         visual.CloseClicked += Raise.Event<Action>();
         visual.LanguageSelected += Raise.Event<Action<string>>(
             LocalizationResourcesAnchor.EnglishLanguageCode);
 
-        settings.IsOpen.ShouldBeFalse();
+        settings.IsOpen.ShouldBeTrue();
+        localization.ActiveLanguage.Code.ShouldBe(LocalizationResourcesAnchor.DefaultLanguageCode);
         sut.IsAttached.ShouldBeFalse();
     }
 

@@ -138,6 +138,25 @@ public class GameViewModelTests
     }
 
     [Fact]
+    public void OpenAndCloseMenu_NotifySettingsCommandAvailability()
+    {
+        var game = TestGameFactory.CreateCustomGameWithBag();
+        var observations = new List<(bool IsMenuOpen, bool CanExecute)>();
+        game.OpenSettingsCommand.CanExecuteChanged += (_, _) =>
+            observations.Add((game.IsMenuOpen, game.OpenSettingsCommand.CanExecute(null)));
+
+        game.OpenMenu();
+
+        game.OpenSettingsCommand.CanExecute(null).ShouldBeTrue();
+        observations.ShouldContain(observation => observation.IsMenuOpen && observation.CanExecute);
+
+        game.CloseMenu();
+
+        game.OpenSettingsCommand.CanExecute(null).ShouldBeFalse();
+        observations.ShouldContain(observation => !observation.IsMenuOpen && !observation.CanExecute);
+    }
+
+    [Fact]
     public void OpenSettings_WhenMenuOpen_RetainsMenuPauseAndBlocksInput()
     {
         var game = TestGameFactory.CreateCustomGameWithBag();

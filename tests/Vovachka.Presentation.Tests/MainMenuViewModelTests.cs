@@ -610,6 +610,42 @@ public class MainMenuViewModelTests
     }
 
     [Fact]
+    public async Task NewGameAsync_WhilePending_BlocksSettingsUntilCompleted()
+    {
+        var localization = TestGameFactory.CreateLocalization();
+        var quest = CreateQuest();
+        var navigation = Substitute.For<INavigationService>();
+        var pending = new TaskCompletionSource<GameViewModel?>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        navigation.GetNewViewModelAsync<GameViewModel>()
+            .Returns(pending.Task);
+        navigation.NavigateToViewModelAsync(Arg.Any<GameViewModel>())
+            .Returns(Task.CompletedTask);
+        var menu = new MainMenuViewModel(quest, localization);
+        menu.SetNavigationService(navigation);
+        var observations = new List<bool>();
+        menu.Settings.OpenCommand.CanExecuteChanged += (_, _) =>
+            observations.Add(menu.Settings.OpenCommand.CanExecute(null));
+
+        var newGameTask = menu.NewGameAsync();
+
+        menu.IsBusy.ShouldBeTrue();
+        menu.Settings.OpenCommand.CanExecute(null).ShouldBeFalse();
+        observations.ShouldContain(false);
+        menu.Settings.Open();
+        menu.Settings.IsOpen.ShouldBeFalse();
+
+        pending.SetResult(new GameViewModel(quest, localization));
+        (await newGameTask).ShouldBeTrue();
+
+        menu.IsBusy.ShouldBeFalse();
+        menu.Settings.OpenCommand.CanExecute(null).ShouldBeTrue();
+        observations.ShouldContain(true);
+        menu.Settings.Open();
+        menu.Settings.IsOpen.ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task NewGameAsync_WhenDetachedWhileNavigationResolutionPending_DoesNotNavigate()
     {
         var localization = TestGameFactory.CreateLocalization();
@@ -844,6 +880,7 @@ public class MainMenuViewModelTests
         menu.StatusMessageKey.ShouldBe(PresentationTexts.OperationCancelled);
         menu.StatusMessage.ShouldBe("loc:" + PresentationTexts.OperationCancelled.Value);
         menu.IsBusy.ShouldBeFalse();
+        menu.Settings.OpenCommand.CanExecute(null).ShouldBeTrue();
     }
 
     [Fact]
@@ -859,6 +896,7 @@ public class MainMenuViewModelTests
         succeeded.ShouldBeFalse();
         menu.StatusMessageKey.ShouldBe(PresentationTexts.ActionFailed);
         menu.IsBusy.ShouldBeFalse();
+        menu.Settings.OpenCommand.CanExecute(null).ShouldBeTrue();
     }
 
     [Fact]

@@ -38,7 +38,7 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
         _newGameLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuNewGame);
         _continueLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuContinue);
         _settingsLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuSettings);
-        Settings = new SettingsViewModel(localization);
+        Settings = new SettingsViewModel(localization, canOpen: () => !IsBusy);
         NewGameCommand = new AsyncCommand(
             () => NewGameAsync(CancellationToken.None),
             _ => true,
@@ -396,6 +396,7 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
 
         IsBusy = value;
         _continueCommand.RaiseCanExecuteChanged();
+        Settings.RaiseCommandStates();
     }
 
     private void SetStatus(TextKey? key)

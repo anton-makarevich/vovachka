@@ -152,6 +152,13 @@ public sealed class SettingsViewModel : BaseViewModel
     /// <summary>Closes the settings overlay.</summary>
     public void Close() => IsOpen = false;
 
+    internal void RaiseCommandStates()
+    {
+        _openCommand.RaiseCanExecuteChanged();
+        _closeCommand.RaiseCanExecuteChanged();
+        _selectLanguageCommand.RaiseCanExecuteChanged();
+    }
+
     private bool CanOpen() => _canOpen?.Invoke() ?? true;
 
     /// <summary>Selects an available language by its code and applies it immediately.</summary>
