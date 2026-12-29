@@ -9,9 +9,9 @@
         <AvaloniaVersion>12.2.2</AvaloniaVersion>
         <!-- Single source of truth for the MonoGame desktop package version. -->
         <MonoGameVersion>3.8.6</MonoGameVersion>
-        <!-- Single source of truth for the Gum UI package versions (GumCommon, Gum.MonoGame, etc.). -->
+        <!-- Single source of truth for the Gum package versions (GumCommon, Gum.MonoGame, KernSmith.MonoGameGum, etc.). -->
         <GumVersion>2026.12.2.1</GumVersion>
-        <!-- Single source of truth for the Sanet.MVVM package versions (Core 1.8.0; Views.Gum/Navigation.Gum 1.8.12210). -->
+        <!-- Single source of truth for the Sanet.MVVM package versions. -->
         <SanetMvvmCoreVersion>1.8.0</SanetMvvmCoreVersion>
         <SanetMvvmGumVersion>1.8.12210</SanetMvvmGumVersion>
         <!-- Single source of truth for the host DI container package. -->

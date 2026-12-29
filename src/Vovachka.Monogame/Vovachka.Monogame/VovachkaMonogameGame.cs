@@ -2,11 +2,13 @@ using System.Diagnostics;
 using Gum;
 using Gum.Forms;
 using Gum.Wireframe;
+using KernSmith.Gum;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using RenderingLibrary.Content;
+using RenderingLibrary.Graphics.Fonts;
 using Sanet.MVVM.Core.Services;
 using Sanet.Vovachka.Presentation;
 using Sanet.Vovachka.Presentation.ViewModels;
@@ -21,6 +23,10 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
 {
     private const int DesignWidth = (int)UiStyles.DesignWidth;
     private const int DesignHeight = (int)UiStyles.DesignHeight;
+    private const string CyrillicFontRange = "1024-1279";
+    private const int DefaultGumFontSize = 18;
+    private const int DefaultGumFontAtlasSize = 512;
+    private static readonly string[] DefaultGumFontFamilies = ["Arial", "Liberation Sans"];
     private static readonly TimeSpan MaxFrameDelta = TimeSpan.FromMilliseconds(250);
     private readonly GraphicsDeviceManager _graphics;
     private readonly HostSettings _settings;
@@ -80,7 +86,10 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
             SurfaceFormat.Color,
             DepthFormat.None);
 
+        BmfcSave.AddFontRange(CyrillicFontRange);
         GumService.Default.Initialize(this, DefaultVisualsVersion.V3);
+        GumService.Default.UseKernSmith();
+        ReplaceEmbeddedDefaultFonts();
         _gumInitialized = true;
         var previousSynchronizationContext = SynchronizationContext.Current;
         GumService.Default.UseSingleThreadedAsync();
@@ -238,6 +247,54 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
         }
 
         base.Dispose(disposing);
+    }
+
+    // Gum's embedded Latin-1 default fonts take precedence over KernSmith at size 18; replace them,
+    // along with their Arial and Liberation Sans style variants, with Cyrillic-capable fonts.
+    private static void ReplaceEmbeddedDefaultFonts()
+    {
+        if (CustomSetPropertyOnRenderable.InMemoryFontCreator is not KernSmithFontCreator fontCreator)
+        {
+            return;
+        }
+
+        foreach (var fontFamily in DefaultGumFontFamilies)
+        {
+            foreach (var isBold in new[] { false, true })
+            {
+                foreach (var isItalic in new[] { false, true })
+                {
+                    var fontConfig = new BmfcSave
+                    {
+                        FontName = fontFamily,
+                        FontSize = DefaultGumFontSize,
+                        IsBold = isBold,
+                        IsItalic = isItalic,
+                        OutputWidth = DefaultGumFontAtlasSize,
+                        OutputHeight = DefaultGumFontAtlasSize
+                    };
+                    var font = fontCreator.TryCreateFont(fontConfig);
+                    if (font is null)
+                    {
+                        continue;
+                    }
+
+                    var fileName = Path.GetFileName(fontConfig.FontCacheFileName);
+                    var cacheKey = LoaderManager.Self.CachedDisposables.Keys.FirstOrDefault(key =>
+                        key.StartsWith("EmbeddedResource.", StringComparison.Ordinal) &&
+                        key.EndsWith("." + fileName, StringComparison.OrdinalIgnoreCase));
+                    if (cacheKey is null)
+                    {
+                        continue;
+                    }
+
+                    LoaderManager.Self.AddDisposable(
+                        cacheKey,
+                        font,
+                        LoaderManager.ExistingContentBehavior.Replace);
+                }
+            }
+        }
     }
 
     private void OnClientSizeChanged(object? sender, EventArgs e)

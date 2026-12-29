@@ -20,6 +20,7 @@ internal static class ArchitectureSetup
         "MonoGame",
         "Microsoft.Xna",
         "Gum",
+        "KernSmith",
         "Sanet.MVVM."
     ];
 
