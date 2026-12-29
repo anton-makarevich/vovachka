@@ -33,9 +33,16 @@ public class MainMenuViewTests
         sut.SettingsClicked += () => settingsClicks++;
 
         HeadlessGumForms.FindButton(sut.Root, "New").PerformClick(null);
-        HeadlessGumForms.FindButton(sut.Root, "Continue").PerformClick(null);
-        HeadlessGumForms.FindButton(sut.Root, "Settings").PerformClick(null);
+        newGameClicks.ShouldBe(1);
+        continueClicks.ShouldBe(0);
+        settingsClicks.ShouldBe(0);
 
+        HeadlessGumForms.FindButton(sut.Root, "Continue").PerformClick(null);
+        newGameClicks.ShouldBe(1);
+        continueClicks.ShouldBe(1);
+        settingsClicks.ShouldBe(0);
+
+        HeadlessGumForms.FindButton(sut.Root, "Settings").PerformClick(null);
         newGameClicks.ShouldBe(1);
         continueClicks.ShouldBe(1);
         settingsClicks.ShouldBe(1);
