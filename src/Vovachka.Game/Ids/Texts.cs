@@ -167,16 +167,16 @@ public static class Texts
     /// <summary>Bedroom exit to hallway look text.</summary>
     public static readonly TextKey BedroomExitHallLook = new("bedroom.exit.hall.look");
 
-    /// <summary>Living-room cabinet look text.</summary>
+    /// <summary>Living-room door look text.</summary>
     public static readonly TextKey LivingDoorLook = new("living.door.look");
 
-    /// <summary>Living-room cabinet already-open fallback.</summary>
-    public static readonly TextKey LivingDoorAlreadyOpen = new("living.door.already-closed");
+    /// <summary>Living-room door already-open fallback.</summary>
+    public static readonly TextKey LivingDoorAlreadyOpen = new("living.door.already-open");
 
-    /// <summary>Open living-room cabinet look text.</summary>
-    public static readonly TextKey LivingDoorOpenLook = new("living.door.close.look");
+    /// <summary>Open living-room door look text.</summary>
+    public static readonly TextKey LivingDoorOpenLook = new("living.door.open.look");
 
-    /// <summary>Living-room cabinet already-closed fallback.</summary>
+    /// <summary>Living-room door already-closed fallback.</summary>
     public static readonly TextKey LivingDoorAlreadyClosed = new("living.door.already-closed");
 
     /// <summary>Living-room key look text.</summary>

@@ -71,7 +71,8 @@ Grandfather and grandmother.</value></data>
   <data name="bedroom.lamp.off" xml:space="preserve"><value>I turned the lamp off.</value></data>
   <data name="bedroom.exit.hall.look" xml:space="preserve"><value>Hallway.</value></data>
   <data name="living.door.look" xml:space="preserve"><value>A door.</value></data>
-  <data name="living.door.close.look" xml:space="preserve"><value>An open door.</value></data>
+  <data name="living.door.open.look" xml:space="preserve"><value>An open door.</value></data>
+  <data name="living.door.already-open" xml:space="preserve"><value>The door is already open.</value></data>
   <data name="living.door.already-closed" xml:space="preserve"><value>The door is already closed.</value></data>
   <data name="living.key.look" xml:space="preserve"><value>The key to the street door.</value></data>
   <data name="living.key.taken" xml:space="preserve"><value>I took the key.</value></data>

@@ -17,8 +17,8 @@ public static class Flags
     /// <summary>Whether the bedroom lamp is on.</summary>
     public static readonly FlagId BedroomLampOn = new("flag.bedroom.lamp.on");
 
-    /// <summary>Whether the living-room cabinet overlay is open.</summary>
-    public static readonly FlagId LivingDoorOpen = new("flag.living.door.already-closed.close");
+    /// <summary>Whether the living-room door is open.</summary>
+    public static readonly FlagId LivingDoorOpen = new("flag.living.door.open");
 
     /// <summary>Whether the corridor toilet door is open.</summary>
     public static readonly FlagId CorridorToiletOpen = new("flag.corridor.toilet.open");

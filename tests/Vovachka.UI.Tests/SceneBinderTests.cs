@@ -340,9 +340,9 @@ public class SceneBinderTests
     }
 
     [Fact]
-    public void HitTest_OpenLivingDoorOverlap_SelectsCabinetCloseOverExit()
+    public void HitTest_OpenLivingDoorOverlap_SelectsDoorCloseOverExit()
     {
-        var game = EnterLivingWithCabinet(openCabinet: true);
+        var game = EnterLivingWithDoor(openDoor: true);
 
         game.Scene.HitTestHotspot(new ScenePoint(856, 280)).ShouldBe(Hotspots.LivingDoorClose);
         game.Scene.HitTestHotspot(new ScenePoint(1000, 480)).ShouldBe(Hotspots.LivingKey);
@@ -351,16 +351,16 @@ public class SceneBinderTests
     [Fact]
     public void HitTest_ClosedLivingDoorOverlap_SelectsExitHall()
     {
-        var game = EnterLivingWithCabinet(openCabinet: false);
+        var game = EnterLivingWithDoor(openDoor: false);
 
         game.Scene.HitTestHotspot(new ScenePoint(856, 280)).ShouldBe(Hotspots.LivingExitHall);
         game.Scene.HitTestHotspot(new ScenePoint(1000, 280)).ShouldBe(Hotspots.LivingDoor);
     }
 
     [Fact]
-    public void VisualSceneClick_OnOpenLivingDoorOverlap_ClosesCabinetInsteadOfExiting()
+    public void VisualSceneClick_OnOpenLivingDoorOverlap_ClosesDoorInsteadOfExiting()
     {
-        var game = EnterLivingWithCabinet(openCabinet: true);
+        var game = EnterLivingWithDoor(openDoor: true);
         var visual = Substitute.For<ISceneVisual>();
         using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
         sut.Attach();
@@ -521,7 +521,7 @@ public class SceneBinderTests
     private static ScenePointer FitPointer(double sceneX, double sceneY) =>
         new(sceneX * Viewport.Scale, sceneY * Viewport.Scale, Viewport.Width, Viewport.Height);
 
-    private static GameViewModel EnterLivingWithCabinet(bool openCabinet)
+    private static GameViewModel EnterLivingWithDoor(bool openDoor)
     {
         var game = TestUiFactory.CreateGame();
         game.Toolbar.SelectVerb(Verbs.Use);
@@ -532,7 +532,7 @@ public class SceneBinderTests
         game.Toolbar.SelectVerb(Verbs.Walk);
         game.Scene.ClickHotspot(Hotspots.HallExitLiving);
         game.Update(TimeSpan.FromSeconds(5));
-        if (openCabinet)
+        if (openDoor)
         {
             game.Toolbar.SelectVerb(Verbs.Use);
             game.Scene.ClickHotspot(Hotspots.LivingDoor);
