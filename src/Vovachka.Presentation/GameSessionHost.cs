@@ -70,6 +70,12 @@ internal sealed class GameSessionHost : IGameSessionHost
 
         try
         {
+            if (navigation.HasViewModel<MainMenuViewModel>())
+            {
+                await navigation.NavigateToRootAsync();
+                return;
+            }
+
             var mainMenu = await navigation.GetNewViewModelAsync<MainMenuViewModel>();
             if (mainMenu is null)
             {

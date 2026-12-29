@@ -79,17 +79,14 @@ public class GameOverBinderTests
     }
 
     [Fact]
-    public async Task MainMenuClicked_NavigatesToMainMenu()
+    public async Task MainMenuClicked_NavigatesToMainMenuRoot()
     {
-        var localization = TestUiFactory.CreateLocalization();
-        var game = TestUiFactory.CreateGame(localization);
+        var game = TestUiFactory.CreateGame();
         var navigation = Substitute.For<INavigationService>();
-        var mainMenu = new MainMenuViewModel(game.Quest, localization);
         var navigated = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        navigation.GetNewViewModelAsync<MainMenuViewModel>()
-            .Returns(Task.FromResult<MainMenuViewModel?>(mainMenu));
-        navigation.NavigateToViewModelAsync(Arg.Any<MainMenuViewModel>())
-            .Returns(call =>
+        navigation.HasViewModel<MainMenuViewModel>().Returns(true);
+        navigation.NavigateToRootAsync()
+            .Returns(_ =>
             {
                 navigated.TrySetResult();
                 return Task.CompletedTask;
@@ -103,7 +100,8 @@ public class GameOverBinderTests
         visual.MainMenuClicked += Raise.Event<Action>();
         await navigated.Task;
 
-        await navigation.Received(1).NavigateToViewModelAsync(mainMenu);
+        await navigation.Received(1).NavigateToRootAsync();
+        await navigation.DidNotReceive().NavigateToViewModelAsync(Arg.Any<MainMenuViewModel>());
     }
 
     [Fact]

@@ -157,7 +157,24 @@ public class GameOverViewModelTests
     }
 
     [Fact]
-    public async Task MainMenuCommand_NavigatesToMainMenuScreen()
+    public async Task MainMenuCommand_WhenMainMenuRootExists_NavigatesToRoot()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        var navigation = Substitute.For<INavigationService>();
+        navigation.HasViewModel<MainMenuViewModel>().Returns(true);
+        navigation.NavigateToRootAsync().Returns(Task.CompletedTask);
+        game.SetNavigationService(navigation);
+        EndWithSuicide(game);
+
+        await game.GameOver.MainMenuCommand.ExecuteAsync();
+
+        await navigation.Received(1).NavigateToRootAsync();
+        await navigation.DidNotReceive().GetNewViewModelAsync<MainMenuViewModel>();
+        await navigation.DidNotReceive().NavigateToViewModelAsync(Arg.Any<MainMenuViewModel>());
+    }
+
+    [Fact]
+    public async Task MainMenuCommand_WhenMainMenuRootMissing_CreatesAndNavigatesToMainMenu()
     {
         var localization = TestGameFactory.CreateLocalization();
         var game = TestGameFactory.CreateAct1Game(localization: localization);
@@ -172,18 +189,18 @@ public class GameOverViewModelTests
 
         await game.GameOver.MainMenuCommand.ExecuteAsync();
 
+        await navigation.DidNotReceive().NavigateToRootAsync();
         await navigation.Received(1).NavigateToViewModelAsync(mainMenu);
     }
 
     [Fact]
     public async Task MainMenuCommand_WhileNavigationInFlight_BlocksReentryAndRestoresAvailability()
     {
-        var localization = TestGameFactory.CreateLocalization();
-        var game = TestGameFactory.CreateAct1Game(localization: localization);
+        var game = TestGameFactory.CreateAct1Game();
         var navigation = Substitute.For<INavigationService>();
-        var pending = new TaskCompletionSource<MainMenuViewModel?>(
-            TaskCreationOptions.RunContinuationsAsynchronously);
-        navigation.GetNewViewModelAsync<MainMenuViewModel>().Returns(pending.Task);
+        var pending = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        navigation.HasViewModel<MainMenuViewModel>().Returns(true);
+        navigation.NavigateToRootAsync().Returns(pending.Task);
         game.SetNavigationService(navigation);
         EndWithSuicide(game);
 
@@ -191,9 +208,9 @@ public class GameOverViewModelTests
 
         game.GameOver.MainMenuCommand.CanExecute(null).ShouldBeFalse();
         await game.GameOver.MainMenuCommand.ExecuteAsync();
-        await navigation.Received(1).GetNewViewModelAsync<MainMenuViewModel>();
+        await navigation.Received(1).NavigateToRootAsync();
 
-        pending.SetResult(null);
+        pending.SetResult();
         await first;
 
         game.GameOver.MainMenuCommand.CanExecute(null).ShouldBeTrue();
@@ -358,6 +375,7 @@ public class GameOverViewModelTests
 
         await game.GameOver.MainMenuCommand.ExecuteAsync();
 
+        await navigation.DidNotReceive().NavigateToRootAsync();
         await navigation.DidNotReceive().NavigateToViewModelAsync(Arg.Any<MainMenuViewModel>());
         game.GameOver.IsOpen.ShouldBeTrue();
     }
@@ -365,14 +383,11 @@ public class GameOverViewModelTests
     [Fact]
     public async Task MainMenuCommand_WhenNavigationThrowsInvalidOperation_KeepsGameOverOpenForRetry()
     {
-        var localization = TestGameFactory.CreateLocalization();
-        var game = TestGameFactory.CreateAct1Game(localization: localization);
-        var mainMenu = new MainMenuViewModel(game.Quest, localization);
+        var game = TestGameFactory.CreateAct1Game();
         var navigation = Substitute.For<INavigationService>();
-        navigation.GetNewViewModelAsync<MainMenuViewModel>()
-            .Returns(Task.FromResult<MainMenuViewModel?>(mainMenu));
-        navigation.NavigateToViewModelAsync(Arg.Any<MainMenuViewModel>())
-            .Returns(_ => Task.FromException(new InvalidOperationException("View is not registered")),
+        navigation.HasViewModel<MainMenuViewModel>().Returns(true);
+        navigation.NavigateToRootAsync()
+            .Returns(_ => Task.FromException(new InvalidOperationException("Screen set failed")),
                 _ => Task.CompletedTask);
         game.SetNavigationService(navigation);
         EndWithSuicide(game);
@@ -380,32 +395,29 @@ public class GameOverViewModelTests
         await game.GameOver.MainMenuCommand.ExecuteAsync();
 
         game.GameOver.IsOpen.ShouldBeTrue();
-        await navigation.Received(1).NavigateToViewModelAsync(mainMenu);
+        await navigation.Received(1).NavigateToRootAsync();
 
         await game.GameOver.MainMenuCommand.ExecuteAsync();
 
-        await navigation.Received(2).NavigateToViewModelAsync(mainMenu);
+        await navigation.Received(2).NavigateToRootAsync();
     }
 
     [Fact]
     public async Task MainMenuCommand_WhenNavigationThrowsUnexpectedException_KeepsGameOverOpenForRetry()
     {
-        var localization = TestGameFactory.CreateLocalization();
-        var game = TestGameFactory.CreateAct1Game(localization: localization);
-        var mainMenu = new MainMenuViewModel(game.Quest, localization);
+        var game = TestGameFactory.CreateAct1Game();
         var navigation = Substitute.For<INavigationService>();
         var navigated = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        navigation.GetNewViewModelAsync<MainMenuViewModel>()
-            .Returns(_ => Task.FromException<MainMenuViewModel?>(new NotSupportedException("unregistered")));
+        navigation.HasViewModel<MainMenuViewModel>().Returns(true);
+        navigation.NavigateToRootAsync()
+            .Returns(_ => Task.FromException(new NotSupportedException("unregistered")));
         game.SetNavigationService(navigation);
         EndWithSuicide(game);
 
         game.GameOver.MainMenuCommand.Execute(null);
 
         game.GameOver.IsOpen.ShouldBeTrue();
-        navigation.GetNewViewModelAsync<MainMenuViewModel>()
-            .Returns(Task.FromResult<MainMenuViewModel?>(mainMenu));
-        navigation.NavigateToViewModelAsync(Arg.Any<MainMenuViewModel>())
+        navigation.NavigateToRootAsync()
             .Returns(_ =>
             {
                 navigated.TrySetResult();
@@ -415,7 +427,7 @@ public class GameOverViewModelTests
         game.GameOver.MainMenuCommand.Execute(null);
         await navigated.Task;
 
-        await navigation.Received(1).NavigateToViewModelAsync(mainMenu);
+        await navigation.Received(2).NavigateToRootAsync();
     }
 
     private static void EndWithSuicide(GameViewModel game)
