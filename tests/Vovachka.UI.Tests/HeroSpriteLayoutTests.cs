@@ -56,4 +56,27 @@ public class HeroSpriteLayoutTests
 
         topLeft.ShouldBe(new SceneCoordinate(1090, 986));
     }
+
+    [Theory]
+    [InlineData(0, 800, 1100, 800)]
+    [InlineData(1100, 0, 1100, 800)]
+    [InlineData(1100, 800, 0, 800)]
+    [InlineData(1100, 800, 1100, -1)]
+    public void MapTopLeft_WithNonPositiveExtentOrViewport_ReturnsAnchorUnchanged(
+        double sceneWidth,
+        double sceneHeight,
+        double viewportWidth,
+        double viewportHeight)
+    {
+        var anchor = new SceneCoordinate(588, 646);
+
+        var topLeft = HeroSpriteLayout.MapTopLeft(
+            anchor,
+            sceneWidth,
+            sceneHeight,
+            viewportWidth,
+            viewportHeight);
+
+        topLeft.ShouldBe(anchor);
+    }
 }

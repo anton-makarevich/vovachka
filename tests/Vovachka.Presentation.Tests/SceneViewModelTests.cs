@@ -791,4 +791,17 @@ public class SceneViewModelTests
         game.Scene.Sprites.ShouldBeEmpty();
         game.Scene.DetachHandlers();
     }
+
+    [Fact]
+    public void HitTestTarget_WhenHeroActorIsInAnotherScene_FallsThroughToScenePoint()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Session.State.Actors[PresentationTestWorld.Hero].Scene = PresentationTestWorld.Yard;
+        game.Scene.RefreshFromSession();
+        var point = new ScenePoint(100, 100);
+
+        var target = game.Scene.HitTestTarget(point);
+
+        target.ShouldBe(new InteractionTarget.Scene(point));
+    }
 }
