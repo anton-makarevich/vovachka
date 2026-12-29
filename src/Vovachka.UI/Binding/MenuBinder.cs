@@ -35,6 +35,7 @@ public sealed class MenuBinder : IDisposable
         _scope.AddPropertyChanged(_game, OnGamePropertyChanged);
         _visual.ResumeClicked += Resume;
         _visual.SaveLoadClicked += OpenSaveLoad;
+        _visual.SettingsClicked += OpenSettings;
         ApplyAll();
     }
 
@@ -49,6 +50,7 @@ public sealed class MenuBinder : IDisposable
         _isAttached = false;
         _visual.ResumeClicked -= Resume;
         _visual.SaveLoadClicked -= OpenSaveLoad;
+        _visual.SettingsClicked -= OpenSettings;
         _scope.Clear();
     }
 
@@ -66,6 +68,9 @@ public sealed class MenuBinder : IDisposable
         _game.SaveLoad.OpenCommand.Execute(null);
     }
 
+    /// <summary>Opens the shared settings overlay from the pause menu.</summary>
+    public void OpenSettings() => _game.OpenSettingsCommand.Execute(null);
+
     /// <inheritdoc />
     public void Dispose()
     {
@@ -75,16 +80,22 @@ public sealed class MenuBinder : IDisposable
 
     private void ApplyAll()
     {
-        _visual.SetVisible(_game.IsMenuOpen);
-        _visual.SetLabels(new MenuLabels(_game.MenuTitle, _game.ResumeLabel, _game.SaveLoadLabel));
+        _visual.SetVisible(_game.IsMenuOpen && !_game.IsSettingsOpen);
+        _visual.SetLabels(new MenuLabels(
+            _game.MenuTitle,
+            _game.ResumeLabel,
+            _game.SaveLoadLabel,
+            _game.SettingsLabel));
     }
 
     private void OnGamePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(GameViewModel.IsMenuOpen)
+            or nameof(GameViewModel.IsSettingsOpen)
             or nameof(GameViewModel.MenuTitle)
             or nameof(GameViewModel.ResumeLabel)
-            or nameof(GameViewModel.SaveLoadLabel))
+            or nameof(GameViewModel.SaveLoadLabel)
+            or nameof(GameViewModel.SettingsLabel))
         {
             ApplyAll();
         }

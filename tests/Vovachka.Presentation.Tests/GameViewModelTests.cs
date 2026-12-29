@@ -1,5 +1,4 @@
 using Sanet.Localization;
-using Sanet.Localization.Providers;
 using Sanet.Quest.Core;
 using Sanet.Quest.Rules;
 using Sanet.Quest.Runtime;
@@ -32,6 +31,9 @@ public class GameViewModelTests
         game.Dialogue.IsActive.ShouldBeFalse();
         game.SaveLoad.Slots.ShouldBeEmpty();
         game.Menu.IsOpen.ShouldBeFalse();
+        game.Settings.IsOpen.ShouldBeFalse();
+        game.IsSettingsOpen.ShouldBeFalse();
+        game.CanOpenSettings.ShouldBeFalse();
     }
 
     [Fact]
@@ -54,6 +56,7 @@ public class GameViewModelTests
         childFactory.CreatedDialogue.ShouldBeSameAs(game.Dialogue);
         childFactory.CreatedSaveLoad.ShouldBeSameAs(game.SaveLoad);
         childFactory.CreatedMenu.ShouldBeSameAs(game.Menu);
+        childFactory.CreatedSettings.ShouldBeSameAs(game.Settings);
         childFactory.CreatedGameOver.ShouldBeSameAs(game.GameOver);
         childFactory.Host.ShouldNotBeNull();
         childFactory.Localization.ShouldBeSameAs(localization);
@@ -132,6 +135,96 @@ public class GameViewModelTests
         game.Session.IsPaused.ShouldBeFalse();
         game.IsPaused.ShouldBeFalse();
         game.InputLocked.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void OpenAndCloseMenu_NotifySettingsCommandAvailability()
+    {
+        var game = TestGameFactory.CreateCustomGameWithBag();
+        var observations = new List<(bool IsMenuOpen, bool CanExecute)>();
+        game.OpenSettingsCommand.CanExecuteChanged += (_, _) =>
+            observations.Add((game.IsMenuOpen, game.OpenSettingsCommand.CanExecute(null)));
+
+        game.OpenMenu();
+
+        game.OpenSettingsCommand.CanExecute(null).ShouldBeTrue();
+        observations.ShouldContain(observation => observation.IsMenuOpen && observation.CanExecute);
+
+        game.CloseMenu();
+
+        game.OpenSettingsCommand.CanExecute(null).ShouldBeFalse();
+        observations.ShouldContain(observation => !observation.IsMenuOpen && !observation.CanExecute);
+    }
+
+    [Fact]
+    public void OpenSettings_WhenMenuOpen_RetainsMenuPauseAndBlocksInput()
+    {
+        var game = TestGameFactory.CreateCustomGameWithBag();
+        game.OpenMenu();
+
+        game.CanOpenSettings.ShouldBeTrue();
+        game.OpenSettingsCommand.Execute(null);
+
+        game.IsSettingsOpen.ShouldBeTrue();
+        game.IsMenuOpen.ShouldBeTrue();
+        game.Session.IsPaused.ShouldBeTrue();
+        game.CanAcceptGameplayInput.ShouldBeFalse();
+        game.CanOpenSaveLoad.ShouldBeFalse();
+        game.CanOpenMenu.ShouldBeFalse();
+        game.OpenMenuCommand.CanExecute(null).ShouldBeFalse();
+        game.ToggleMenuCommand.CanExecute(null).ShouldBeFalse();
+        game.SaveLoad.OpenCommand.CanExecute(null).ShouldBeFalse();
+        var closeOutcome = game.CloseMenu();
+        closeOutcome.Accepted.ShouldBeFalse();
+        closeOutcome.RejectionReason.ShouldBe("settings is open");
+        game.IsMenuOpen.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void CloseSettings_ReturnsToOpenPauseMenuAndResumesOnlyAfterMenuCloses()
+    {
+        var game = TestGameFactory.CreateCustomGameWithBag();
+        game.OpenMenu();
+        game.OpenSettingsCommand.Execute(null);
+
+        game.CloseSettingsCommand.Execute(null);
+
+        game.IsSettingsOpen.ShouldBeFalse();
+        game.IsMenuOpen.ShouldBeTrue();
+        game.Session.IsPaused.ShouldBeTrue();
+        game.CanAcceptGameplayInput.ShouldBeFalse();
+        game.CanOpenSettings.ShouldBeTrue();
+        game.CloseMenu();
+        game.IsMenuOpen.ShouldBeFalse();
+        game.Session.IsPaused.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void OpenSettings_WhenMenuClosed_IsBlocked()
+    {
+        var game = TestGameFactory.CreateCustomGameWithBag();
+
+        game.CanOpenSettings.ShouldBeFalse();
+        game.OpenSettingsCommand.CanExecute(null).ShouldBeFalse();
+        game.OpenSettingsCommand.Execute(null);
+
+        game.IsSettingsOpen.ShouldBeFalse();
+        game.IsMenuOpen.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void OnSessionReplaced_WhenSettingsOpen_ClosesSettingsAndMenu()
+    {
+        var game = TestGameFactory.CreateCustomGameWithBag();
+        game.OpenMenu();
+        game.OpenSettingsCommand.Execute(null);
+
+        game.Quest.NewGame();
+        game.OnSessionReplaced();
+
+        game.IsSettingsOpen.ShouldBeFalse();
+        game.IsMenuOpen.ShouldBeFalse();
+        game.Session.IsPaused.ShouldBeFalse();
     }
 
     [Fact]
@@ -932,10 +1025,11 @@ public class GameViewModelTests
     [Fact]
     public async Task Act1HeadlessFlow_WithRealLocalization_DrivesSliceThroughViewModels()
     {
-        var provider = new EmbeddedResourcesProvider(
+        var provider = new VovachkaLocalizationResourcesProvider(
             typeof(LocalizationResourcesAnchor).Assembly,
             LocalizationResourcesAnchor.ResourceBaseName);
         var localization = new LocalizationService(provider);
+        localization.SetActiveLanguage(LocalizationResourcesAnchor.EnglishLanguageCode);
         var store = new InMemorySaveStore();
         var game = new GameViewModel(
             new VovachkaQuest(
@@ -1147,6 +1241,45 @@ public class GameViewModelTests
         game.Dialogue.ContinueLabel.ShouldBe("Continue-1");
     }
 
+    [Fact]
+    public void SettingsLabel_ProjectsLocalizedLabelAndRefreshesOnLanguageChange()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            [PresentationTexts.MenuSettings.Value] = "Settings-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var game = TestGameFactory.CreateCustomGameWithBag(localization);
+
+        game.SettingsLabel.ShouldBe("Settings-1");
+
+        game.AttachHandlers();
+        translations[PresentationTexts.MenuSettings.Value] = "Settings-2";
+        TestGameFactory.RaiseLanguageChanged(localization);
+
+        game.SettingsLabel.ShouldBe("Settings-2");
+        game.DetachHandlers();
+    }
+
+    [Fact]
+    public void OpenSettingsAndCloseSettings_DelegateToSharedSettingsOverlay()
+    {
+        var game = TestGameFactory.CreateCustomGameWithBag();
+        game.OpenMenu();
+
+        game.OpenSettings();
+
+        game.IsSettingsOpen.ShouldBeTrue();
+        game.IsMenuOpen.ShouldBeTrue();
+        game.Session.IsPaused.ShouldBeTrue();
+
+        game.CloseSettings();
+
+        game.IsSettingsOpen.ShouldBeFalse();
+        game.IsMenuOpen.ShouldBeTrue();
+        game.Session.IsPaused.ShouldBeTrue();
+    }
+
     private sealed class TestGameViewModelChildFactory : IGameViewModelChildFactory
     {
         internal IGameSessionHost? Host { get; private set; }
@@ -1166,6 +1299,8 @@ public class GameViewModelTests
         internal SaveLoadViewModel? CreatedSaveLoad { get; private set; }
 
         internal MenuViewModel? CreatedMenu { get; private set; }
+
+        internal SettingsViewModel? CreatedSettings { get; private set; }
 
         internal GameOverViewModel? CreatedGameOver { get; private set; }
 
@@ -1215,6 +1350,16 @@ public class GameViewModelTests
             Host ??= host;
             CreatedMenu = new MenuViewModel(host);
             return CreatedMenu;
+        }
+
+        public SettingsViewModel CreateSettings(IGameSessionHost host, ILocalizationService localization)
+        {
+            CaptureHost(host, localization);
+            CreatedSettings = new SettingsViewModel(
+                localization,
+                host.OnSettingsStateChanged,
+                () => host.CanOpenSettings);
+            return CreatedSettings;
         }
 
         public GameOverViewModel CreateGameOver(IGameSessionHost host, ILocalizationService localization)

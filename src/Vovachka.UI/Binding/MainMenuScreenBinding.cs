@@ -9,11 +9,18 @@ public sealed class MainMenuScreenBinding : IDisposable
     private bool _isAttached;
 
     /// <summary>Creates the main menu binding for the supplied view model.</summary>
-    public MainMenuScreenBinding(MainMenuViewModel viewModel, IMainMenuVisual visual)
+    public MainMenuScreenBinding(
+        MainMenuViewModel viewModel,
+        IMainMenuVisual visual,
+        ISettingsVisual? settingsVisual = null)
     {
         ArgumentNullException.ThrowIfNull(viewModel);
         _binder = new MainMenuBinder(viewModel, visual);
+        Settings = new SettingsBinder(viewModel.Settings, settingsVisual ?? new NullSettingsVisual());
     }
+
+    /// <summary>Settings overlay binder.</summary>
+    public SettingsBinder Settings { get; }
 
     /// <summary>Whether the screen binding is attached.</summary>
     public bool IsAttached => _isAttached;
@@ -31,6 +38,7 @@ public sealed class MainMenuScreenBinding : IDisposable
 
         _isAttached = true;
         _binder.Attach();
+        Settings.Attach();
     }
 
     /// <summary>Detaches the main menu binder subscriptions.</summary>
@@ -43,6 +51,7 @@ public sealed class MainMenuScreenBinding : IDisposable
 
         _isAttached = false;
         _binder.Detach();
+        Settings.Detach();
     }
 
     /// <summary>Invokes the new game action.</summary>
@@ -64,6 +73,7 @@ public sealed class MainMenuScreenBinding : IDisposable
     {
         Detach();
         _binder.Dispose();
+        Settings.Dispose();
         GC.SuppressFinalize(this);
     }
 }

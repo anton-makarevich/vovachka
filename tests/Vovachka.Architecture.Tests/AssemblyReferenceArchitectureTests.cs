@@ -131,7 +131,7 @@ public class AssemblyReferenceArchitectureTests
                 .. GumMvvmAssemblies,
                 "Sanet.Localization"
             ],
-            allowedPrefixes: ["MonoGame", "Microsoft.Xna", "Gum", "Microsoft.Extensions.DependencyInjection"]);
+            allowedPrefixes: ["MonoGame", "Microsoft.Xna", "Gum", "KernSmith", "Microsoft.Extensions.DependencyInjection"]);
 
         unexpected.ShouldBeEmpty(
             "The shared MonoGame renderer may reference only the lower layers, MonoGame/XNA/Gum packages, " +

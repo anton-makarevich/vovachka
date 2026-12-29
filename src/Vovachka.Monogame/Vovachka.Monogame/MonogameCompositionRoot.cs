@@ -2,7 +2,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Xna.Framework.Graphics;
 using RenderingLibrary.Content;
 using Sanet.Localization;
-using Sanet.Localization.Providers;
 using Sanet.MVVM.Core.Services;
 using Sanet.MVVM.Navigation.Gum;
 using Sanet.Quest.Definitions;
@@ -29,7 +28,7 @@ internal static class MonogameCompositionRoot
         ArgumentNullException.ThrowIfNull(applicationExit);
         ArgumentNullException.ThrowIfNull(gumNavigationHost);
         var services = new ServiceCollection();
-        services.AddLocalization(new EmbeddedResourcesProvider(
+        services.AddLocalization(new VovachkaLocalizationResourcesProvider(
             typeof(LocalizationResourcesAnchor).Assembly,
             LocalizationResourcesAnchor.ResourceBaseName));
         services.AddSingleton<HostSettings>();
@@ -48,6 +47,8 @@ internal static class MonogameCompositionRoot
             new GumNavigationService(provider, provider.GetRequiredService<IGumNavigationHost>()));
         services.AddSingleton<INavigationService>(provider =>
             provider.GetRequiredService<GumNavigationService>());
+        services.AddSingleton<IMainMenuViewModelChildFactory>(
+            DefaultMainMenuViewModelChildFactory.Instance);
         services.AddTransient<MainMenuViewModel>();
         services.AddTransient<GameViewModel>();
         var provider = services.BuildServiceProvider();

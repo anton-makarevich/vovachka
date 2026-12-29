@@ -19,7 +19,8 @@ public class MainMenuBinderTests
         visual.Received(1).SetLabels(new MainMenuLabels(
             "loc:ui.mainmenu.title",
             "loc:ui.mainmenu.new-game",
-            "loc:ui.mainmenu.continue"));
+            "loc:ui.mainmenu.continue",
+            "loc:ui.mainmenu.settings"));
         visual.Received(1).SetStatus(null, false);
     }
 
@@ -46,6 +47,51 @@ public class MainMenuBinderTests
         await navigated.Task;
 
         await navigation.Received(1).NavigateToViewModelAsync(created);
+    }
+
+    [Fact]
+    public async Task VisualContinueClick_WithSavedGame_NavigatesToGame()
+    {
+        var store = new InMemorySaveStore();
+        var writer = TestUiFactory.CreateGame(store: store.Store);
+        await writer.SaveLoad.SaveAsync("slot-1");
+        var navigation = Substitute.For<INavigationService>();
+        var created = TestUiFactory.CreateGame(store: store.Store);
+        var navigated = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        navigation.GetNewViewModelAsync<GameViewModel>()
+            .Returns(Task.FromResult<GameViewModel?>(created));
+        navigation.NavigateToViewModelAsync(Arg.Any<GameViewModel>())
+            .Returns(_ =>
+            {
+                navigated.TrySetResult();
+                return Task.CompletedTask;
+            });
+        var menu = TestUiFactory.CreateMainMenu(store: store.Store, navigation: navigation);
+        var visual = Substitute.For<IMainMenuVisual>();
+        using var sut = new MainMenuBinder(menu, visual);
+        sut.Attach();
+
+        visual.ContinueClicked += Raise.Event<Action>();
+        await navigated.Task;
+
+        await navigation.Received(1).NavigateToViewModelAsync(created);
+    }
+
+    [Fact]
+    public void SettingsClick_OpensSettingsAndBlocksMenuNavigation()
+    {
+        var navigation = Substitute.For<INavigationService>();
+        var menu = TestUiFactory.CreateMainMenu(navigation: navigation);
+        var visual = Substitute.For<IMainMenuVisual>();
+        using var sut = new MainMenuBinder(menu, visual);
+        sut.Attach();
+
+        visual.SettingsClicked += Raise.Event<Action>();
+        visual.NewGameClicked += Raise.Event<Action>();
+        visual.ContinueClicked += Raise.Event<Action>();
+
+        menu.Settings.IsOpen.ShouldBeTrue();
+        navigation.DidNotReceive().GetNewViewModelAsync<GameViewModel>();
     }
 
     [Fact]

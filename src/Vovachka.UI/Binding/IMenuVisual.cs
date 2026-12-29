@@ -9,6 +9,9 @@ public interface IMenuVisual
     /// <summary>Raised when the save/load menu entry is clicked.</summary>
     event Action? SaveLoadClicked;
 
+    /// <summary>Raised when the settings menu entry is clicked.</summary>
+    event Action? SettingsClicked;
+
     /// <summary>Applies whether the pause menu overlay is visible.</summary>
     void SetVisible(bool visible);
 

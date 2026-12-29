@@ -56,6 +56,9 @@ public static class PresentationTexts
     /// <summary>Main menu continue action.</summary>
     public static readonly TextKey MainMenuContinue = new("ui.mainmenu.continue");
 
+    /// <summary>Main menu settings entry label.</summary>
+    public static readonly TextKey MainMenuSettings = new("ui.mainmenu.settings");
+
     /// <summary>Toolbar inventory button label.</summary>
     public static readonly TextKey ToolbarInventory = new("ui.toolbar.inventory");
 
@@ -121,6 +124,18 @@ public static class PresentationTexts
 
     /// <summary>Menu save/load action.</summary>
     public static readonly TextKey MenuSaveLoad = new("ui.menu.save-load");
+
+    /// <summary>Menu settings entry label.</summary>
+    public static readonly TextKey MenuSettings = new("ui.menu.settings");
+
+    /// <summary>Settings overlay title.</summary>
+    public static readonly TextKey SettingsTitle = new("ui.settings.title");
+
+    /// <summary>Settings language selector label.</summary>
+    public static readonly TextKey SettingsLanguage = new("ui.settings.language");
+
+    /// <summary>Settings close action.</summary>
+    public static readonly TextKey SettingsClose = new("ui.settings.close");
 
     /// <summary>Game Over overlay title.</summary>
     public static readonly TextKey GameOverTitle = new("ui.gameover.title");

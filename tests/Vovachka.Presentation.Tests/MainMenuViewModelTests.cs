@@ -1,11 +1,11 @@
 using Sanet.Localization;
-using Sanet.Localization.Providers;
 using Sanet.MVVM.Core.Services;
 using Sanet.Quest.Persistence;
 using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Game.Persistence;
 using Sanet.Vovachka.Localization;
+using Sanet.Vovachka.Presentation;
 using Sanet.Vovachka.Presentation.Tests.Fixtures;
 using Sanet.Vovachka.Presentation.ViewModels;
 
@@ -27,6 +27,31 @@ public class MainMenuViewModelTests
         menu.IsBusy.ShouldBeFalse();
         menu.NewGameCommand.CanExecute(null).ShouldBeTrue();
         menu.ContinueCommand.CanExecute(null).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Constructor_WithChildFactory_DelegatesSettingsCreation()
+    {
+        var localization = TestGameFactory.CreateLocalization();
+        var factory = Substitute.For<IMainMenuViewModelChildFactory>();
+        Func<bool>? canOpen = null;
+        SettingsViewModel? createdSettings = null;
+        factory.CreateSettings(localization, Arg.Any<Func<bool>>())
+            .Returns(call =>
+            {
+                canOpen = call.Arg<Func<bool>>();
+                createdSettings = new SettingsViewModel(localization, canOpen: canOpen);
+                return createdSettings;
+            });
+
+        var menu = new MainMenuViewModel(CreateQuest(), localization, factory);
+
+        factory.Received(1).CreateSettings(localization, Arg.Any<Func<bool>>());
+        menu.Settings.ShouldBeSameAs(createdSettings);
+        canOpen.ShouldNotBeNull();
+        canOpen().ShouldBeTrue();
+        menu.Settings.Open();
+        menu.Settings.IsOpen.ShouldBeTrue();
     }
 
     [Fact]
@@ -544,7 +569,7 @@ public class MainMenuViewModelTests
     [Fact]
     public async Task Act1ContinueAsync_WithRealLocalization_LoadsLatestSaveAndNavigates()
     {
-        var provider = new EmbeddedResourcesProvider(
+        var provider = new VovachkaLocalizationResourcesProvider(
             typeof(LocalizationResourcesAnchor).Assembly,
             LocalizationResourcesAnchor.ResourceBaseName);
         var localization = new LocalizationService(provider);
@@ -608,6 +633,42 @@ public class MainMenuViewModelTests
 
         menu.IsBusy.ShouldBeFalse();
         menu.ContinueCommand.CanExecute(null).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task NewGameAsync_WhilePending_BlocksSettingsUntilCompleted()
+    {
+        var localization = TestGameFactory.CreateLocalization();
+        var quest = CreateQuest();
+        var navigation = Substitute.For<INavigationService>();
+        var pending = new TaskCompletionSource<GameViewModel?>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        navigation.GetNewViewModelAsync<GameViewModel>()
+            .Returns(pending.Task);
+        navigation.NavigateToViewModelAsync(Arg.Any<GameViewModel>())
+            .Returns(Task.CompletedTask);
+        var menu = new MainMenuViewModel(quest, localization);
+        menu.SetNavigationService(navigation);
+        var observations = new List<bool>();
+        menu.Settings.OpenCommand.CanExecuteChanged += (_, _) =>
+            observations.Add(menu.Settings.OpenCommand.CanExecute(null));
+
+        var newGameTask = menu.NewGameAsync();
+
+        menu.IsBusy.ShouldBeTrue();
+        menu.Settings.OpenCommand.CanExecute(null).ShouldBeFalse();
+        observations.ShouldContain(false);
+        menu.Settings.Open();
+        menu.Settings.IsOpen.ShouldBeFalse();
+
+        pending.SetResult(new GameViewModel(quest, localization));
+        (await newGameTask).ShouldBeTrue();
+
+        menu.IsBusy.ShouldBeFalse();
+        menu.Settings.OpenCommand.CanExecute(null).ShouldBeTrue();
+        observations.ShouldContain(true);
+        menu.Settings.Open();
+        menu.Settings.IsOpen.ShouldBeTrue();
     }
 
     [Fact]
@@ -845,6 +906,7 @@ public class MainMenuViewModelTests
         menu.StatusMessageKey.ShouldBe(PresentationTexts.OperationCancelled);
         menu.StatusMessage.ShouldBe("loc:" + PresentationTexts.OperationCancelled.Value);
         menu.IsBusy.ShouldBeFalse();
+        menu.Settings.OpenCommand.CanExecute(null).ShouldBeTrue();
     }
 
     [Fact]
@@ -860,6 +922,7 @@ public class MainMenuViewModelTests
         succeeded.ShouldBeFalse();
         menu.StatusMessageKey.ShouldBe(PresentationTexts.ActionFailed);
         menu.IsBusy.ShouldBeFalse();
+        menu.Settings.OpenCommand.CanExecute(null).ShouldBeTrue();
     }
 
     [Fact]
@@ -951,6 +1014,71 @@ public class MainMenuViewModelTests
         await store.DidNotReceive().LoadAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
         await navigation.Received(1).NavigateToViewModelAsync(Arg.Any<GameViewModel>());
         menu.IsBusy.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void SettingsLabel_ProjectsLocalizedLabelAndRefreshesOnLanguageChange()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            [PresentationTexts.MainMenuSettings.Value] = "Settings-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var menu = CreateMenu(localization: localization);
+
+        menu.SettingsLabel.ShouldBe("Settings-1");
+
+        menu.AttachHandlers();
+        translations[PresentationTexts.MainMenuSettings.Value] = "Settings-2";
+        TestGameFactory.RaiseLanguageChanged(localization);
+
+        menu.SettingsLabel.ShouldBe("Settings-2");
+        menu.DetachHandlers();
+    }
+
+    [Fact]
+    public void OpenAndCloseSettingsCommands_ToggleSharedSettingsOverlay()
+    {
+        var menu = CreateMenu();
+
+        menu.OpenSettingsCommand.Execute(null);
+        menu.Settings.IsOpen.ShouldBeTrue();
+
+        menu.CloseSettingsCommand.Execute(null);
+        menu.Settings.IsOpen.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task NewGameAsync_WhenSettingsOpen_ReturnsFalseWithoutNavigating()
+    {
+        var navigation = Substitute.For<INavigationService>();
+        var menu = CreateMenu(navigation: navigation);
+        menu.Settings.Open();
+
+        var succeeded = await menu.NewGameAsync();
+
+        succeeded.ShouldBeFalse();
+        menu.IsBusy.ShouldBeFalse();
+        menu.StatusMessage.ShouldBeNull();
+        await navigation.DidNotReceive().GetNewViewModelAsync<GameViewModel>();
+        await navigation.DidNotReceive().NavigateToViewModelAsync(Arg.Any<GameViewModel>());
+    }
+
+    [Fact]
+    public async Task ContinueLatestAsync_WhenSettingsOpen_ReturnsFalseWithoutListingSaves()
+    {
+        var store = Substitute.For<ISaveStore>();
+        var navigation = Substitute.For<INavigationService>();
+        var menu = CreateMenu(store: store, navigation: navigation);
+        menu.Settings.Open();
+
+        var succeeded = await menu.ContinueLatestAsync();
+
+        succeeded.ShouldBeFalse();
+        menu.IsBusy.ShouldBeFalse();
+        menu.StatusMessage.ShouldBeNull();
+        await store.DidNotReceive().ListAsync(Arg.Any<CancellationToken>());
+        await navigation.DidNotReceive().GetNewViewModelAsync<GameViewModel>();
     }
 
     private static MainMenuViewModel CreateMenu(

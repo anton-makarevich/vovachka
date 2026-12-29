@@ -13,6 +13,7 @@ public sealed class MenuOverlay : IMenuVisual
     private readonly Label _titleLabel;
     private readonly Button _resumeButton;
     private readonly Button _saveLoadButton;
+    private readonly Button _settingsButton;
 
     /// <summary>Creates the Gum pause menu controls.</summary>
     public MenuOverlay()
@@ -58,6 +59,17 @@ public sealed class MenuOverlay : IMenuVisual
         };
         _saveLoadButton.Click += (_, _) => SaveLoadClicked?.Invoke();
         _root.AddChild(_saveLoadButton);
+        _settingsButton = new Button
+        {
+            X = UiStyles.OverlayPadding,
+            Y = UiStyles.OverlayPadding + (UiStyles.LabelHeight * 3) + (UiStyles.Spacing * 5),
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = 288,
+            HeightUnits = DimensionUnitType.Absolute,
+            Height = UiStyles.ControlHeight
+        };
+        _settingsButton.Click += (_, _) => SettingsClicked?.Invoke();
+        _root.AddChild(_settingsButton);
     }
 
     /// <summary>Root Gum element for host composition.</summary>
@@ -70,6 +82,9 @@ public sealed class MenuOverlay : IMenuVisual
     public event Action? SaveLoadClicked;
 
     /// <inheritdoc />
+    public event Action? SettingsClicked;
+
+    /// <inheritdoc />
     public void SetVisible(bool visible) => _root.IsVisible = visible;
 
     /// <inheritdoc />
@@ -78,5 +93,6 @@ public sealed class MenuOverlay : IMenuVisual
         _titleLabel.Text = labels.Title;
         _resumeButton.Text = labels.Resume;
         _saveLoadButton.Text = labels.SaveLoad;
+        _settingsButton.Text = labels.Settings;
     }
 }

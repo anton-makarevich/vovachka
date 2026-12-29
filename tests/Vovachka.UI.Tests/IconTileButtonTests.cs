@@ -144,6 +144,8 @@ public class IconTileButtonTests
             fontSize.ShouldBe((int)UiStyles.SmallFontSize);
             textComponent.TryGetProperty("HorizontalAlignment", out var alignment).ShouldBeTrue();
             alignment.ShouldBe(HorizontalAlignment.Center);
+            textComponent.TryGetProperty("VerticalAlignment", out var verticalAlignment).ShouldBeTrue();
+            verticalAlignment.ShouldBe(VerticalAlignment.Center);
         }
         finally
         {
@@ -160,10 +162,13 @@ public class IconTileButtonTests
             AddToManagers(ISystemManagers.Default, null);
             FontSize = (int)UiStyles.DefaultFontSize;
             HorizontalAlignment = HorizontalAlignment.Left;
+            VerticalAlignment = VerticalAlignment.Top;
         }
 
         public int FontSize { get; set; }
 
         public HorizontalAlignment HorizontalAlignment { get; set; }
+
+        public VerticalAlignment VerticalAlignment { get; set; }
     }
 }

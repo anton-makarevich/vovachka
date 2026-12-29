@@ -8,21 +8,22 @@ namespace Sanet.Vovachka.UI.Components;
 /// <summary>Inline side-rail event feed that renders transient message entries without scrolling or controls.</summary>
 public sealed class SideRailEventFeed : IMessageLogVisual, IDisposable
 {
-    private readonly Panel _root;
+    private readonly StackPanel _root;
     private readonly Dictionary<long, EntryRow> _rows = [];
 
     /// <summary>Creates the inline side-rail event feed controls.</summary>
     public SideRailEventFeed()
     {
-        _root = new Panel
+        _root = new StackPanel
         {
             WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.SideRailContentWidth,
-            HeightUnits = DimensionUnitType.Absolute,
-            Height = UiStyles.EventFeedHeight,
+            HeightUnits = DimensionUnitType.RelativeToChildren,
+            Height = 0,
+            Orientation = Orientation.Vertical,
+            Spacing = UiStyles.EventFeedEntrySpacing,
             IsVisible = false
         };
-        _root.Visual.ClipsChildren = true;
     }
 
     /// <summary>Root Gum element for composition inside the side-rail toolbar.</summary>
@@ -58,9 +59,9 @@ public sealed class SideRailEventFeed : IMessageLogVisual, IDisposable
             _rows.Remove(id);
         }
 
-        for (var index = 0; index < entries.Count; index++)
+        var orderedRows = new List<EntryRow>(entries.Count);
+        foreach (var entry in entries)
         {
-            var entry = entries[index];
             if (!_rows.TryGetValue(entry.Id, out var row))
             {
                 row = new EntryRow();
@@ -68,8 +69,21 @@ public sealed class SideRailEventFeed : IMessageLogVisual, IDisposable
                 _root.AddChild(row.Root);
             }
 
-            var baseY = index * (UiStyles.EventFeedEntryHeight + UiStyles.EventFeedEntrySpacing);
-            row.Apply(entry, baseY);
+            orderedRows.Add(row);
+            row.Apply(entry);
+        }
+
+        for (var index = 0; index < orderedRows.Count; index++)
+        {
+            var visual = orderedRows[index].Root.Visual;
+            var currentIndex = _root.Visual.Children.IndexOf(visual);
+            if (currentIndex == index)
+            {
+                continue;
+            }
+
+            _root.Visual.Children.RemoveAt(currentIndex);
+            _root.Visual.Children.Insert(index, visual);
         }
     }
 
@@ -79,7 +93,7 @@ public sealed class SideRailEventFeed : IMessageLogVisual, IDisposable
         ArgumentNullException.ThrowIfNull(entry);
         if (_rows.TryGetValue(entry.Id, out var row))
         {
-            row.Apply(entry, row.BaseY);
+            row.Apply(entry);
         }
     }
 
@@ -111,50 +125,51 @@ public sealed class SideRailEventFeed : IMessageLogVisual, IDisposable
                 X = 0,
                 WidthUnits = DimensionUnitType.Absolute,
                 Width = UiStyles.SideRailContentWidth,
-                HeightUnits = DimensionUnitType.Absolute,
-                Height = UiStyles.EventFeedEntryHeight
+                HeightUnits = DimensionUnitType.RelativeToChildren,
+                Height = UiStyles.EventFeedEntryPadding
             };
-            _panel.Visual.ClipsChildren = true;
-            _speakerLabel = new Label
+            var contentPanel = new StackPanel
             {
                 X = UiStyles.EventFeedEntryPadding,
                 Y = UiStyles.EventFeedEntryPadding,
                 WidthUnits = DimensionUnitType.Absolute,
                 Width = contentWidth,
-                HeightUnits = DimensionUnitType.Absolute,
-                Height = UiStyles.EventFeedSpeakerHeight,
+                HeightUnits = DimensionUnitType.RelativeToChildren,
+                Height = 0,
+                Orientation = Orientation.Vertical,
+                Spacing = 0
+            };
+            _speakerLabel = new Label
+            {
+                WidthUnits = DimensionUnitType.Absolute,
+                Width = contentWidth,
+                HeightUnits = DimensionUnitType.RelativeToChildren,
+                Height = 0,
                 IsVisible = false
             };
             _textLabel = new Label
             {
-                X = UiStyles.EventFeedEntryPadding,
-                Y = UiStyles.EventFeedEntryPadding,
                 WidthUnits = DimensionUnitType.Absolute,
                 Width = contentWidth,
-                HeightUnits = DimensionUnitType.Absolute,
-                Height = UiStyles.EventFeedTextHeight
+                HeightUnits = DimensionUnitType.RelativeToChildren,
+                Height = 0
             };
             _textLabel.Visual.Wrap = true;
-            _panel.AddChild(_speakerLabel);
-            _panel.AddChild(_textLabel);
+            contentPanel.AddChild(_speakerLabel);
+            contentPanel.AddChild(_textLabel);
+            _panel.AddChild(contentPanel);
         }
 
         public FrameworkElement Root => _panel;
 
-        public float BaseY { get; private set; }
-
-        public void Apply(MessageVisualState entry, float baseY)
+        public void Apply(MessageVisualState entry)
         {
-            BaseY = baseY;
-            _panel.Y = baseY + entry.VerticalOffset;
+            _panel.Y = entry.VerticalOffset;
             _panel.IsNewest = entry.IsNewest;
             _panel.Opacity = entry.Opacity;
             var hasSpeaker = !string.IsNullOrEmpty(entry.Speaker);
             _speakerLabel.Text = entry.Speaker ?? string.Empty;
             _speakerLabel.IsVisible = hasSpeaker;
-            _textLabel.Y = hasSpeaker
-                ? UiStyles.EventFeedEntryPadding + UiStyles.EventFeedSpeakerHeight
-                : UiStyles.EventFeedEntryPadding;
             _textLabel.Text = entry.Text;
             var alpha = (int)MathF.Round(Math.Clamp(entry.Opacity, 0f, 1f) * 255f);
             _speakerLabel.TextComponent?.SetProperty("Alpha", alpha);

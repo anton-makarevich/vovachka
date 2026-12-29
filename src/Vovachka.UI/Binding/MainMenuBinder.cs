@@ -38,6 +38,7 @@ public sealed class MainMenuBinder : IDisposable
         _scope.AddPropertyChanged(_viewModel, OnPropertyChanged);
         _visual.NewGameClicked += NewGame;
         _visual.ContinueClicked += Continue;
+        _visual.SettingsClicked += OpenSettings;
         ApplyAll();
     }
 
@@ -52,22 +53,48 @@ public sealed class MainMenuBinder : IDisposable
         _isAttached = false;
         _visual.NewGameClicked -= NewGame;
         _visual.ContinueClicked -= Continue;
+        _visual.SettingsClicked -= OpenSettings;
         _scope.Clear();
     }
 
-    /// <summary>Invokes the new game command.</summary>
-    public void NewGame() => _viewModel.NewGameCommand.Execute(null);
+    /// <summary>Invokes the new game command unless settings are open.</summary>
+    public void NewGame()
+    {
+        if (!_viewModel.Settings.IsOpen)
+        {
+            _viewModel.NewGameCommand.Execute(null);
+        }
+    }
 
-    /// <summary>Starts a new game through the view model.</summary>
+    /// <summary>Starts a new game through the view model unless settings are open.</summary>
     public Task<bool> NewGameAsync(CancellationToken cancellationToken = default) =>
-        _viewModel.NewGameAsync(cancellationToken);
+        _viewModel.Settings.IsOpen
+            ? Task.FromResult(false)
+            : _viewModel.NewGameAsync(cancellationToken);
 
-    /// <summary>Invokes the continue command.</summary>
-    public void Continue() => _viewModel.ContinueCommand.Execute(null);
+    /// <summary>Invokes the continue command unless settings are open.</summary>
+    public void Continue()
+    {
+        if (!_viewModel.Settings.IsOpen)
+        {
+            _viewModel.ContinueCommand.Execute(null);
+        }
+    }
 
-    /// <summary>Continues the latest save through the view model.</summary>
+    /// <summary>Continues the latest save through the view model unless settings are open.</summary>
     public Task<bool> ContinueAsync(CancellationToken cancellationToken = default) =>
-        _viewModel.ContinueLatestAsync(cancellationToken);
+        _viewModel.Settings.IsOpen
+            ? Task.FromResult(false)
+            : _viewModel.ContinueLatestAsync(cancellationToken);
+
+    /// <summary>Opens the shared settings overlay.</summary>
+    public void OpenSettings()
+    {
+        if (!_viewModel.Settings.IsOpen)
+        {
+            _viewModel.OpenSettingsCommand.Execute(null);
+        }
+    }
 
     /// <inheritdoc />
     public void Dispose()
@@ -81,7 +108,8 @@ public sealed class MainMenuBinder : IDisposable
         _visual.SetLabels(new MainMenuLabels(
             _viewModel.MainMenuTitle,
             _viewModel.NewGameLabel,
-            _viewModel.ContinueLabel));
+            _viewModel.ContinueLabel,
+            _viewModel.SettingsLabel));
         _visual.SetStatus(_viewModel.StatusMessage, _viewModel.HasStatus);
     }
 
@@ -90,6 +118,7 @@ public sealed class MainMenuBinder : IDisposable
         if (e.PropertyName is nameof(MainMenuViewModel.MainMenuTitle)
             or nameof(MainMenuViewModel.NewGameLabel)
             or nameof(MainMenuViewModel.ContinueLabel)
+            or nameof(MainMenuViewModel.SettingsLabel)
             or nameof(MainMenuViewModel.StatusMessage)
             or nameof(MainMenuViewModel.HasStatus))
         {

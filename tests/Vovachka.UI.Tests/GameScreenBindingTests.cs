@@ -27,6 +27,7 @@ public class GameScreenBindingTests
         fixture.Binding.GameOver.IsAttached.ShouldBeTrue();
         fixture.Binding.SaveLoad.IsAttached.ShouldBeTrue();
         fixture.Binding.Menu.IsAttached.ShouldBeTrue();
+        fixture.Binding.Settings.IsAttached.ShouldBeTrue();
     }
 
     [Fact]
@@ -216,6 +217,17 @@ public class GameScreenBindingTests
         game.SaveLoad.CloseCommand.Execute(null);
         fixture.Binding.OverlayState.SaveLoadVisible.ShouldBeFalse();
         fixture.Binding.OverlayState.AnyOverlayVisible.ShouldBeFalse();
+
+        game.OpenMenuCommand.Execute(null);
+        game.OpenSettingsCommand.Execute(null);
+        fixture.Binding.OverlayState.SettingsVisible.ShouldBeTrue();
+        fixture.Binding.OverlayState.MenuVisible.ShouldBeTrue();
+        fixture.Binding.OverlayState.AnyOverlayVisible.ShouldBeTrue();
+        fixture.Binding.OverlayState.CanAcceptGameplayInput.ShouldBeFalse();
+        fixture.Binding.Settings.Close();
+        fixture.Binding.OverlayState.SettingsVisible.ShouldBeFalse();
+        fixture.Binding.OverlayState.MenuVisible.ShouldBeTrue();
+        game.CloseMenuCommand.Execute(null);
     }
 
     [Fact]
@@ -260,7 +272,8 @@ public class GameScreenBindingTests
             visuals.Dialogue,
             visuals.GameOver,
             visuals.SaveLoad,
-            visuals.Menu);
+            visuals.Menu,
+            visuals.Settings);
         return new Fixture(binding, visuals);
     }
 
@@ -281,6 +294,8 @@ public class GameScreenBindingTests
         public ISaveLoadVisual SaveLoad { get; } = Substitute.For<ISaveLoadVisual>();
 
         public IMenuVisual Menu { get; } = Substitute.For<IMenuVisual>();
+
+        public ISettingsVisual Settings { get; } = Substitute.For<ISettingsVisual>();
     }
 
     private sealed class Fixture : IDisposable

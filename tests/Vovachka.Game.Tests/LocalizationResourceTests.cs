@@ -1,5 +1,5 @@
 using System.Reflection;
-using Sanet.Localization.Providers;
+using Sanet.Localization;
 using Sanet.Quest.Core;
 using Sanet.Quest.Definitions;
 using Sanet.Quest.Rules.Effects;
@@ -16,10 +16,12 @@ public class LocalizationResourceTests
         var assembly = typeof(LocalizationResourcesAnchor).Assembly;
         assembly.GetManifestResourceNames()
             .ShouldContain($"{LocalizationResourcesAnchor.ResourceBaseName}.resources");
-        var provider = new EmbeddedResourcesProvider(assembly, LocalizationResourcesAnchor.ResourceBaseName);
+        var provider = new VovachkaLocalizationResourcesProvider(
+            assembly,
+            LocalizationResourcesAnchor.ResourceBaseName);
         var languages = provider.GetAvailableLanguages();
         var defaultLanguage = languages.Single(language => language.IsDefault);
-        defaultLanguage.Code.ShouldBe("en");
+        defaultLanguage.Code.ShouldBe(LocalizationResourcesAnchor.DefaultLanguageCode);
         var strings = provider.GetStrings(defaultLanguage);
         var keys = typeof(Texts)
             .GetFields(BindingFlags.Public | BindingFlags.Static)
@@ -37,12 +39,52 @@ public class LocalizationResourceTests
     }
 
     [Fact]
+    public void Resources_EnglishLanguage_ContainsEveryDeclaredTextKey()
+    {
+        var provider = new VovachkaLocalizationResourcesProvider(
+            typeof(LocalizationResourcesAnchor).Assembly,
+            LocalizationResourcesAnchor.ResourceBaseName);
+        var english = provider.GetAvailableLanguages().Single(language =>
+            language.Code == LocalizationResourcesAnchor.EnglishLanguageCode);
+        var strings = provider.GetStrings(english);
+        var keys = typeof(Texts)
+            .GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Where(field => field.FieldType == typeof(TextKey))
+            .Select(field => ((TextKey)field.GetValue(null)!).Value)
+            .ToList();
+
+        foreach (var key in keys)
+        {
+            strings.ContainsKey(key).ShouldBeTrue($"Missing English resource key '{key}'.");
+            strings[key].ShouldNotBeNullOrWhiteSpace();
+        }
+    }
+
+    [Fact]
     public void Resources_GrandfatherLetter_ContainsFullLegacyTranslation()
     {
-        var assembly = typeof(LocalizationResourcesAnchor).Assembly;
-        var provider = new EmbeddedResourcesProvider(assembly, LocalizationResourcesAnchor.ResourceBaseName);
+        var provider = new VovachkaLocalizationResourcesProvider(
+            typeof(LocalizationResourcesAnchor).Assembly,
+            LocalizationResourcesAnchor.ResourceBaseName);
         var defaultLanguage = provider.GetAvailableLanguages().Single(language => language.IsDefault);
         var strings = provider.GetStrings(defaultLanguage);
+
+        var letter = strings[Texts.DocumentGrandfatherLetter.Value];
+        letter.ShouldContain("бекішаву сучку");
+        letter.ShouldContain("ЗАБІ");
+        letter.ShouldContain("ГЭТУЮ СУКУ");
+        letter.ShouldContain("Дзед і баба.");
+    }
+
+    [Fact]
+    public void Resources_GrandfatherLetter_EnglishTranslationRemainsSelectable()
+    {
+        var provider = new VovachkaLocalizationResourcesProvider(
+            typeof(LocalizationResourcesAnchor).Assembly,
+            LocalizationResourcesAnchor.ResourceBaseName);
+        var english = provider.GetAvailableLanguages().Single(language =>
+            language.Code == LocalizationResourcesAnchor.EnglishLanguageCode);
+        var strings = provider.GetStrings(english);
 
         var letter = strings[Texts.DocumentGrandfatherLetter.Value];
         letter.ShouldContain("Bekish");
@@ -57,8 +99,9 @@ public class LocalizationResourceTests
         var emitted = CollectTextKeys(world);
 
         emitted.ShouldNotBeEmpty();
-        var assembly = typeof(LocalizationResourcesAnchor).Assembly;
-        var provider = new EmbeddedResourcesProvider(assembly, LocalizationResourcesAnchor.ResourceBaseName);
+        var provider = new VovachkaLocalizationResourcesProvider(
+            typeof(LocalizationResourcesAnchor).Assembly,
+            LocalizationResourcesAnchor.ResourceBaseName);
         var defaultLanguage = provider.GetAvailableLanguages().Single(language => language.IsDefault);
         var strings = provider.GetStrings(defaultLanguage);
         foreach (var key in emitted)

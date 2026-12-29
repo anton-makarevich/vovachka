@@ -18,6 +18,11 @@ public sealed class GameHotkeys
     /// <summary>Executes the command mapped to <paramref name="hotkey"/> and returns whether it ran.</summary>
     public bool Handle(GameHotkey hotkey)
     {
+        if (_game.Settings.IsOpen)
+        {
+            return hotkey == GameHotkey.Cancel && Execute(_game.CloseSettingsCommand);
+        }
+
         if (_game.GameOver.IsOpen)
         {
             return hotkey == GameHotkey.Cancel && CancelTopOverlay();
@@ -62,6 +67,11 @@ public sealed class GameHotkeys
 
     private bool CancelTopOverlay()
     {
+        if (_game.Settings.IsOpen)
+        {
+            return Execute(_game.CloseSettingsCommand);
+        }
+
         if (_game.SaveLoad.IsOpen)
         {
             return Execute(_game.SaveLoad.CloseCommand);
