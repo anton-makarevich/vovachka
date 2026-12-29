@@ -147,6 +147,22 @@ public class SceneViewModelTests
     }
 
     [Fact]
+    public void HitTestTarget_WhenHeroIsInAnotherScene_IgnoresHeroAndTargetsHotspot()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Toolbar.SelectVerb(PresentationTestWorld.Look);
+        var point = new ScenePoint(230, 230);
+        game.Session.State.HeroState.Position = point;
+        game.Session.State.HeroState.Scene = PresentationTestWorld.Yard;
+        game.Update(TimeSpan.Zero);
+
+        game.Scene.HeroVisible.ShouldBeTrue();
+        game.Scene.HeroPosition.ShouldBe(point);
+        game.Scene.HitTestTarget(point).ShouldBe(
+            new InteractionTarget.Hotspot(PresentationTestWorld.Overlap));
+    }
+
+    [Fact]
     public void ClickScenePoint_OnHeroOverFloorHotspot_TargetsHeroActorSelfLook()
     {
         var game = TestGameFactory.CreateAct1Game();
