@@ -469,8 +469,8 @@
       ]
     },
     {
-      "key": "scene.home.living.cabinet-open",
-      "file": "Textures/scene.home.living.cabinet-open.jpg",
+      "key": "scene.home.living.door-open",
+      "file": "Textures/scene.home.living.door-open.jpg",
       "kind": "scene-overlay",
       "width": 158,
       "height": 232,

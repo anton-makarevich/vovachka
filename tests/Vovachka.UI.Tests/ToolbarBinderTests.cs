@@ -1,4 +1,5 @@
 using Sanet.Vovachka.Game.Ids;
+using Sanet.Vovachka.Presentation;
 using Sanet.Vovachka.UI.Binding;
 using Sanet.Vovachka.UI.Tests.Fixtures;
 
@@ -38,7 +39,29 @@ public class ToolbarBinderTests
             false,
             "loc:ui.toolbar.quick-item"));
         visual.Received(1).SetInventoryAvailable(false, Assets.BagIcon);
+        visual.Received(1).SetScore("loc:ui.toolbar.score");
         visual.Received(1).SetOverlayState(false, false, false);
+    }
+
+    [Fact]
+    public void Score_WhenProgressActionSucceeds_UpdatesVisualScore()
+    {
+        var translations = new Dictionary<string, string>
+        {
+            [PresentationTexts.ToolbarScore.Value] = "Score: {0}"
+        };
+        var localization = TestUiFactory.CreateLocalization(translations);
+        var game = TestUiFactory.CreateGame(localization);
+        var visual = Substitute.For<IToolbarVisual>();
+        using var sut = new ToolbarBinder(game, visual);
+        sut.Attach();
+        visual.Received(1).SetScore("Score: 0");
+        visual.ClearReceivedCalls();
+
+        TestUiFactory.TakeHallBag(game);
+
+        game.Toolbar.Score.ShouldBe(11);
+        visual.Received().SetScore("Score: 11");
     }
 
     [Fact]

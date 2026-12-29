@@ -90,6 +90,9 @@ public static class UiStyles
     /// <summary>Height of an inventory overlay action tile.</summary>
     public const float InventoryActionTileHeight = 86;
 
+    /// <summary>Height of the side-rail score display.</summary>
+    public const float ScoreHeight = 28;
+
     /// <summary>Default font size in Gum units.</summary>
     public const float DefaultFontSize = 16;
 
@@ -100,10 +103,10 @@ public static class UiStyles
     public const float SmallFontSize = 12;
 
     /// <summary>Height of the inline side-rail event feed beneath the toolbar controls.</summary>
-    public const float EventFeedHeight = 390;
+    public const float EventFeedHeight = 350;
 
     /// <summary>Height of one event feed entry card.</summary>
-    public const float EventFeedEntryHeight = 72;
+    public const float EventFeedEntryHeight = 64;
 
     /// <summary>Vertical spacing between event feed entry cards.</summary>
     public const float EventFeedEntrySpacing = 6;

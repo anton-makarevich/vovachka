@@ -45,27 +45,27 @@ internal static class HomeLivingScene
     private static IReadOnlyList<HotspotDefinition> CreateHotspots() =>
     [
         new HotspotDefinition(
-            Hotspots.LivingCabinet,
+            Hotspots.LivingDoor,
             Scenes.HomeLiving,
             SceneGeometry.Rect(960, 48, 98, 450),
             new ScenePoint(856, 498),
             40,
-            VisibleWhen: [new FlagClear(Flags.LivingCabinetOpen)]),
+            VisibleWhen: [new FlagClear(Flags.LivingDoorOpen)]),
         new HotspotDefinition(
-            Hotspots.LivingCabinetClose,
+            Hotspots.LivingDoorClose,
             Scenes.HomeLiving,
             SceneGeometry.Rect(746, 76, 226, 386),
             new ScenePoint(856, 498),
             40,
-            VisibleWhen: [new FlagSet(Flags.LivingCabinetOpen)],
+            VisibleWhen: [new FlagSet(Flags.LivingDoorOpen)],
             Priority: 1),
         new HotspotDefinition(
-            Hotspots.LivingCabinetMirror,
+            Hotspots.LivingDoorMirror,
             Scenes.HomeLiving,
             SceneGeometry.Rect(815, 348, 86, 166),
             new ScenePoint(856, 498),
             40,
-            VisibleWhen: [new FlagSet(Flags.LivingCabinetOpen)],
+            VisibleWhen: [new FlagSet(Flags.LivingDoorOpen)],
             Priority: 2),
         new HotspotDefinition(
             Hotspots.LivingKey,
@@ -73,7 +73,7 @@ internal static class HomeLivingScene
             SceneGeometry.Rect(970, 444, 64, 64),
             new ScenePoint(950, 498),
             40,
-            VisibleWhen: [new FlagSet(Flags.LivingCabinetOpen)],
+            VisibleWhen: [new FlagSet(Flags.LivingDoorOpen)],
             Priority: 2),
         SceneGeometry.NewHotspot(Hotspots.LivingWallet, Scenes.HomeLiving, 400, 592, 64, 64, 456, 600, priority: 2),
         SceneGeometry.NewHotspot(Hotspots.LivingExitHall, Scenes.HomeLiving, 768, 96, 178, 402, 856, 494),

@@ -82,7 +82,7 @@ internal static class Act1TestDriver
     {
         AcquireBagAndCloseWardrobe(session);
         Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.HallExitLiving));
-        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingCabinet));
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingDoor));
         Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingKey));
     }
 

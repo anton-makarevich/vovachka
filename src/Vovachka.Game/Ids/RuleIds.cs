@@ -125,23 +125,23 @@ public static class RuleIds
     /// <summary>Bedroom exit to hallway walk rule.</summary>
     public static readonly RuleId BedroomExitHallWalk = new("bedroom.exit.hall.walk");
 
-    /// <summary>Living-room cabinet look rule.</summary>
-    public static readonly RuleId LivingCabinetLook = new("living.cabinet.look");
+    /// <summary>Living-room door look rule.</summary>
+    public static readonly RuleId LivingDoorLook = new("living.door.look");
 
-    /// <summary>Living-room cabinet open rule.</summary>
-    public static readonly RuleId LivingCabinetOpen = new("living.cabinet.open");
+    /// <summary>Living-room door open rule.</summary>
+    public static readonly RuleId LivingDoorOpen = new("living.door.open");
 
-    /// <summary>Living-room cabinet already-open fallback.</summary>
-    public static readonly RuleId LivingCabinetAlreadyOpen = new("living.cabinet.already-open");
+    /// <summary>Living-room door already-open fallback.</summary>
+    public static readonly RuleId LivingDoorAlreadyOpen = new("living.door.already-open");
 
-    /// <summary>Open living-room cabinet look rule.</summary>
-    public static readonly RuleId LivingCabinetCloseLook = new("living.cabinet.close.look");
+    /// <summary>Open living-room door look rule.</summary>
+    public static readonly RuleId LivingDoorCloseLook = new("living.door.close.look");
 
-    /// <summary>Living-room cabinet close rule.</summary>
-    public static readonly RuleId LivingCabinetClose = new("living.cabinet.close");
+    /// <summary>Living-room door close rule.</summary>
+    public static readonly RuleId LivingDoorClose = new("living.door.close");
 
-    /// <summary>Living-room cabinet already-closed fallback.</summary>
-    public static readonly RuleId LivingCabinetAlreadyClosed = new("living.cabinet.already-closed");
+    /// <summary>Living-room door already-closed fallback.</summary>
+    public static readonly RuleId LivingDoorAlreadyClosed = new("living.door.already-closed");
 
     /// <summary>Living-room key look rule.</summary>
     public static readonly RuleId LivingKeyLook = new("living.key.look");
@@ -404,23 +404,23 @@ public static class RuleIds
     /// <summary>Living-room right foreground floor walk joke rule.</summary>
     public static readonly RuleId LivingForegroundRightWalk = new("living.foreground.right.walk");
 
-    /// <summary>Living-room cabinet mirror look rule.</summary>
-    public static readonly RuleId LivingCabinetMirrorLook = new("living.cabinet.mirror.look");
+    /// <summary>Living-room door mirror look rule.</summary>
+    public static readonly RuleId LivingDoorMirrorLook = new("living.door.mirror.look");
 
-    /// <summary>Living-room cabinet mirror use rule.</summary>
-    public static readonly RuleId LivingCabinetMirrorUse = new("living.cabinet.mirror.use");
+    /// <summary>Living-room door mirror use rule.</summary>
+    public static readonly RuleId LivingDoorMirrorUse = new("living.door.mirror.use");
 
     /// <summary>First living-room mirror hammer hit rule.</summary>
-    public static readonly RuleId LivingCabinetMirrorHammerHit1 = new("living.cabinet.mirror.hammer.hit1");
+    public static readonly RuleId LivingDoorMirrorHammerHit1 = new("living.door.mirror.hammer.hit1");
 
     /// <summary>Second living-room mirror hammer hit rule.</summary>
-    public static readonly RuleId LivingCabinetMirrorHammerHit2 = new("living.cabinet.mirror.hammer.hit2");
+    public static readonly RuleId LivingDoorMirrorHammerHit2 = new("living.door.mirror.hammer.hit2");
 
     /// <summary>Third living-room mirror hammer hit rule.</summary>
-    public static readonly RuleId LivingCabinetMirrorHammerHit3 = new("living.cabinet.mirror.hammer.hit3");
+    public static readonly RuleId LivingDoorMirrorHammerHit3 = new("living.door.mirror.hammer.hit3");
 
     /// <summary>Key-on-living-room-mirror joke rule.</summary>
-    public static readonly RuleId LivingCabinetMirrorKeyJoke = new("living.cabinet.mirror.key-joke");
+    public static readonly RuleId LivingDoorMirrorKeyJoke = new("living.door.mirror.key-joke");
 
     /// <summary>Key-on-corridor-toilet joke rule.</summary>
     public static readonly RuleId CorridorToiletKeyJoke = new("corridor.toilet.key-joke");

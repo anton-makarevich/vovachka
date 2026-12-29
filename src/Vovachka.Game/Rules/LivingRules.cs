@@ -11,12 +11,12 @@ internal static class LivingRules
 {
     internal static IReadOnlyList<QuestRule> Create() =>
     [
-        CabinetLookRule(),
-        CabinetOpenRule(),
-        CabinetAlreadyOpenRule(),
-        CabinetCloseLookRule(),
-        CabinetCloseRule(),
-        CabinetAlreadyClosedRule(),
+        DoorLookRule(),
+        DoorOpenRule(),
+        DoorAlreadyOpenRule(),
+        DoorCloseLookRule(),
+        DoorCloseRule(),
+        DoorAlreadyClosedRule(),
         KeyLookRule(),
         KeyTakeRule(),
         KeyNeedBagRule(),
@@ -49,42 +49,42 @@ internal static class LivingRules
         ExitWalkRule()
     ];
 
-    private static QuestRule CabinetLookRule() =>
-        HotspotRuleHelpers.MessageRule(RuleIds.LivingCabinetLook, Hotspots.LivingCabinet, Verbs.Look, Texts.LivingCabinetLook);
+    private static QuestRule DoorLookRule() =>
+        HotspotRuleHelpers.MessageRule(RuleIds.LivingDoorLook, Hotspots.LivingDoor, Verbs.Look, Texts.LivingDoorLook);
 
-    private static QuestRule CabinetOpenRule() =>
+    private static QuestRule DoorOpenRule() =>
         new(
-            RuleIds.LivingCabinetOpen,
-            RuleMatch.ForHotspot(Hotspots.LivingCabinet, Verbs.Use),
-            Conditions: [new FlagClear(Flags.LivingCabinetOpen)],
-            Effects: [new SetFlag(Flags.LivingCabinetOpen), new PlaySound(AudioCues.Door)],
+            RuleIds.LivingDoorOpen,
+            RuleMatch.ForHotspot(Hotspots.LivingDoor, Verbs.Use),
+            Conditions: [new FlagClear(Flags.LivingDoorOpen)],
+            Effects: [new SetFlag(Flags.LivingDoorOpen), new PlaySound(AudioCues.Door)],
             Approach: InteractionApproach.WalkThenApply);
 
-    private static QuestRule CabinetAlreadyOpenRule() =>
+    private static QuestRule DoorAlreadyOpenRule() =>
         new(
-            RuleIds.LivingCabinetAlreadyOpen,
-            RuleMatch.ForHotspot(Hotspots.LivingCabinet, Verbs.Use),
-            Conditions: [new FlagSet(Flags.LivingCabinetOpen)],
-            Effects: [new ShowMessage(Texts.LivingCabinetAlreadyOpen)],
+            RuleIds.LivingDoorAlreadyOpen,
+            RuleMatch.ForHotspot(Hotspots.LivingDoor, Verbs.Use),
+            Conditions: [new FlagSet(Flags.LivingDoorOpen)],
+            Effects: [new ShowMessage(Texts.LivingDoorAlreadyOpen)],
             Approach: InteractionApproach.Immediate);
 
-    private static QuestRule CabinetCloseLookRule() =>
-        HotspotRuleHelpers.MessageRule(RuleIds.LivingCabinetCloseLook, Hotspots.LivingCabinetClose, Verbs.Look, Texts.LivingCabinetOpenLook);
+    private static QuestRule DoorCloseLookRule() =>
+        HotspotRuleHelpers.MessageRule(RuleIds.LivingDoorCloseLook, Hotspots.LivingDoorClose, Verbs.Look, Texts.LivingDoorOpenLook);
 
-    private static QuestRule CabinetCloseRule() =>
+    private static QuestRule DoorCloseRule() =>
         new(
-            RuleIds.LivingCabinetClose,
-            RuleMatch.ForHotspot(Hotspots.LivingCabinetClose, Verbs.Use),
-            Conditions: [new FlagSet(Flags.LivingCabinetOpen)],
-            Effects: [new ClearFlag(Flags.LivingCabinetOpen), new PlaySound(AudioCues.Door)],
+            RuleIds.LivingDoorClose,
+            RuleMatch.ForHotspot(Hotspots.LivingDoorClose, Verbs.Use),
+            Conditions: [new FlagSet(Flags.LivingDoorOpen)],
+            Effects: [new ClearFlag(Flags.LivingDoorOpen), new PlaySound(AudioCues.Door)],
             Approach: InteractionApproach.WalkThenApply);
 
-    private static QuestRule CabinetAlreadyClosedRule() =>
+    private static QuestRule DoorAlreadyClosedRule() =>
         new(
-            RuleIds.LivingCabinetAlreadyClosed,
-            RuleMatch.ForHotspot(Hotspots.LivingCabinetClose, Verbs.Use),
-            Conditions: [new FlagClear(Flags.LivingCabinetOpen)],
-            Effects: [new ShowMessage(Texts.LivingCabinetAlreadyClosed)],
+            RuleIds.LivingDoorAlreadyClosed,
+            RuleMatch.ForHotspot(Hotspots.LivingDoorClose, Verbs.Use),
+            Conditions: [new FlagClear(Flags.LivingDoorOpen)],
+            Effects: [new ShowMessage(Texts.LivingDoorAlreadyClosed)],
             Approach: InteractionApproach.Immediate);
 
     private static QuestRule KeyLookRule() =>

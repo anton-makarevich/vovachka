@@ -126,9 +126,9 @@ public class SceneGeometryTests
         AssertRect(world, Hotspots.BedroomFloor, 32, 576, 978, 224);
         AssertRect(world, Hotspots.BedroomExitHall, 1008, 208, 92, 434);
 
-        AssertRect(world, Hotspots.LivingCabinet, 960, 48, 98, 450);
-        AssertRect(world, Hotspots.LivingCabinetClose, 746, 76, 226, 386);
-        AssertRect(world, Hotspots.LivingCabinetMirror, 815, 348, 86, 166);
+        AssertRect(world, Hotspots.LivingDoor, 960, 48, 98, 450);
+        AssertRect(world, Hotspots.LivingDoorClose, 746, 76, 226, 386);
+        AssertRect(world, Hotspots.LivingDoorMirror, 815, 348, 86, 166);
         AssertRect(world, Hotspots.LivingKey, 970, 444, 64, 64);
         AssertRect(world, Hotspots.LivingWallet, 400, 592, 64, 64);
         AssertRect(world, Hotspots.LivingExitHall, 768, 96, 178, 402);
@@ -179,9 +179,9 @@ public class SceneGeometryTests
         AssertApproach(world, Hotspots.BedroomFloor, 550, 650);
         AssertApproach(world, Hotspots.BedroomExitHall, 1004, 734);
 
-        AssertApproach(world, Hotspots.LivingCabinet, 856, 498);
-        AssertApproach(world, Hotspots.LivingCabinetClose, 856, 498);
-        AssertApproach(world, Hotspots.LivingCabinetMirror, 856, 498);
+        AssertApproach(world, Hotspots.LivingDoor, 856, 498);
+        AssertApproach(world, Hotspots.LivingDoorClose, 856, 498);
+        AssertApproach(world, Hotspots.LivingDoorMirror, 856, 498);
         AssertApproach(world, Hotspots.LivingKey, 950, 498);
         AssertApproach(world, Hotspots.LivingWallet, 456, 600);
         AssertApproach(world, Hotspots.LivingExitHall, 856, 494);
@@ -236,7 +236,7 @@ public class SceneGeometryTests
         AssertSprite(bedroom, Assets.HammerIcon, 320, 496, 64, 64);
 
         var living = world.FindScene(Scenes.HomeLiving).ShouldNotBeNull();
-        AssertSprite(living, Assets.LivingCabinetOverlay, 746, 44, 316, 464);
+        AssertSprite(living, Assets.LivingDoorOverlay, 746, 44, 316, 464);
         AssertSprite(living, Assets.WalletIcon, 400, 592, 64, 64);
         AssertSprite(living, Assets.KeyIcon, 970, 444, 64, 64);
 

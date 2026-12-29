@@ -138,7 +138,7 @@ There is no item ownership abstraction: an item is "owned" if its inventory imag
 | `fnam` | Current room form number (1–13) |
 | `cnum` | Walk animation frame counter |
 | `zdar` | Number of times the hero hit himself with the hammer |
-| `score` | Score; set to zero and effectively unused |
+| `score` | Score; persisted by saves and reset to zero on a new game, but never incremented in the recovered legacy source or binaries |
 | `scau` | Toilet completed |
 | `osumk` | Bag acquired |
 | `Timer2` | Music restart/stop timer |
@@ -149,7 +149,7 @@ There is no item ownership abstraction: an item is "owned" if its inventory imag
 | --- | --- |
 | `Form1` | `dver` (wardrobe open), `VovX`/`VovY`, item images |
 | `Form2` | `mal` (drew in a book), lamp image |
-| `Form3` | Cabinet overlay and item images |
+| `Form3` | Door overlay and item images |
 | `Form4` | Toilet sequence, `scau` |
 | `Form5`–`Form10` | Alarm/mentor timers and images, window images, shop goods, bus animation |
 | `Form10` | `Kuded` bus destination |
@@ -210,7 +210,7 @@ The forms connect as follows. Every transition is triggered by a click/walk hots
 | `Form12` Bekish yard | `Form11` village | `Label9` walk left, `Timer1` -> `Form11.Show` |
 | `Form13` grandfather yard | `Form11` village | `Label16` walk right, `Timer1` -> `Form11.Show` |
 
-`Form3.Label8`/`Label9` open and close a cabinet overlay inside the living room; they are not a scene transition. `Form4`'s bath, toilet and kitchen are local hotspots, not separate scenes.
+`Form3.Label8`/`Label9` open and close a door overlay inside the living room; they are not a scene transition. `Form4`'s bath, toilet and kitchen are local hotspots, not separate scenes.
 
 ## 9. Puzzle and hazard catalogue
 
@@ -222,7 +222,7 @@ The forms connect as follows. Every transition is triggered by a click/walk hots
 | Take the letter | Hallway letter; requires bag and closed wardrobe; walking then `Timer6` gives the letter; reading it opens `Dedlist` |
 | Open/close wardrobe | Hallway label toggles `dver` and the wardrobe overlay; while open, most movement exits refuse with "close the wardrobe first" |
 | Get the hammer | Bedroom hammer; requires bag (`intro.osumk`); walking then `Timer1` adds it |
-| Get the key | Living-room cabinet; requires bag (`Form3.Image1_Click` checks `intro.osumk`); walking then `Timer5` adds it |
+| Get the key | Living-room door; requires bag (`Form3.Image1_Click` checks `intro.osumk`); walking then `Timer5` adds it |
 | Get the wallet/money | Living-room wallet; requires bag (`Form3.Image2_Click` checks `intro.osumk`); walking then `Timer6` adds it and sets `grosh = 150` |
 | Light the lamp | Bedroom switch; a timed walk turns on a lamp image and prints a joke |
 | Use the toilet | Corridor toilet; a door-walk sequence sets `scau = 1` and prints "now I can go" |

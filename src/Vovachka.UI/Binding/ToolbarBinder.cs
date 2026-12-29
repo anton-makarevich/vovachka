@@ -114,6 +114,7 @@ public sealed class ToolbarBinder : IDisposable
         ApplyActionIcons();
         ApplyQuickItem();
         ApplyInventoryAvailability();
+        ApplyScore();
         ApplyOverlayState();
     }
 
@@ -137,6 +138,9 @@ public sealed class ToolbarBinder : IDisposable
 
     private void ApplyActionIcons() =>
         _visual.SetActionIcons(_toolbar.MenuIconKey, _toolbar.SaveIconKey);
+
+    private void ApplyScore() =>
+        _visual.SetScore(_toolbar.ScoreLabel);
 
     private void ApplyQuickItem()
     {
@@ -168,6 +172,12 @@ public sealed class ToolbarBinder : IDisposable
         if (e.PropertyName == nameof(ToolbarViewModel.HasInventory))
         {
             ApplyInventoryAvailability();
+            return;
+        }
+
+        if (e.PropertyName == nameof(ToolbarViewModel.ScoreLabel))
+        {
+            ApplyScore();
             return;
         }
 

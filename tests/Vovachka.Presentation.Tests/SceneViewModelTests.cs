@@ -310,7 +310,7 @@ public class SceneViewModelTests
     }
 
     [Fact]
-    public void VisualSprites_ProjectLivingCabinetKeyAndWalletVisibility()
+    public void VisualSprites_ProjectLivingDoorKeyAndWalletVisibility()
     {
         var game = TestGameFactory.CreateAct1Game();
         game.Toolbar.SelectVerb(Verbs.Use);
@@ -326,14 +326,14 @@ public class SceneViewModelTests
         game.Scene.Sprites.ShouldContain(sprite =>
             sprite.AssetKey == Assets.WalletIcon &&
             sprite.Position == new SceneCoordinate(400, 592));
-        game.Scene.Sprites.ShouldNotContain(sprite => sprite.AssetKey == Assets.LivingCabinetOverlay);
+        game.Scene.Sprites.ShouldNotContain(sprite => sprite.AssetKey == Assets.LivingDoorOverlay);
         game.Scene.Sprites.ShouldNotContain(sprite => sprite.AssetKey == Assets.KeyIcon);
 
         game.Toolbar.SelectVerb(Verbs.Use);
-        game.Scene.ClickHotspot(Hotspots.LivingCabinet);
+        game.Scene.ClickHotspot(Hotspots.LivingDoor);
 
         game.Scene.Sprites.ShouldContain(sprite =>
-            sprite.AssetKey == Assets.LivingCabinetOverlay &&
+            sprite.AssetKey == Assets.LivingDoorOverlay &&
             sprite.Position == new SceneCoordinate(746, 44) &&
             sprite.Width == 316 &&
             sprite.Height == 464);

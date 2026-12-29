@@ -35,7 +35,27 @@ It should not provide:
 | Chapters | `act1`, `act2`, `act3` |
 | Endings | `ending.win`, `ending.suicide`, `ending.arrested`, `ending.wrong-village`, `ending.toilet-accident` |
 
-The old `intro.score` is always zero and unused; the rebuild may keep a score field for future use, but it is not a gameplay requirement. The old `zdar` hammer counter, `scau` toilet flag and `osumk` bag flag become named flags/variables:
+The rebuild restores the legacy player score as gameplay state. Selected progress actions declare explicit per-action values in `Vovachka.Game/Rules/ScoreValues.cs`, each scoring action is awarded at most once per playthrough, and message-only, navigation, toggle-close, rejection and failure actions do not score. The engine persists the score and awarded-action state in saves, and the presentation displays the score in the side rail between the inventory action and the menu/save buttons.
+
+### Score values
+
+| Rule id | Action | Score |
+| --- | --- | ---: |
+| `hall.wardrobe.open` | Open the hallway wardrobe | 1 |
+| `hall.bag.take` | Take the bag | 10 |
+| `hall.letter.take` | Take grandfather's letter | 5 |
+| `hall.exit.street` | Unlock the street door with the key | 10 |
+| `bedroom.hammer.take` | Take the hammer | 5 |
+| `bedroom.lamp-switch.use` | Turn off the bedroom lamp | 1 |
+| `living.door.open` | Open the living-room door | 1 |
+| `living.key.take` | Take the key | 5 |
+| `living.wallet.take` | Take the wallet | 5 |
+| `corridor.toilet.use` | Open the corridor toilet | 1 |
+| `corridor.toilet.seat.use` | Complete the toilet sequence | 10 |
+
+Each scoring rule is wrapped with a persisted `flag.score.<rule id>` guard and `AddScore`, so repeating the same action never awards score again.
+
+The old `zdar` hammer counter, `scau` toilet flag and `osumk` bag flag become named flags/variables:
 
 | Legacy | New |
 | --- | --- |
@@ -45,7 +65,7 @@ The old `intro.score` is always zero and unused; the rebuild may keep a score fi
 | `Form1.dver` | `flag.hall.wardrobe.open` |
 | `Form2.mal` | `flag.bedroom.book.drawn` |
 | `Form2.Image2.Visible` | `flag.bedroom.lamp.on` |
-| `Form3.Picture1.Visible` | `flag.living.cabinet.open` |
+| `Form3.Picture1.Visible` | `flag.living.door.open` |
 | `Form10.Kuded` | `flag.bus.correct-destination` or two flags `bus.destination.varoni` / `bus.destination.wrong` |
 | `Form12.zdoh` | `flag.dog.dead` |
 | `Sumk.grosh` | `variable.wallet.money` (item-scoped on `item.wallet`) |
@@ -152,7 +172,7 @@ Navigation notes:
 
 - `scene.home.hall`: the wardrobe must be closed before some exits and before taking the letter. This is a game condition on those hotspots/exits, not a global movement block.
 - `scene.home.bedroom`: the lamp switch is a one-way legacy switch with a timed joke message; looking at the lamp and hammering it are separate responses. The hammer is inside the scene and requires the bag.
-- `scene.home.living`: key and wallet are found here. `scene.home.living` has a cabinet overlay; model it as a hotspot/door state, not a nested form. The foreground floor strips are non-walkable look/use controls that answer the walk verb with a joke.
+- `scene.home.living`: key and wallet are found here. `scene.home.living` has a door overlay; model it as a hotspot/door state, not a nested form. The foreground floor strips are non-walkable look/use controls that answer the walk verb with a joke.
 - `scene.home.corridor`: the toilet is a two-stage state (`flag.corridor.toilet.open`): opening the closed door shows the recovered overlay and enables the door/seat controls; using the seat walks inside, faces up toward the toilet and holds the recovered up-facing still frame (`intro.Image13` / `actor.hero.walk.up.3`) while waiting 5 seconds, walks back out, plays the door sound, sets `flag.toilet.done` and clears the open flag. The kitchen/bath are mostly flavour.
 - `scene.street`: entering without `flag.toilet.done` triggers the accident ending (in the legacy game via a 500 ms timer). Model this as an explicit street-entry rule/sequence, not a hidden timer.
 - `scene.shop.exterior` / `scene.pharmacy.exterior`: breakable windows set the alarm state and spawn the mentor.
@@ -180,8 +200,8 @@ Hotspot polygons come from the clickable form controls in logical units; approac
 | `scene.home.bedroom` | `hotspot.bedroom.lamp` | `Form2.Label3` (lamp); mapped overlay key `scene.home.bedroom.lamp-on` | `(64, 192, 66, 98)` | `(146, 576)` from `VovX=1100, VovY=4320` |
 | `scene.home.bedroom` | `hotspot.bedroom.lamp.switch` | `Form2.Label6` (lamp switch) | `(128, 288, 34, 34)` | `(146, 576)` from `VovX=1100, VovY=4320` |
 | `scene.home.bedroom` | `hotspot.bedroom.exit.hall` | `Form2.Label5` | `(1008, 208, 92, 434)` clamped from `7560+735` twips | `(1004, 734)` from `VovX=7535, VovY=5500` |
-| `scene.home.living` | `hotspot.living.cabinet` | `Form3.Label8` | `(960, 48, 98, 450)` | `(856, 498)` from `VovX=6420, VovY=3740` |
-| `scene.home.living` | `hotspot.living.cabinet.close` | `Form3.Picture1.Label9`; mapped overlay key `scene.home.living.cabinet-open` | `(746, 76, 226, 386)` | `(856, 498)` from `VovX=6420, VovY=3740` |
+| `scene.home.living` | `hotspot.living.door` | `Form3.Label8` | `(960, 48, 98, 450)` | `(856, 498)` from `VovX=6420, VovY=3740` |
+| `scene.home.living` | `hotspot.living.door.close` | `Form3.Picture1.Label9`; mapped overlay key `scene.home.living.door-open` | `(746, 76, 226, 386)` | `(856, 498)` from `VovX=6420, VovY=3740` |
 | `scene.home.living` | `hotspot.living.key` | `Form3.Picture1.Image1` | `(970, 444, 64, 64)` | `(950, 498)` from `VovX=7120, VovY=3740` |
 | `scene.home.living` | `hotspot.living.wallet` | `Form3.Image2` | `(400, 592, 64, 64)` | `(456, 600)` from `VovX=3420, VovY=4500` |
 | `scene.home.living` | `hotspot.living.exit.hall` | `Form3.Label1` | `(768, 96, 178, 402)` | `(856, 494)` from `VovX=6420, VovY=3700` |
@@ -206,7 +226,7 @@ Hotspot polygons come from the clickable form controls in logical units; approac
 | `scene.home.living` | `hotspot.living.floor` | `Form3.Label5` | `(16, 496, 1074, 114)` | `(550, 560)` floor center |
 | `scene.home.living` | `hotspot.living.foreground.left` | `Form3.Label10` (non-walkable foreground) | `(0, 608, 178, 192)` | `(80, 600)` floor in front |
 | `scene.home.living` | `hotspot.living.foreground.right` | `Form3.Label11` (non-walkable foreground) | `(816, 608, 242, 192)` | `(900, 600)` floor in front |
-| `scene.home.living` | `hotspot.living.cabinet.mirror` | `Form3.Picture1.Image4` (visible while open; self handler) | `(815, 348, 86, 166)` | `(856, 498)` from `VovX=6420, VovY=3740` |
+| `scene.home.living` | `hotspot.living.door.mirror` | `Form3.Picture1.Image4` (visible while open; self handler) | `(815, 348, 86, 166)` | `(856, 498)` from `VovX=6420, VovY=3740` |
 | `scene.home.corridor` | `hotspot.corridor.toilet` | `FORM4.Label3` (closed toilet; visible while closed) | `(160, 160, 210, 402)` | `(352, 576)` from `VovX=2640, VovY=4320` |
 | `scene.home.corridor` | `hotspot.corridor.toilet.door` | `FORM4.Label6` (open door; visible while open) | `(112, 144, 66, 466)` | `(352, 576)` from `VovX=2640, VovY=4320` |
 | `scene.home.corridor` | `hotspot.corridor.toilet.seat` | `FORM4.Label8` (open seat; visible while open; hover cursor `cursor.pipe`) | `(240, 400, 82, 34)` | `(267, 507)` from `VovX=2000, VovY=3800` |
@@ -226,7 +246,7 @@ Walkable geometry is authored as precise `ScenePolygon` walk areas traced to the
 | `spawn.home.corridor.from-hall` | `FORM4.Image3` anchor `(6240 + 645/2, 4560 + 0.9*1245)` twips | `(876, 758)` |
 | `spawn.street.from-hall` | `FORM5.Image3` anchor `(5640 + 645/2, 2880 + 0.9*1245)` twips | `(796, 534)` |
 
-The recovered overlay and in-room pickup asset keys from the asset recovery pass stay unchanged, map onto these logical rectangles (2 logical units per recovered source pixel), and are rendered at runtime as scene sprites through `SceneDefinition.Sprites` (see below): `scene.home.hall.wardrobe-open` covers the hallway open-wardrobe polygon, `scene.home.bedroom.lamp-on` covers the lamp control, `scene.home.living.cabinet-open` covers the living-room overlay control, `scene.home.corridor.toilet-open` covers `FORM4.Image1` at `(115, 141, 254, 468)`, and the `item.*.icon` keys are the mapped in-room pickup sprites for the bag, letter, hammer, wallet and key controls. Recovered source overlay and icon files keep their original pixel dimensions (`294x149`, `42x49`, `158x232`, `127x234`, `32x32`) and are stretched/fitted into their logical scene rectangles; runtime sizes are not derived from source image pixel dimensions. The presentation layer projects sprite visibility from the existing flags and hotspot visibility, and the Gum scene view renders the visible sprite rectangles above the background and below the hero.
+The recovered overlay and in-room pickup asset keys from the asset recovery pass stay unchanged, map onto these logical rectangles (2 logical units per recovered source pixel), and are rendered at runtime as scene sprites through `SceneDefinition.Sprites` (see below): `scene.home.hall.wardrobe-open` covers the hallway open-wardrobe polygon, `scene.home.bedroom.lamp-on` covers the lamp control, `scene.home.living.door-open` covers the living-room door overlay control, `scene.home.corridor.toilet-open` covers `FORM4.Image1` at `(115, 141, 254, 468)`, and the `item.*.icon` keys are the mapped in-room pickup sprites for the bag, letter, hammer, wallet and key controls. Recovered source overlay and icon files keep their original pixel dimensions (`294x149`, `42x49`, `158x232`, `127x234`, `32x32`) and are stretched/fitted into their logical scene rectangles; runtime sizes are not derived from source image pixel dimensions. The presentation layer projects sprite visibility from the existing flags and hotspot visibility, and the Gum scene view renders the visible sprite rectangles above the background and below the hero.
 
 #### Runtime scene sprites, animation and audio
 
@@ -239,7 +259,7 @@ The recovered overlay and in-room pickup asset keys from the asset recovery pass
 | `scene.home.hall` | `item.letter.icon` | `(672, 576, 64, 64)` | linked to `hotspot.hall.letter` visibility (hidden after take) |
 | `scene.home.bedroom` | `scene.home.bedroom.lamp-on` | `(62, 188, 84, 98)` | `flag.bedroom.lamp.on` |
 | `scene.home.bedroom` | `item.hammer.icon` | `(320, 496, 64, 64)` | linked to `hotspot.bedroom.hammer` visibility |
-| `scene.home.living` | `scene.home.living.cabinet-open` | `(746, 44, 316, 464)` | `flag.living.cabinet.open` |
+| `scene.home.living` | `scene.home.living.door-open` | `(746, 44, 316, 464)` | `flag.living.door.open` |
 | `scene.home.living` | `item.wallet.icon` | `(400, 592, 64, 64)` | linked to `hotspot.living.wallet` visibility |
 | `scene.home.living` | `item.key.icon` | `(970, 444, 64, 64)` | linked to `hotspot.living.key` visibility |
 | `scene.home.corridor` | `scene.home.corridor.toilet-open` | `(115, 141, 254, 468)` | `flag.corridor.toilet.open` |
@@ -255,7 +275,7 @@ Legacy inventory images map to stable item ids.
 | `Image1` | `item.letter` | `item.letter.name` | Hallway letter; readable document |
 | `Image2` | `item.hammer` | `item.hammer.name` | Bedroom; break windows, scare dog, self-harm |
 | `Image3` | `item.wallet` | `item.wallet.name` | Living room; wallet starts with 150 money |
-| `Image4` | `item.key` | `item.key.name` | Living room cabinet; opens street door |
+| `Image4` | `item.key` | `item.key.name` | Living room door; opens street door |
 | `Image5` | `item.bread` | `item.bread.name` | Shop, 19 |
 | `Image6` | `item.baton` | `item.baton.name` | Shop, 27 |
 | `Image7` | `item.milk` | `item.milk.name` | Shop, 29; red herring |

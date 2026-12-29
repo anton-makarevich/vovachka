@@ -1,5 +1,7 @@
 using Sanet.Quest.Core;
 using Sanet.Quest.Definitions;
+using Sanet.Quest.Rules;
+using Sanet.Quest.Rules.Conditions;
 using Sanet.Quest.Rules.Effects;
 using Sanet.Quest.Validation;
 using Sanet.Vovachka.Game.Ids;
@@ -139,8 +141,8 @@ public class WorldValidationTests
                      RuleIds.HallLetterTake,
                      RuleIds.BedroomHammerTake,
                      RuleIds.BedroomLampSwitchUse,
-                     RuleIds.LivingCabinetOpen,
-                     RuleIds.LivingCabinetClose,
+                     RuleIds.LivingDoorOpen,
+                     RuleIds.LivingDoorClose,
                      RuleIds.LivingKeyTake,
                      RuleIds.LivingWalletTake,
                      RuleIds.CorridorToiletUse,
@@ -157,7 +159,7 @@ public class WorldValidationTests
                      RuleIds.HallWardrobeLook,
                      RuleIds.HallWardrobePanelUse,
                      RuleIds.HallExitBedroomWalk,
-                     RuleIds.LivingCabinetAlreadyOpen,
+                     RuleIds.LivingDoorAlreadyOpen,
                      RuleIds.SelfHammerHit1,
                      RuleIds.SelfHammerHit2,
                      RuleIds.SelfHammerHit3
@@ -165,6 +167,21 @@ public class WorldValidationTests
         {
             world.FindRule(ruleId)!.Approach.ShouldBe(InteractionApproach.Immediate, $"Rule '{ruleId}' should apply immediately.");
         }
+    }
+
+    [Fact]
+    public void World_ActionScoreRules_AwardOnceWithPerActionValuesAndSkipNonScoringRules()
+    {
+        var world = VovachkaWorld.Create();
+
+        AssertOneTimeScore(world.FindRule(RuleIds.HallWardrobeOpen)!, 1);
+        AssertOneTimeScore(world.FindRule(RuleIds.HallBagTake)!, 10);
+        AssertOneTimeScore(world.FindRule(RuleIds.HallLetterTake)!, 5);
+        AssertOneTimeScore(world.FindRule(RuleIds.CorridorToiletSeatUse)!, 10);
+        AssertNoScore(world.FindRule(RuleIds.HallWardrobeLook)!);
+        AssertNoScore(world.FindRule(RuleIds.HallWardrobeDoorAlreadyClosed)!);
+        AssertNoScore(world.FindRule(RuleIds.HallExitStreetUseLocked)!);
+        AssertNoScore(world.FindRule(RuleIds.SelfHammerHit1)!);
     }
 
     [Fact]
@@ -230,6 +247,25 @@ public class WorldValidationTests
     }
 
     private static SceneId ChaptersStartScene(QuestDefinition world) => world.Chapters[0].StartScene;
+
+    private static void AssertOneTimeScore(QuestRule rule, int expectedAmount)
+    {
+        var conditional = rule.Effects!.OfType<Conditional>().ShouldHaveSingleItem();
+        var condition = conditional.Condition.ShouldBeOfType<FlagClear>();
+        var setFlag = conditional.ThenEffects.OfType<SetFlag>().ShouldHaveSingleItem();
+        var addScore = conditional.ThenEffects.OfType<AddScore>().ShouldHaveSingleItem();
+        condition.Flag.ShouldBe(setFlag.Flag);
+        addScore.Amount.ShouldBe(expectedAmount);
+        rule.Effects!.OfType<AddScore>().ShouldBeEmpty();
+    }
+
+    private static void AssertNoScore(QuestRule rule)
+    {
+        rule.Effects!.OfType<AddScore>().ShouldBeEmpty();
+        rule.Effects!.OfType<Conditional>().SelectMany(effect => effect.ThenEffects)
+            .OfType<AddScore>()
+            .ShouldBeEmpty();
+    }
 
     private static void AssertConnection(
         QuestDefinition world,
