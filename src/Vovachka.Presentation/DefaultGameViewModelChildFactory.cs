@@ -40,4 +40,9 @@ internal sealed class DefaultGameViewModelChildFactory : IGameViewModelChildFact
         new(host, localization);
 
     public MenuViewModel CreateMenu(IGameSessionHost host) => new(host);
+
+    public GameOverViewModel CreateGameOver(
+        IGameSessionHost host,
+        ILocalizationService localization) =>
+        new(host, localization);
 }

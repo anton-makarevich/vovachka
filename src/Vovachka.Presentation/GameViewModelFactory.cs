@@ -23,27 +23,41 @@ public sealed class GameViewModelFactory
     }
 
     /// <summary>Creates and wires a root game view model for the supplied quest and localization.</summary>
-    public GameViewModel Create(VovachkaQuest quest, ILocalizationService localization)
+    public GameViewModel Create(
+        VovachkaQuest quest,
+        ILocalizationService localization,
+        IApplicationExitService? applicationExit = null)
     {
         ArgumentNullException.ThrowIfNull(quest);
         ArgumentNullException.ThrowIfNull(localization);
-        return new GameViewModel(CreateComponents(quest, localization, _childFactory));
+        return new GameViewModel(CreateComponents(
+            quest,
+            localization,
+            _childFactory,
+            applicationExit ?? NullApplicationExitService.Instance));
     }
 
     internal static GameViewModelComponents CreateDefaultComponents(
         VovachkaQuest quest,
-        ILocalizationService localization) =>
-        CreateComponents(quest, localization, DefaultGameViewModelChildFactory.Instance);
+        ILocalizationService localization,
+        IApplicationExitService? applicationExit = null) =>
+        CreateComponents(
+            quest,
+            localization,
+            DefaultGameViewModelChildFactory.Instance,
+            applicationExit ?? NullApplicationExitService.Instance);
 
     private static GameViewModelComponents CreateComponents(
         VovachkaQuest quest,
         ILocalizationService localization,
-        IGameViewModelChildFactory childFactory)
+        IGameViewModelChildFactory childFactory,
+        IApplicationExitService applicationExit)
     {
         ArgumentNullException.ThrowIfNull(quest);
         ArgumentNullException.ThrowIfNull(localization);
         ArgumentNullException.ThrowIfNull(childFactory);
-        var host = new GameSessionHost(quest, localization);
+        ArgumentNullException.ThrowIfNull(applicationExit);
+        var host = new GameSessionHost(quest, localization, applicationExit);
         var toolbar = childFactory.CreateToolbar(host, localization);
         host.AttachToolbar(toolbar);
         var scene = childFactory.CreateScene(host, localization);
@@ -52,6 +66,7 @@ public sealed class GameViewModelFactory
         var dialogue = childFactory.CreateDialogue(host, localization);
         var saveLoad = childFactory.CreateSaveLoad(host, localization);
         var menu = childFactory.CreateMenu(host);
+        var gameOver = childFactory.CreateGameOver(host, localization);
         return new GameViewModelComponents(
             host,
             toolbar,
@@ -60,6 +75,7 @@ public sealed class GameViewModelFactory
             messageLog,
             dialogue,
             saveLoad,
-            menu);
+            menu,
+            gameOver);
     }
 }

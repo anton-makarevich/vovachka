@@ -24,6 +24,7 @@ public class GameScreenBindingTests
         fixture.Binding.Inventory.IsAttached.ShouldBeTrue();
         fixture.Binding.MessageLog.IsAttached.ShouldBeTrue();
         fixture.Binding.Dialogue.IsAttached.ShouldBeTrue();
+        fixture.Binding.GameOver.IsAttached.ShouldBeTrue();
         fixture.Binding.SaveLoad.IsAttached.ShouldBeTrue();
         fixture.Binding.Menu.IsAttached.ShouldBeTrue();
     }
@@ -195,7 +196,7 @@ public class GameScreenBindingTests
         using var fixture = CreateFixture(game);
         fixture.Binding.Attach();
 
-        fixture.Binding.OverlayState.ShouldBe(new GameOverlayState(false, false, false, false, true));
+        fixture.Binding.OverlayState.ShouldBe(new GameOverlayState(false, false, false, false, false, true));
 
         game.OpenMenuCommand.Execute(null);
         fixture.Binding.OverlayState.MenuVisible.ShouldBeTrue();
@@ -215,6 +216,20 @@ public class GameScreenBindingTests
         game.SaveLoad.CloseCommand.Execute(null);
         fixture.Binding.OverlayState.SaveLoadVisible.ShouldBeFalse();
         fixture.Binding.OverlayState.AnyOverlayVisible.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void OverlayState_WhenFailureEndingReached_ShowsGameOverAndLocksInput()
+    {
+        var game = TestUiFactory.CreateGame();
+        using var fixture = CreateFixture(game);
+        fixture.Binding.Attach();
+
+        TestUiFactory.EndWithSuicide(game);
+
+        fixture.Binding.OverlayState.GameOverVisible.ShouldBeTrue();
+        fixture.Binding.OverlayState.AnyOverlayVisible.ShouldBeTrue();
+        fixture.Binding.CanAcceptGameplayInput.ShouldBeFalse();
     }
 
     [Fact]
@@ -243,6 +258,7 @@ public class GameScreenBindingTests
             visuals.Inventory,
             visuals.MessageLog,
             visuals.Dialogue,
+            visuals.GameOver,
             visuals.SaveLoad,
             visuals.Menu);
         return new Fixture(binding, visuals);
@@ -259,6 +275,8 @@ public class GameScreenBindingTests
         public IMessageLogVisual MessageLog { get; } = Substitute.For<IMessageLogVisual>();
 
         public IDialogueVisual Dialogue { get; } = Substitute.For<IDialogueVisual>();
+
+        public IGameOverVisual GameOver { get; } = Substitute.For<IGameOverVisual>();
 
         public ISaveLoadVisual SaveLoad { get; } = Substitute.For<ISaveLoadVisual>();
 

@@ -1,4 +1,5 @@
 using Sanet.Localization;
+using Sanet.MVVM.Core.Services;
 using Sanet.Quest.Runtime;
 using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Presentation.ViewModels;
@@ -7,13 +8,18 @@ namespace Sanet.Vovachka.Presentation;
 
 internal sealed class GameSessionHost : IGameSessionHost
 {
+    private readonly IApplicationExitService _applicationExit;
     private ToolbarViewModel? _toolbar;
     private GameViewModel? _game;
 
-    internal GameSessionHost(VovachkaQuest quest, ILocalizationService localization)
+    internal GameSessionHost(
+        VovachkaQuest quest,
+        ILocalizationService localization,
+        IApplicationExitService applicationExit)
     {
         Quest = quest;
         Localization = localization;
+        _applicationExit = applicationExit;
     }
 
     public VovachkaQuest Quest { get; }
@@ -47,6 +53,38 @@ internal sealed class GameSessionHost : IGameSessionHost
     public void OnOverlayStateChanged() => Game.OnOverlayStateChanged();
 
     public InteractionOutcome RejectInput() => Game.RejectInput();
+
+    public void OpenSaveLoad() => Game.SaveLoad.Open();
+
+    public async Task NavigateToMainMenuAsync()
+    {
+        INavigationService navigation;
+        try
+        {
+            navigation = Game.NavigationService;
+        }
+        catch (ArgumentNullException)
+        {
+            return;
+        }
+
+        try
+        {
+            var mainMenu = await navigation.GetNewViewModelAsync<MainMenuViewModel>();
+            if (mainMenu is null)
+            {
+                return;
+            }
+
+            await navigation.NavigateToViewModelAsync(mainMenu);
+        }
+        catch (InvalidOperationException)
+        {
+            // Navigation failures keep the Game Over screen open for another action.
+        }
+    }
+
+    public void RequestExit() => _applicationExit.RequestExit();
 
     internal void AttachToolbar(ToolbarViewModel toolbar) => _toolbar = toolbar;
 

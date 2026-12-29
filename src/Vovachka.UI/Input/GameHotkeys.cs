@@ -16,19 +16,27 @@ public sealed class GameHotkeys
     }
 
     /// <summary>Executes the command mapped to <paramref name="hotkey"/> and returns whether it ran.</summary>
-    public bool Handle(GameHotkey hotkey) => hotkey switch
+    public bool Handle(GameHotkey hotkey)
     {
-        GameHotkey.Walk => Execute(_game.Toolbar.SelectWalkCommand),
-        GameHotkey.Use => Execute(_game.Toolbar.SelectUseCommand),
-        GameHotkey.Look => Execute(_game.Toolbar.SelectLookCommand),
-        GameHotkey.QuickItem => Execute(_game.Toolbar.SelectQuickItemCommand),
-        GameHotkey.Inventory => Execute(_game.Inventory.ToggleCommand),
-        GameHotkey.Menu => Execute(_game.ToggleMenuCommand),
-        GameHotkey.SaveLoad => OpenSaveLoad(),
-        GameHotkey.ContinueDialogue => Execute(_game.Dialogue.ContinueCommand),
-        GameHotkey.Cancel => CancelTopOverlay(),
-        _ => false
-    };
+        if (_game.GameOver.IsOpen && !_game.SaveLoad.IsOpen)
+        {
+            return false;
+        }
+
+        return hotkey switch
+        {
+            GameHotkey.Walk => Execute(_game.Toolbar.SelectWalkCommand),
+            GameHotkey.Use => Execute(_game.Toolbar.SelectUseCommand),
+            GameHotkey.Look => Execute(_game.Toolbar.SelectLookCommand),
+            GameHotkey.QuickItem => Execute(_game.Toolbar.SelectQuickItemCommand),
+            GameHotkey.Inventory => Execute(_game.Inventory.ToggleCommand),
+            GameHotkey.Menu => Execute(_game.ToggleMenuCommand),
+            GameHotkey.SaveLoad => OpenSaveLoad(),
+            GameHotkey.ContinueDialogue => Execute(_game.Dialogue.ContinueCommand),
+            GameHotkey.Cancel => CancelTopOverlay(),
+            _ => false
+        };
+    }
 
     private static bool Execute(ICommand command)
     {

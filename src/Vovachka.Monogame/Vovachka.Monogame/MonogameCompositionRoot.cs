@@ -9,6 +9,7 @@ using Sanet.Quest.Definitions;
 using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Game.Persistence;
 using Sanet.Vovachka.Localization;
+using Sanet.Vovachka.Presentation;
 using Sanet.Vovachka.Presentation.ViewModels;
 using Sanet.Vovachka.UI.Screens;
 
@@ -20,16 +21,19 @@ internal static class MonogameCompositionRoot
         GraphicsDevice graphicsDevice,
         string contentRoot,
         IContentLoader? fallbackContentLoader,
+        IApplicationExitService applicationExit,
         IGumNavigationHost gumNavigationHost)
     {
         ArgumentNullException.ThrowIfNull(graphicsDevice);
         ArgumentException.ThrowIfNullOrWhiteSpace(contentRoot);
+        ArgumentNullException.ThrowIfNull(applicationExit);
         ArgumentNullException.ThrowIfNull(gumNavigationHost);
         var services = new ServiceCollection();
         services.AddLocalization(new EmbeddedResourcesProvider(
             typeof(LocalizationResourcesAnchor).Assembly,
             LocalizationResourcesAnchor.ResourceBaseName));
         services.AddSingleton<HostSettings>();
+        services.AddSingleton(applicationExit);
         services.AddSingleton<ISaveStore>(_ => new DesktopSaveStore());
         services.AddSingleton<QuestDefinition>(_ => VovachkaWorld.CreateValidated());
         services.AddSingleton<VovachkaQuest>(provider => new VovachkaQuest(

@@ -104,6 +104,7 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
             GraphicsDevice,
             contentRoot,
             fallbackContentLoader,
+            new MonogameApplicationExitService(this),
             _navigationHost);
         _assets = _services.GetRequiredService<GameAssetProvider>();
         loaderManager.ContentLoader = _assets;

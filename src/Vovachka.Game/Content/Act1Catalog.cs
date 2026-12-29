@@ -72,7 +72,7 @@ internal static class Act1Catalog
 
     internal static IReadOnlyList<EndingDefinition> CreateEndings() =>
     [
-        new EndingDefinition(Endings.Suicide, EndingKind.Failure),
-        new EndingDefinition(Endings.ToiletAccident, EndingKind.Failure)
+        new EndingDefinition(Endings.Suicide, EndingKind.Failure, [Texts.SelfHammerDeath]),
+        new EndingDefinition(Endings.ToiletAccident, EndingKind.Failure, [Texts.StreetToiletAccident])
     ];
 }

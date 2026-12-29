@@ -1,5 +1,6 @@
 using Sanet.Localization;
 using Sanet.MVVM.Core.Services;
+using Sanet.Quest.Rules;
 using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Game.Persistence;
@@ -32,17 +33,32 @@ internal static class TestUiFactory
     internal static GameViewModel CreateGame(
         ILocalizationService? localization = null,
         ISaveStore? store = null,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        Sanet.Vovachka.Presentation.IApplicationExitService? applicationExit = null)
     {
+        var loc = localization ?? CreateLocalization();
         var quest = new VovachkaQuest(
             store ?? new InMemorySaveStore().Store,
             FixedNow,
             timeProvider ?? new ManualTimeProvider(FixedNow));
-        var game = new GameViewModel(quest, localization ?? CreateLocalization());
+        var game = applicationExit is null
+            ? new GameViewModel(quest, loc)
+            : new GameViewModel(quest, loc, applicationExit);
         game.AttachHandlers();
         DismissIntroDialogue(game);
         game.DetachHandlers();
         return game;
+    }
+
+    internal static void EndWithSuicide(GameViewModel game)
+    {
+        game.Update(TimeSpan.Zero);
+        game.Session.State.Inventory.Add(Items.Hammer);
+        game.Session.State.Variables[Sanet.Vovachka.Game.Ids.Variables.HammerHits] = 2;
+        game.Execute(session => session.Interact(new InteractionRequest(
+            Verbs.Use,
+            Items.Hammer,
+            new InteractionTarget.Actor(Actors.Hero))));
     }
 
     internal static void DismissIntroDialogue(GameViewModel game)

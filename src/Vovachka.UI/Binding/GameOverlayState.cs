@@ -4,11 +4,12 @@ namespace Sanet.Vovachka.UI.Binding;
 public readonly record struct GameOverlayState(
     bool InventoryVisible,
     bool DialogueVisible,
+    bool GameOverVisible,
     bool SaveLoadVisible,
     bool MenuVisible,
     bool CanAcceptGameplayInput)
 {
     /// <summary>Whether any blocking overlay is currently visible.</summary>
     public bool AnyOverlayVisible =>
-        InventoryVisible || DialogueVisible || SaveLoadVisible || MenuVisible;
+        InventoryVisible || DialogueVisible || GameOverVisible || SaveLoadVisible || MenuVisible;
 }

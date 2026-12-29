@@ -32,7 +32,8 @@ internal static class TestGameFactory
         ILocalizationService? localization = null,
         ISaveStore? store = null,
         TimeProvider? timeProvider = null,
-        bool bagAcquired = false)
+        bool bagAcquired = false,
+        IApplicationExitService? applicationExit = null)
     {
         var loc = localization ?? CreateLocalization();
         var quest = new VovachkaQuest(
@@ -45,7 +46,9 @@ internal static class TestGameFactory
             quest.Session.State.Flags.Add(Flags.BagAcquired);
         }
 
-        return new GameViewModel(quest, loc);
+        return applicationExit is null
+            ? new GameViewModel(quest, loc)
+            : new GameViewModel(quest, loc, applicationExit);
     }
 
     internal static GameViewModel CreateCustomGameWithBag(
@@ -58,14 +61,17 @@ internal static class TestGameFactory
         ILocalizationService? localization = null,
         ISaveStore? store = null,
         TimeProvider? timeProvider = null,
-        bool dismissIntro = true)
+        bool dismissIntro = true,
+        IApplicationExitService? applicationExit = null)
     {
         var loc = localization ?? CreateLocalization();
         var quest = new VovachkaQuest(
             store ?? new InMemorySaveStore().Store,
             FixedNow,
             timeProvider ?? new ManualTimeProvider(FixedNow));
-        var game = new GameViewModel(quest, loc);
+        var game = applicationExit is null
+            ? new GameViewModel(quest, loc)
+            : new GameViewModel(quest, loc, applicationExit);
         if (dismissIntro)
         {
             game.AttachHandlers();

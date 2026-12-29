@@ -15,6 +15,7 @@ public sealed class GameScreen : BaseView<GameViewModel>, IGumViewLifecycle, IDi
     private readonly ToolbarComponent _toolbar;
     private readonly InventoryOverlay _inventory;
     private readonly DialogueOverlay _dialogue;
+    private readonly GameOverOverlay _gameOver;
     private readonly SaveLoadOverlay _saveLoad;
     private readonly MenuOverlay _menu;
     private GameScreenBinding? _binding;
@@ -37,12 +38,14 @@ public sealed class GameScreen : BaseView<GameViewModel>, IGumViewLifecycle, IDi
         _toolbar.Root.Y = 0;
         _inventory = new InventoryOverlay();
         _dialogue = new DialogueOverlay();
+        _gameOver = new GameOverOverlay();
         _saveLoad = new SaveLoadOverlay();
         _menu = new MenuOverlay();
         AddChild(_scene.Root);
         AddChild(_toolbar.Root);
         AddChild(_inventory.Root);
         AddChild(_dialogue.Root);
+        AddChild(_gameOver.Root);
         AddChild(_saveLoad.Root);
         AddChild(_menu.Root);
     }
@@ -61,7 +64,7 @@ public sealed class GameScreen : BaseView<GameViewModel>, IGumViewLifecycle, IDi
 
     /// <summary>Snapshot of active overlays and gameplay input state.</summary>
     public GameOverlayState OverlayState =>
-        _binding?.OverlayState ?? new GameOverlayState(false, false, false, false, false);
+        _binding?.OverlayState ?? new GameOverlayState(false, false, false, false, false, false);
 
     /// <summary>Whether the game session currently accepts gameplay input.</summary>
     public bool CanAcceptGameplayInput => _binding?.CanAcceptGameplayInput ?? false;
@@ -214,6 +217,7 @@ public sealed class GameScreen : BaseView<GameViewModel>, IGumViewLifecycle, IDi
             _inventory,
             _toolbar.EventFeed,
             _dialogue,
+            _gameOver,
             _saveLoad,
             _menu);
         _boundViewModel = viewModel;

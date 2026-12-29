@@ -54,6 +54,7 @@ public class GameViewModelTests
         childFactory.CreatedDialogue.ShouldBeSameAs(game.Dialogue);
         childFactory.CreatedSaveLoad.ShouldBeSameAs(game.SaveLoad);
         childFactory.CreatedMenu.ShouldBeSameAs(game.Menu);
+        childFactory.CreatedGameOver.ShouldBeSameAs(game.GameOver);
         childFactory.Host.ShouldNotBeNull();
         childFactory.Localization.ShouldBeSameAs(localization);
         game.Status.ShouldBe(QuestStatus.Running);
@@ -1166,6 +1167,8 @@ public class GameViewModelTests
 
         internal MenuViewModel? CreatedMenu { get; private set; }
 
+        internal GameOverViewModel? CreatedGameOver { get; private set; }
+
         public ToolbarViewModel CreateToolbar(IGameSessionHost host, ILocalizationService localization)
         {
             CaptureHost(host, localization);
@@ -1212,6 +1215,13 @@ public class GameViewModelTests
             Host ??= host;
             CreatedMenu = new MenuViewModel(host);
             return CreatedMenu;
+        }
+
+        public GameOverViewModel CreateGameOver(IGameSessionHost host, ILocalizationService localization)
+        {
+            CaptureHost(host, localization);
+            CreatedGameOver = new GameOverViewModel(host, localization);
+            return CreatedGameOver;
         }
 
         private void CaptureHost(IGameSessionHost host, ILocalizationService localization)

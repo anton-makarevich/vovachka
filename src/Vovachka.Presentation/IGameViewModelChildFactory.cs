@@ -26,4 +26,7 @@ public interface IGameViewModelChildFactory
 
     /// <summary>Creates the pause menu view model.</summary>
     MenuViewModel CreateMenu(IGameSessionHost host);
+
+    /// <summary>Creates the Game Over view model.</summary>
+    GameOverViewModel CreateGameOver(IGameSessionHost host, ILocalizationService localization);
 }

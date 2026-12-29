@@ -52,4 +52,13 @@ public interface IGameSessionHost
 
     /// <summary>Builds the rejection outcome for gameplay input that cannot be accepted.</summary>
     InteractionOutcome RejectInput();
+
+    /// <summary>Opens the save/load overlay.</summary>
+    void OpenSaveLoad();
+
+    /// <summary>Navigates back to the main menu screen.</summary>
+    Task NavigateToMainMenuAsync();
+
+    /// <summary>Requests application shutdown through the host abstraction.</summary>
+    void RequestExit();
 }

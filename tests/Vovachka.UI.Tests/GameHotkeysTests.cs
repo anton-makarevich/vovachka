@@ -46,6 +46,28 @@ public class GameHotkeysTests
     }
 
     [Fact]
+    public void Handle_WhileGameOverOpen_LocksHotkeysAndAllowsCancelingSaveLoad()
+    {
+        var game = TestUiFactory.CreateGame();
+        game.Toolbar.SelectVerb(Verbs.Use);
+        TestUiFactory.EndWithSuicide(game);
+        var sut = new GameHotkeys(game);
+
+        sut.Handle(GameHotkey.Walk).ShouldBeFalse();
+        sut.Handle(GameHotkey.SaveLoad).ShouldBeFalse();
+        sut.Handle(GameHotkey.Cancel).ShouldBeFalse();
+        game.Toolbar.ActiveVerbId.ShouldBe(Verbs.Use);
+        game.SaveLoad.IsOpen.ShouldBeFalse();
+
+        game.GameOver.LoadCommand.Execute(null);
+        game.SaveLoad.IsOpen.ShouldBeTrue();
+        sut.Handle(GameHotkey.Cancel).ShouldBeTrue();
+        game.SaveLoad.IsOpen.ShouldBeFalse();
+        game.GameOver.IsOpen.ShouldBeTrue();
+        sut.Handle(GameHotkey.Cancel).ShouldBeFalse();
+    }
+
+    [Fact]
     public void Handle_InventoryHotkey_WhenBagNotAcquired_IsIgnored()
     {
         var game = TestUiFactory.CreateGame();

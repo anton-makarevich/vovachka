@@ -17,6 +17,7 @@ public sealed class GameScreenBinding : IDisposable
         IInventoryVisual inventoryVisual,
         IMessageLogVisual messageLogVisual,
         IDialogueVisual dialogueVisual,
+        IGameOverVisual gameOverVisual,
         ISaveLoadVisual saveLoadVisual,
         IMenuVisual menuVisual)
     {
@@ -27,6 +28,7 @@ public sealed class GameScreenBinding : IDisposable
         Inventory = new InventoryBinder(viewModel, new InventoryUiCommands(viewModel.Inventory), inventoryVisual);
         MessageLog = new MessageLogBinder(viewModel.MessageLog, messageLogVisual);
         Dialogue = new DialogueBinder(viewModel.Dialogue, dialogueVisual);
+        GameOver = new GameOverBinder(viewModel.GameOver, gameOverVisual);
         SaveLoad = new SaveLoadBinder(viewModel.SaveLoad, saveLoadVisual);
         Menu = new MenuBinder(viewModel, menuVisual);
     }
@@ -46,6 +48,9 @@ public sealed class GameScreenBinding : IDisposable
     /// <summary>Dialogue overlay binder and input adapter.</summary>
     public DialogueBinder Dialogue { get; }
 
+    /// <summary>Game Over overlay binder and input adapter.</summary>
+    public GameOverBinder GameOver { get; }
+
     /// <summary>Save/load overlay binder and input adapter.</summary>
     public SaveLoadBinder SaveLoad { get; }
 
@@ -59,6 +64,7 @@ public sealed class GameScreenBinding : IDisposable
     public GameOverlayState OverlayState => new(
         _viewModel.Inventory.IsOpen,
         _viewModel.Dialogue.IsActive,
+        _viewModel.GameOver.IsOpen,
         _viewModel.SaveLoad.IsOpen,
         _viewModel.IsMenuOpen,
         _viewModel.CanAcceptGameplayInput);
@@ -80,6 +86,7 @@ public sealed class GameScreenBinding : IDisposable
         Inventory.Attach();
         MessageLog.Attach();
         Dialogue.Attach();
+        GameOver.Attach();
         SaveLoad.Attach();
         Menu.Attach();
     }
@@ -95,6 +102,7 @@ public sealed class GameScreenBinding : IDisposable
         _isAttached = false;
         Menu.Detach();
         SaveLoad.Detach();
+        GameOver.Detach();
         Dialogue.Detach();
         MessageLog.Detach();
         Inventory.Detach();
@@ -111,6 +119,7 @@ public sealed class GameScreenBinding : IDisposable
         Inventory.Dispose();
         MessageLog.Dispose();
         Dialogue.Dispose();
+        GameOver.Dispose();
         SaveLoad.Dispose();
         Menu.Dispose();
         GC.SuppressFinalize(this);

@@ -1,13 +1,14 @@
 using Sanet.Quest.Runtime;
+using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Presentation.ViewModels;
 
 namespace Sanet.Vovachka.Presentation;
 
 internal static class SceneEventProjector
 {
-    internal static void Process(IGameSessionHost host, SceneViewModel scene, QuestEvent questEvent)
+    internal static void Process(VovachkaQuest quest, SceneViewModel scene, QuestEvent questEvent)
     {
-        var hero = host.Quest.Session.State.Hero;
+        var hero = quest.Session.State.Hero;
         switch (questEvent)
         {
             case SceneChangedEvent:
