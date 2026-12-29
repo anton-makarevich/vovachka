@@ -1,5 +1,4 @@
 using Sanet.Localization;
-using Sanet.Localization.Providers;
 using Sanet.MVVM.Core.Services;
 using Sanet.Quest.Persistence;
 using Sanet.Vovachka.Game;
@@ -544,7 +543,7 @@ public class MainMenuViewModelTests
     [Fact]
     public async Task Act1ContinueAsync_WithRealLocalization_LoadsLatestSaveAndNavigates()
     {
-        var provider = new EmbeddedResourcesProvider(
+        var provider = new VovachkaLocalizationResourcesProvider(
             typeof(LocalizationResourcesAnchor).Assembly,
             LocalizationResourcesAnchor.ResourceBaseName);
         var localization = new LocalizationService(provider);

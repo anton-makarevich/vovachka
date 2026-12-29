@@ -41,6 +41,10 @@ internal sealed class GameSessionHost : IGameSessionHost
 
     public bool CanOpenSaveLoad => Game.CanOpenSaveLoad;
 
+    public bool IsSettingsOpen => Game.IsSettingsOpen;
+
+    public bool CanOpenSettings => Game.CanOpenSettings;
+
     public void OnOperationStateChanged() => Game.OnOperationStateChanged();
 
     public InteractionOutcome Execute(Func<QuestSession, InteractionOutcome> command) =>
@@ -51,6 +55,8 @@ internal sealed class GameSessionHost : IGameSessionHost
     public void OnSessionReplaced() => Game.OnSessionReplaced();
 
     public void OnOverlayStateChanged() => Game.OnOverlayStateChanged();
+
+    public void OnSettingsStateChanged() => Game.OnSettingsStateChanged();
 
     public InteractionOutcome RejectInput() => Game.RejectInput();
 

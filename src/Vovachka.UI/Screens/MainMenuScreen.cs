@@ -11,6 +11,7 @@ namespace Sanet.Vovachka.UI.Screens;
 public sealed class MainMenuScreen : BaseView<MainMenuViewModel>, IGumViewLifecycle, IDisposable
 {
     private readonly MainMenuView _view;
+    private readonly SettingsOverlay _settings;
     private MainMenuScreenBinding? _binding;
     private MainMenuViewModel? _boundViewModel;
     private bool _isAttached;
@@ -24,7 +25,9 @@ public sealed class MainMenuScreen : BaseView<MainMenuViewModel>, IGumViewLifecy
         HeightUnits = DimensionUnitType.Absolute;
         Height = UiStyles.DesignHeight;
         _view = new MainMenuView();
+        _settings = new SettingsOverlay();
         AddChild(_view.Root);
+        AddChild(_settings.Root);
     }
 
     /// <summary>Screen binding and input adapter, or <c>null</c> when no view model is set.</summary>
@@ -153,7 +156,7 @@ public sealed class MainMenuScreen : BaseView<MainMenuViewModel>, IGumViewLifecy
         }
 
         DisposeBinding();
-        var binding = new MainMenuScreenBinding(viewModel, _view);
+        var binding = new MainMenuScreenBinding(viewModel, _view, _settings);
         _boundViewModel = viewModel;
         _binding = binding;
     }

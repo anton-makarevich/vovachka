@@ -12,6 +12,7 @@ public sealed class MainMenuView : IMainMenuVisual
     private readonly Label _titleLabel;
     private readonly Button _newGameButton;
     private readonly Button _continueButton;
+    private readonly Button _settingsButton;
     private readonly Label _statusLabel;
 
     /// <summary>Creates the Gum main menu controls.</summary>
@@ -40,10 +41,13 @@ public sealed class MainMenuView : IMainMenuVisual
         _continueButton = CreateMenuButton(372);
         _continueButton.Click += (_, _) => ContinueClicked?.Invoke();
         _root.AddChild(_continueButton);
+        _settingsButton = CreateMenuButton(434);
+        _settingsButton.Click += (_, _) => SettingsClicked?.Invoke();
+        _root.AddChild(_settingsButton);
         _statusLabel = new Label
         {
             X = 0,
-            Y = 456,
+            Y = 520,
             WidthUnits = DimensionUnitType.Absolute,
             Width = UiStyles.DesignWidth,
             HeightUnits = DimensionUnitType.Absolute,
@@ -63,11 +67,15 @@ public sealed class MainMenuView : IMainMenuVisual
     public event Action? ContinueClicked;
 
     /// <inheritdoc />
+    public event Action? SettingsClicked;
+
+    /// <inheritdoc />
     public void SetLabels(MainMenuLabels labels)
     {
         _titleLabel.Text = labels.Title;
         _newGameButton.Text = labels.NewGame;
         _continueButton.Text = labels.Continue;
+        _settingsButton.Text = labels.Settings;
     }
 
     /// <inheritdoc />

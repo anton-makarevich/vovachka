@@ -17,7 +17,8 @@ public class MenuBinderTests
         visual.Received(1).SetLabels(new MenuLabels(
             "loc:ui.menu.title",
             "loc:ui.menu.resume",
-            "loc:ui.menu.save-load"));
+            "loc:ui.menu.save-load",
+            "loc:ui.menu.settings"));
         visual.ClearReceivedCalls();
 
         game.OpenMenuCommand.Execute(null);
@@ -42,6 +43,24 @@ public class MenuBinderTests
 
         game.IsMenuOpen.ShouldBeFalse();
         game.SaveLoad.IsOpen.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void SettingsClick_OpensSettingsAndHidesMenuOverlayWhilePauseRemains()
+    {
+        var game = TestUiFactory.CreateGame();
+        var visual = Substitute.For<IMenuVisual>();
+        using var sut = new MenuBinder(game, visual);
+        sut.Attach();
+        game.OpenMenuCommand.Execute(null);
+        visual.ClearReceivedCalls();
+
+        visual.SettingsClicked += Raise.Event<Action>();
+
+        game.Settings.IsOpen.ShouldBeTrue();
+        game.IsMenuOpen.ShouldBeTrue();
+        game.Session.IsPaused.ShouldBeTrue();
+        visual.Received(1).SetVisible(false);
     }
 
     [Fact]

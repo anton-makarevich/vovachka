@@ -19,9 +19,15 @@ public sealed class MenuViewModel : BaseViewModel
     {
         ArgumentNullException.ThrowIfNull(host);
         _host = host;
-        _openCommand = new RelayCommand(() => Open(), () => !IsOpen && _host.CanOpenMenu);
-        _closeCommand = new RelayCommand(() => Close(), () => IsOpen);
-        _toggleCommand = new RelayCommand(() => Toggle(), () => IsOpen || _host.CanOpenMenu);
+        _openCommand = new RelayCommand(
+            () => Open(),
+            () => !IsOpen && !_host.IsSettingsOpen && _host.CanOpenMenu);
+        _closeCommand = new RelayCommand(
+            () => Close(),
+            () => IsOpen && !_host.IsSettingsOpen);
+        _toggleCommand = new RelayCommand(
+            () => Toggle(),
+            () => !_host.IsSettingsOpen && (IsOpen || _host.CanOpenMenu));
         OpenMenuCommand = _openCommand;
         CloseMenuCommand = _closeCommand;
         ToggleMenuCommand = _toggleCommand;
@@ -89,6 +95,11 @@ public sealed class MenuViewModel : BaseViewModel
         if (!IsOpen)
         {
             return Reject("menu is not open");
+        }
+
+        if (_host.IsSettingsOpen)
+        {
+            return Reject("settings is open");
         }
 
         var outcome = _host.Execute(session => session.Resume(PauseReason.Menu));

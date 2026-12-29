@@ -35,11 +35,20 @@ public interface IGameSessionHost
     /// <summary>Whether the save/load overlay may open right now.</summary>
     bool CanOpenSaveLoad { get; }
 
+    /// <summary>Whether the shared settings overlay is open.</summary>
+    bool IsSettingsOpen { get; }
+
+    /// <summary>Whether the settings overlay may open right now.</summary>
+    bool CanOpenSettings { get; }
+
     /// <summary>Notifies the host that an asynchronous save/load operation busy state changed.</summary>
     void OnOperationStateChanged();
 
     /// <summary>Notifies the host that an overlay visibility flag changed.</summary>
     void OnOverlayStateChanged();
+
+    /// <summary>Notifies the host that the shared settings overlay state changed.</summary>
+    void OnSettingsStateChanged();
 
     /// <summary>Executes a session command and routes its outcome through presentation.</summary>
     InteractionOutcome Execute(Func<QuestSession, InteractionOutcome> command);

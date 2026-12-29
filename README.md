@@ -125,8 +125,8 @@ Uno is a long-term research option, not a current target. Nothing in the archite
 
 Localization follows the same approach as MakaMek: the platform-neutral **Sanet.Localization** engine plus a thin game-specific wrapper.
 
-- `Vovachka.Localization` owns the game's `.resx` resources and a resource anchor (the embedded resource base name), mirroring MakaMek's `LocalizationResourcesAnchor` pattern.
-- The host/composition root registers it with `services.AddLocalization(new EmbeddedResourcesProvider(typeof(LocalizationResourcesAnchor).Assembly, LocalizationResourcesAnchor.ResourceBaseName))`.
+- `Vovachka.Localization` owns the game's `.resx` resources, a resource anchor (the embedded resource base name), and `VovachkaLocalizationResourcesProvider`, which adapts the pinned provider so the neutral resource set is exposed as Belarusian (`be`, default) with English (`en`) selectable.
+- The host/composition root registers it with `services.AddLocalization(new VovachkaLocalizationResourcesProvider(typeof(LocalizationResourcesAnchor).Assembly, LocalizationResourcesAnchor.ResourceBaseName))`.
 - Presentation and UI consume an injected `ILocalizationService.GetString(key)` and re-resolve text when `LanguageChanged` fires.
 - Resources stay culture-invariant and keyed by stable keys: no `CultureInfo` or `IStringLocalizer` dependency. Default-language resources are embedded as `{base}.resources`; additional languages as `{base}-{code}.resources`.
 

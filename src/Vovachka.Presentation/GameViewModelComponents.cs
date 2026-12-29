@@ -11,4 +11,5 @@ internal sealed record GameViewModelComponents(
     DialogueViewModel Dialogue,
     SaveLoadViewModel SaveLoad,
     MenuViewModel Menu,
+    SettingsViewModel Settings,
     GameOverViewModel GameOver);

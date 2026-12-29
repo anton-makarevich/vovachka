@@ -20,6 +20,7 @@ public sealed class GameViewModel : BaseViewModel
     private string _menuTitle;
     private string _resumeLabel;
     private string _saveLoadLabel;
+    private string _settingsLabel;
     private string _inventoryTitleLabel;
     private string _inventoryCloseLabel;
     private string _inventoryClearToolLabel;
@@ -50,6 +51,7 @@ public sealed class GameViewModel : BaseViewModel
         _menuTitle = LocalizationHelper.Resolve(_localization, PresentationTexts.MenuTitle);
         _resumeLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MenuResume);
         _saveLoadLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MenuSaveLoad);
+        _settingsLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MenuSettings);
         _inventoryTitleLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryTitle);
         _inventoryCloseLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryClose);
         _inventoryClearToolLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryClearTool);
@@ -62,6 +64,7 @@ public sealed class GameViewModel : BaseViewModel
         Dialogue = components.Dialogue;
         SaveLoad = components.SaveLoad;
         Menu = components.Menu;
+        Settings = components.Settings;
         GameOver = components.GameOver;
         host.AttachGame(this);
         _projectedSession = Quest.Session;
@@ -117,6 +120,9 @@ public sealed class GameViewModel : BaseViewModel
     /// <summary>Pause/menu overlay state.</summary>
     public MenuViewModel Menu { get; }
 
+    /// <summary>Shared settings overlay state.</summary>
+    public SettingsViewModel Settings { get; }
+
     /// <summary>Failure-ending Game Over overlay state.</summary>
     public GameOverViewModel GameOver { get; }
 
@@ -139,6 +145,7 @@ public sealed class GameViewModel : BaseViewModel
         Quest.Session.Status == QuestStatus.Running &&
         !InputLocked &&
         !IsMenuOpen &&
+        !IsSettingsOpen &&
         !Inventory.IsOpen &&
         !Dialogue.IsActive &&
         !SaveLoad.IsOpen &&
@@ -154,9 +161,19 @@ public sealed class GameViewModel : BaseViewModel
     /// <summary>Whether the main/pause menu is open.</summary>
     public bool IsMenuOpen => Menu.IsOpen;
 
-    /// <summary>Whether any blocking overlay (inventory, dialogue, save/load, menu or Game Over) is open.</summary>
+    /// <summary>Whether the shared settings overlay is open.</summary>
+    public bool IsSettingsOpen => Settings.IsOpen;
+
+    /// <summary>Whether the shared settings overlay may open from the pause menu.</summary>
+    public bool CanOpenSettings => IsMenuOpen && !Settings.IsOpen;
+
+    /// <summary>
+    /// Whether any blocking overlay (inventory, dialogue, save/load, menu, settings, or Game Over)
+    /// is open.
+    /// </summary>
     public bool HasBlockingOverlay =>
         IsMenuOpen ||
+        IsSettingsOpen ||
         Inventory.IsOpen ||
         Dialogue.IsActive ||
         SaveLoad.IsOpen ||
@@ -195,6 +212,13 @@ public sealed class GameViewModel : BaseViewModel
     {
         get => _saveLoadLabel;
         private set => SetProperty(ref _saveLoadLabel, value);
+    }
+
+    /// <summary>Localized settings menu label.</summary>
+    public string SettingsLabel
+    {
+        get => _settingsLabel;
+        private set => SetProperty(ref _settingsLabel, value);
     }
 
     /// <summary>Localized inventory overlay title.</summary>
@@ -241,6 +265,7 @@ public sealed class GameViewModel : BaseViewModel
             if (session.Status != QuestStatus.Running ||
                 session.IsBusy ||
                 IsMenuOpen ||
+                IsSettingsOpen ||
                 Dialogue.IsActive)
             {
                 return false;
@@ -259,6 +284,7 @@ public sealed class GameViewModel : BaseViewModel
             return Quest.HasInventory &&
                    session.Status == QuestStatus.Running &&
                    !IsMenuOpen &&
+                   !IsSettingsOpen &&
                    !Dialogue.IsActive &&
                    !session.IsPaused &&
                    !session.IsBusy;
@@ -272,6 +298,7 @@ public sealed class GameViewModel : BaseViewModel
         {
             var session = Quest.Session;
             return session.Status == QuestStatus.Running &&
+                   !IsSettingsOpen &&
                    !Inventory.IsOpen &&
                    !Dialogue.IsActive &&
                    !SaveLoad.IsOpen &&
@@ -286,6 +313,7 @@ public sealed class GameViewModel : BaseViewModel
         {
             var session = Quest.Session;
             return (session.Status == QuestStatus.Running || GameOver.IsOpen) &&
+                   !IsSettingsOpen &&
                    !Inventory.IsOpen &&
                    !Dialogue.IsActive &&
                    !IsMenuOpen &&
@@ -307,6 +335,12 @@ public sealed class GameViewModel : BaseViewModel
 
     /// <summary>Alias for <see cref="CloseMenuCommand"/>.</summary>
     public ICommand ResumeCommand => Menu.ResumeCommand;
+
+    /// <summary>Opens the settings overlay while the pause menu is open.</summary>
+    public ICommand OpenSettingsCommand => Settings.OpenCommand;
+
+    /// <summary>Closes the settings overlay.</summary>
+    public ICommand CloseSettingsCommand => Settings.CloseCommand;
 
     /// <summary>Forwards saving the active session to a slot identifier.</summary>
     public ICommand SaveCommand => SaveLoad.SaveCommand;
@@ -337,6 +371,7 @@ public sealed class GameViewModel : BaseViewModel
         MessageLog.AttachHandlers();
         Dialogue.AttachHandlers();
         SaveLoad.AttachHandlers();
+        Settings.AttachHandlers();
         GameOver.AttachHandlers();
         OnLanguageChanged(this, EventArgs.Empty);
         RouteStartupEvents();
@@ -355,6 +390,7 @@ public sealed class GameViewModel : BaseViewModel
         }
 
         GameOver.DetachHandlers();
+        Settings.DetachHandlers();
         SaveLoad.DetachHandlers();
         Dialogue.DetachHandlers();
         MessageLog.DetachHandlers();
@@ -395,12 +431,31 @@ public sealed class GameViewModel : BaseViewModel
     public void OnOverlayStateChanged()
     {
         NotifyPropertyChanged(nameof(IsMenuOpen));
+        NotifyPropertyChanged(nameof(CanOpenSettings));
         NotifyPropertyChanged(nameof(HasBlockingOverlay));
         NotifyPropertyChanged(nameof(CanAcceptGameplayInput));
         NotifyPropertyChanged(nameof(CanInteractWithInventory));
         NotifyPropertyChanged(nameof(CanOpenInventory));
         NotifyPropertyChanged(nameof(CanOpenMenu));
         NotifyPropertyChanged(nameof(CanOpenSaveLoad));
+        RaiseOverlayCommandStates();
+    }
+
+    internal void OnSettingsStateChanged()
+    {
+        NotifyPropertyChanged(nameof(IsSettingsOpen));
+        NotifyPropertyChanged(nameof(CanOpenSettings));
+        NotifyPropertyChanged(nameof(HasBlockingOverlay));
+        NotifyPropertyChanged(nameof(CanAcceptGameplayInput));
+        NotifyPropertyChanged(nameof(CanInteractWithInventory));
+        NotifyPropertyChanged(nameof(CanOpenInventory));
+        NotifyPropertyChanged(nameof(CanOpenMenu));
+        NotifyPropertyChanged(nameof(CanOpenSaveLoad));
+        RaiseOverlayCommandStates();
+    }
+
+    private void RaiseOverlayCommandStates()
+    {
         Scene.RaiseCommandStates();
         Inventory.RaiseCommandStates();
         Menu.RaiseCommandStates();
@@ -418,6 +473,7 @@ public sealed class GameViewModel : BaseViewModel
 
         _projectedSession = session;
         StepElapsedSeconds = 0;
+        Settings.Close();
         Menu.Reset();
         GameOver.Reset();
         SaveLoad.Close();
@@ -439,6 +495,12 @@ public sealed class GameViewModel : BaseViewModel
 
     /// <summary>Toggles the menu overlay.</summary>
     public InteractionOutcome ToggleMenu() => Menu.Toggle();
+
+    /// <summary>Opens the settings overlay while the pause menu remains open.</summary>
+    public void OpenSettings() => Settings.Open();
+
+    /// <summary>Closes the settings overlay and returns to the open pause menu.</summary>
+    public void CloseSettings() => Settings.Close();
 
     /// <summary>Advances the session clock and routes timed events into presentation state.</summary>
     public void Update(TimeSpan delta) => GameEventRouter.Update(this, delta);
@@ -527,6 +589,7 @@ public sealed class GameViewModel : BaseViewModel
         MenuTitle = LocalizationHelper.Resolve(_localization, PresentationTexts.MenuTitle);
         ResumeLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MenuResume);
         SaveLoadLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MenuSaveLoad);
+        SettingsLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MenuSettings);
         InventoryTitleLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryTitle);
         InventoryCloseLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryClose);
         InventoryClearToolLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.InventoryClearTool);

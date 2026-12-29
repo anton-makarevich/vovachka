@@ -88,6 +88,41 @@ public class GameHotkeysTests
     }
 
     [Fact]
+    public void Handle_WhileSettingsOpen_CancelClosesSettingsFirstAndOtherHotkeysAreIgnored()
+    {
+        var game = TestUiFactory.CreateGame();
+        TestUiFactory.TakeHallBag(game);
+        var sut = new GameHotkeys(game);
+        sut.Handle(GameHotkey.Menu).ShouldBeTrue();
+        game.OpenSettingsCommand.Execute(null);
+        game.Settings.IsOpen.ShouldBeTrue();
+        var activeVerb = game.Toolbar.ActiveVerbId;
+
+        sut.Handle(GameHotkey.Walk).ShouldBeFalse();
+        sut.Handle(GameHotkey.Use).ShouldBeFalse();
+        sut.Handle(GameHotkey.Look).ShouldBeFalse();
+        sut.Handle(GameHotkey.QuickItem).ShouldBeFalse();
+        sut.Handle(GameHotkey.Inventory).ShouldBeFalse();
+        sut.Handle(GameHotkey.Menu).ShouldBeFalse();
+        sut.Handle(GameHotkey.SaveLoad).ShouldBeFalse();
+        sut.Handle(GameHotkey.ContinueDialogue).ShouldBeFalse();
+        game.Toolbar.ActiveVerbId.ShouldBe(activeVerb);
+        game.Inventory.IsOpen.ShouldBeFalse();
+        game.SaveLoad.IsOpen.ShouldBeFalse();
+        game.IsMenuOpen.ShouldBeTrue();
+        game.Session.IsPaused.ShouldBeTrue();
+
+        sut.Handle(GameHotkey.Cancel).ShouldBeTrue();
+        game.Settings.IsOpen.ShouldBeFalse();
+        game.IsMenuOpen.ShouldBeTrue();
+        game.Session.IsPaused.ShouldBeTrue();
+
+        sut.Handle(GameHotkey.Cancel).ShouldBeTrue();
+        game.IsMenuOpen.ShouldBeFalse();
+        game.Session.IsPaused.ShouldBeFalse();
+    }
+
+    [Fact]
     public void Handle_MenuWhenSaveLoadOpen_IsIgnoredAndSaveLoadClosesFirst()
     {
         var game = TestUiFactory.CreateGame();

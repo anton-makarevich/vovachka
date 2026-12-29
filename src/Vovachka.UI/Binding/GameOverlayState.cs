@@ -7,9 +7,15 @@ public readonly record struct GameOverlayState(
     bool GameOverVisible,
     bool SaveLoadVisible,
     bool MenuVisible,
-    bool CanAcceptGameplayInput)
+    bool CanAcceptGameplayInput,
+    bool SettingsVisible = false)
 {
     /// <summary>Whether any blocking overlay is currently visible.</summary>
     public bool AnyOverlayVisible =>
-        InventoryVisible || DialogueVisible || GameOverVisible || SaveLoadVisible || MenuVisible;
+        InventoryVisible ||
+        DialogueVisible ||
+        GameOverVisible ||
+        SaveLoadVisible ||
+        MenuVisible ||
+        SettingsVisible;
 }

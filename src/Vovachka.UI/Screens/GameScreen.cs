@@ -18,6 +18,7 @@ public sealed class GameScreen : BaseView<GameViewModel>, IGumViewLifecycle, IDi
     private readonly GameOverOverlay _gameOver;
     private readonly SaveLoadOverlay _saveLoad;
     private readonly MenuOverlay _menu;
+    private readonly SettingsOverlay _settings;
     private GameScreenBinding? _binding;
     private GameHotkeys? _hotkeys;
     private GameViewModel? _boundViewModel;
@@ -41,6 +42,7 @@ public sealed class GameScreen : BaseView<GameViewModel>, IGumViewLifecycle, IDi
         _gameOver = new GameOverOverlay();
         _saveLoad = new SaveLoadOverlay();
         _menu = new MenuOverlay();
+        _settings = new SettingsOverlay();
         AddChild(_scene.Root);
         AddChild(_toolbar.Root);
         AddChild(_inventory.Root);
@@ -48,6 +50,7 @@ public sealed class GameScreen : BaseView<GameViewModel>, IGumViewLifecycle, IDi
         AddChild(_gameOver.Root);
         AddChild(_saveLoad.Root);
         AddChild(_menu.Root);
+        AddChild(_settings.Root);
     }
 
     /// <summary>Screen binding and input adapters, or <c>null</c> when no view model is set.</summary>
@@ -219,7 +222,8 @@ public sealed class GameScreen : BaseView<GameViewModel>, IGumViewLifecycle, IDi
             _dialogue,
             _gameOver,
             _saveLoad,
-            _menu);
+            _menu,
+            _settings);
         _boundViewModel = viewModel;
         _binding = binding;
         _hotkeys = hotkeys;

@@ -66,6 +66,7 @@ public sealed class GameViewModelFactory
         var dialogue = childFactory.CreateDialogue(host, localization);
         var saveLoad = childFactory.CreateSaveLoad(host, localization);
         var menu = childFactory.CreateMenu(host);
+        var settings = childFactory.CreateSettings(host, localization);
         var gameOver = childFactory.CreateGameOver(host, localization);
         return new GameViewModelComponents(
             host,
@@ -76,6 +77,7 @@ public sealed class GameViewModelFactory
             dialogue,
             saveLoad,
             menu,
+            settings,
             gameOver);
     }
 }

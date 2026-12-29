@@ -19,7 +19,8 @@ public sealed class GameScreenBinding : IDisposable
         IDialogueVisual dialogueVisual,
         IGameOverVisual gameOverVisual,
         ISaveLoadVisual saveLoadVisual,
-        IMenuVisual menuVisual)
+        IMenuVisual menuVisual,
+        ISettingsVisual? settingsVisual = null)
     {
         ArgumentNullException.ThrowIfNull(viewModel);
         _viewModel = viewModel;
@@ -31,6 +32,7 @@ public sealed class GameScreenBinding : IDisposable
         GameOver = new GameOverBinder(viewModel.GameOver, gameOverVisual);
         SaveLoad = new SaveLoadBinder(viewModel.SaveLoad, saveLoadVisual);
         Menu = new MenuBinder(viewModel, menuVisual);
+        Settings = new SettingsBinder(viewModel.Settings, settingsVisual ?? new NullSettingsVisual());
     }
 
     /// <summary>Scene binder and input adapter.</summary>
@@ -57,6 +59,9 @@ public sealed class GameScreenBinding : IDisposable
     /// <summary>Pause menu overlay binder and input adapter.</summary>
     public MenuBinder Menu { get; }
 
+    /// <summary>Shared settings overlay binder and input adapter.</summary>
+    public SettingsBinder Settings { get; }
+
     /// <summary>Whether the screen binding is attached.</summary>
     public bool IsAttached => _isAttached;
 
@@ -67,7 +72,8 @@ public sealed class GameScreenBinding : IDisposable
         _viewModel.GameOver.IsOpen,
         _viewModel.SaveLoad.IsOpen,
         _viewModel.IsMenuOpen,
-        _viewModel.CanAcceptGameplayInput);
+        _viewModel.CanAcceptGameplayInput,
+        _viewModel.IsSettingsOpen);
 
     /// <summary>Whether the game session currently accepts gameplay input.</summary>
     public bool CanAcceptGameplayInput => _viewModel.CanAcceptGameplayInput;
@@ -89,6 +95,7 @@ public sealed class GameScreenBinding : IDisposable
         GameOver.Attach();
         SaveLoad.Attach();
         Menu.Attach();
+        Settings.Attach();
     }
 
     /// <summary>Detaches all child binders.</summary>
@@ -100,6 +107,7 @@ public sealed class GameScreenBinding : IDisposable
         }
 
         _isAttached = false;
+        Settings.Detach();
         Menu.Detach();
         SaveLoad.Detach();
         GameOver.Detach();
@@ -122,6 +130,7 @@ public sealed class GameScreenBinding : IDisposable
         GameOver.Dispose();
         SaveLoad.Dispose();
         Menu.Dispose();
+        Settings.Dispose();
         GC.SuppressFinalize(this);
     }
 }

@@ -9,6 +9,9 @@ public interface IMainMenuVisual
     /// <summary>Raised when the continue button is clicked.</summary>
     event Action? ContinueClicked;
 
+    /// <summary>Raised when the settings entry is clicked.</summary>
+    event Action? SettingsClicked;
+
     /// <summary>Applies localized main menu labels.</summary>
     void SetLabels(MainMenuLabels labels);
 

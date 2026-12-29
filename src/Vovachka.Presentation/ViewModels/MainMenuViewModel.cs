@@ -1,3 +1,4 @@
+using System.Windows.Input;
 using AsyncAwaitBestPractices.MVVM;
 using Sanet.Localization;
 using Sanet.MVVM.Core.Services;
@@ -24,6 +25,7 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
     private string _mainMenuTitle;
     private string _newGameLabel;
     private string _continueLabel;
+    private string _settingsLabel;
 
     /// <summary>Creates the main-menu view model for the supplied quest and localization.</summary>
     public MainMenuViewModel(VovachkaQuest quest, ILocalizationService localization)
@@ -35,6 +37,8 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
         _mainMenuTitle = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuTitle);
         _newGameLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuNewGame);
         _continueLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuContinue);
+        _settingsLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuSettings);
+        Settings = new SettingsViewModel(localization);
         NewGameCommand = new AsyncCommand(
             () => NewGameAsync(CancellationToken.None),
             _ => true,
@@ -67,6 +71,16 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
         private set => SetProperty(ref _continueLabel, value);
     }
 
+    /// <summary>Localized main menu settings entry label.</summary>
+    public string SettingsLabel
+    {
+        get => _settingsLabel;
+        private set => SetProperty(ref _settingsLabel, value);
+    }
+
+    /// <summary>Shared settings overlay state.</summary>
+    public SettingsViewModel Settings { get; }
+
     /// <summary>Localization key for the latest main menu status message, if any.</summary>
     public TextKey? StatusMessageKey => _statusMessageKey;
 
@@ -90,6 +104,12 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
     /// <summary>Loads the latest save and navigates to the game screen on success.</summary>
     public IAsyncCommand ContinueCommand { get; }
 
+    /// <summary>Opens the settings overlay.</summary>
+    public ICommand OpenSettingsCommand => Settings.OpenCommand;
+
+    /// <summary>Closes the settings overlay.</summary>
+    public ICommand CloseSettingsCommand => Settings.CloseCommand;
+
     /// <inheritdoc />
     public override void AttachHandlers()
     {
@@ -103,6 +123,7 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
         _lifetimeCts = new CancellationTokenSource();
         _localization.LanguageChanged += OnLanguageChanged;
         _isAttached = true;
+        Settings.AttachHandlers();
         RefreshLocalizedState();
     }
 
@@ -112,6 +133,7 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
         if (_isAttached)
         {
             _localization.LanguageChanged -= OnLanguageChanged;
+            Settings.DetachHandlers();
             _isAttached = false;
         }
 
@@ -132,6 +154,11 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
     /// <summary>Starts a new game and navigates to a fresh game view model.</summary>
     public async Task<bool> NewGameAsync(CancellationToken cancellationToken = default)
     {
+        if (Settings.IsOpen)
+        {
+            return false;
+        }
+
         var operationCts = BeginOperation(cancellationToken, out var operationId);
         try
         {
@@ -148,12 +175,7 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
         }
         catch (OperationCanceledException) when (operationCts.IsCancellationRequested)
         {
-            if (IsCurrentOperation(operationId))
-            {
-                SetStatus(PresentationTexts.OperationCancelled);
-            }
-
-            return false;
+            return HandleCancelled(operationId);
         }
         catch (Exception)
         {
@@ -177,6 +199,11 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
     /// </summary>
     public async Task<bool> ContinueLatestAsync(CancellationToken cancellationToken = default)
     {
+        if (Settings.IsOpen)
+        {
+            return false;
+        }
+
         var operationCts = BeginOperation(cancellationToken, out var operationId);
         try
         {
@@ -221,12 +248,7 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
         }
         catch (OperationCanceledException) when (operationCts.IsCancellationRequested)
         {
-            if (IsCurrentOperation(operationId))
-            {
-                SetStatus(PresentationTexts.OperationCancelled);
-            }
-
-            return false;
+            return HandleCancelled(operationId);
         }
         catch (Exception)
         {
@@ -385,6 +407,16 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
 
     private void HandleCommandException(TextKey failureKey) => SetStatus(failureKey);
 
+    private bool HandleCancelled(int operationId)
+    {
+        if (IsCurrentOperation(operationId))
+        {
+            SetStatus(PresentationTexts.OperationCancelled);
+        }
+
+        return false;
+    }
+
     private void RefreshLocalizedState()
     {
         if (_statusMessageKey is not null)
@@ -395,6 +427,7 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
         MainMenuTitle = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuTitle);
         NewGameLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuNewGame);
         ContinueLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuContinue);
+        SettingsLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuSettings);
     }
 
     private void OnLanguageChanged(object? sender, EventArgs e) => RefreshLocalizedState();

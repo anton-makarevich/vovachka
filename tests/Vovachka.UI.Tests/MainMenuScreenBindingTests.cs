@@ -50,7 +50,8 @@ public class MainMenuScreenBindingTests
         visual.Received().SetLabels(new MainMenuLabels(
             "ui.mainmenu.title",
             "New-2",
-            "ui.mainmenu.continue"));
+            "ui.mainmenu.continue",
+            "ui.mainmenu.settings"));
 
         sut.Detach();
         visual.ClearReceivedCalls();
