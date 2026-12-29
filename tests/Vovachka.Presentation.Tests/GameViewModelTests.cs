@@ -1222,6 +1222,45 @@ public class GameViewModelTests
         game.Dialogue.ContinueLabel.ShouldBe("Continue-1");
     }
 
+    [Fact]
+    public void SettingsLabel_ProjectsLocalizedLabelAndRefreshesOnLanguageChange()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            [PresentationTexts.MenuSettings.Value] = "Settings-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var game = TestGameFactory.CreateCustomGameWithBag(localization);
+
+        game.SettingsLabel.ShouldBe("Settings-1");
+
+        game.AttachHandlers();
+        translations[PresentationTexts.MenuSettings.Value] = "Settings-2";
+        TestGameFactory.RaiseLanguageChanged(localization);
+
+        game.SettingsLabel.ShouldBe("Settings-2");
+        game.DetachHandlers();
+    }
+
+    [Fact]
+    public void OpenSettingsAndCloseSettings_DelegateToSharedSettingsOverlay()
+    {
+        var game = TestGameFactory.CreateCustomGameWithBag();
+        game.OpenMenu();
+
+        game.OpenSettings();
+
+        game.IsSettingsOpen.ShouldBeTrue();
+        game.IsMenuOpen.ShouldBeTrue();
+        game.Session.IsPaused.ShouldBeTrue();
+
+        game.CloseSettings();
+
+        game.IsSettingsOpen.ShouldBeFalse();
+        game.IsMenuOpen.ShouldBeTrue();
+        game.Session.IsPaused.ShouldBeTrue();
+    }
+
     private sealed class TestGameViewModelChildFactory : IGameViewModelChildFactory
     {
         internal IGameSessionHost? Host { get; private set; }

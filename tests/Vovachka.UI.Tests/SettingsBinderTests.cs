@@ -27,6 +27,24 @@ public class SettingsBinderTests
     }
 
     [Fact]
+    public void Attach_WhenCalledTwice_ProjectsInitialStateOnlyOnce()
+    {
+        var localization = CreateLocalization();
+        var settings = new SettingsViewModel(localization);
+        var visual = Substitute.For<ISettingsVisual>();
+        using var sut = new SettingsBinder(settings, visual);
+        sut.Attach();
+        visual.ClearReceivedCalls();
+
+        sut.Attach();
+
+        sut.IsAttached.ShouldBeTrue();
+        visual.DidNotReceive().SetVisible(Arg.Any<bool>());
+        visual.DidNotReceive().SetLabels(Arg.Any<SettingsLabels>());
+        visual.DidNotReceive().SetLanguages(Arg.Any<IReadOnlyList<SettingsLanguageVisualState>>());
+    }
+
+    [Fact]
     public void SelectLanguage_AppliesImmediatelyAndRefreshesVisual()
     {
         var localization = CreateLocalization();
