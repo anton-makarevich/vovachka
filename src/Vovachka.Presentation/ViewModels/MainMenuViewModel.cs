@@ -27,18 +27,28 @@ public sealed class MainMenuViewModel : BaseViewModel, IDisposable
     private string _continueLabel;
     private string _settingsLabel;
 
-    /// <summary>Creates the main-menu view model for the supplied quest and localization.</summary>
+    /// <summary>Creates the main-menu view model using the default child view models.</summary>
     public MainMenuViewModel(VovachkaQuest quest, ILocalizationService localization)
+        : this(quest, localization, DefaultMainMenuViewModelChildFactory.Instance)
+    {
+    }
+
+    /// <summary>Creates the main-menu view model with the supplied child factory.</summary>
+    public MainMenuViewModel(
+        VovachkaQuest quest,
+        ILocalizationService localization,
+        IMainMenuViewModelChildFactory childFactory)
     {
         ArgumentNullException.ThrowIfNull(quest);
         ArgumentNullException.ThrowIfNull(localization);
+        ArgumentNullException.ThrowIfNull(childFactory);
         _quest = quest;
         _localization = localization;
         _mainMenuTitle = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuTitle);
         _newGameLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuNewGame);
         _continueLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuContinue);
         _settingsLabel = LocalizationHelper.Resolve(_localization, PresentationTexts.MainMenuSettings);
-        Settings = new SettingsViewModel(localization, canOpen: () => !IsBusy);
+        Settings = childFactory.CreateSettings(localization, () => !IsBusy);
         NewGameCommand = new AsyncCommand(
             () => NewGameAsync(CancellationToken.None),
             _ => true,

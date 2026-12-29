@@ -5,6 +5,7 @@ using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Game.Persistence;
 using Sanet.Vovachka.Localization;
+using Sanet.Vovachka.Presentation;
 using Sanet.Vovachka.Presentation.Tests.Fixtures;
 using Sanet.Vovachka.Presentation.ViewModels;
 
@@ -26,6 +27,31 @@ public class MainMenuViewModelTests
         menu.IsBusy.ShouldBeFalse();
         menu.NewGameCommand.CanExecute(null).ShouldBeTrue();
         menu.ContinueCommand.CanExecute(null).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Constructor_WithChildFactory_DelegatesSettingsCreation()
+    {
+        var localization = TestGameFactory.CreateLocalization();
+        var factory = Substitute.For<IMainMenuViewModelChildFactory>();
+        Func<bool>? canOpen = null;
+        SettingsViewModel? createdSettings = null;
+        factory.CreateSettings(localization, Arg.Any<Func<bool>>())
+            .Returns(call =>
+            {
+                canOpen = call.Arg<Func<bool>>();
+                createdSettings = new SettingsViewModel(localization, canOpen: canOpen);
+                return createdSettings;
+            });
+
+        var menu = new MainMenuViewModel(CreateQuest(), localization, factory);
+
+        factory.Received(1).CreateSettings(localization, Arg.Any<Func<bool>>());
+        menu.Settings.ShouldBeSameAs(createdSettings);
+        canOpen.ShouldNotBeNull();
+        canOpen().ShouldBeTrue();
+        menu.Settings.Open();
+        menu.Settings.IsOpen.ShouldBeTrue();
     }
 
     [Fact]

@@ -47,6 +47,8 @@ internal static class MonogameCompositionRoot
             new GumNavigationService(provider, provider.GetRequiredService<IGumNavigationHost>()));
         services.AddSingleton<INavigationService>(provider =>
             provider.GetRequiredService<GumNavigationService>());
+        services.AddSingleton<IMainMenuViewModelChildFactory>(
+            DefaultMainMenuViewModelChildFactory.Instance);
         services.AddTransient<MainMenuViewModel>();
         services.AddTransient<GameViewModel>();
         var provider = services.BuildServiceProvider();
