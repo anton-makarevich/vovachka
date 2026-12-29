@@ -130,7 +130,7 @@ internal static class GameEventRouter
             game.RefreshFromSession();
         }
 
-        SceneEventProjector.Process(game, game.Scene, questEvent);
+        SceneEventProjector.Process(game.Quest, game.Scene, questEvent);
         game.Dialogue.ProcessEvent(questEvent);
         if (questEvent is not ShowMessageEvent ||
             !game.Dialogue.IsActive ||

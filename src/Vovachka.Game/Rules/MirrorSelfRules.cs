@@ -23,7 +23,6 @@ internal static class MirrorSelfRules
             [
                 new SetVariable(Variables.HammerHits, 3),
                 new PlaySound(AudioCues.HammerHit),
-                new ShowMessage(Texts.SelfHammerDeath),
                 new PlayMusic(AudioCues.MusicFailure),
                 new EndGame(Endings.Suicide)
             ],

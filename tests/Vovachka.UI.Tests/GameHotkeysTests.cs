@@ -46,6 +46,36 @@ public class GameHotkeysTests
     }
 
     [Fact]
+    public void Handle_WhileGameOverOpen_LocksHotkeysAndAllowsCancelingSaveLoad()
+    {
+        var game = TestUiFactory.CreateGame();
+        game.Toolbar.SelectVerb(Verbs.Use);
+        TestUiFactory.EndWithSuicide(game);
+        var sut = new GameHotkeys(game);
+
+        sut.Handle(GameHotkey.Walk).ShouldBeFalse();
+        sut.Handle(GameHotkey.SaveLoad).ShouldBeFalse();
+        sut.Handle(GameHotkey.Cancel).ShouldBeFalse();
+        game.Toolbar.ActiveVerbId.ShouldBe(Verbs.Use);
+        game.SaveLoad.IsOpen.ShouldBeFalse();
+
+        game.GameOver.LoadCommand.Execute(null);
+        game.SaveLoad.IsOpen.ShouldBeTrue();
+        sut.Handle(GameHotkey.Walk).ShouldBeFalse();
+        sut.Handle(GameHotkey.Use).ShouldBeFalse();
+        sut.Handle(GameHotkey.Look).ShouldBeFalse();
+        sut.Handle(GameHotkey.Inventory).ShouldBeFalse();
+        sut.Handle(GameHotkey.Menu).ShouldBeFalse();
+        sut.Handle(GameHotkey.SaveLoad).ShouldBeFalse();
+        game.Toolbar.ActiveVerbId.ShouldBe(Verbs.Use);
+        game.SaveLoad.IsOpen.ShouldBeTrue();
+        sut.Handle(GameHotkey.Cancel).ShouldBeTrue();
+        game.SaveLoad.IsOpen.ShouldBeFalse();
+        game.GameOver.IsOpen.ShouldBeTrue();
+        sut.Handle(GameHotkey.Cancel).ShouldBeFalse();
+    }
+
+    [Fact]
     public void Handle_InventoryHotkey_WhenBagNotAcquired_IsIgnored()
     {
         var game = TestUiFactory.CreateGame();
@@ -104,6 +134,20 @@ public class GameHotkeysTests
         game.Toolbar.ActiveToolId.ShouldBe(Items.Letter);
         game.Toolbar.ActiveVerbId.ShouldBeNull();
         game.Toolbar.QuickItemId.ShouldBe(Items.Letter);
+    }
+
+    [Fact]
+    public void Handle_UnknownHotkey_ReturnsFalseWithoutChangingState()
+    {
+        var game = TestUiFactory.CreateGame();
+        var sut = new GameHotkeys(game);
+
+        var handled = sut.Handle((GameHotkey)(-1));
+
+        handled.ShouldBeFalse();
+        game.Inventory.IsOpen.ShouldBeFalse();
+        game.IsMenuOpen.ShouldBeFalse();
+        game.SaveLoad.IsOpen.ShouldBeFalse();
     }
 
     [Fact]

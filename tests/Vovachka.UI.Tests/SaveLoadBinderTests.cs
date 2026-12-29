@@ -21,6 +21,7 @@ public class SaveLoadBinderTests
         visual.Received(1).SetStatus(null);
         visual.Received(1).SetError(null);
         visual.Received(1).SetDeleteConfirmation(false, null);
+        visual.Received(1).SetLoadOnly(false);
         visual.Received(1).SetBusy(false);
         visual.Received(1).SetLabels(new SaveLoadLabels(
             "loc:ui.saveload.title",

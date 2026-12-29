@@ -19,7 +19,6 @@ internal static class StreetTransitionSequence
                     new Conditional(
                         new FlagClear(Flags.ToiletDone),
                         [
-                            new ShowMessage(Texts.StreetToiletAccident),
                             new PlayMusic(AudioCues.MusicFailure),
                             new EndGame(Endings.ToiletAccident)
                         ],

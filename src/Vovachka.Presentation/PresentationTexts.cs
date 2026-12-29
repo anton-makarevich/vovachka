@@ -121,4 +121,16 @@ public static class PresentationTexts
 
     /// <summary>Menu save/load action.</summary>
     public static readonly TextKey MenuSaveLoad = new("ui.menu.save-load");
+
+    /// <summary>Game Over overlay title.</summary>
+    public static readonly TextKey GameOverTitle = new("ui.gameover.title");
+
+    /// <summary>Game Over load action.</summary>
+    public static readonly TextKey GameOverLoad = new("ui.gameover.load");
+
+    /// <summary>Game Over main menu action.</summary>
+    public static readonly TextKey GameOverMainMenu = new("ui.gameover.main-menu");
+
+    /// <summary>Game Over exit action.</summary>
+    public static readonly TextKey GameOverExit = new("ui.gameover.exit");
 }

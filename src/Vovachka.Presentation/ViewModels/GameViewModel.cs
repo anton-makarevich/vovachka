@@ -8,7 +8,7 @@ using Sanet.Vovachka.Game;
 namespace Sanet.Vovachka.Presentation.ViewModels;
 
 /// <summary>Root view model that owns the quest facade and coordinates child view models.</summary>
-public sealed class GameViewModel : BaseViewModel, IGameSessionHost
+public sealed class GameViewModel : BaseViewModel
 {
     private readonly ILocalizationService _localization;
     private bool _isAttached;
@@ -29,6 +29,15 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     /// <summary>Creates the root game view model and its child view models.</summary>
     public GameViewModel(VovachkaQuest quest, ILocalizationService localization)
         : this(GameViewModelFactory.CreateDefaultComponents(quest, localization))
+    {
+    }
+
+    /// <summary>Creates the root game view model with a host exit abstraction.</summary>
+    public GameViewModel(
+        VovachkaQuest quest,
+        ILocalizationService localization,
+        IApplicationExitService applicationExit)
+        : this(GameViewModelFactory.CreateDefaultComponents(quest, localization, applicationExit))
     {
     }
 
@@ -53,6 +62,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         Dialogue = components.Dialogue;
         SaveLoad = components.SaveLoad;
         Menu = components.Menu;
+        GameOver = components.GameOver;
         host.AttachGame(this);
         _projectedSession = Quest.Session;
         _hasInventory = Quest.HasInventory;
@@ -107,6 +117,9 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     /// <summary>Pause/menu overlay state.</summary>
     public MenuViewModel Menu { get; }
 
+    /// <summary>Failure-ending Game Over overlay state.</summary>
+    public GameOverViewModel GameOver { get; }
+
     /// <summary>Current session status.</summary>
     public QuestStatus Status
     {
@@ -128,7 +141,8 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         !IsMenuOpen &&
         !Inventory.IsOpen &&
         !Dialogue.IsActive &&
-        !SaveLoad.IsOpen;
+        !SaveLoad.IsOpen &&
+        !GameOver.IsOpen;
 
     /// <summary>Whether the session has at least one active pause reason.</summary>
     public bool IsPaused
@@ -140,12 +154,13 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     /// <summary>Whether the main/pause menu is open.</summary>
     public bool IsMenuOpen => Menu.IsOpen;
 
-    /// <summary>Whether any blocking overlay (inventory, dialogue, save/load or menu) is open.</summary>
+    /// <summary>Whether any blocking overlay (inventory, dialogue, save/load, menu or Game Over) is open.</summary>
     public bool HasBlockingOverlay =>
         IsMenuOpen ||
         Inventory.IsOpen ||
         Dialogue.IsActive ||
-        SaveLoad.IsOpen;
+        SaveLoad.IsOpen ||
+        GameOver.IsOpen;
 
     /// <summary>Whether the game reached an ending.</summary>
     public bool IsEnded
@@ -270,7 +285,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         get
         {
             var session = Quest.Session;
-            return session.Status == QuestStatus.Running &&
+            return (session.Status == QuestStatus.Running || GameOver.IsOpen) &&
                    !Inventory.IsOpen &&
                    !Dialogue.IsActive &&
                    !IsMenuOpen &&
@@ -322,6 +337,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         MessageLog.AttachHandlers();
         Dialogue.AttachHandlers();
         SaveLoad.AttachHandlers();
+        GameOver.AttachHandlers();
         OnLanguageChanged(this, EventArgs.Empty);
         RouteStartupEvents();
         Dialogue.SyncFromSession();
@@ -338,12 +354,13 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
             _isAttached = false;
         }
 
+        GameOver.DetachHandlers();
+        SaveLoad.DetachHandlers();
         Dialogue.DetachHandlers();
         MessageLog.DetachHandlers();
         Inventory.DetachHandlers();
         Scene.DetachHandlers();
         Toolbar.DetachHandlers();
-        SaveLoad.DetachHandlers();
         base.DetachHandlers();
     }
 
@@ -402,6 +419,8 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         _projectedSession = session;
         StepElapsedSeconds = 0;
         Menu.Reset();
+        GameOver.Reset();
+        SaveLoad.Close();
         Toolbar.ResetToDefault();
         Inventory.ResetForSession();
         Dialogue.ResetForSession();
@@ -446,6 +465,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         IsPaused = session.IsPaused;
         IsEnded = session.Status == QuestStatus.Ended;
         EndingId = session.State.Ending;
+        RefreshGameOver(session);
         RefreshBusyState();
         var hasInventory = Quest.HasInventory;
         if (hasInventory != _hasInventory)
@@ -482,6 +502,7 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
         IsPaused = session.IsPaused;
         IsEnded = session.Status == QuestStatus.Ended;
         EndingId = session.State.Ending;
+        RefreshGameOver(session);
         RefreshBusyState();
         Scene.RefreshHeroFromSession();
         if (previousStatus != Status ||
@@ -498,6 +519,8 @@ public sealed class GameViewModel : BaseViewModel, IGameSessionHost
     }
 
     internal void RefreshBusyState() => IsBusy = Quest.Session.IsBusy || SaveLoad.IsBusy;
+
+    private void RefreshGameOver(QuestSession session) => GameOver.SyncFromSession(session, Quest);
 
     private void OnLanguageChanged(object? sender, EventArgs e)
     {

@@ -33,7 +33,7 @@ public class GameScreenTests : IDisposable
         sut.Binding.ShouldBeNull();
         sut.Hotkeys.ShouldBeNull();
         sut.IsAttached.ShouldBeFalse();
-        sut.OverlayState.ShouldBe(new GameOverlayState(false, false, false, false, false));
+        sut.OverlayState.ShouldBe(new GameOverlayState(false, false, false, false, false, false));
         sut.CanAcceptGameplayInput.ShouldBeFalse();
     }
 
