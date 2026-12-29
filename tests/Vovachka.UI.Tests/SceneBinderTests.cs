@@ -198,6 +198,21 @@ public class SceneBinderTests
     }
 
     [Fact]
+    public void VisualSceneClick_OnVisibleHeroOverFloorHotspot_TargetsHeroSelfLook()
+    {
+        var game = TestUiFactory.CreateGame();
+        var visual = Substitute.For<ISceneVisual>();
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+        sut.Attach();
+        game.Toolbar.SelectVerb(Verbs.Look);
+
+        visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
+            FitPointer(588, 600));
+
+        game.MessageLog.Entries.First().TextKey.ShouldBe(Texts.SelfLook);
+    }
+
+    [Fact]
     public void HitTest_WardrobeCenterAndDoorSides_SeparateCutoutAndDoorHotspots()
     {
         var game = TestUiFactory.CreateGame();
@@ -474,6 +489,99 @@ public class SceneBinderTests
         visual.ScenePointerMoved += Raise.Event<Action<ScenePointer>>(
             new ScenePointer(viewport.Width + 20, 417, viewport.Width, viewport.Height));
         feedback.CursorKey.ShouldBeNull();
+    }
+
+    [Fact]
+    public void CursorFeedback_WhenHeroCoversHotspot_UsesToolbarCursorInsteadOfHotspotCursor()
+    {
+        var game = TestUiFactory.CreateGame();
+        game.Session.State.Flags.Add(Flags.CorridorToiletOpen);
+        game.Session.State.Flags.Add(Flags.BagAcquired);
+        game.Execute(session => session.EnterScene(Scenes.HomeCorridor, Spawns.HomeCorridorFromHall));
+        game.Session.State.HeroState.Position = new ScenePoint(280, 417);
+        game.Update(TimeSpan.Zero);
+        game.Toolbar.SelectVerb(Verbs.Look);
+        var visual = Substitute.For<ISceneVisual>();
+        CursorFeedback? feedback = null;
+        visual.When(target => target.SetCursorFeedback(Arg.Any<CursorFeedback>()))
+            .Do(call => feedback = call.Arg<CursorFeedback>());
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+
+        sut.Attach();
+        var viewport = SceneViewportProjection.Fit(
+            UiStyles.SceneViewportWidth,
+            UiStyles.SceneViewportHeight,
+            UiStyles.SceneWidth,
+            UiStyles.SceneHeight);
+        visual.ScenePointerMoved += Raise.Event<Action<ScenePointer>>(
+            new ScenePointer(280, 417, viewport.Width, viewport.Height));
+
+        game.Scene.HitTestHotspot(new ScenePoint(280, 417)).ShouldBe(Hotspots.CorridorToiletSeat);
+        feedback.ShouldNotBeNull();
+        feedback.CursorKey.ShouldBe(Assets.LookCursor);
+    }
+
+    [Fact]
+    public void CursorFeedback_WhenHeroMovesUnderStationaryPointer_RefreshesCursor()
+    {
+        var game = TestUiFactory.CreateGame();
+        game.Session.State.Flags.Add(Flags.CorridorToiletOpen);
+        game.Session.State.Flags.Add(Flags.BagAcquired);
+        game.Execute(session => session.EnterScene(Scenes.HomeCorridor, Spawns.HomeCorridorFromHall));
+        game.Toolbar.SelectVerb(Verbs.Look);
+        var visual = Substitute.For<ISceneVisual>();
+        CursorFeedback? feedback = null;
+        visual.When(target => target.SetCursorFeedback(Arg.Any<CursorFeedback>()))
+            .Do(call => feedback = call.Arg<CursorFeedback>());
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+
+        sut.Attach();
+        var viewport = SceneViewportProjection.Fit(
+            UiStyles.SceneViewportWidth,
+            UiStyles.SceneViewportHeight,
+            UiStyles.SceneWidth,
+            UiStyles.SceneHeight);
+        visual.ScenePointerMoved += Raise.Event<Action<ScenePointer>>(
+            new ScenePointer(280, 417, viewport.Width, viewport.Height));
+        feedback.ShouldNotBeNull();
+        feedback.CursorKey.ShouldBe(Assets.PipeCursor);
+
+        game.Session.State.HeroState.Position = new ScenePoint(280, 417);
+        game.Update(TimeSpan.Zero);
+        feedback.CursorKey.ShouldBe(Assets.LookCursor);
+
+        game.Session.State.HeroState.Position = new ScenePoint(876, 758);
+        game.Update(TimeSpan.Zero);
+        feedback.CursorKey.ShouldBe(Assets.PipeCursor);
+    }
+
+    [Fact]
+    public void CursorFeedback_WhenHeroCoversHotspotWithWalkVerb_UsesHotspotCursor()
+    {
+        var game = TestUiFactory.CreateGame();
+        game.Session.State.Flags.Add(Flags.CorridorToiletOpen);
+        game.Session.State.Flags.Add(Flags.BagAcquired);
+        game.Execute(session => session.EnterScene(Scenes.HomeCorridor, Spawns.HomeCorridorFromHall));
+        game.Session.State.HeroState.Position = new ScenePoint(280, 417);
+        game.Update(TimeSpan.Zero);
+        game.Toolbar.SelectVerb(Verbs.Walk);
+        var visual = Substitute.For<ISceneVisual>();
+        CursorFeedback? feedback = null;
+        visual.When(target => target.SetCursorFeedback(Arg.Any<CursorFeedback>()))
+            .Do(call => feedback = call.Arg<CursorFeedback>());
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+
+        sut.Attach();
+        var viewport = SceneViewportProjection.Fit(
+            UiStyles.SceneViewportWidth,
+            UiStyles.SceneViewportHeight,
+            UiStyles.SceneWidth,
+            UiStyles.SceneHeight);
+        visual.ScenePointerMoved += Raise.Event<Action<ScenePointer>>(
+            new ScenePointer(280, 417, viewport.Width, viewport.Height));
+
+        feedback.ShouldNotBeNull();
+        feedback.CursorKey.ShouldBe(Assets.PipeCursor);
     }
 
     [Fact]

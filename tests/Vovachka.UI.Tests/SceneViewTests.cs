@@ -1,5 +1,6 @@
 using Gum.Forms.Controls;
 using Gum.Wireframe;
+using Sanet.Vovachka.Presentation;
 using Sanet.Vovachka.UI.Binding;
 using Sanet.Vovachka.UI.Components;
 using Sanet.Vovachka.UI.Styles;
@@ -100,5 +101,47 @@ public class SceneViewTests : IDisposable
 
         _sut.SceneScale.ShouldBe(0.5);
         pointer.ShouldBe(new ScenePointer(120, 90, UiStyles.SceneViewportWidth, UiStyles.SceneViewportHeight));
+    }
+
+    [Theory]
+    [InlineData(0, 1600)]
+    [InlineData(2200, 0)]
+    [InlineData(-2200, 1600)]
+    public void SetSceneExtent_WithNonPositiveDimension_KeepsPreviousProjection(
+        double width,
+        double height)
+    {
+        _sut.SetSceneExtent(2200, 1600);
+
+        _sut.SetSceneExtent(width, height);
+
+        _sut.SceneScale.ShouldBe(0.5);
+    }
+
+    [Fact]
+    public void SetHotspots_WithEmptyShapePoints_PlacesRegionAtOrigin()
+    {
+        var root = _sut.Root.ShouldBeOfType<Panel>();
+        var sceneCanvas = root.Visual.Children[0];
+
+        _sut.SetHotspots([
+            new HotspotVisualState(
+                "hotspot.empty",
+                null,
+                true,
+                true,
+                true,
+                1,
+                [])
+        ]);
+
+        var hotspotLayer = sceneCanvas.Children.OfType<InteractiveGue>()
+            .Single(child => child.IsInputBlocked);
+        var region = hotspotLayer.Children.ShouldHaveSingleItem();
+
+        region.X.ShouldBe(0f);
+        region.Y.ShouldBe(0f);
+        region.Width.ShouldBe(1f);
+        region.Height.ShouldBe(1f);
     }
 }

@@ -7,14 +7,6 @@ namespace Sanet.Vovachka.UI.Tests;
 public class HeroSpriteLayoutTests
 {
     [Fact]
-    public void Frame_UsesLogicalHeroDimensionsAndFootAnchor()
-    {
-        HeroSpriteLayout.FrameWidth.ShouldBe(86);
-        HeroSpriteLayout.FrameHeight.ShouldBe(170);
-        HeroSpriteLayout.FootAnchorRatio.ShouldBe(0.9);
-    }
-
-    [Fact]
     public void MapTopLeft_WithBaseShellViewport_SubtractsHalfWidthAndNinetyPercentHeight()
     {
         var viewport = SceneViewportProjection.Fit(
@@ -49,7 +41,7 @@ public class HeroSpriteLayoutTests
             viewport.Height);
 
         topLeft.ShouldBe(new SceneCoordinate(131, 615));
-        (topLeft.Y + HeroSpriteLayout.FrameHeight).ShouldBeLessThanOrEqualTo(800);
+        (topLeft.Y + HeroFrameGeometry.FrameHeight).ShouldBeLessThanOrEqualTo(800);
     }
 
     [Fact]
@@ -63,5 +55,28 @@ public class HeroSpriteLayoutTests
             1600);
 
         topLeft.ShouldBe(new SceneCoordinate(1090, 986));
+    }
+
+    [Theory]
+    [InlineData(0, 800, 1100, 800)]
+    [InlineData(1100, 0, 1100, 800)]
+    [InlineData(1100, 800, 0, 800)]
+    [InlineData(1100, 800, 1100, -1)]
+    public void MapTopLeft_WithNonPositiveExtentOrViewport_ReturnsAnchorUnchanged(
+        double sceneWidth,
+        double sceneHeight,
+        double viewportWidth,
+        double viewportHeight)
+    {
+        var anchor = new SceneCoordinate(588, 646);
+
+        var topLeft = HeroSpriteLayout.MapTopLeft(
+            anchor,
+            sceneWidth,
+            sceneHeight,
+            viewportWidth,
+            viewportHeight);
+
+        topLeft.ShouldBe(anchor);
     }
 }

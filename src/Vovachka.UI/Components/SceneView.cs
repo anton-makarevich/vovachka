@@ -85,9 +85,9 @@ public sealed class SceneView : ISceneVisual
             X = 0,
             Y = 0,
             WidthUnits = DimensionUnitType.Absolute,
-            Width = (float)HeroSpriteLayout.FrameWidth,
+            Width = (float)HeroFrameGeometry.FrameWidth,
             HeightUnits = DimensionUnitType.Absolute,
-            Height = (float)HeroSpriteLayout.FrameHeight,
+            Height = (float)HeroFrameGeometry.FrameHeight,
             IsVisible = false
         };
         _hero.Visual.HasEvents = false;
@@ -340,8 +340,8 @@ public sealed class SceneView : ISceneVisual
 
         _hero.IsVisible = hero.IsVisible;
         var viewport = GetViewportSize();
-        _hero.Width = (float)(HeroSpriteLayout.FrameWidth / _sceneWidth * viewport.Width);
-        _hero.Height = (float)(HeroSpriteLayout.FrameHeight / _sceneHeight * viewport.Height);
+        _hero.Width = (float)(HeroFrameGeometry.FrameWidth / _sceneWidth * viewport.Width);
+        _hero.Height = (float)(HeroFrameGeometry.FrameHeight / _sceneHeight * viewport.Height);
         var topLeft = HeroSpriteLayout.MapTopLeft(
             hero.Position,
             _sceneWidth,

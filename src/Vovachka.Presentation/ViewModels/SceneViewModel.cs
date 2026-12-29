@@ -225,9 +225,31 @@ public sealed class SceneViewModel : BaseViewModel
     /// <summary>Returns the clickable hotspot identifier at <paramref name="point"/>, if any.</summary>
     public HotspotId? HitTestHotspot(ScenePoint point) => FindHotspotAt(point)?.Id;
 
-    /// <summary>Returns the hover cursor key of the clickable hotspot at a scene point, if any.</summary>
-    public string? FindHotspotCursorKeyAt(double x, double y) =>
-        FindHotspotAt(new ScenePoint(x, y))?.CursorKey;
+    /// <summary>
+    /// Returns the hover cursor key of the clickable hotspot at a scene point, suppressing hotspots
+    /// while the visible hero is under the pointer.
+    /// </summary>
+    public string? FindHotspotCursorKeyAt(double x, double y)
+    {
+        var point = new ScenePoint(x, y);
+        return SceneContentProjector.HitTestHero(_host.Quest.Session, _host.Toolbar, HeroVisible, point) is null
+            ? FindHotspotAt(point)?.CursorKey
+            : null;
+    }
+
+    /// <summary>Resolves the interaction target at a scene-space point, preferring the visible hero over hotspots.</summary>
+    public InteractionTarget HitTestTarget(ScenePoint point)
+    {
+        if (SceneContentProjector.HitTestHero(_host.Quest.Session, _host.Toolbar, HeroVisible, point) is { } hero)
+        {
+            return hero;
+        }
+
+        var hotspot = FindHotspotAt(point);
+        return hotspot is null
+            ? new InteractionTarget.Scene(point)
+            : new InteractionTarget.Hotspot(hotspot.Id);
+    }
 
     /// <summary>Builds an interaction request using the active verb and tool state.</summary>
     public InteractionRequest BuildRequest(InteractionTarget target, ScenePoint? position = null)
@@ -249,10 +271,7 @@ public sealed class SceneViewModel : BaseViewModel
             return rejected;
         }
 
-        var hotspot = FindHotspotAt(point);
-        InteractionTarget target = hotspot is null
-            ? new InteractionTarget.Scene(point)
-            : new InteractionTarget.Hotspot(hotspot.Id);
+        var target = HitTestTarget(point);
         var request = BuildRequest(target, point);
         return _host.Execute(session => session.Interact(request));
     }
@@ -303,8 +322,8 @@ public sealed class SceneViewModel : BaseViewModel
         BackgroundKey = scene.BackgroundKey;
         SceneWidth = scene.Extent.Width;
         SceneHeight = scene.Extent.Height;
-        Hotspots = SceneHotspotBuilder.Build(session, scene, _localization);
-        Sprites = SceneHotspotBuilder.BuildSprites(session, scene, Hotspots);
+        Hotspots = SceneContentProjector.Build(session, scene, _localization);
+        Sprites = SceneContentProjector.BuildSprites(session, scene, Hotspots);
         RefreshHeroFromSession();
     }
 
@@ -356,8 +375,8 @@ public sealed class SceneViewModel : BaseViewModel
         }
 
         SceneName = LocalizationHelper.Resolve(_localization, scene.Name);
-        Hotspots = SceneHotspotBuilder.Build(session, scene, _localization);
-        Sprites = SceneHotspotBuilder.BuildSprites(session, scene, Hotspots);
+        Hotspots = SceneContentProjector.Build(session, scene, _localization);
+        Sprites = SceneContentProjector.BuildSprites(session, scene, Hotspots);
     }
 
     private void OnLanguageChanged(object? sender, EventArgs e) => RefreshLocalization();

@@ -278,6 +278,13 @@ public sealed class SceneBinder : IDisposable
             or nameof(SceneViewModel.HeroIsMoving))
         {
             ApplyHero();
+            if (e.PropertyName is nameof(SceneViewModel.HeroX)
+                or nameof(SceneViewModel.HeroY)
+                or nameof(SceneViewModel.HeroVisible))
+            {
+                RefreshHoverState();
+                ApplyCursor();
+            }
         }
     }
 

@@ -1,14 +1,45 @@
 using Sanet.Localization;
 using Sanet.Quest.Core;
 using Sanet.Quest.Definitions;
+using Sanet.Quest.Rules;
 using Sanet.Quest.Rules.Conditions;
 using Sanet.Quest.Runtime;
 using Sanet.Vovachka.Presentation.ViewModels;
 
 namespace Sanet.Vovachka.Presentation;
 
-internal static class SceneHotspotBuilder
+internal static class SceneContentProjector
 {
+    internal static InteractionTarget? HitTestHero(
+        QuestSession session,
+        ToolbarViewModel toolbar,
+        bool heroVisible,
+        ScenePoint point)
+    {
+        if (!heroVisible || IsSceneWalkSelection(toolbar))
+        {
+            return null;
+        }
+
+        var state = session.State;
+        if (!state.Actors.TryGetValue(state.Hero, out var hero) ||
+            !hero.Visible ||
+            hero.Scene != state.CurrentScene)
+        {
+            return null;
+        }
+
+        var anchor = new SceneCoordinate(hero.Position.X, hero.Position.Y);
+        var target = new SceneCoordinate(point.X, point.Y);
+        return HeroFrameGeometry.Contains(anchor, target)
+            ? new InteractionTarget.Actor(state.Hero)
+            : null;
+    }
+
+    private static bool IsSceneWalkSelection(ToolbarViewModel toolbar) =>
+        toolbar.ActiveToolId is null &&
+        (toolbar.ActiveVerb is null || toolbar.ActiveVerb.AcceptsScenePosition);
+
     internal static List<HotspotViewModel> Build(
         QuestSession session,
         SceneDefinition scene,
