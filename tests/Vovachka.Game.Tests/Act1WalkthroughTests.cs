@@ -98,8 +98,8 @@ public class Act1WalkthroughTests
         Act1TestDriver.Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.HallExitLiving), events: events);
         session.State.CurrentScene.ShouldBe(Scenes.HomeLiving);
 
-        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingCabinet), events: events);
-        session.State.Flags.ShouldContain(Flags.LivingCabinetOpen);
+        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingDoor), events: events);
+        session.State.Flags.ShouldContain(Flags.LivingDoorOpen);
 
         Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingKey), events: events);
         session.State.Inventory.Contains(Items.Key).ShouldBeTrue();
@@ -133,8 +133,8 @@ public class Act1WalkthroughTests
         repeatWallet.Accepted.ShouldBeFalse();
         session.State.Inventory.GetVariable(Items.Wallet, ItemVariables.WalletMoney).ShouldBe(150);
 
-        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingCabinetClose), events: events);
-        session.State.Flags.ShouldNotContain(Flags.LivingCabinetOpen);
+        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingDoorClose), events: events);
+        session.State.Flags.ShouldNotContain(Flags.LivingDoorOpen);
 
         Act1TestDriver.Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.LivingExitHall), events: events);
         session.State.CurrentScene.ShouldBe(Scenes.HomeHall);
@@ -428,7 +428,7 @@ public class Act1WalkthroughTests
 
         Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.BedroomExitHall), events: events);
         Act1TestDriver.Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.HallExitLiving), events: events);
-        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingCabinet), events: events);
+        Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingDoor), events: events);
         Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingKey), events: events);
         Act1TestDriver.Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingWallet), events: events);
         events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.LivingKeyNeedBag);

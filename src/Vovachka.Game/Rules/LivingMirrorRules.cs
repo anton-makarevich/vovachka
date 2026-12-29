@@ -8,12 +8,12 @@ internal static class LivingMirrorRules
 {
     internal static IReadOnlyList<QuestRule> Create() =>
         MirrorSelfRules.Create(
-            Hotspots.LivingCabinetMirror,
+            Hotspots.LivingDoorMirror,
             new MirrorRuleIds(
-                RuleIds.LivingCabinetMirrorLook,
-                RuleIds.LivingCabinetMirrorUse,
-                RuleIds.LivingCabinetMirrorHammerHit1,
-                RuleIds.LivingCabinetMirrorHammerHit2,
-                RuleIds.LivingCabinetMirrorHammerHit3,
-                RuleIds.LivingCabinetMirrorKeyJoke));
+                RuleIds.LivingDoorMirrorLook,
+                RuleIds.LivingDoorMirrorUse,
+                RuleIds.LivingDoorMirrorHammerHit1,
+                RuleIds.LivingDoorMirrorHammerHit2,
+                RuleIds.LivingDoorMirrorHammerHit3,
+                RuleIds.LivingDoorMirrorKeyJoke));
 }

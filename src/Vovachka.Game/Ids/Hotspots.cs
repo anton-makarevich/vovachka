@@ -39,10 +39,10 @@ public static class Hotspots
     public static readonly HotspotId BedroomExitHall = new("hotspot.bedroom.exit.hall");
 
     /// <summary>Closed living-room cabinet.</summary>
-    public static readonly HotspotId LivingCabinet = new("hotspot.living.cabinet");
+    public static readonly HotspotId LivingDoor = new("hotspot.living.door");
 
     /// <summary>Open living-room cabinet overlay.</summary>
-    public static readonly HotspotId LivingCabinetClose = new("hotspot.living.cabinet.close");
+    public static readonly HotspotId LivingDoorClose = new("hotspot.living.door.close");
 
     /// <summary>Key inside the living-room cabinet.</summary>
     public static readonly HotspotId LivingKey = new("hotspot.living.key");
@@ -120,7 +120,7 @@ public static class Hotspots
     public static readonly HotspotId LivingForegroundRight = new("hotspot.living.foreground.right");
 
     /// <summary>Hero reflection in the open living-room cabinet.</summary>
-    public static readonly HotspotId LivingCabinetMirror = new("hotspot.living.cabinet.mirror");
+    public static readonly HotspotId LivingDoorMirror = new("hotspot.living.door.mirror");
 
     /// <summary>Open corridor toilet door.</summary>
     public static readonly HotspotId CorridorToiletDoor = new("hotspot.corridor.toilet.door");

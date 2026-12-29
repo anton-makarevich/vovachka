@@ -14,7 +14,7 @@ internal static class ScoreValues
         [RuleIds.HallExitStreetKey] = 10,
         [RuleIds.BedroomHammerTake] = 5,
         [RuleIds.BedroomLampSwitchUse] = 1,
-        [RuleIds.LivingCabinetOpen] = 1,
+        [RuleIds.LivingDoorOpen] = 1,
         [RuleIds.LivingKeyTake] = 5,
         [RuleIds.LivingWalletTake] = 5,
         [RuleIds.CorridorToiletUse] = 1,

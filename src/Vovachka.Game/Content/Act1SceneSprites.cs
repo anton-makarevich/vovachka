@@ -59,11 +59,11 @@ internal static class Act1SceneSprites
     internal static IReadOnlyList<SceneSpriteDefinition> CreateLiving() =>
     [
         new SceneSpriteDefinition(
-            Assets.LivingCabinetOverlay,
+            Assets.LivingDoorOverlay,
             new ScenePoint(746, 44),
             316,
             464,
-            VisibleWhen: [new FlagSet(Flags.LivingCabinetOpen)]),
+            VisibleWhen: [new FlagSet(Flags.LivingDoorOpen)]),
         new SceneSpriteDefinition(
             Assets.WalletIcon,
             new ScenePoint(400, 592),

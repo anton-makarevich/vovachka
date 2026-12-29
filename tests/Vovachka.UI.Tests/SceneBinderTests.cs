@@ -340,25 +340,25 @@ public class SceneBinderTests
     }
 
     [Fact]
-    public void HitTest_OpenLivingCabinetOverlap_SelectsCabinetCloseOverExit()
+    public void HitTest_OpenLivingDoorOverlap_SelectsCabinetCloseOverExit()
     {
         var game = EnterLivingWithCabinet(openCabinet: true);
 
-        game.Scene.HitTestHotspot(new ScenePoint(856, 280)).ShouldBe(Hotspots.LivingCabinetClose);
+        game.Scene.HitTestHotspot(new ScenePoint(856, 280)).ShouldBe(Hotspots.LivingDoorClose);
         game.Scene.HitTestHotspot(new ScenePoint(1000, 480)).ShouldBe(Hotspots.LivingKey);
     }
 
     [Fact]
-    public void HitTest_ClosedLivingCabinetOverlap_SelectsExitHall()
+    public void HitTest_ClosedLivingDoorOverlap_SelectsExitHall()
     {
         var game = EnterLivingWithCabinet(openCabinet: false);
 
         game.Scene.HitTestHotspot(new ScenePoint(856, 280)).ShouldBe(Hotspots.LivingExitHall);
-        game.Scene.HitTestHotspot(new ScenePoint(1000, 280)).ShouldBe(Hotspots.LivingCabinet);
+        game.Scene.HitTestHotspot(new ScenePoint(1000, 280)).ShouldBe(Hotspots.LivingDoor);
     }
 
     [Fact]
-    public void VisualSceneClick_OnOpenLivingCabinetOverlap_ClosesCabinetInsteadOfExiting()
+    public void VisualSceneClick_OnOpenLivingDoorOverlap_ClosesCabinetInsteadOfExiting()
     {
         var game = EnterLivingWithCabinet(openCabinet: true);
         var visual = Substitute.For<ISceneVisual>();
@@ -369,7 +369,7 @@ public class SceneBinderTests
         visual.SceneClicked += Raise.Event<Action<ScenePointer>>(
             FitPointer(856, 280));
 
-        game.Session.State.Flags.ShouldNotContain(Flags.LivingCabinetOpen);
+        game.Session.State.Flags.ShouldNotContain(Flags.LivingDoorOpen);
         game.Scene.CurrentSceneId.ShouldBe(Scenes.HomeLiving);
     }
 
@@ -535,7 +535,7 @@ public class SceneBinderTests
         if (openCabinet)
         {
             game.Toolbar.SelectVerb(Verbs.Use);
-            game.Scene.ClickHotspot(Hotspots.LivingCabinet);
+            game.Scene.ClickHotspot(Hotspots.LivingDoor);
         }
 
         return game;

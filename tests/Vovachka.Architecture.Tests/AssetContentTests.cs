@@ -318,7 +318,7 @@ public class AssetContentTests
             [
                 "scene.home.hall.wardrobe-open",
                 "scene.home.bedroom.lamp-on",
-                "scene.home.living.cabinet-open",
+                "scene.home.living.door-open",
                 "scene.home.corridor.toilet-open"
             ],
             ignoreOrder: true);

@@ -25,7 +25,7 @@ public static class Assets
     public const string BedroomLampOverlay = "scene.home.bedroom.lamp-on";
 
     /// <summary>Living-room open-cabinet overlay id.</summary>
-    public const string LivingCabinetOverlay = "scene.home.living.cabinet-open";
+    public const string LivingDoorOverlay = "scene.home.living.door-open";
 
     /// <summary>Corridor open-toilet overlay id.</summary>
     public const string CorridorToiletOpenOverlay = "scene.home.corridor.toilet-open";
