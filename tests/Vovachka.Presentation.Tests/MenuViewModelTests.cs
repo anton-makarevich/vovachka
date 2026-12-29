@@ -48,6 +48,20 @@ public class MenuViewModelTests
     }
 
     [Fact]
+    public void ToggleMenuCommand_WhenExecuted_TogglesMenuOpenState()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+
+        game.ToggleMenuCommand.Execute(null);
+        var opened = game.Menu.IsOpen;
+        game.ToggleMenuCommand.Execute(null);
+
+        opened.ShouldBeTrue();
+        game.Menu.IsOpen.ShouldBeFalse();
+        game.Session.IsPaused.ShouldBeFalse();
+    }
+
+    [Fact]
     public void OnSessionReplaced_WhenMenuOpen_ResetsMenuAndPause()
     {
         var game = TestGameFactory.CreateCustomGame();

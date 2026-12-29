@@ -990,6 +990,71 @@ public class MainMenuViewModelTests
         menu.IsBusy.ShouldBeFalse();
     }
 
+    [Fact]
+    public void SettingsLabel_ProjectsLocalizedLabelAndRefreshesOnLanguageChange()
+    {
+        var translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            [PresentationTexts.MainMenuSettings.Value] = "Settings-1"
+        };
+        var localization = TestGameFactory.CreateLocalization(translations);
+        var menu = CreateMenu(localization: localization);
+
+        menu.SettingsLabel.ShouldBe("Settings-1");
+
+        menu.AttachHandlers();
+        translations[PresentationTexts.MainMenuSettings.Value] = "Settings-2";
+        TestGameFactory.RaiseLanguageChanged(localization);
+
+        menu.SettingsLabel.ShouldBe("Settings-2");
+        menu.DetachHandlers();
+    }
+
+    [Fact]
+    public void OpenAndCloseSettingsCommands_ToggleSharedSettingsOverlay()
+    {
+        var menu = CreateMenu();
+
+        menu.OpenSettingsCommand.Execute(null);
+        menu.Settings.IsOpen.ShouldBeTrue();
+
+        menu.CloseSettingsCommand.Execute(null);
+        menu.Settings.IsOpen.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task NewGameAsync_WhenSettingsOpen_ReturnsFalseWithoutNavigating()
+    {
+        var navigation = Substitute.For<INavigationService>();
+        var menu = CreateMenu(navigation: navigation);
+        menu.Settings.Open();
+
+        var succeeded = await menu.NewGameAsync();
+
+        succeeded.ShouldBeFalse();
+        menu.IsBusy.ShouldBeFalse();
+        menu.StatusMessage.ShouldBeNull();
+        await navigation.DidNotReceive().GetNewViewModelAsync<GameViewModel>();
+        await navigation.DidNotReceive().NavigateToViewModelAsync(Arg.Any<GameViewModel>());
+    }
+
+    [Fact]
+    public async Task ContinueLatestAsync_WhenSettingsOpen_ReturnsFalseWithoutListingSaves()
+    {
+        var store = Substitute.For<ISaveStore>();
+        var navigation = Substitute.For<INavigationService>();
+        var menu = CreateMenu(store: store, navigation: navigation);
+        menu.Settings.Open();
+
+        var succeeded = await menu.ContinueLatestAsync();
+
+        succeeded.ShouldBeFalse();
+        menu.IsBusy.ShouldBeFalse();
+        menu.StatusMessage.ShouldBeNull();
+        await store.DidNotReceive().ListAsync(Arg.Any<CancellationToken>());
+        await navigation.DidNotReceive().GetNewViewModelAsync<GameViewModel>();
+    }
+
     private static MainMenuViewModel CreateMenu(
         ILocalizationService? localization = null,
         ISaveStore? store = null,

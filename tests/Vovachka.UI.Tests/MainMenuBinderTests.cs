@@ -50,6 +50,34 @@ public class MainMenuBinderTests
     }
 
     [Fact]
+    public async Task VisualContinueClick_WithSavedGame_NavigatesToGame()
+    {
+        var store = new InMemorySaveStore();
+        var writer = TestUiFactory.CreateGame(store: store.Store);
+        await writer.SaveLoad.SaveAsync("slot-1");
+        var navigation = Substitute.For<INavigationService>();
+        var created = TestUiFactory.CreateGame(store: store.Store);
+        var navigated = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        navigation.GetNewViewModelAsync<GameViewModel>()
+            .Returns(Task.FromResult<GameViewModel?>(created));
+        navigation.NavigateToViewModelAsync(Arg.Any<GameViewModel>())
+            .Returns(_ =>
+            {
+                navigated.TrySetResult();
+                return Task.CompletedTask;
+            });
+        var menu = TestUiFactory.CreateMainMenu(store: store.Store, navigation: navigation);
+        var visual = Substitute.For<IMainMenuVisual>();
+        using var sut = new MainMenuBinder(menu, visual);
+        sut.Attach();
+
+        visual.ContinueClicked += Raise.Event<Action>();
+        await navigated.Task;
+
+        await navigation.Received(1).NavigateToViewModelAsync(created);
+    }
+
+    [Fact]
     public void SettingsClick_OpensSettingsAndBlocksMenuNavigation()
     {
         var navigation = Substitute.For<INavigationService>();
