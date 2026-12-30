@@ -454,6 +454,29 @@ public class SequenceAndDialogueTests
     }
 
     [Fact]
+    public void Dialogue_ChoiceNodeWithPrompt_EmitsQuestionInShowChoicesEvent()
+    {
+        var dialogueId = new DialogueId("dialogue.test.choice-prompt");
+        var session = CreateCustomDialogueSession(
+            dialogueId,
+            "start",
+            [
+                new ChoiceNode(
+                    "start",
+                    [new DialogueChoice("close", ToyWorld.TextShopLeave)],
+                    ToyWorld.TextShopGreeting,
+                    ToyWorld.TextSpeakerShop)
+            ]);
+
+        var outcome = StartCustomDialogue(session);
+
+        var choices = outcome.Events.OfType<ShowChoicesEvent>().ShouldHaveSingleItem();
+        choices.Text.ShouldBe(ToyWorld.TextShopGreeting);
+        choices.Speaker.ShouldBe(ToyWorld.TextSpeakerShop);
+        choices.Options.ShouldHaveSingleItem().Id.ShouldBe("close");
+    }
+
+    [Fact]
     public void Dialogue_ChoiceOptionWithoutNext_EndsDialogueAndIgnoresNestedStart()
     {
         var dialogueId = new DialogueId("dialogue.test.choice-close");

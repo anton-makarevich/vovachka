@@ -132,9 +132,10 @@ internal static class GameEventRouter
 
         SceneEventProjector.Process(game.Quest, game.Scene, questEvent);
         game.Dialogue.ProcessEvent(questEvent);
-        if (questEvent is not ShowMessageEvent ||
-            !game.Dialogue.IsActive ||
-            logMessageDuringDialogue)
+        if (questEvent is not ShowMessageEvent message ||
+            message.FeedOnly ||
+            logMessageDuringDialogue ||
+            !game.Dialogue.IsActive)
         {
             game.MessageLog.ProcessEvent(questEvent);
         }

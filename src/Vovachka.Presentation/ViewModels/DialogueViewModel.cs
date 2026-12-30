@@ -199,8 +199,11 @@ public sealed class DialogueViewModel : BaseViewModel
                 HandleShowLine(say.Text, say.Speaker, say.ContinueText, closeOnContinue: say.CloseOnContinue);
                 canResolve = true;
                 break;
-            case ChoiceNode:
-                HandleShowChoices(session.Dialogues.GetAvailableChoices());
+            case ChoiceNode choice:
+                HandleShowChoices(
+                    session.Dialogues.GetAvailableChoices(),
+                    choice.Text,
+                    choice.Speaker);
                 canResolve = HasChoices;
                 break;
             default:
@@ -255,13 +258,18 @@ public sealed class DialogueViewModel : BaseViewModel
         NotifyChoiceState();
     }
 
-    internal void HandleShowChoices(IReadOnlyList<ChoiceOption> options)
+    internal void HandleShowChoices(
+        IReadOnlyList<ChoiceOption> options,
+        TextKey? promptTextKey = null,
+        TextKey? promptSpeakerKey = null)
     {
-        TextKey = null;
-        SpeakerKey = null;
+        TextKey = promptTextKey;
+        SpeakerKey = promptSpeakerKey;
         _textArguments = null;
-        Text = null;
-        Speaker = null;
+        Text = promptTextKey is { } textKey
+            ? LocalizationHelper.Resolve(_localization, textKey)
+            : null;
+        Speaker = LocalizationHelper.ResolveNullable(_localization, promptSpeakerKey);
         Options.Clear();
         foreach (var option in options)
         {

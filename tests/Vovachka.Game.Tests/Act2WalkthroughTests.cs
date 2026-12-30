@@ -1,4 +1,5 @@
 using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
 using Sanet.Quest.Rules;
 using Sanet.Quest.Runtime;
 using Sanet.Vovachka.Game.Ids;
@@ -380,6 +381,42 @@ public class Act2WalkthroughTests
         session.ContinueDialogue();
         session.ChooseDialogueOption("shop.leave");
         session.ContinueDialogue();
+        session.State.ActiveDialogue.ShouldBeNull();
+    }
+
+    [Fact]
+    public void ShopDialogue_StartsWithPromptAndKeepsChoicesWhileReportingSellerFeedback()
+    {
+        var session = PrepareAct2();
+        session.State.Inventory.SetVariable(Items.Wallet, ItemVariables.WalletMoney, 20);
+        session.EnterScene(Scenes.ShopInterior, Spawns.ShopInteriorFromStreet);
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.ShopInteriorCashier));
+
+        session.State.ActiveDialogue.ShouldNotBeNull();
+        session.Dialogues.GetAvailableChoices().Select(choice => choice.Id)
+            .ShouldContain("shop.bread");
+        var shopDialogue = session.Definition.FindDialogue(Dialogues.Shop).ShouldNotBeNull();
+        var shopChoice = shopDialogue.Nodes.OfType<ChoiceNode>()
+            .Single(node => node.Id == shopDialogue.EntryNodeId);
+        shopChoice.Text.ShouldBe(Texts.ShopGreeting);
+        shopChoice.Speaker.ShouldBe(Texts.SpeakerShopkeeper);
+
+        var denied = session.ChooseDialogueOption("shop.moonshine");
+
+        denied.Accepted.ShouldBeTrue();
+        denied.Events.OfType<ShowMessageEvent>().ShouldContain(item =>
+            item.Text == Texts.ShopMoonshineDenied &&
+            item.Speaker == Texts.SpeakerShopkeeper &&
+            item.FeedOnly);
+        session.State.ActiveDialogue.ShouldNotBeNull();
+        session.Dialogues.GetAvailableChoices().Select(choice => choice.Id)
+            .ShouldContain("shop.bread");
+
+        var leave = session.ChooseDialogueOption("shop.leave");
+
+        leave.Accepted.ShouldBeTrue();
+        leave.Events.OfType<ShowMessageEvent>().ShouldContain(item =>
+            item.Text == Texts.ShopThanks && item.FeedOnly);
         session.State.ActiveDialogue.ShouldBeNull();
     }
 
