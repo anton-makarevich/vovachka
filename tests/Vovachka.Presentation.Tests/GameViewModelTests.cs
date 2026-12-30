@@ -1,5 +1,6 @@
 using Sanet.Localization;
 using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
 using Sanet.Quest.Rules;
 using Sanet.Quest.Runtime;
 using Sanet.Quest.Rules.Effects;
@@ -1209,6 +1210,110 @@ public class GameViewModelTests
             null));
 
         cues.OfType<StopMusicHostCue>().ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public void HostCue_FromStopSoundEvent_RaisesStopSoundCue()
+    {
+        var game = TestGameFactory.CreateCustomGameWithBag();
+        var cues = new List<HostCue>();
+        game.HostCueRequested += (_, cue) => cues.Add(cue);
+
+        game.Execute(_ => new InteractionOutcome(
+            [new StopSoundEvent()],
+            game.Session.Status,
+            game.Session.InputLocked,
+            null));
+
+        cues.OfType<StopSoundHostCue>().ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public void Execute_WhenNonHeroMoveActorEventArrives_RefreshesActorProjection()
+    {
+        var game = CreateGameWithMentorInHall();
+        var mentor = game.Session.State.Actors[Actors.Mentor];
+        mentor.Facing = Facing.Right;
+        mentor.MovementTarget = new ScenePoint(500, 300);
+
+        game.Execute(_ => new InteractionOutcome(
+            [new MoveActorEvent(Actors.Mentor, new ScenePoint(500, 300))],
+            game.Session.Status,
+            game.Session.InputLocked,
+            null));
+
+        var actor = game.Scene.Actors.ShouldHaveSingleItem();
+        actor.Id.ShouldBe(Actors.Mentor);
+        actor.AnimationKey.ShouldBe("actor.mentor.walk.right");
+        actor.IsMoving.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Execute_WhenNonHeroPlaceActorEventArrives_RefreshesActorProjection()
+    {
+        var game = CreateGameWithMentorInHall();
+        game.Session.State.Actors[Actors.Mentor].Position = new ScenePoint(450, 450);
+
+        game.Execute(_ => new InteractionOutcome(
+            [new PlaceActorEvent(Actors.Mentor, PresentationTestWorld.Hall, new ScenePoint(450, 450))],
+            game.Session.Status,
+            game.Session.InputLocked,
+            null));
+
+        var actor = game.Scene.Actors.ShouldHaveSingleItem();
+        actor.Position.ShouldBe(new SceneCoordinate(450, 450));
+    }
+
+    [Fact]
+    public void Execute_WhenNonHeroSetActorVisibleEventArrives_RefreshesActorProjection()
+    {
+        var game = CreateGameWithMentorInHall();
+        game.Session.State.Actors[Actors.Mentor].Visible = false;
+
+        game.Execute(_ => new InteractionOutcome(
+            [new SetActorVisibleEvent(Actors.Mentor, false)],
+            game.Session.Status,
+            game.Session.InputLocked,
+            null));
+
+        game.Scene.Actors.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Execute_WhenNonHeroActorArrivedEventArrives_RefreshesActorProjection()
+    {
+        var game = CreateGameWithMentorInHall();
+        var mentor = game.Session.State.Actors[Actors.Mentor];
+        mentor.Position = new ScenePoint(500, 300);
+        mentor.MovementTarget = null;
+
+        game.Execute(_ => new InteractionOutcome(
+            [new ActorArrivedEvent(Actors.Mentor, new ScenePoint(500, 300))],
+            game.Session.Status,
+            game.Session.InputLocked,
+            null));
+
+        var actor = game.Scene.Actors.ShouldHaveSingleItem();
+        actor.Position.ShouldBe(new SceneCoordinate(500, 300));
+        actor.AnimationKey.ShouldBe("actor.mentor.walk");
+        actor.IsMoving.ShouldBeFalse();
+    }
+
+    private static GameViewModel CreateGameWithMentorInHall()
+    {
+        var definition = PresentationTestWorld.CreateDefinition();
+        var mentor = new ActorDefinition(
+            Actors.Mentor,
+            new TextKey("text.test.actor.mentor"),
+            ActorScope.Scene,
+            PresentationTestWorld.Hall,
+            DefaultPosition: new ScenePoint(300, 300));
+        var quest = new VovachkaQuest(
+            definition with { Actors = [.. definition.Actors, mentor] },
+            new InMemorySaveStore().Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        return new GameViewModel(quest, TestGameFactory.CreateLocalization());
     }
 
     [Fact]

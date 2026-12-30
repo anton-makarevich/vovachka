@@ -4,6 +4,7 @@ using Sanet.Vovachka.Presentation;
 using Sanet.Vovachka.UI.Binding;
 using Sanet.Vovachka.UI.Components;
 using Sanet.Vovachka.UI.Styles;
+using Sanet.Vovachka.UI.Tests.Fixtures;
 
 namespace Sanet.Vovachka.UI.Tests;
 
@@ -143,5 +144,163 @@ public class SceneViewTests : IDisposable
         region.Y.ShouldBe(0f);
         region.Width.ShouldBe(1f);
         region.Height.ShouldBe(1f);
+    }
+
+    [Fact]
+    public void SetActors_WithMovingActor_LaysOutAndAnimatesFrames()
+    {
+        var frames = new[] { "actor.mentor.walk.1", "actor.mentor.walk.2" };
+        _sut.SetActors([
+            new SceneActorVisualState(
+                "actor.mentor",
+                new SceneCoordinate(400, 600),
+                "actor.mentor.walk.right",
+                frames,
+                140,
+                348,
+                0.9,
+                true)
+        ]);
+
+        var image = ActorImages().ShouldHaveSingleItem();
+        image.IsVisible.ShouldBeTrue();
+        ((double)image.X).ShouldBe(330, 0.001);
+        ((double)image.Y).ShouldBe(286.8, 0.01);
+        image.Width.ShouldBe(140f);
+        image.Height.ShouldBe(348f);
+        HeadlessGumForms.GetAppliedSource(image).ShouldBe(frames[0]);
+
+        _sut.Advance(TimeSpan.Zero);
+        HeadlessGumForms.GetAppliedSource(image).ShouldBe(frames[0]);
+
+        _sut.Advance(TimeSpan.FromSeconds(0.1));
+        HeadlessGumForms.GetAppliedSource(image).ShouldBe(frames[0]);
+
+        _sut.Advance(TimeSpan.FromSeconds(0.05));
+        HeadlessGumForms.GetAppliedSource(image).ShouldBe(frames[1]);
+
+        _sut.SetActors([
+            new SceneActorVisualState(
+                "actor.mentor",
+                new SceneCoordinate(400, 600),
+                "actor.mentor.walk.left",
+                frames,
+                140,
+                348,
+                0.9,
+                true)
+        ]);
+        HeadlessGumForms.GetAppliedSource(image).ShouldBe(frames[0]);
+
+        _sut.SetSceneExtent(2200, 1600);
+        image.Width.ShouldBe(70f);
+        image.Height.ShouldBe(174f);
+        ((double)image.X).ShouldBe(165, 0.001);
+        ((double)image.Y).ShouldBe(143.4, 0.01);
+    }
+
+    [Fact]
+    public void SetActors_WhenActorCountShrinks_RemovesExtraImages()
+    {
+        _sut.SetActors([
+            new SceneActorVisualState(
+                "actor.first",
+                new SceneCoordinate(100, 100),
+                "anim.first",
+                ["frame.first"],
+                20,
+                20,
+                1,
+                false),
+            new SceneActorVisualState(
+                "actor.second",
+                new SceneCoordinate(200, 200),
+                "anim.second",
+                ["frame.second"],
+                20,
+                20,
+                1,
+                false)
+        ]);
+
+        _sut.SetActors([
+            new SceneActorVisualState(
+                "actor.first",
+                new SceneCoordinate(100, 100),
+                "anim.first",
+                ["frame.first"],
+                20,
+                20,
+                1,
+                false)
+        ]);
+
+        var image = ActorImages().ShouldHaveSingleItem();
+        image.IsVisible.ShouldBeTrue();
+        HeadlessGumForms.GetAppliedSource(image).ShouldBe("frame.first");
+    }
+
+    [Fact]
+    public void SetActors_WithNoFrames_HidesActorImage()
+    {
+        _sut.SetActors([
+            new SceneActorVisualState(
+                "actor.empty",
+                new SceneCoordinate(100, 100),
+                "anim.empty",
+                [],
+                20,
+                20,
+                1,
+                false)
+        ]);
+
+        var image = ActorImages().ShouldHaveSingleItem();
+
+        image.IsVisible.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Advance_WhenActorIsStationaryOrHasSingleFrame_DoesNotAdvanceFrames()
+    {
+        var stationaryFrames = new[] { "stationary.1", "stationary.2" };
+        _sut.SetActors([
+            new SceneActorVisualState(
+                "actor.stationary",
+                new SceneCoordinate(100, 100),
+                "anim.stationary",
+                stationaryFrames,
+                20,
+                20,
+                1,
+                false),
+            new SceneActorVisualState(
+                "actor.single",
+                new SceneCoordinate(200, 100),
+                "anim.single",
+                ["single.1"],
+                20,
+                20,
+                1,
+                true)
+        ]);
+        var images = ActorImages();
+
+        _sut.Advance(TimeSpan.FromSeconds(1));
+
+        HeadlessGumForms.GetAppliedSource(images[0]).ShouldBe(stationaryFrames[0]);
+        HeadlessGumForms.GetAppliedSource(images[1]).ShouldBe("single.1");
+    }
+
+    private IReadOnlyList<Image> ActorImages()
+    {
+        var root = _sut.Root.ShouldBeOfType<Panel>();
+        var sceneCanvas = root.Visual.Children[0];
+        var actorLayer = sceneCanvas.Children.OfType<InteractiveGue>().ElementAt(2);
+        return actorLayer.Children
+            .OfType<InteractiveGue>()
+            .Select(child => child.FormsControlAsObject)
+            .OfType<Image>()
+            .ToList();
     }
 }
