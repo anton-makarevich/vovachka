@@ -37,7 +37,7 @@ internal static class PharmacyInteriorHotspots
             new HotspotDefinition(
                 Hotspots.PharmacyInteriorCabinet,
                 Scenes.PharmacyInterior,
-                SceneGeometry.Rect(496, 208, 146, 210),
+                SceneGeometry.Rect(496, 208, 146, 214),
                 new ScenePoint(600, 640),
                 40,
                 VisibleWhen: [new FlagClear(Flags.PharmacyGlassBroken)],

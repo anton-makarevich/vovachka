@@ -96,7 +96,7 @@ internal static class Act2SceneSprites
             Assets.BusStopBus,
             new ScenePoint(66, 352),
             990,
-            448,
+            462,
             VisibleWhen: [new FlagSet(Flags.BusAtStop)])
     ];
 }

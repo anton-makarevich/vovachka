@@ -257,6 +257,21 @@ public class SceneGeometryTests
         AudioCues.Step.Value.ShouldBe("sfx.krok");
     }
 
+    [Fact]
+    public void World_Act2RecoveredSpriteAndHotspotDimensions_MatchManifestGoldenRecord()
+    {
+        var world = VovachkaWorld.Create();
+
+        var busStop = world.FindScene(Scenes.BusStop).ShouldNotBeNull();
+        AssertSprite(busStop, Assets.BusStopBus, 66, 352, 990, 462);
+
+        var pharmacyInterior = world.FindScene(Scenes.PharmacyInterior).ShouldNotBeNull();
+        var cabinet = pharmacyInterior.Sprites!.Single(sprite => sprite.AssetKey == Assets.PharmacyInteriorCabinetBrokenOverlay);
+        AssertRect(world, Hotspots.PharmacyInteriorCabinet, 496, 208, 146, 214);
+        cabinet.Width.ShouldBe(146);
+        cabinet.Height.ShouldBe(214);
+    }
+
     private static bool IsWalkable(SceneDefinition scene, ScenePoint point)
     {
         foreach (var area in scene.WalkAreas)
