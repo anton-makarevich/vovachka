@@ -868,6 +868,44 @@ public class SequenceAndDialogueTests
     }
 
     [Fact]
+    public void Sequence_StopAllSequences_ClearsActorMovementTargets()
+    {
+        var session = CreateSessionWithEffects(
+            [],
+            new StartSequence(ToyWorld.IntroSequence),
+            new MoveActor(ToyWorld.Hero, new ScenePoint(300, 100)),
+            new MoveActor(ToyWorld.Guide, new ScenePoint(500, 100)),
+            new StopAllSequences());
+        StartEffects(session);
+
+        session.State.HeroState.MovementTarget.ShouldBeNull();
+        session.State.Actors[ToyWorld.Guide].MovementTarget.ShouldBeNull();
+        session.State.ActiveSequences.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Sequence_StopAllSequences_CalledFromInsideRunningSequence_CancelsThatSequence()
+    {
+        var sequenceId = new SequenceId("sequence.test.stop-self");
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Global,
+            [
+                new MoveActorStep(ToyWorld.Hero, new ScenePoint(300, 100)),
+                new ApplyEffectsStep([new StopAllSequences()]),
+                new ShowMessageStep(ToyWorld.TextSeqHello)
+            ]);
+        var session = CreateSessionWithEffects([sequence], new StartSequence(sequenceId));
+        StartEffects(session);
+
+        var events = session.Update(TimeSpan.Zero);
+
+        session.State.ActiveSequences.ShouldBeEmpty();
+        session.State.HeroState.MovementTarget.ShouldBeNull();
+        events.OfType<ShowMessageEvent>().ShouldBeEmpty();
+    }
+
+    [Fact]
     public void Sequence_StopAllSequences_WhenNoActiveSequences_StillEmitsStopSoundEvent()
     {
         var session = CreateSessionWithEffects([], new StopAllSequences());
