@@ -21,6 +21,7 @@ public class Act2WalkthroughTests
         session.State.Inventory.Contains(Items.Wallet).ShouldBeTrue();
         session.State.Inventory.GetVariable(Items.Wallet, ItemVariables.WalletMoney).ShouldBe(150);
         events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.StreetForgotKey);
+        var scoreAtAct2Start = session.State.Score;
 
         Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.StreetExitShop), events: events);
         session.State.CurrentScene.ShouldBe(Scenes.ShopExterior);
@@ -40,11 +41,13 @@ public class Act2WalkthroughTests
         bread.Accepted.ShouldBeTrue();
         session.State.Inventory.Contains(Items.Bread).ShouldBeTrue();
         session.State.Inventory.GetVariable(Items.Wallet, ItemVariables.WalletMoney).ShouldBe(131);
+        session.State.Score.ShouldBe(scoreAtAct2Start + 1);
 
         var moonshine = session.ChooseDialogueOption("shop.moonshine");
         moonshine.Accepted.ShouldBeTrue();
         session.State.Inventory.Contains(Items.Moonshine).ShouldBeTrue();
         session.State.Inventory.GetVariable(Items.Wallet, ItemVariables.WalletMoney).ShouldBe(101);
+        session.State.Score.ShouldBe(scoreAtAct2Start + 6);
         moonshine.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.ShopMoonshineOffer);
         session.ContinueDialogue();
 
@@ -52,6 +55,7 @@ public class Act2WalkthroughTests
         sausage.Accepted.ShouldBeTrue();
         session.State.Inventory.Contains(Items.Sausage).ShouldBeTrue();
         session.State.Inventory.GetVariable(Items.Wallet, ItemVariables.WalletMoney).ShouldBe(56);
+        session.State.Score.ShouldBe(scoreAtAct2Start + 11);
 
         var leave = session.ChooseDialogueOption("shop.leave");
         leave.Accepted.ShouldBeTrue();
@@ -74,6 +78,7 @@ public class Act2WalkthroughTests
         vitamins.Accepted.ShouldBeTrue();
         session.State.Inventory.Contains(Items.Vitamins).ShouldBeTrue();
         session.State.Inventory.GetVariable(Items.Wallet, ItemVariables.WalletMoney).ShouldBe(18);
+        session.State.Score.ShouldBe(scoreAtAct2Start + 11);
         var poorAspirin = session.ChooseDialogueOption("pharmacy.aspirin");
         poorAspirin.Accepted.ShouldBeTrue();
         poorAspirin.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.ShopNoMoney);
@@ -95,12 +100,14 @@ public class Act2WalkthroughTests
             events: glassEvents);
         session.State.Flags.ShouldContain(Flags.PharmacyGlassBroken);
         session.State.Inventory.Contains(Items.Hammer).ShouldBeFalse();
+        session.State.Score.ShouldBe(scoreAtAct2Start + 21);
         glassEvents.OfType<PlaySoundEvent>().ShouldContain(item => item.Cue == AudioCues.Glass);
         glassEvents.OfType<PlaySoundEvent>().ShouldContain(item => item.Cue == AudioCues.Alarm && item.Loop);
 
         Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.PharmacyInteriorPills), events: events);
         session.State.Inventory.Contains(Items.SleepingPills).ShouldBeTrue();
         session.State.Flags.ShouldContain(Flags.PharmacyPillsTaken);
+        session.State.Score.ShouldBe(scoreAtAct2Start + 26);
 
         session.Update(TimeSpan.FromSeconds(10));
         session.State.Flags.ShouldContain(Flags.AlarmActive);
@@ -117,6 +124,7 @@ public class Act2WalkthroughTests
         session.State.Actors[Actors.Policeman].Visible.ShouldBeTrue();
         session.State.Actors[Actors.Policeman].MovementTarget.ShouldBeNull();
         session.State.Inventory.Contains(Items.Moonshine).ShouldBeFalse();
+        session.State.Score.ShouldBe(scoreAtAct2Start + 36);
         session.InputLocked.ShouldBeFalse();
     }
 
@@ -125,6 +133,7 @@ public class Act2WalkthroughTests
     {
         var session = PrepareAct2();
         session.State.Inventory.SetVariable(Items.Wallet, ItemVariables.WalletMoney, 150);
+        var scoreBeforeTicket = session.State.Score;
         Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.StreetExitBusStop));
         session.State.CurrentScene.ShouldBe(Scenes.BusStop);
 
@@ -138,6 +147,7 @@ public class Act2WalkthroughTests
         ticket.Events.OfType<StartDialogueEvent>().ShouldBeEmpty();
         ticket.Events.OfType<DialogueEndedEvent>().ShouldNotBeEmpty();
         session.State.Inventory.GetVariable(Items.Wallet, ItemVariables.WalletMoney).ShouldBe(96);
+        session.State.Score.ShouldBe(scoreBeforeTicket + 10);
         session.State.Flags.ShouldContain(Flags.BusCorrectDestination);
         session.State.Flags.Add(Flags.AlarmActive);
         session.State.ActiveSequences.ShouldContainKey(Sequences.BusRide);
@@ -228,6 +238,7 @@ public class Act2WalkthroughTests
     {
         var session = PrepareAct2();
         session.State.Inventory.SetVariable(Items.Wallet, ItemVariables.WalletMoney, 150);
+        var scoreBeforeTicket = session.State.Score;
         Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.StreetExitBusStop));
         Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.BusStopTicketWindow));
         session.ContinueDialogue();
@@ -236,6 +247,7 @@ public class Act2WalkthroughTests
         endEvents.AddRange(ticket.Events);
         endEvents.AddRange(Drive(session, TimeSpan.FromSeconds(5), 10));
 
+        session.State.Score.ShouldBe(scoreBeforeTicket);
         session.State.Ending.ShouldBe(Endings.WrongVillage);
         session.Status.ShouldBe(QuestStatus.Ended);
         endEvents.OfType<PlayMusicEvent>().ShouldContain(item => item.Cue == AudioCues.MusicFailure);
@@ -428,6 +440,44 @@ public class Act2WalkthroughTests
         session.ChooseDialogueOption("shop.leave");
         session.ContinueDialogue();
         session.State.ActiveDialogue.ShouldBeNull();
+    }
+
+    [Fact]
+    public void ShopDialogue_OptionalItems_DoNotAwardScores()
+    {
+        var session = PrepareAct2();
+        session.State.Inventory.SetVariable(Items.Wallet, ItemVariables.WalletMoney, 500);
+        session.EnterScene(Scenes.ShopInterior, Spawns.ShopInteriorFromStreet);
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.ShopInteriorCashier));
+        session.ContinueDialogue();
+        var scoreBefore = session.State.Score;
+
+        session.ChooseDialogueOption("shop.baton");
+        session.ChooseDialogueOption("shop.milk");
+        session.ChooseDialogueOption("shop.cola");
+
+        session.State.Score.ShouldBe(scoreBefore);
+        session.State.Inventory.Contains(Items.Baton).ShouldBeTrue();
+        session.State.Inventory.Contains(Items.Milk).ShouldBeTrue();
+        session.State.Inventory.Contains(Items.Cola).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void PharmacyDialogue_OptionalItems_DoNotAwardScores()
+    {
+        var session = PrepareAct2();
+        session.State.Inventory.SetVariable(Items.Wallet, ItemVariables.WalletMoney, 500);
+        session.EnterScene(Scenes.PharmacyInterior, Spawns.PharmacyInteriorFromStreet);
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.PharmacyInteriorCashier));
+        session.ContinueDialogue();
+        var scoreBefore = session.State.Score;
+
+        session.ChooseDialogueOption("pharmacy.vitamins");
+        session.ChooseDialogueOption("pharmacy.aspirin");
+
+        session.State.Score.ShouldBe(scoreBefore);
+        session.State.Inventory.Contains(Items.Vitamins).ShouldBeTrue();
+        session.State.Inventory.Contains(Items.Aspirin).ShouldBeTrue();
     }
 
     [Fact]

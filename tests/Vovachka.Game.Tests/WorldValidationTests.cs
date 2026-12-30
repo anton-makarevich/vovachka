@@ -217,16 +217,16 @@ public class WorldValidationTests
     {
         var world = VovachkaWorld.Create();
 
-        AssertOneTimeScore(world.FindRule(new RuleId("street.window.left.hammer"))!, 1);
-        AssertOneTimeScore(world.FindRule(new RuleId("street.window.middle.hammer"))!, 1);
-        AssertOneTimeScore(world.FindRule(new RuleId("street.window.right.hammer"))!, 1);
-        AssertOneTimeScore(world.FindRule(new RuleId("shop-exterior.window.hammer"))!, 1);
-        AssertOneTimeScore(world.FindRule(new RuleId("shop-exterior.shop-window.hammer"))!, 5);
-        AssertOneTimeScore(world.FindRule(new RuleId("pharmacy-exterior.window.hammer"))!, 5);
+        AssertNoScore(world.FindRule(new RuleId("street.window.left.hammer"))!);
+        AssertNoScore(world.FindRule(new RuleId("street.window.middle.hammer"))!);
+        AssertNoScore(world.FindRule(new RuleId("street.window.right.hammer"))!);
+        AssertNoScore(world.FindRule(new RuleId("shop-exterior.window.hammer"))!);
+        AssertNoScore(world.FindRule(new RuleId("shop-exterior.shop-window.hammer"))!);
+        AssertNoScore(world.FindRule(new RuleId("pharmacy-exterior.window.hammer"))!);
         AssertOneTimeScore(world.FindRule(new RuleId("pharmacy-interior.cabinet.hammer"))!, 10);
         AssertOneTimeScore(world.FindRule(new RuleId("pharmacy-interior.pills.use"))!, 5);
         AssertOneTimeScore(world.FindRule(RuleIds.InventorySausageSleepingPills)!, 10);
-        AssertOneTimeScore(world.FindRule(RuleIds.InventorySausageDoctorsSleepingPills)!, 10);
+        AssertNoScore(world.FindRule(RuleIds.InventorySausageDoctorsSleepingPills)!);
         AssertNoScore(world.FindRule(new RuleId("inventory.sausage-sleeping.sleeping-pills"))!);
         AssertOneTimeScore(world.FindRule(new RuleId("policeman.moonshine"))!, 10);
         AssertNoScore(world.FindRule(new RuleId("street.exit.shop"))!);

@@ -44,9 +44,9 @@ internal static class Act2Dialogues
                 Next: "shop")
         };
         AddShopItem(options, nodes, "shop.bread", Texts.ShopBreadOption, Items.Bread, Flags.ShopBreadSold, BreadPrice, 1);
-        AddShopItem(options, nodes, "shop.baton", Texts.ShopBatonOption, Items.Baton, Flags.ShopBatonSold, BatonPrice, 1);
-        AddShopItem(options, nodes, "shop.milk", Texts.ShopMilkOption, Items.Milk, Flags.ShopMilkSold, MilkPrice, 1);
-        AddShopItem(options, nodes, "shop.cola", Texts.ShopColaOption, Items.Cola, Flags.ShopColaSold, ColaPrice, 1);
+        AddShopItem(options, nodes, "shop.baton", Texts.ShopBatonOption, Items.Baton, Flags.ShopBatonSold, BatonPrice, null);
+        AddShopItem(options, nodes, "shop.milk", Texts.ShopMilkOption, Items.Milk, Flags.ShopMilkSold, MilkPrice, null);
+        AddShopItem(options, nodes, "shop.cola", Texts.ShopColaOption, Items.Cola, Flags.ShopColaSold, ColaPrice, null);
         AddMoonshine(options, nodes);
         AddShopItem(options, nodes, "shop.sausage", Texts.ShopSausageOption, Items.Sausage, Flags.ShopSausageSold, SausagePrice, 5);
         options.Add(new DialogueChoice(
@@ -65,7 +65,7 @@ internal static class Act2Dialogues
         ItemId item,
         FlagId soldFlag,
         int price,
-        int score)
+        int? score)
     {
         options.Add(new DialogueChoice(id, text, Conditions: [new FlagClear(soldFlag)], Next: $"{id}.check"));
         nodes.Add(new ConditionNode(
@@ -73,15 +73,16 @@ internal static class Act2Dialogues
             new ItemVariableAtLeast(Items.Wallet, ItemVariables.WalletMoney, price),
             $"{id}.buy",
             "shop.no-money"));
-        nodes.Add(new EffectsNode(
-            $"{id}.buy",
-            [
-                RuleScoring.OneTimeScore($"dialogue.{id}", score),
-                new SetFlag(soldFlag),
-                new AddItemVariable(Items.Wallet, ItemVariables.WalletMoney, -price),
-                new GiveItem(item)
-            ],
-            Next: "shop"));
+        var effects = new List<IQuestEffect>();
+        if (score is int amount)
+        {
+            effects.Add(RuleScoring.OneTimeScore($"dialogue.{id}", amount));
+        }
+
+        effects.Add(new SetFlag(soldFlag));
+        effects.Add(new AddItemVariable(Items.Wallet, ItemVariables.WalletMoney, -price));
+        effects.Add(new GiveItem(item));
+        nodes.Add(new EffectsNode($"{id}.buy", effects, Next: "shop"));
     }
 
     private static void AddMoonshine(List<DialogueChoice> options, List<DialogueNode> nodes)
@@ -122,8 +123,8 @@ internal static class Act2Dialogues
                 [SellerMessage(Texts.PharmacyPrescription, Texts.SpeakerPharmacist)],
                 Next: "pharmacy")
         };
-        AddPharmacyItem(options, nodes, "pharmacy.vitamins", Texts.PharmacyVitaminsOption, Items.Vitamins, Flags.PharmacyVitaminsSold, VitaminsPrice, 1);
-        AddPharmacyItem(options, nodes, "pharmacy.aspirin", Texts.PharmacyAspirinOption, Items.Aspirin, Flags.PharmacyAspirinSold, AspirinPrice, 1);
+        AddPharmacyItem(options, nodes, "pharmacy.vitamins", Texts.PharmacyVitaminsOption, Items.Vitamins, Flags.PharmacyVitaminsSold, VitaminsPrice, null);
+        AddPharmacyItem(options, nodes, "pharmacy.aspirin", Texts.PharmacyAspirinOption, Items.Aspirin, Flags.PharmacyAspirinSold, AspirinPrice, null);
         options.Add(new DialogueChoice(
             "pharmacy.sleeping-pills",
             Texts.PharmacySleepingOption,
@@ -144,7 +145,7 @@ internal static class Act2Dialogues
         ItemId item,
         FlagId soldFlag,
         int price,
-        int score)
+        int? score)
     {
         options.Add(new DialogueChoice(id, text, Conditions: [new FlagClear(soldFlag)], Next: $"{id}.check"));
         nodes.Add(new ConditionNode(
@@ -152,15 +153,16 @@ internal static class Act2Dialogues
             new ItemVariableAtLeast(Items.Wallet, ItemVariables.WalletMoney, price),
             $"{id}.buy",
             "pharmacy.no-money"));
-        nodes.Add(new EffectsNode(
-            $"{id}.buy",
-            [
-                RuleScoring.OneTimeScore($"dialogue.{id}", score),
-                new SetFlag(soldFlag),
-                new AddItemVariable(Items.Wallet, ItemVariables.WalletMoney, -price),
-                new GiveItem(item)
-            ],
-            Next: "pharmacy"));
+        var effects = new List<IQuestEffect>();
+        if (score is int amount)
+        {
+            effects.Add(RuleScoring.OneTimeScore($"dialogue.{id}", amount));
+        }
+
+        effects.Add(new SetFlag(soldFlag));
+        effects.Add(new AddItemVariable(Items.Wallet, ItemVariables.WalletMoney, -price));
+        effects.Add(new GiveItem(item));
+        nodes.Add(new EffectsNode($"{id}.buy", effects, Next: "pharmacy"));
     }
 
     private static DialogueDefinition BusTicketDialogue()
