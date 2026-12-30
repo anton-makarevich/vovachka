@@ -18,4 +18,5 @@ public sealed record SceneSpriteDefinition(
     double Width,
     double Height,
     IReadOnlyList<IQuestCondition>? VisibleWhen = null,
-    HotspotId? LinkedHotspot = null);
+    HotspotId? LinkedHotspot = null,
+    bool AboveActors = false);

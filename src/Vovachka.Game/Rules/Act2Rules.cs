@@ -15,7 +15,7 @@ internal static class Act2Rules
         .. ShopInteriorRules.Create(),
         .. PharmacyInteriorRules.Create(),
         .. BusStopRules.Create(),
-        .. MentorRules.Create(),
+        .. PolicemanRules.Create(),
         .. Act2InventoryRules.Create(),
         .. Act2SelfRules.Create()
     ];

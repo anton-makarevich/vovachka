@@ -24,10 +24,10 @@ public static class AudioCues
     public static readonly AudioCueId Glass = new("sfx.glass");
 
     /// <summary>Policeman shout sound effect.</summary>
-    public static readonly AudioCueId Mentor = new("sfx.mentor");
+    public static readonly AudioCueId Policeman = new("sfx.policeman");
 
     /// <summary>Policeman footstep sound effect.</summary>
-    public static readonly AudioCueId MentorStep = new("sfx.mentor-step");
+    public static readonly AudioCueId PolicemanStep = new("sfx.policeman-step");
 
     /// <summary>Alarm loop sound effect.</summary>
     public static readonly AudioCueId Alarm = new("sfx.alarm");

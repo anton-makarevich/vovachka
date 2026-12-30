@@ -170,8 +170,8 @@ The logical scene-space placements of these overlays and of the in-room pickup s
 | `music.street` | `Audio/music.street.wav` | `MUSIC/2.MID` | MIDI to WAV (mono 16-bit PCM, 11025 Hz) | Yes |
 | `music.failure` | `Audio/music.failure.wav` | `MUSIC/5.MID` | MIDI to WAV (mono 16-bit PCM, 11025 Hz) | Yes |
 | `sfx.glass` | `Audio/sfx.glass.wav` | `GUKI/AKNO.WAV` | Copy (mono 16-bit PCM, 22050 Hz) | No |
-| `sfx.mentor` | `Audio/sfx.mentor.wav` | `GUKI/MENT.WAV` | WAV to PCM (mono 16-bit PCM, 22050 Hz) | No |
-| `sfx.mentor-step` | `Audio/sfx.mentor-step.wav` | `GUKI/MKROK.WAV` | Copy (mono 16-bit PCM, 22050 Hz) | No |
+| `sfx.policeman` | `Audio/sfx.policeman.wav` | `GUKI/MENT.WAV` | WAV to PCM (mono 16-bit PCM, 22050 Hz) | No |
+| `sfx.policeman-step` | `Audio/sfx.policeman-step.wav` | `GUKI/MKROK.WAV` | Copy (mono 16-bit PCM, 22050 Hz) | No |
 | `sfx.alarm` | `Audio/sfx.alarm.wav` | `GUKI/ALARM.WAV` | Copy (mono 16-bit PCM, 22050 Hz) | No |
 | `sfx.bus-engine` | `Audio/sfx.bus-engine.wav` | `GUKI/AEDE.WAV` | Copy (mono 16-bit PCM, 32000 Hz) | No |
 | `sfx.bus-stop` | `Audio/sfx.bus-stop.wav` | `GUKI/ASTOP.WAV` | Copy (mono 16-bit PCM, 22050 Hz) | No |
@@ -246,7 +246,7 @@ invalid destination.
   writes standard 16-bit PCM with a 16-byte `fmt ` chunk and no `fact` chunk, so MonoGame
   can decode the legacy Act I sound effects.
 - **Copy**: JPEG and standard 16-bit WAV sources whose format MonoGame consumes directly
-  are copied byte-for-byte. Backgrounds, hero/mentor frames, overlays, and direct SFX copies were
+  are copied byte-for-byte. Backgrounds, hero/policeman frames, overlays, and direct SFX copies were
   verified byte-identical to their legacy sources.
 - **FRX JPEG extraction**: the unique shop-interior broken-window payload from `FORM8.FRX:A02B`
   is extracted from its VB6 FRX chunk header and written as a `.jpg` (`frx-jpeg`).
@@ -267,7 +267,7 @@ exception for tests that read repository files):
 - scene backgrounds are `550x400` with aspect `550/400` and are not upscaled;
 - hero frames cover idle plus four five-frame walk cycles (`VOV0..VOV20`);
 - item icons, verb cursors and hotspot cursors are converted `32x32` PNGs, their `CursorLayout` opaque bounds
-  match the PNG alpha bounds with opaque hotspot pixels, all Act I/II scene overlays resolve, and mentor frames cover five `70x174` frames;
+  match the PNG alpha bounds with opaque hotspot pixels, all Act I/II scene overlays resolve, and policeman frames cover five `70x174` frames;
 - every audio file is structurally valid 16-bit mono PCM WAV with a standard 16-byte
   `fmt ` chunk, validated chunk boundaries, non-empty aligned data, and loopable
   `11025` Hz PCM music; negative tests cover truncated/negative/zero or missing chunks,

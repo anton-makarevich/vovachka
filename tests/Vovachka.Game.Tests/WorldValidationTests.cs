@@ -63,7 +63,7 @@ public class WorldValidationTests
                 Items.SausageSleepingDoctors
             ]);
         world.Verbs.Select(verb => verb.Id).ShouldBe([Verbs.Walk, Verbs.Use, Verbs.Look]);
-        world.Actors.Select(actor => actor.Id).ShouldBe([Actors.Hero, Actors.Mentor]);
+        world.Actors.Select(actor => actor.Id).ShouldBe([Actors.Hero, Actors.Policeman]);
         world.Endings.Select(ending => ending.Id).ShouldBe(
             [Endings.Suicide, Endings.ToiletAccident, Endings.Arrested, Endings.WrongVillage]);
     }
@@ -210,6 +210,27 @@ public class WorldValidationTests
         AssertNoScore(world.FindRule(RuleIds.HallWardrobeDoorAlreadyClosed)!);
         AssertNoScore(world.FindRule(RuleIds.HallExitStreetUseLocked)!);
         AssertNoScore(world.FindRule(RuleIds.SelfHammerHit1)!);
+    }
+
+    [Fact]
+    public void World_Act2ActionRules_AwardOnceWithPerActionValuesAndSkipNonScoringRules()
+    {
+        var world = VovachkaWorld.Create();
+
+        AssertNoScore(world.FindRule(new RuleId("street.window.left.hammer"))!);
+        AssertNoScore(world.FindRule(new RuleId("street.window.middle.hammer"))!);
+        AssertNoScore(world.FindRule(new RuleId("street.window.right.hammer"))!);
+        AssertNoScore(world.FindRule(new RuleId("shop-exterior.window.hammer"))!);
+        AssertNoScore(world.FindRule(new RuleId("shop-exterior.shop-window.hammer"))!);
+        AssertNoScore(world.FindRule(new RuleId("pharmacy-exterior.window.hammer"))!);
+        AssertOneTimeScore(world.FindRule(new RuleId("pharmacy-interior.cabinet.hammer"))!, 10);
+        AssertOneTimeScore(world.FindRule(new RuleId("pharmacy-interior.pills.use"))!, 5);
+        AssertOneTimeScore(world.FindRule(RuleIds.InventorySausageSleepingPills)!, 10);
+        AssertNoScore(world.FindRule(RuleIds.InventorySausageDoctorsSleepingPills)!);
+        AssertNoScore(world.FindRule(new RuleId("inventory.sausage-sleeping.sleeping-pills"))!);
+        AssertOneTimeScore(world.FindRule(new RuleId("policeman.moonshine"))!, 10);
+        AssertNoScore(world.FindRule(new RuleId("street.exit.shop"))!);
+        AssertNoScore(world.FindRule(new RuleId("shop-interior.bread.look"))!);
     }
 
     [Fact]

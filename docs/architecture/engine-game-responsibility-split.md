@@ -34,8 +34,8 @@ Hosts -> UI -> Presentation -> Vovachka.Game -> Sanet.Quest
 | Walking | Movement service, walkable areas, arrival | Scene walk areas and target points | Walk animation, sprite movement |
 | Walk animation frames | Movement state/facing only | Optional animation cue ids | Frame playback and timing |
 | "Walk then pick up" | Sequence step and arrival event | Concrete sequence for each pickup | Play animation/sound while sequence runs |
-| Cutscene timers | Deterministic `Update(delta)` sequences | Alarm, mentor, dog, bus, smoke sequences | Present animation and audio |
-| NPC chase | Actor movement/path primitives | Mentor/dog behaviour and catch condition | Render actor and effects |
+| Cutscene timers | Deterministic `Update(delta)` sequences | Alarm, policeman, dog, bus, smoke sequences | Present animation and audio |
+| NPC chase | Actor movement/path primitives | Policeman/dog behaviour and catch condition | Render actor and effects |
 | Messages | `ShowMessage(TextKey)` outcome | Text keys and authoring | Resolve localization, display, advance |
 | Dialogue/shop | Dialogue graph and runner | Shop stock, prices, conditions, bus choices, letter | Dialogue UI |
 | Text/localization | Text key type only | Keys and default meanings | `Vovachka.Localization` resolution |
@@ -174,7 +174,7 @@ Rules for this flow:
 | Window size/theme/input bindings | Host | Separate settings |
 | Save slot display metadata | Game derives from snapshot | In snapshot |
 
-Mid-sequence saves are supported from the start: sequences are deterministic, so the snapshot stores sequence id, step and scope. The old game's save is effectively scene-based, but the mentor and dog hazards make "save only when idle" unacceptable. Pause is runtime state, not save state.
+Mid-sequence saves are supported from the start: sequences are deterministic, so the snapshot stores sequence id, step and scope. The old game's save is effectively scene-based, but the policeman and dog hazards make "save only when idle" unacceptable. Pause is runtime state, not save state.
 
 ## 7. Content and localization split
 
@@ -198,7 +198,7 @@ No layer below presentation should contain a user-facing literal. The engine mus
 
 - `Sanet.Quest` defines the serialisable `SaveGame` snapshot, version fields, validation and `CreateSave()`/`Restore(SaveGame)`. It defines no storage or slot contracts and performs no I/O.
 - `Vovachka.Game` owns `ISaveStore`, `SaveSlotInfo`, slot metadata/titles, write recency and save identity, conditional deletion, load outcomes, save/load facade orchestration and game-level validation, and decides which flags/variables are game-relevant.
-- The snapshot includes active sequence id/step and a chapter-start checkpoint, so saves during the mentor/dog hazards work.
+- The snapshot includes active sequence id/step and a chapter-start checkpoint, so saves during the policeman/dog hazards work.
 - The host implements `ISaveStore` for the file system or platform storage and chooses the serializer.
 - Presentation provides save/load screens and confirmation dialogs.
 - Do not port `SaveSetting`/`GetSetting`, the registry, `slot1`/`slot2`/`slot3` string bags, or the label-swap bug.
@@ -233,7 +233,7 @@ Legacy act gates to map:
 
 Add these to code review and architecture tests:
 
-- `Sanet.Quest` production code must not contain Vovachka domain nouns such as `Vovachka`, `wardrobe`, `dog`, `mentor`, `Krama`, `Form1`, or legacy flag names.
+- `Sanet.Quest` production code must not contain Vovachka domain nouns such as `Vovachka`, `wardrobe`, `dog`, `policeman`, `Krama`, `Form1`, or legacy flag names.
 - `Vovachka.Game` must not reference `MonoGame.*`, `Gum.*`, `Avalonia.*`, `Sanet.MVVM.*`, `Microsoft.Xna.*`, or platform UI/storage/audio types.
 - Presentation must not write to `QuestState`, `InventoryState` or actor positions directly; it calls session commands.
 - Hosts must not contain puzzle rules, scene transitions or save-schema logic.
@@ -246,7 +246,7 @@ Add these to code review and architecture tests:
 2. **Engine core**: ids, definitions, state, conditions/effects, rules, resolver, inventory, movement, sequences, save DTO. Test with toy content.
 3. **Content loader**: `Vovachka.Game` builds `vovachka` world from code/JSON. Add validators, `ISaveStore`/`SaveSlotInfo`, slot metadata and the save/load facade.
 4. **Act I vertical slice**: `scene.home.hall`, `scene.home.bedroom`, `scene.home.living`, `scene.home.corridor`; bag, letter, hammer, key, wallet, toilet, wardrobe, suicide, street transition. Headless walkthrough + save/load.
-5. **Act II**: street, shops, pharmacy, mentor/alarm, bus, wrong-destination ending. Test shop affordability and alarm sequence.
+5. **Act II**: street, shops, pharmacy, policeman/alarm, bus, wrong-destination ending. Test shop affordability and alarm sequence.
 6. **Act III**: village, Bekish, grandfather; stick, dog variants, restart, win ending. Test each dog strategy.
 7. **Presentation**: view models for scene/room, inventory, dialogue, side-rail event feed, save slots; Gum UI; MonoGame host. Keep logic in game/engine.
 8. **Recovery**: import art/audio/text, replace placeholders, localize, add language switching.

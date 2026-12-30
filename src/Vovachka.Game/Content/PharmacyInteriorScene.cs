@@ -24,5 +24,6 @@ internal static class PharmacyInteriorScene
         PharmacyInteriorConnections.Create(),
         PharmacyInteriorEvents.Create(),
         BackgroundKey: Assets.PharmacyInteriorBackground,
-        Sprites: Act2SceneSprites.CreatePharmacyInterior());
+        Sprites: Act2SceneSprites.CreatePharmacyInterior(),
+        Labels: Act2SceneLabels.CreatePharmacyInterior());
 }

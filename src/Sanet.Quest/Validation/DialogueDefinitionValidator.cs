@@ -165,6 +165,16 @@ internal static class DialogueDefinitionValidator
         List<QuestValidationError> errors,
         string owner)
     {
+        if (choice.Text is not null)
+        {
+            ValidationHelpers.RequireText(choice.Text, "dialogue choice question", errors, owner);
+        }
+
+        if (choice.Speaker is not null)
+        {
+            ValidationHelpers.RequireText(choice.Speaker, "dialogue choice speaker", errors, owner);
+        }
+
         if (choice.Options is null || choice.Options.Count == 0)
         {
             ValidationHelpers.Add(errors, QuestValidationErrorCode.InvalidDefinition, $"Dialogue '{owner}' choice node '{choice.Id}' has no options.", owner);

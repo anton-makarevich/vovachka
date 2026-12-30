@@ -20,12 +20,9 @@ internal static class RuleScoring
                 continue;
             }
 
-            var scoredFlag = new FlagId($"flag.score.{rule.Id.Value}");
             var effects = new List<IQuestEffect>(1 + (rule.Effects?.Count ?? 0))
             {
-                new Conditional(
-                    new FlagClear(scoredFlag),
-                    [new SetFlag(scoredFlag), new AddScore(amount)])
+                OneTimeScore(rule.Id.Value, amount)
             };
             if (rule.Effects is not null)
             {
@@ -36,5 +33,24 @@ internal static class RuleScoring
         }
 
         return scored;
+    }
+
+    internal static void AddDialogueScore(ICollection<IQuestEffect> effects, string dialogueId)
+    {
+        ArgumentNullException.ThrowIfNull(effects);
+        if (!ScoreValues.DialogueScores.TryGetValue(dialogueId, out var amount))
+        {
+            return;
+        }
+
+        effects.Add(OneTimeScore($"dialogue.{dialogueId}", amount));
+    }
+
+    private static Conditional OneTimeScore(string scoreKey, int amount)
+    {
+        var scoredFlag = new FlagId($"flag.score.{scoreKey}");
+        return new Conditional(
+            new FlagClear(scoredFlag),
+            [new SetFlag(scoredFlag), new AddScore(amount)]);
     }
 }

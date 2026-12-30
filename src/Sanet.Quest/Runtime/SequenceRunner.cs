@@ -11,11 +11,13 @@ public sealed class SequenceRunner
     private const double MovementTargetTolerance = 0.0001;
     private readonly QuestSession _session;
     private readonly SequenceStepExecutor _stepExecutor;
+    private readonly SceneSpriteAnimationRunner _spriteAnimator;
 
     internal SequenceRunner(QuestSession session)
     {
         _session = session;
         _stepExecutor = new SequenceStepExecutor(session);
+        _spriteAnimator = new SceneSpriteAnimationRunner(session);
     }
 
     internal void UpdateInternal(TimeSpan delta, List<QuestEvent> events)
@@ -87,6 +89,11 @@ public sealed class SequenceRunner
         if (step is WaitUntilArrivedStep waitUntilArrived)
         {
             return AdvanceWaitUntilArrived(active, waitUntilArrived);
+        }
+
+        if (_spriteAnimator.TryAdvance(active, step, ref remaining, events, out var completed))
+        {
+            return completed;
         }
 
         if (step is RunDialogueStep runDialogue)
@@ -178,17 +185,6 @@ public sealed class SequenceRunner
             return false;
         }
 
-        var dx = target.Position.X - pursuer.Position.X;
-        var dy = target.Position.Y - pursuer.Position.Y;
-        var distance = Math.Sqrt((dx * dx) + (dy * dy));
-        if (distance <= step.CaptureDistance)
-        {
-            _session.Flow.ApplyEffects(step.CaptureEffects, events);
-            active.StepIndex++;
-            active.StepElapsed = TimeSpan.Zero;
-            return true;
-        }
-
         var scene = _session.Definition.FindScene(pursuer.Scene);
         if (scene is null)
         {
@@ -196,6 +192,16 @@ public sealed class SequenceRunner
         }
 
         var clippedTarget = MovementService.ClipToWalkable(scene, pursuer.Position, target.Position);
+        var hasClearPath = clippedTarget.DistanceTo(target.Position) <= MovementTargetTolerance;
+        var distance = pursuer.Position.DistanceTo(target.Position);
+        if (hasClearPath && distance <= step.CaptureDistance)
+        {
+            _session.Flow.ApplyEffects(step.CaptureEffects, events);
+            active.StepIndex++;
+            active.StepElapsed = TimeSpan.Zero;
+            return true;
+        }
+
         if (clippedTarget.DistanceTo(pursuer.Position) <= MovementTargetTolerance)
         {
             pursuer.MovementTarget = null;

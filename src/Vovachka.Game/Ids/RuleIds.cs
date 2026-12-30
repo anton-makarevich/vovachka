@@ -2,7 +2,7 @@ using Sanet.Quest.Core;
 
 namespace Sanet.Vovachka.Game.Ids;
 
-/// <summary>Stable rule identifiers used by Act I content.</summary>
+/// <summary>Stable rule identifiers used by game content.</summary>
 public static class RuleIds
 {
     /// <summary>World-level fallback rule.</summary>
@@ -226,6 +226,12 @@ public static class RuleIds
 
     /// <summary>Inventory wallet use fallback.</summary>
     public static readonly RuleId InventoryWalletUse = new("inventory.wallet.use");
+
+    /// <summary>Sleeping-pills-on-sausage crafting rule.</summary>
+    public static readonly RuleId InventorySausageSleepingPills = new("inventory.sausage.sleeping-pills");
+
+    /// <summary>Sleeping-pills-on-doctors-sausage crafting rule.</summary>
+    public static readonly RuleId InventorySausageDoctorsSleepingPills = new("inventory.sausage-doctors.sleeping-pills");
 
     /// <summary>Hero look rule.</summary>
     public static readonly RuleId SelfLook = new("self.look");
@@ -454,4 +460,31 @@ public static class RuleIds
 
     /// <summary>Corridor floor use rule.</summary>
     public static readonly RuleId CorridorFloorUse = new("corridor.floor.use");
+
+    /// <summary>Hammer-on-street-left-neighbor-window rule.</summary>
+    public static readonly RuleId StreetWindowLeftHammer = new("street.window.left.hammer");
+
+    /// <summary>Hammer-on-street-middle-neighbor-window rule.</summary>
+    public static readonly RuleId StreetWindowMiddleHammer = new("street.window.middle.hammer");
+
+    /// <summary>Hammer-on-street-right-neighbor-window rule.</summary>
+    public static readonly RuleId StreetWindowRightHammer = new("street.window.right.hammer");
+
+    /// <summary>Hammer-on-shop-exterior-window rule.</summary>
+    public static readonly RuleId ShopExteriorWindowHammer = new("shop-exterior.window.hammer");
+
+    /// <summary>Hammer-on-shop-exterior-shop-window rule.</summary>
+    public static readonly RuleId ShopExteriorShopWindowHammer = new("shop-exterior.shop-window.hammer");
+
+    /// <summary>Hammer-on-pharmacy-exterior-window rule.</summary>
+    public static readonly RuleId PharmacyExteriorWindowHammer = new("pharmacy-exterior.window.hammer");
+
+    /// <summary>Hammer-on-pharmacy-interior-cabinet rule.</summary>
+    public static readonly RuleId PharmacyInteriorCabinetHammer = new("pharmacy-interior.cabinet.hammer");
+
+    /// <summary>Sleeping-pills takeover rule in the pharmacy interior.</summary>
+    public static readonly RuleId PharmacyInteriorPillsUse = new("pharmacy-interior.pills.use");
+
+    /// <summary>Moonshine-used-on-policeman rule.</summary>
+    public static readonly RuleId PolicemanMoonshine = new("policeman.moonshine");
 }

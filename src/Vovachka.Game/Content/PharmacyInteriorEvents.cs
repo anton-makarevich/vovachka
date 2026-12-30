@@ -15,6 +15,6 @@ internal static class PharmacyInteriorEvents
                 SceneEvents.PharmacyInteriorAlarm,
                 SceneEventKind.Enter,
                 Conditions: [new FlagSet(Flags.AlarmActive)],
-                Effects: [new StartSequence(Sequences.MentorChasePharmacyInterior)])
+                Effects: [new StartSequence(Sequences.PolicemanChasePharmacyInterior)])
         ];
 }

@@ -37,7 +37,7 @@ internal static class PharmacyInteriorHotspots
             new HotspotDefinition(
                 Hotspots.PharmacyInteriorCabinet,
                 Scenes.PharmacyInterior,
-                SceneGeometry.Rect(496, 208, 146, 210),
+                SceneGeometry.Rect(496, 208, 146, 214),
                 new ScenePoint(600, 640),
                 40,
                 VisibleWhen: [new FlagClear(Flags.PharmacyGlassBroken)],
@@ -54,8 +54,8 @@ internal static class PharmacyInteriorHotspots
             SceneGeometry.NewHotspot(Hotspots.PharmacyInteriorCabinetSign, Scenes.PharmacyInterior, 672, 432, 370, 98, 850, 640),
             SceneGeometry.NewHotspot(Hotspots.PharmacyInteriorAspirinSign, Scenes.PharmacyInterior, 768, 192, 98, 66, 800, 640),
             SceneGeometry.NewHotspot(Hotspots.PharmacyInteriorVitaminsSign, Scenes.PharmacyInterior, 208, 192, 210, 66, 300, 640),
-            SceneGeometry.NewHotspot(Hotspots.PharmacyInteriorVitaminsLabel, Scenes.PharmacyInterior, 288, 80, 162, 34, 360, 640),
-            SceneGeometry.NewHotspot(Hotspots.PharmacyInteriorMedicineLabel, Scenes.PharmacyInterior, 640, 80, 162, 34, 720, 640),
+            SceneGeometry.NewLabelHotspot(Hotspots.PharmacyInteriorVitaminsLabel, Scenes.PharmacyInterior, Act2SceneLabels.PharmacyVitamins, 360, 640),
+            SceneGeometry.NewLabelHotspot(Hotspots.PharmacyInteriorMedicineLabel, Scenes.PharmacyInterior, Act2SceneLabels.PharmacyMedicine, 720, 640),
             SceneGeometry.NewHotspot(Hotspots.PharmacyInteriorRegister, Scenes.PharmacyInterior, 112, 336, 114, 82, 170, 640)
         ];
 }

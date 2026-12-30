@@ -9,6 +9,14 @@ namespace Sanet.Vovachka.Game.Content;
 /// <summary>Builds the Act II bus departure sequence.</summary>
 internal static class Act2BusSequence
 {
+    internal static readonly ScenePoint RightEntryPosition = new(
+        SceneGeometry.DefaultExtent.Width,
+        Act2SceneSprites.BusStopPosition.Y);
+    internal static readonly ScenePoint LeftExitPosition = new(
+        -Act2SceneSprites.BusWidth,
+        Act2SceneSprites.BusStopPosition.Y);
+    internal static readonly TimeSpan TravelDuration = TimeSpan.FromSeconds(4);
+
     internal static IReadOnlyList<SequenceDefinition> Create() =>
     [
         new(
@@ -18,29 +26,36 @@ internal static class Act2BusSequence
                 new ApplyEffectsStep(
                 [
                     new StopSound(AudioCues.Alarm),
-                    new StopSound(AudioCues.MentorStep),
-                    new PlaySound(AudioCues.BusEngine, Loop: true)
+                    new StopSound(AudioCues.PolicemanStep),
+                    new PlaySound(AudioCues.BusEngine, Loop: true),
+                    new SetFlag(Flags.BusVisible)
                 ]),
-                new WaitStep(TimeSpan.FromSeconds(4)),
+                new MoveSceneSpriteStep(
+                    Assets.BusStopBus,
+                    RightEntryPosition,
+                    Act2SceneSprites.BusStopPosition,
+                    TravelDuration),
                 new ApplyEffectsStep(
                 [
                     new StopSound(AudioCues.BusEngine),
                     new PlaySound(AudioCues.BusStop, Loop: true),
-                    new SetFlag(Flags.BusAtStop)
+                    new SetActorVisible(Actors.Hero, false)
                 ]),
                 new WaitStep(TimeSpan.FromSeconds(5)),
                 new ApplyEffectsStep(
                 [
-                    new ClearFlag(Flags.BusAtStop),
                     new StopSound(AudioCues.BusStop),
-                    new PlaySound(AudioCues.BusEngine, Loop: true),
-                    new SetActorVisible(Actors.Hero, false)
+                    new PlaySound(AudioCues.BusEngine, Loop: true)
                 ]),
-                new WaitStep(TimeSpan.FromSeconds(3)),
+                new MoveSceneSpriteStep(
+                    Assets.BusStopBus,
+                    Act2SceneSprites.BusStopPosition,
+                    LeftExitPosition,
+                    TravelDuration),
                 new ApplyEffectsStep(
                 [
                     new StopSound(AudioCues.BusEngine),
-                    new SetActorVisible(Actors.Hero, true),
+                    new ClearFlag(Flags.BusVisible),
                     new Conditional(
                         new FlagSet(Flags.BusCorrectDestination),
                         [new NavigateScene(Connections.BusStopToVillage)],

@@ -1,3 +1,4 @@
+using Sanet.Quest.Core;
 using Sanet.Quest.Definitions;
 
 namespace Sanet.Quest.Validation;
@@ -22,6 +23,39 @@ internal static class PresentationStepValidator
             case PlayMusicStep music:
                 ValidationHelpers.RequireIdentifier(music.Cue.Value, "audio cue", errors, owner);
                 return true;
+            case MoveSceneSpriteStep moveSprite:
+                if (string.IsNullOrWhiteSpace(moveSprite.AssetKey))
+                {
+                    ValidationHelpers.RequireIdentifier(moveSprite.AssetKey, "scene sprite", errors, owner);
+                }
+                else if (!definition.HasSceneSprite(moveSprite.AssetKey))
+                {
+                    ValidationHelpers.Add(
+                        errors,
+                        QuestValidationErrorCode.UnknownReference,
+                        $"Sequence '{owner}' references unknown scene sprite '{moveSprite.AssetKey}'.",
+                        owner);
+                }
+
+                if (!IsFinite(moveSprite.From) || !IsFinite(moveSprite.To))
+                {
+                    ValidationHelpers.Add(
+                        errors,
+                        QuestValidationErrorCode.InvalidDefinition,
+                        $"Sequence '{owner}' has a scene sprite movement with non-finite coordinates.",
+                        owner);
+                }
+
+                if (moveSprite.Duration < TimeSpan.Zero)
+                {
+                    ValidationHelpers.Add(
+                        errors,
+                        QuestValidationErrorCode.InvalidDefinition,
+                        $"Sequence '{owner}' has a scene sprite movement with negative duration.",
+                        owner);
+                }
+
+                return true;
             case PlayAnimationStep animation:
                 EffectValidationHelpers.RequireActor(animation.Actor, definition, errors, owner);
                 ValidationHelpers.RequireIdentifier(animation.Cue.Value, "animation cue", errors, owner);
@@ -30,6 +64,9 @@ internal static class PresentationStepValidator
                 return false;
         }
     }
+
+    private static bool IsFinite(ScenePoint point) =>
+        double.IsFinite(point.X) && double.IsFinite(point.Y);
 
     private static void ValidateMessage(
         ShowMessageStep message,

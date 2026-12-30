@@ -35,6 +35,12 @@ public class SceneViewModelTests
             .IsVisible.ShouldBeFalse();
         scene.Hotspots.Single(hotspot => hotspot.Id == PresentationTestWorld.DisabledOverlap)
             .IsEnabled.ShouldBeFalse();
+        var label = scene.Labels.ShouldHaveSingleItem();
+        label.TextKey.ShouldBe(PresentationTestWorld.TextHallLabel);
+        label.Text.ShouldBe("loc:text.test.scene.hall.label");
+        label.Position.ShouldBe(new SceneCoordinate(40, 20));
+        label.Width.ShouldBe(140);
+        label.Height.ShouldBe(30);
     }
 
     [Fact]
@@ -136,7 +142,7 @@ public class SceneViewModelTests
     {
         var game = TestGameFactory.CreateCustomGame();
         game.Toolbar.SelectVerb(PresentationTestWorld.Look);
-        game.Session.State.HeroState.Position = new ScenePoint(250, 250);
+        game.Session.State.HeroState.Position = new ScenePoint(250, 262);
         game.Update(TimeSpan.Zero);
         var leverPoint = new ScenePoint(270, 260);
         var overlapPoint = new ScenePoint(230, 230);
@@ -497,27 +503,49 @@ public class SceneViewModelTests
     }
 
     [Fact]
+    public void VisualSprites_ProjectRuntimePositionOverrideAndForegroundOrdering()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        game.Session.State.CurrentScene = Scenes.BusStop;
+        game.Session.State.Flags.Add(Flags.BusVisible);
+        game.Session.State.Scenes[Scenes.BusStop].SpritePositions[Assets.BusStopBus] =
+            new ScenePoint(400, 352);
+        game.Scene.RefreshFromSession();
+
+        var bus = game.Scene.Sprites.ShouldHaveSingleItem();
+        bus.AssetKey.ShouldBe(Assets.BusStopBus);
+        bus.Position.ShouldBe(new SceneCoordinate(400, 352));
+        bus.Width.ShouldBe(990);
+        bus.Height.ShouldBe(462);
+        bus.AboveActors.ShouldBeTrue();
+    }
+
+    [Fact]
     public void AttachHandlers_WhenLanguageChangedWhileDetached_RefreshesSceneAndHotspotNames()
     {
         var translations = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["text.test.scene.hall"] = "Hall-1",
+            ["text.test.scene.hall.label"] = "Label-1",
             ["text.test.hotspot.lever"] = "Lever-1"
         };
         var localization = TestGameFactory.CreateLocalization(translations);
         var game = TestGameFactory.CreateCustomGame(localization);
         translations["text.test.scene.hall"] = "Hall-2";
+        translations["text.test.scene.hall.label"] = "Label-2";
         translations["text.test.hotspot.lever"] = "Lever-2";
         TestGameFactory.RaiseLanguageChanged(localization);
         game.Scene.SceneName.ShouldBe("Hall-1");
         game.Scene.Hotspots.Single(hotspot => hotspot.Id == PresentationTestWorld.Lever)
             .Name.ShouldBe("Lever-1");
+        game.Scene.Labels.ShouldHaveSingleItem().Text.ShouldBe("Label-1");
 
         game.Scene.AttachHandlers();
 
         game.Scene.SceneName.ShouldBe("Hall-2");
         game.Scene.Hotspots.Single(hotspot => hotspot.Id == PresentationTestWorld.Lever)
             .Name.ShouldBe("Lever-2");
+        game.Scene.Labels.ShouldHaveSingleItem().Text.ShouldBe("Label-2");
         game.Scene.DetachHandlers();
         translations["text.test.scene.hall"] = "Hall-3";
         TestGameFactory.RaiseLanguageChanged(localization);
@@ -825,36 +853,36 @@ public class SceneViewModelTests
     }
 
     [Fact]
-    public void Actors_VisibleMentor_IsProjectedAndHitTestedBeforeHotspots()
+    public void Actors_VisiblePoliceman_IsProjectedAndHitTestedBeforeHotspots()
     {
         var game = TestGameFactory.CreateAct1Game();
         game.Execute(session => session.EnterScene(Scenes.ShopExterior, Spawns.ShopExteriorFromStreet));
-        var mentor = game.Session.State.Actors[Actors.Mentor];
-        mentor.Scene = Scenes.ShopExterior;
-        mentor.Position = new ScenePoint(400, 698);
-        mentor.Visible = true;
+        var policeman = game.Session.State.Actors[Actors.Policeman];
+        policeman.Scene = Scenes.ShopExterior;
+        policeman.Position = new ScenePoint(400, 698);
+        policeman.Visible = true;
         game.Update(TimeSpan.Zero);
 
-        var hidden = game.Session.State.Actors[Actors.Mentor];
+        var hidden = game.Session.State.Actors[Actors.Policeman];
         hidden.IsActing = false;
         var actor = game.Scene.Actors.ShouldHaveSingleItem();
-        actor.Id.ShouldBe(Actors.Mentor);
+        actor.Id.ShouldBe(Actors.Policeman);
         actor.FrameWidth.ShouldBe(140);
         actor.FrameHeight.ShouldBe(348);
-        actor.FrameKeys.ShouldBe([Assets.MentorFrame1]);
+        actor.FrameKeys.ShouldBe([Assets.PolicemanFrame1]);
         game.Scene.HitTestTarget(new ScenePoint(400, 500))
-            .ShouldBe(new InteractionTarget.Actor(Actors.Mentor));
+            .ShouldBe(new InteractionTarget.Actor(Actors.Policeman));
 
         game.Toolbar.SelectVerb(Verbs.Look);
         var outcome = game.Scene.ClickScenePoint(new ScenePoint(400, 500));
         outcome.Accepted.ShouldBeTrue();
-        game.MessageLog.Entries.First().TextKey.ShouldBe(Texts.MentorLook);
+        game.MessageLog.Entries.First().TextKey.ShouldBe(Texts.PolicemanLook);
 
-        mentor.Visible = false;
+        policeman.Visible = false;
         game.Update(TimeSpan.Zero);
         game.Scene.Actors.ShouldBeEmpty();
         game.Scene.HitTestTarget(new ScenePoint(400, 500))
-            .ShouldNotBe(new InteractionTarget.Actor(Actors.Mentor));
+            .ShouldNotBe(new InteractionTarget.Actor(Actors.Policeman));
     }
 
     [Fact]
@@ -880,41 +908,41 @@ public class SceneViewModelTests
     }
 
     [Theory]
-    [InlineData(Facing.Left, "actor.mentor.walk.left")]
-    [InlineData(Facing.Right, "actor.mentor.walk.right")]
-    [InlineData(Facing.Up, "actor.mentor.walk.up")]
-    [InlineData(Facing.Down, "actor.mentor.walk.down")]
-    public void Actors_MovingMentor_ProjectsDirectionFramesGeometryAndMovementState(
+    [InlineData(Facing.Left, "actor.policeman.walk.left")]
+    [InlineData(Facing.Right, "actor.policeman.walk.right")]
+    [InlineData(Facing.Up, "actor.policeman.walk.up")]
+    [InlineData(Facing.Down, "actor.policeman.walk.down")]
+    public void Actors_MovingPoliceman_ProjectsDirectionFramesGeometryAndMovementState(
         Facing facing,
         string expectedAnimationKey)
     {
         var game = TestGameFactory.CreateAct1Game();
         game.Execute(session => session.EnterScene(Scenes.ShopExterior, Spawns.ShopExteriorFromStreet));
-        var mentor = game.Session.State.Actors[Actors.Mentor];
-        mentor.Scene = Scenes.ShopExterior;
-        mentor.Position = new ScenePoint(400, 698);
-        mentor.Visible = true;
-        mentor.Facing = facing;
-        mentor.MovementTarget = new ScenePoint(600, 698);
+        var policeman = game.Session.State.Actors[Actors.Policeman];
+        policeman.Scene = Scenes.ShopExterior;
+        policeman.Position = new ScenePoint(400, 698);
+        policeman.Visible = true;
+        policeman.Facing = facing;
+        policeman.MovementTarget = new ScenePoint(600, 698);
 
         game.Scene.RefreshFromSession();
 
         var actor = game.Scene.Actors.ShouldHaveSingleItem();
-        actor.Id.ShouldBe(Actors.Mentor);
-        actor.IdValue.ShouldBe(Actors.Mentor.Value);
+        actor.Id.ShouldBe(Actors.Policeman);
+        actor.IdValue.ShouldBe(Actors.Policeman.Value);
         actor.Position.ShouldBe(new SceneCoordinate(400, 698));
         actor.AnimationKey.ShouldBe(expectedAnimationKey);
         actor.FrameKeys.ShouldBe(
         [
-            Assets.MentorFrame1,
-            Assets.MentorFrame2,
-            Assets.MentorFrame3,
-            Assets.MentorFrame4,
-            Assets.MentorFrame5
+            Assets.PolicemanFrame1,
+            Assets.PolicemanFrame2,
+            Assets.PolicemanFrame3,
+            Assets.PolicemanFrame4,
+            Assets.PolicemanFrame5
         ]);
         actor.FrameWidth.ShouldBe(140);
         actor.FrameHeight.ShouldBe(348);
-        actor.FootAnchorRatio.ShouldBe(0.9);
+        actor.FootAnchorRatio.ShouldBe(0.95);
         actor.IsMoving.ShouldBeTrue();
     }
 }

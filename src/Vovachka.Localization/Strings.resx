@@ -349,7 +349,7 @@
   <!-- Source: references/Old/Vovachka/DATA/Sumk.frm:169 -->
   <data name="ui.settings.close" xml:space="preserve"><value>Закрыць</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
-  <data name="actor.mentor.name" xml:space="preserve"><value>Мент</value></data>
+  <data name="actor.policeman.name" xml:space="preserve"><value>Мент</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="scene.shop.exterior.name" xml:space="preserve"><value>Каля крамы. </value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
@@ -369,7 +369,7 @@
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="speaker.pharmacist" xml:space="preserve"><value>Аптэкарша</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
-  <data name="speaker.mentor" xml:space="preserve"><value>Мент</value></data>
+  <data name="speaker.policeman" xml:space="preserve"><value>Мент</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="item.bread.name" xml:space="preserve"><value>Хлеб</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
@@ -535,7 +535,17 @@
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="shop-interior.cashier.look" xml:space="preserve"><value>Гандлюе тут</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.bread-label" xml:space="preserve"><value>Хлеб</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.drinks-label" xml:space="preserve"><value>Напіткі</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.sausage-label" xml:space="preserve"><value>Калбасы</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="pharmacy-interior.vitamins.look" xml:space="preserve"><value>Вітаміны</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-interior.vitamins-label" xml:space="preserve"><value>Вітаміны</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-interior.medicine-label" xml:space="preserve"><value>Лекі</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="pharmacy-interior.aspirin.look" xml:space="preserve"><value>Асперын</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
@@ -569,13 +579,13 @@
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="bus-stop.fence-inscription.use" xml:space="preserve"><value>Не тут я не пералезу</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
-  <data name="mentor.look" xml:space="preserve"><value>Мент!!! Трэба уцікаць</value></data>
+  <data name="policeman.look" xml:space="preserve"><value>Мент!!! Трэба уцікаць</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
-  <data name="mentor.use" xml:space="preserve"><value>Думаю, што ў рукапашную шанцы невялікія</value></data>
+  <data name="policeman.use" xml:space="preserve"><value>Думаю, што ў рукапашную шанцы невялікія</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
-  <data name="mentor.moonshine" xml:space="preserve"><value>Вось дзякуй я якраз шукаў дзе б выпіць</value></data>
+  <data name="policeman.moonshine" xml:space="preserve"><value>Вось дзякуй я якраз шукаў дзе б выпіць</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
-  <data name="mentor.arrested" xml:space="preserve"><value>Наступныя 15 сутак Вовачка правядзе у пастарунку</value></data>
+  <data name="policeman.arrested" xml:space="preserve"><value>Наступныя 15 сутак Вовачка правядзе у пастарунку</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="self.milk" xml:space="preserve"><value>Вада, а не малако. Дзедава шмат лепш</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->

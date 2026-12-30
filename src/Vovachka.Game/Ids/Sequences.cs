@@ -33,22 +33,22 @@ public static class Sequences
     public static readonly SequenceId PharmacyAlarmDelay = new("sequence.pharmacy-alarm.delay");
 
     /// <summary>Policeman pursuit in the street.</summary>
-    public static readonly SequenceId MentorChaseStreet = new("sequence.mentor.chase.street");
+    public static readonly SequenceId PolicemanChaseStreet = new("sequence.policeman.chase.street");
 
     /// <summary>Policeman pursuit outside the shop.</summary>
-    public static readonly SequenceId MentorChaseShopExterior = new("sequence.mentor.chase.shop-exterior");
+    public static readonly SequenceId PolicemanChaseShopExterior = new("sequence.policeman.chase.shop-exterior");
 
     /// <summary>Policeman pursuit outside the pharmacy.</summary>
-    public static readonly SequenceId MentorChasePharmacyExterior = new("sequence.mentor.chase.pharmacy-exterior");
+    public static readonly SequenceId PolicemanChasePharmacyExterior = new("sequence.policeman.chase.pharmacy-exterior");
 
     /// <summary>Policeman pursuit inside the shop.</summary>
-    public static readonly SequenceId MentorChaseShopInterior = new("sequence.mentor.chase.shop-interior");
+    public static readonly SequenceId PolicemanChaseShopInterior = new("sequence.policeman.chase.shop-interior");
 
     /// <summary>Policeman pursuit inside the pharmacy.</summary>
-    public static readonly SequenceId MentorChasePharmacyInterior = new("sequence.mentor.chase.pharmacy-interior");
+    public static readonly SequenceId PolicemanChasePharmacyInterior = new("sequence.policeman.chase.pharmacy-interior");
 
     /// <summary>Policeman pursuit at the bus stop.</summary>
-    public static readonly SequenceId MentorChaseBusStop = new("sequence.mentor.chase.bus-stop");
+    public static readonly SequenceId PolicemanChaseBusStop = new("sequence.policeman.chase.bus-stop");
 
     /// <summary>Walk-then-take sequence for the pharmacy sleeping pills.</summary>
     public static readonly SequenceId PharmacyPillsTake = new("sequence.pharmacy.pills.take");

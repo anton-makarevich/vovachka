@@ -78,6 +78,49 @@ public class DialogueViewModelTests
     }
 
     [Fact]
+    public void ProcessEvent_ShowChoicesWithPrompt_ShowsQuestionAboveChoices()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.Dialogue.ProcessEvent(new StartDialogueEvent(PresentationTestWorld.LetterDialogue));
+
+        game.Dialogue.ProcessEvent(new ShowChoicesEvent(
+            [new ChoiceOption("close", PresentationTestWorld.TextDialogueClose)],
+            PresentationTestWorld.TextDialogueLine,
+            PresentationTestWorld.TextSpeaker));
+
+        game.Dialogue.Text.ShouldBe("loc:text.test.dialogue.line");
+        game.Dialogue.Speaker.ShouldBe("loc:text.test.speaker");
+        game.Dialogue.HasText.ShouldBeTrue();
+        game.Dialogue.HasChoices.ShouldBeTrue();
+        game.Dialogue.Options.ShouldHaveSingleItem().Text.ShouldBe("loc:text.test.dialogue.close");
+    }
+
+    [Fact]
+    public void ProcessEvent_FeedOnlyMessageWhileDialogueActive_AppearsInMessageLogWithoutReplacingPrompt()
+    {
+        var game = TestGameFactory.CreateCustomGame();
+        game.StartLetterDialogue();
+        var text = game.Dialogue.Text;
+
+        game.Execute(_ => new InteractionOutcome(
+            [
+                new ShowMessageEvent(
+                    PresentationTestWorld.TextLeverLook,
+                    PresentationTestWorld.TextSpeaker,
+                    FeedOnly: true)
+            ],
+            game.Session.Status,
+            game.Session.InputLocked,
+            null));
+
+        game.Dialogue.IsActive.ShouldBeTrue();
+        game.Dialogue.Text.ShouldBe(text);
+        var entry = game.MessageLog.Entries.ShouldHaveSingleItem();
+        entry.Text.ShouldBe("loc:text.test.lever.look");
+        entry.Speaker.ShouldBe("loc:text.test.speaker");
+    }
+
+    [Fact]
     public void ChooseOption_WhenOptionValid_EndsDialogueAndResumesSession()
     {
         var game = TestGameFactory.CreateCustomGame();

@@ -11,11 +11,11 @@ internal static class Act2InventoryRules
     internal static IReadOnlyList<QuestRule> Create() =>
     [
         .. ItemLookUseRules(),
-        Combine("inventory.sausage.sleeping-pills", Items.SleepingPills, Items.Sausage,
+        Combine(RuleIds.InventorySausageSleepingPills.Value, Items.SleepingPills, Items.Sausage,
             new TransformItem(Items.Sausage, Items.SausageSleeping),
             new RemoveItem(Items.SleepingPills),
             new ShowMessage(Texts.SausageSleepingMade)),
-        Combine("inventory.sausage-doctors.sleeping-pills", Items.SleepingPills, Items.SausageDoctors,
+        Combine(RuleIds.InventorySausageDoctorsSleepingPills.Value, Items.SleepingPills, Items.SausageDoctors,
             new TransformItem(Items.SausageDoctors, Items.SausageSleepingDoctors),
             new RemoveItem(Items.SleepingPills),
             new ShowMessage(Texts.SausageSleepingMade)),

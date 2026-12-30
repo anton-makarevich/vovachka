@@ -132,9 +132,10 @@ internal static class GameEventRouter
 
         SceneEventProjector.Process(game.Quest, game.Scene, questEvent);
         game.Dialogue.ProcessEvent(questEvent);
-        if (questEvent is not ShowMessageEvent ||
-            !game.Dialogue.IsActive ||
-            logMessageDuringDialogue)
+        if (questEvent is not ShowMessageEvent message ||
+            message.FeedOnly ||
+            logMessageDuringDialogue ||
+            !game.Dialogue.IsActive)
         {
             game.MessageLog.ProcessEvent(questEvent);
         }
@@ -170,7 +171,7 @@ internal static class GameEventRouter
     {
         foreach (var questEvent in events)
         {
-            if (questEvent is not (MoveActorEvent or PlaceActorEvent or SetActorVisibleEvent or ActorArrivedEvent))
+            if (questEvent is not (MoveActorEvent or PlaceActorEvent or SetActorVisibleEvent or ActorArrivedEvent or SceneSpriteMovedEvent))
             {
                 return true;
             }

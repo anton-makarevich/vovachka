@@ -304,7 +304,46 @@ internal static class SaveSnapshotValueValidator
         }
 
         var hotspotError = ValidateHotspotRuntime(sceneId, scene.Hotspots, definition, owner);
-        return hotspotError ?? ValidateSceneProperties(sceneId, scene.Properties, owner);
+        if (hotspotError is not null)
+        {
+            return hotspotError;
+        }
+
+        var propertyError = ValidateSceneProperties(sceneId, scene.Properties, owner);
+        return propertyError ?? ValidateSceneSpritePositions(
+            sceneId,
+            scene.SpritePositions,
+            definition,
+            owner);
+    }
+
+    private static SaveGameValidationError? ValidateSceneSpritePositions(
+        SceneId sceneId,
+        IReadOnlyDictionary<string, ScenePoint>? positions,
+        QuestDefinition definition,
+        string owner)
+    {
+        if (positions is null)
+        {
+            return null;
+        }
+
+        foreach (var entry in positions)
+        {
+            if (string.IsNullOrWhiteSpace(entry.Key) ||
+                !double.IsFinite(entry.Value.X) ||
+                !double.IsFinite(entry.Value.Y))
+            {
+                return Invalid($"{owner} scene runtime '{sceneId}' has an invalid sprite position entry.");
+            }
+
+            if (!definition.HasSceneSprite(entry.Key))
+            {
+                return Invalid($"{owner} scene runtime '{sceneId}' references unknown sprite '{entry.Key}'.");
+            }
+        }
+
+        return null;
     }
 
     private static SaveGameValidationError? ValidateHotspotRuntime(

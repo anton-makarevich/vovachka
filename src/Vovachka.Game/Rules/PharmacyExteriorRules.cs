@@ -33,7 +33,7 @@ internal static class PharmacyExteriorRules
         yield return Act2Rules.Message("pharmacy-exterior.window.look", Hotspots.PharmacyExteriorWindow, Verbs.Look, Texts.PharmacyExteriorWindowLook);
         yield return Act2Rules.Message("pharmacy-exterior.window.use", Hotspots.PharmacyExteriorWindow, Verbs.Use, Texts.PharmacyExteriorWindowUse);
         yield return new QuestRule(
-            Act2Rules.Id("pharmacy-exterior.window.hammer"),
+            RuleIds.PharmacyExteriorWindowHammer,
             RuleMatch.ForHotspot(Hotspots.PharmacyExteriorWindow, tool: Items.Hammer),
             Effects:
             [

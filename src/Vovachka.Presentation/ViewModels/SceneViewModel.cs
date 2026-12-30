@@ -29,6 +29,7 @@ public sealed class SceneViewModel : BaseViewModel
     private IReadOnlyList<HotspotViewModel> _hotspots = [];
     private IReadOnlyList<SceneSpriteViewModel> _sprites = [];
     private IReadOnlyList<SceneActorViewModel> _actors = [];
+    private IReadOnlyList<SceneLabelViewModel> _labels = [];
 
     /// <summary>Creates the scene view model and projects the current session state.</summary>
     public SceneViewModel(IGameSessionHost host, ILocalizationService localization)
@@ -107,6 +108,13 @@ public sealed class SceneViewModel : BaseViewModel
     {
         get => _actors;
         private set => SetProperty(ref _actors, value);
+    }
+
+    /// <summary>Localized scene text labels positioned in scene space.</summary>
+    public IReadOnlyList<SceneLabelViewModel> Labels
+    {
+        get => _labels;
+        private set => SetProperty(ref _labels, value);
     }
 
     /// <summary>Current hero position in scene space.</summary>
@@ -300,6 +308,7 @@ public sealed class SceneViewModel : BaseViewModel
         Hotspots = projection.Hotspots;
         Sprites = projection.Sprites;
         Actors = projection.Actors;
+        Labels = projection.Labels;
         RefreshHeroFromSession();
     }
 
@@ -321,6 +330,55 @@ public sealed class SceneViewModel : BaseViewModel
     {
         RefreshHeroFromSession();
         RefreshActorsFromSession();
+    }
+
+    internal void RefreshSpritesFromSession()
+    {
+        var session = _host.Quest.Session;
+        var scene = _host.Quest.Definition.FindScene(session.State.CurrentScene);
+        if (scene is null)
+        {
+            if (_sprites.Count != 0)
+            {
+                Sprites = [];
+            }
+
+            return;
+        }
+
+        var sprites = SceneContentProjector.BuildSprites(session, scene, _hotspots);
+        if (SpritesMatch(_sprites, sprites))
+        {
+            return;
+        }
+
+        Sprites = sprites;
+    }
+
+    private static bool SpritesMatch(
+        IReadOnlyList<SceneSpriteViewModel> current,
+        IReadOnlyList<SceneSpriteViewModel> updated)
+    {
+        if (current.Count != updated.Count)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < current.Count; index++)
+        {
+            var left = current[index];
+            var right = updated[index];
+            if (left.AssetKey != right.AssetKey ||
+                left.Position != right.Position ||
+                left.Width != right.Width ||
+                left.Height != right.Height ||
+                left.AboveActors != right.AboveActors)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     internal void RefreshActorsFromSession()
@@ -363,6 +421,7 @@ public sealed class SceneViewModel : BaseViewModel
         Hotspots = projection.Hotspots;
         Sprites = projection.Sprites;
         Actors = projection.Actors;
+        Labels = projection.Labels;
     }
 
     private void OnLanguageChanged(object? sender, EventArgs e) => RefreshLocalization();

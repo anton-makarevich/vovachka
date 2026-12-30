@@ -15,6 +15,6 @@ internal static class ShopExteriorEvents
                 SceneEvents.ShopExteriorAlarm,
                 SceneEventKind.Enter,
                 Conditions: [new FlagSet(Flags.AlarmActive)],
-                Effects: [new StartSequence(Sequences.MentorChaseShopExterior)])
+                Effects: [new StartSequence(Sequences.PolicemanChaseShopExterior)])
         ];
 }

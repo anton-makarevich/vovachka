@@ -305,17 +305,12 @@ public static class Hotspots
     /// <summary>Pharmacy interior sleeping pills pickup.</summary>
     public static readonly HotspotId PharmacyInteriorPills = new("hotspot.pharmacy.pills");
 
-    /// <summary>Alias for the pharmacy sleeping pills pickup hotspot.</summary>
-    public static readonly HotspotId PharmacyPills = PharmacyInteriorPills;
-
     /// <summary>Pharmacy interior broken glass cabinet overlay.</summary>
     public static readonly HotspotId PharmacyInteriorCabinetBroken = new("hotspot.pharmacy-interior.cabinet.broken");
 
     /// <summary>Pharmacy interior glass cabinet.</summary>
     public static readonly HotspotId PharmacyInteriorCabinet = new("hotspot.pharmacy.glass");
 
-    /// <summary>Alias for the pharmacy glass cabinet hotspot.</summary>
-    public static readonly HotspotId PharmacyGlass = PharmacyInteriorCabinet;
 
     /// <summary>Pharmacy interior exit to the street.</summary>
     public static readonly HotspotId PharmacyInteriorExit = new("hotspot.pharmacy-interior.exit");

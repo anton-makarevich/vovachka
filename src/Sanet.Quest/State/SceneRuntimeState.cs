@@ -11,6 +11,9 @@ public sealed class SceneRuntimeState
     /// <summary>Optional scene-local string properties.</summary>
     public Dictionary<string, string> Properties { get; init; } = [];
 
+    /// <summary>Runtime top-left position overrides for animated scene sprites keyed by asset key.</summary>
+    public Dictionary<string, ScenePoint> SpritePositions { get; init; } = [];
+
     /// <summary>Number of times the scene has been entered.</summary>
     public int VisitCount { get; set; }
 
@@ -38,6 +41,11 @@ public sealed class SceneRuntimeState
         foreach (var entry in Properties)
         {
             clone.Properties[entry.Key] = entry.Value;
+        }
+
+        foreach (var entry in SpritePositions)
+        {
+            clone.SpritePositions[entry.Key] = entry.Value;
         }
 
         return clone;

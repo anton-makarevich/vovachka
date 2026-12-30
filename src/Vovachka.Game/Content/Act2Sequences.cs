@@ -11,7 +11,7 @@ internal static class Act2Sequences
     internal static IReadOnlyList<SequenceDefinition> Create() =>
     [
         .. Act2AlarmSequences.Create(),
-        .. Act2MentorChaseSequences.Create(),
+        .. Act2PolicemanChaseSequences.Create(),
         PickupSequence(),
         .. Act2BusSequence.Create()
     ];

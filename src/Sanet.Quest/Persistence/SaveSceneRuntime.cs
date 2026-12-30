@@ -6,4 +6,5 @@ namespace Sanet.Quest.Persistence;
 public sealed record SaveSceneRuntime(
     IReadOnlyDictionary<HotspotId, SaveHotspotRuntime>? Hotspots = null,
     IReadOnlyDictionary<string, string>? Properties = null,
-    int VisitCount = 0);
+    int VisitCount = 0,
+    IReadOnlyDictionary<string, ScenePoint>? SpritePositions = null);

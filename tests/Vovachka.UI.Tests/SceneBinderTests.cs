@@ -1,4 +1,6 @@
 using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Presentation;
 using Sanet.Vovachka.Presentation.ViewModels;
@@ -39,6 +41,8 @@ public class SceneBinderTests
             "loc:scene.home.hall.name",
             Assets.HallwayBackground);
         visual.Received(1).SetSceneExtent(1100, 800);
+        visual.Received(1).SetSceneLabels(Arg.Is<IReadOnlyList<SceneLabelVisualState>>(labels =>
+            labels.Count == 0));
         hotspots.ShouldNotBeNull();
         hotspots.ShouldContain(item => item.Id == Hotspots.HallWardrobe.Value);
         sprites.ShouldNotBeNull();
@@ -154,12 +158,12 @@ public class SceneBinderTests
     public void Attach_WithVisibleActor_ProjectsActorVisualState()
     {
         var game = TestUiFactory.CreateGame();
-        var mentor = game.Session.State.Actors[Actors.Mentor];
-        mentor.Scene = Scenes.HomeHall;
-        mentor.Position = new ScenePoint(600, 698);
-        mentor.Facing = Facing.Right;
-        mentor.Visible = true;
-        mentor.MovementTarget = new ScenePoint(800, 698);
+        var policeman = game.Session.State.Actors[Actors.Policeman];
+        policeman.Scene = Scenes.HomeHall;
+        policeman.Position = new ScenePoint(600, 698);
+        policeman.Facing = Facing.Right;
+        policeman.Visible = true;
+        policeman.MovementTarget = new ScenePoint(800, 698);
         game.Scene.RefreshFromSession();
         var visual = Substitute.For<ISceneVisual>();
         IReadOnlyList<SceneActorVisualState>? actors = null;
@@ -170,20 +174,20 @@ public class SceneBinderTests
         sut.Attach();
 
         var actor = actors.ShouldNotBeNull().ShouldHaveSingleItem();
-        actor.ActorKey.ShouldBe(Actors.Mentor.Value);
+        actor.ActorKey.ShouldBe(Actors.Policeman.Value);
         actor.Position.ShouldBe(new SceneCoordinate(600, 698));
-        actor.AnimationKey.ShouldBe("actor.mentor.walk.right");
+        actor.AnimationKey.ShouldBe("actor.policeman.walk.right");
         actor.FrameKeys.ShouldBe(
         [
-            Assets.MentorFrame1,
-            Assets.MentorFrame2,
-            Assets.MentorFrame3,
-            Assets.MentorFrame4,
-            Assets.MentorFrame5
+            Assets.PolicemanFrame1,
+            Assets.PolicemanFrame2,
+            Assets.PolicemanFrame3,
+            Assets.PolicemanFrame4,
+            Assets.PolicemanFrame5
         ]);
         actor.FrameWidth.ShouldBe(140);
         actor.FrameHeight.ShouldBe(348);
-        actor.FootAnchorRatio.ShouldBe(0.9);
+        actor.FootAnchorRatio.ShouldBe(0.95);
         actor.IsMoving.ShouldBeTrue();
     }
 
@@ -661,6 +665,48 @@ public class SceneBinderTests
 
         game.Execute(session => session.EnterScene(Scenes.HomeLiving, Spawns.HomeLivingFromHall));
         game.Scene.HitTestHotspot(new ScenePoint(420, 640)).ShouldBe(Hotspots.LivingWallet);
+    }
+
+    [Fact]
+    public void Attach_WhenSceneDefinesLabels_ProjectsSceneLabelsToVisual()
+    {
+        var world = VovachkaWorld.Create();
+        var label = new SceneLabelDefinition(
+            new TextKey("text.scene.home.hall.label"),
+            new ScenePoint(120, 240),
+            180,
+            40);
+        var definition = world with
+        {
+            Scenes = world.Scenes
+                .Select(scene => scene.Id == Scenes.HomeHall
+                    ? scene with { Labels = [label] }
+                    : scene)
+                .ToList()
+        };
+        var quest = new VovachkaQuest(
+            definition,
+            new InMemorySaveStore().Store,
+            TestUiFactory.FixedNow,
+            new ManualTimeProvider(TestUiFactory.FixedNow));
+        var game = new GameViewModel(quest, TestUiFactory.CreateLocalization());
+        game.AttachHandlers();
+        TestUiFactory.DismissIntroDialogue(game);
+        game.DetachHandlers();
+        var visual = Substitute.For<ISceneVisual>();
+        IReadOnlyList<SceneLabelVisualState>? labels = null;
+        visual.When(target => target.SetSceneLabels(Arg.Any<IReadOnlyList<SceneLabelVisualState>>()))
+            .Do(call => labels = call.Arg<IReadOnlyList<SceneLabelVisualState>>());
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+
+        sut.Attach();
+
+        labels.ShouldNotBeNull().ShouldHaveSingleItem().ShouldBe(
+            new SceneLabelVisualState(
+                "loc:text.scene.home.hall.label",
+                new SceneCoordinate(120, 240),
+                180,
+                40));
     }
 
     private static ScenePointer FitPointer(double sceneX, double sceneY) =>

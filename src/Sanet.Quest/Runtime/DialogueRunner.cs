@@ -310,7 +310,7 @@ public sealed class DialogueRunner
             return;
         }
 
-        events.Add(new ShowChoicesEvent(options));
+        events.Add(new ShowChoicesEvent(options, choice.Text, choice.Speaker));
     }
 
     private List<ChoiceOption> CollectAvailableChoices(ChoiceNode choice)

@@ -127,6 +127,14 @@ public class LocalizationResourceTests
         foreach (var scene in world.Scenes)
         {
             keys.Add(scene.Name);
+            if (scene.Labels is not null)
+            {
+                foreach (var label in scene.Labels)
+                {
+                    keys.Add(label.Text);
+                }
+            }
+
             foreach (var hotspot in scene.Hotspots)
             {
                 if (hotspot.Name is not null)

@@ -281,9 +281,9 @@ Item state must not be represented by "which icon is visible". An item is owned 
 - Default scene/spawn/position and visibility condition.
 - Optional movement capabilities and animation cue ids.
 
-`ActorState` records the actor's current scene, position, facing, visibility and optional movement target. A chapter/global actor (the dog, the mentor) can be placed in different scenes by a chapter/global sequence; rules can target it without a scene filter. A scene-scoped actor exists only in its scene.
+`ActorState` records the actor's current scene, position, facing, visibility and optional movement target. A chapter/global actor (the dog, the policeman) can be placed in different scenes by a chapter/global sequence; rules can target it without a scene filter. A scene-scoped actor exists only in its scene.
 
-This is how one `actor.dog` rule set covers both `scene.village` and `scene.bekish.yard`, and how the mentor follows the player across Act II scenes without duplicating rules per scene.
+This is how one `actor.dog` rule set covers both `scene.village` and `scene.bekish.yard`, and how the policeman follows the player across Act II scenes without duplicating rules per scene.
 
 ### Verbs
 
@@ -499,9 +499,9 @@ new Sequence()
 - `NavigateScene`, `ChangeScene`, `StartChapter`, `EndChapter`, `EndGame`, `RestartChapter`.
 - `SetActorVisible`, `PlayAnimation`.
 
-Every sequence has a `SequenceScope`: `Scene`, `Chapter` or `Global`. A scene change cancels scene-bound sequences only; chapter/global sequences (mentor alarm, dog chase) survive and may place their actor in the new scene. Active sequences are recorded in `QuestState` with id/step so a mid-sequence save can resume.
+Every sequence has a `SequenceScope`: `Scene`, `Chapter` or `Global`. A scene change cancels scene-bound sequences only; chapter/global sequences (policeman alarm, dog chase) survive and may place their actor in the new scene. Active sequences are recorded in `QuestState` with id/step so a mid-sequence save can resume.
 
-Sequences are advanced by `Update(delta)`. They are deterministic and testable with a fake clock. This replaces the alarm/mentor, dog, bus and smoke timer chains with named content.
+Sequences are advanced by `Update(delta)`. They are deterministic and testable with a fake clock. This replaces the alarm/policeman, dog, bus and smoke timer chains with named content.
 
 `QuestSession.Pause(PauseReason)` stops movement and sequence advancement (but keeps the current state) until `Resume`. Inventory, dialogue and menus use this instead of the legacy `time1..9` timer freeze. `PauseReason` values (`Inventory`, `Dialogue`, `Menu`, `Cutscene`) can stack; `Resume` removes one reason.
 
@@ -551,9 +551,9 @@ Vovachka's three acts map to three chapters. The bus destination, dog kill and t
     { "id": "item.letter", "count": 1 },
     { "id": "item.wallet", "count": 1, "variables": { "variable.wallet.money": 150 } }
   ],
-  "actors": { "actor.mentor": { "scene": "scene.street", "visible": false, "x": 0, "y": 0 } },
+  "actors": { "actor.policeman": { "scene": "scene.street", "visible": false, "x": 0, "y": 0 } },
   "sceneRuntime": { "scene.home.hall": { "hotspots": { "hotspot.hall.wardrobe": { "enabled": true } } } },
-  "activeSequences": [{ "id": "sequence.mentor-arrives", "step": 3, "scope": "Chapter" }],
+  "activeSequences": [{ "id": "sequence.policeman-arrives", "step": 3, "scope": "Chapter" }],
   "chapterCheckpoint": { "chapter": "act1", "scene": "scene.home.hall", "spawn": "spawn.default" },
   "journal": [],
   "visitedScenes": ["scene.home.hall"],

@@ -98,8 +98,8 @@ internal static class Act2Catalog
     internal static IReadOnlyList<ActorDefinition> CreateActors() =>
     [
         new ActorDefinition(
-            Actors.Mentor,
-            Texts.ActorMentorName,
+            Actors.Policeman,
+            Texts.ActorPolicemanName,
             ActorScope.Chapter,
             DefaultScene: Scenes.Street,
             DefaultPosition: new ScenePoint(100, 698),
@@ -110,7 +110,7 @@ internal static class Act2Catalog
 
     internal static IReadOnlyList<EndingDefinition> CreateEndings() =>
     [
-        new EndingDefinition(Endings.Arrested, EndingKind.Failure, [Texts.MentorArrested]),
+        new EndingDefinition(Endings.Arrested, EndingKind.Failure, [Texts.PolicemanArrested]),
         new EndingDefinition(Endings.WrongVillage, EndingKind.Failure, [Texts.BusWrongVillage])
     ];
 }

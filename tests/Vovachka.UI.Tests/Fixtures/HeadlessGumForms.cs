@@ -16,6 +16,7 @@ internal static class HeadlessGumForms
 {
     private static readonly ConcurrentDictionary<IRenderableIpso, int> AppliedAlphas = new();
     private static readonly ConcurrentDictionary<IRenderableIpso, string?> AppliedSources = new();
+    private static readonly ConcurrentDictionary<(IRenderableIpso Renderable, string Channel), int> AppliedTextChannels = new();
 
     [ModuleInitializer]
     internal static void Initialize()
@@ -49,6 +50,12 @@ internal static class HeadlessGumForms
                 return true;
             }
 
+            if (propertyName is "Red" or "Green" or "Blue" && value is int channel)
+            {
+                AppliedTextChannels[(ipso, propertyName)] = channel;
+                return true;
+            }
+
             return false;
         };
 
@@ -79,6 +86,19 @@ internal static class HeadlessGumForms
         AppliedSources.TryGetValue(renderable, out var source)
             ? source
             : null;
+
+    internal static (int Red, int Green, int Blue)? GetAppliedTextColor(Label label)
+    {
+        if (label.TextComponent?.RenderableComponent is not IRenderableIpso renderable ||
+            !AppliedTextChannels.TryGetValue((renderable, "Red"), out var red) ||
+            !AppliedTextChannels.TryGetValue((renderable, "Green"), out var green) ||
+            !AppliedTextChannels.TryGetValue((renderable, "Blue"), out var blue))
+        {
+            return null;
+        }
+
+        return (red, green, blue);
+    }
 
     internal static void RegisterRectangleElement() =>
         ElementSaveExtensions.RegisterGueInstantiation(

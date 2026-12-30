@@ -4,6 +4,7 @@ using Sanet.Quest.Rules;
 using Sanet.Quest.Rules.Conditions;
 using Sanet.Quest.Rules.Effects;
 using Sanet.Quest.Runtime;
+using Sanet.Quest.State;
 using Sanet.Quest.Tests.Fixtures;
 
 namespace Sanet.Quest.Tests;
@@ -453,6 +454,47 @@ public class SequenceAndDialogueTests
         message.ContinueText.ShouldBe(continueText);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Dialogue_SayWithCloseOnContinue_EmitsFlagInMessageEvent(bool closeOnContinue)
+    {
+        var dialogueId = new DialogueId("dialogue.test.close-on-continue");
+        var session = CreateCustomDialogueSession(
+            dialogueId,
+            "start",
+            [new SayNode("start", ToyWorld.TextShopGreeting, CloseOnContinue: closeOnContinue)]);
+
+        var outcome = StartCustomDialogue(session);
+
+        var message = outcome.Events.OfType<ShowMessageEvent>().ShouldHaveSingleItem();
+        message.Text.ShouldBe(ToyWorld.TextShopGreeting);
+        message.CloseOnContinue.ShouldBe(closeOnContinue);
+    }
+
+    [Fact]
+    public void Dialogue_ChoiceNodeWithPrompt_EmitsQuestionInShowChoicesEvent()
+    {
+        var dialogueId = new DialogueId("dialogue.test.choice-prompt");
+        var session = CreateCustomDialogueSession(
+            dialogueId,
+            "start",
+            [
+                new ChoiceNode(
+                    "start",
+                    [new DialogueChoice("close", ToyWorld.TextShopLeave)],
+                    ToyWorld.TextShopGreeting,
+                    ToyWorld.TextSpeakerShop)
+            ]);
+
+        var outcome = StartCustomDialogue(session);
+
+        var choices = outcome.Events.OfType<ShowChoicesEvent>().ShouldHaveSingleItem();
+        choices.Text.ShouldBe(ToyWorld.TextShopGreeting);
+        choices.Speaker.ShouldBe(ToyWorld.TextSpeakerShop);
+        choices.Options.ShouldHaveSingleItem().Id.ShouldBe("close");
+    }
+
     [Fact]
     public void Dialogue_ChoiceOptionWithoutNext_EndsDialogueAndIgnoresNestedStart()
     {
@@ -837,6 +879,36 @@ public class SequenceAndDialogueTests
     }
 
     [Fact]
+    public void Sequence_PursueActor_WhenObstacleSeparatesActors_DoesNotCaptureThroughObstruction()
+    {
+        var sequenceId = new SequenceId("sequence.test.pursue.obstructed-capture");
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Global,
+            [
+                new ApplyEffectsStep(
+                [
+                    new PlaceActor(ToyWorld.Guide, ToyWorld.Hall, new ScenePoint(250, 460), Facing.Right),
+                    new SetActorVisible(ToyWorld.Guide, true),
+                    new PlaceActor(ToyWorld.Hero, ToyWorld.Hall, new ScenePoint(450, 460))
+                ]),
+                new PursueActorStep(ToyWorld.Guide, ToyWorld.Hero, 300, [new SetFlag(ToyWorld.Secret)])
+            ]);
+        var session = CreateSessionWithEffects([sequence], new StartSequence(sequenceId));
+        StartEffects(session);
+
+        var startEvents = session.Update(TimeSpan.Zero);
+        var chaseEvents = session.Update(TimeSpan.FromSeconds(1));
+
+        startEvents.OfType<MoveActorEvent>()
+            .ShouldContain(item => item.Actor == ToyWorld.Guide && item.Target == new ScenePoint(300, 460));
+        chaseEvents.OfType<MoveActorEvent>().ShouldBeEmpty();
+        session.State.Flags.ShouldNotContain(ToyWorld.Secret);
+        session.State.ActiveSequences.ShouldContainKey(sequenceId);
+        session.State.Actors[ToyWorld.Guide].Position.ShouldBe(new ScenePoint(300, 460));
+    }
+
+    [Fact]
     public void Sequence_StopAllSequences_ClearsEveryActiveSequence()
     {
         var session = CreateSessionWithEffects(
@@ -865,6 +937,71 @@ public class SequenceAndDialogueTests
 
         outcome.Accepted.ShouldBeTrue();
         outcome.Events.OfType<StopSoundEvent>().ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public void Sequence_StopAllSequences_ClearsActorMovementTargets()
+    {
+        var session = CreateSessionWithEffects(
+            [],
+            new StartSequence(ToyWorld.IntroSequence),
+            new MoveActor(ToyWorld.Hero, new ScenePoint(300, 100)),
+            new MoveActor(ToyWorld.Guide, new ScenePoint(500, 100)),
+            new StopAllSequences());
+        StartEffects(session);
+
+        session.State.HeroState.MovementTarget.ShouldBeNull();
+        session.State.Actors[ToyWorld.Guide].MovementTarget.ShouldBeNull();
+        session.State.ActiveSequences.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Sequence_StopAllSequences_ClearsPendingInteractionWithoutApplyingIt()
+    {
+        var sequenceId = new SequenceId("sequence.test.stop-pending");
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Global,
+            [
+                new WaitStep(TimeSpan.FromSeconds(1)),
+                new ApplyEffectsStep([new StopAllSequences()])
+            ],
+            LocksInput: false);
+        var session = CreateSessionWithEffects([sequence], new StartSequence(sequenceId));
+        StartEffects(session);
+        session.State.PendingInteraction = new PendingInteractionState(RuleId: ToyWorld.RuleChestDefault);
+        session.State.HeroState.MovementTarget = new ScenePoint(700, 100);
+
+        session.Update(TimeSpan.FromSeconds(1));
+        var followUp = session.Update(TimeSpan.FromSeconds(1));
+
+        session.State.PendingInteraction.ShouldBeNull();
+        session.State.HeroState.MovementTarget.ShouldBeNull();
+        session.State.Inventory.Contains(ToyWorld.Key).ShouldBeFalse();
+        followUp.OfType<ShowMessageEvent>().Select(item => item.Text)
+            .ShouldNotContain(ToyWorld.TextChestDefault);
+    }
+
+    [Fact]
+    public void Sequence_StopAllSequences_CalledFromInsideRunningSequence_CancelsThatSequence()
+    {
+        var sequenceId = new SequenceId("sequence.test.stop-self");
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Global,
+            [
+                new MoveActorStep(ToyWorld.Hero, new ScenePoint(300, 100)),
+                new ApplyEffectsStep([new StopAllSequences()]),
+                new ShowMessageStep(ToyWorld.TextSeqHello)
+            ]);
+        var session = CreateSessionWithEffects([sequence], new StartSequence(sequenceId));
+        StartEffects(session);
+
+        var events = session.Update(TimeSpan.Zero);
+
+        session.State.ActiveSequences.ShouldBeEmpty();
+        session.State.HeroState.MovementTarget.ShouldBeNull();
+        events.OfType<ShowMessageEvent>().ShouldBeEmpty();
     }
 
     [Fact]

@@ -83,11 +83,11 @@
     <Content Include="..\..\..\assets\Textures\item.vitamins.icon.png" Link="Content\Textures\item.vitamins.icon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\..\assets\Textures\item.aspirin.icon.png" Link="Content\Textures\item.aspirin.icon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\..\assets\Textures\item.sleeping-pills.icon.png" Link="Content\Textures\item.sleeping-pills.icon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.mentor.walk.1.jpg" Link="Content\Textures\actor.mentor.walk.1.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.mentor.walk.2.jpg" Link="Content\Textures\actor.mentor.walk.2.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.mentor.walk.3.jpg" Link="Content\Textures\actor.mentor.walk.3.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.mentor.walk.4.jpg" Link="Content\Textures\actor.mentor.walk.4.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.mentor.walk.5.jpg" Link="Content\Textures\actor.mentor.walk.5.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\..\assets\Textures\actor.policeman.walk.1.jpg" Link="Content\Textures\actor.policeman.walk.1.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\..\assets\Textures\actor.policeman.walk.2.jpg" Link="Content\Textures\actor.policeman.walk.2.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\..\assets\Textures\actor.policeman.walk.3.jpg" Link="Content\Textures\actor.policeman.walk.3.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\..\assets\Textures\actor.policeman.walk.4.jpg" Link="Content\Textures\actor.policeman.walk.4.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\..\assets\Textures\actor.policeman.walk.5.jpg" Link="Content\Textures\actor.policeman.walk.5.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\..\assets\Textures\scene.street.window-left-broken.jpg" Link="Content\Textures\scene.street.window-left-broken.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\..\assets\Textures\scene.street.window-middle-broken.jpg" Link="Content\Textures\scene.street.window-middle-broken.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\..\assets\Textures\scene.street.window-right-broken.jpg" Link="Content\Textures\scene.street.window-right-broken.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
@@ -107,8 +107,8 @@
     <Content Include="..\..\..\assets\Audio\music.street.wav" Link="Content\Audio\music.street.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\..\assets\Audio\music.failure.wav" Link="Content\Audio\music.failure.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\..\assets\Audio\sfx.glass.wav" Link="Content\Audio\sfx.glass.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Audio\sfx.mentor.wav" Link="Content\Audio\sfx.mentor.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Audio\sfx.mentor-step.wav" Link="Content\Audio\sfx.mentor-step.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\..\assets\Audio\sfx.policeman.wav" Link="Content\Audio\sfx.policeman.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\..\assets\Audio\sfx.policeman-step.wav" Link="Content\Audio\sfx.policeman-step.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\..\assets\Audio\sfx.alarm.wav" Link="Content\Audio\sfx.alarm.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\..\assets\Audio\sfx.bus-engine.wav" Link="Content\Audio\sfx.bus-engine.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\..\assets\Audio\sfx.bus-stop.wav" Link="Content\Audio\sfx.bus-stop.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

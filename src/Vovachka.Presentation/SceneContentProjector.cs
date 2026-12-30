@@ -70,7 +70,7 @@ internal static class SceneContentProjector
         return views;
     }
 
-    internal static List<SceneSpriteViewModel> BuildSprites(
+    internal static IReadOnlyList<SceneSpriteViewModel> BuildSprites(
         QuestSession session,
         SceneDefinition scene,
         IReadOnlyList<HotspotViewModel> hotspots)
@@ -87,6 +87,7 @@ internal static class SceneContentProjector
             hotspotsById[hotspot.Id] = hotspot;
         }
 
+        session.State.Scenes.TryGetValue(scene.Id, out var runtime);
         foreach (var sprite in scene.Sprites)
         {
             if (!QuestConditionEvaluator.EvaluateAll(session.Definition, session.State, sprite.VisibleWhen))
@@ -100,7 +101,33 @@ internal static class SceneContentProjector
                 continue;
             }
 
-            views.Add(new SceneSpriteViewModel(sprite));
+            ScenePoint? positionOverride = null;
+            if (runtime is not null &&
+                runtime.SpritePositions.TryGetValue(sprite.AssetKey, out var runtimePosition))
+            {
+                positionOverride = runtimePosition;
+            }
+
+            views.Add(new SceneSpriteViewModel(sprite, positionOverride));
+        }
+
+        return views;
+    }
+
+    internal static List<SceneLabelViewModel> BuildLabels(
+        SceneDefinition scene,
+        ILocalizationService localization)
+    {
+        var views = new List<SceneLabelViewModel>();
+        if (scene.Labels is null || scene.Labels.Count == 0)
+        {
+            return views;
+        }
+
+        foreach (var label in scene.Labels)
+        {
+            var text = LocalizationHelper.Resolve(localization, label.Text);
+            views.Add(new SceneLabelViewModel(label, text));
         }
 
         return views;

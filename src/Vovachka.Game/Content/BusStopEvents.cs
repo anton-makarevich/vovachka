@@ -15,6 +15,6 @@ internal static class BusStopEvents
                 SceneEvents.BusStopAlarm,
                 SceneEventKind.Enter,
                 Conditions: [new FlagSet(Flags.AlarmActive)],
-                Effects: [new StartSequence(Sequences.MentorChaseBusStop)])
+                Effects: [new StartSequence(Sequences.PolicemanChaseBusStop)])
         ];
 }

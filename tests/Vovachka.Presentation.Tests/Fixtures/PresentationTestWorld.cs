@@ -61,6 +61,7 @@ internal static class PresentationTestWorld
     internal static readonly FlagId Secret = new("flag.test.secret");
     internal static readonly FlagId Chosen = new("flag.test.chosen");
 
+    internal static readonly TextKey TextHallLabel = new("text.test.scene.hall.label");
     internal static readonly TextKey TextHallName = new("text.test.scene.hall");
     internal static readonly TextKey TextYardName = new("text.test.scene.yard");
     internal static readonly TextKey TextLeverName = new("text.test.hotspot.lever");
@@ -155,7 +156,8 @@ internal static class PresentationTestWorld
             ],
             [],
             BackgroundKey: "bg.test.hall",
-            AmbienceCue: hallAmbience);
+            AmbienceCue: hallAmbience,
+            Labels: [new SceneLabelDefinition(TextHallLabel, new ScenePoint(40, 20), 140, 30)]);
         var yard = new SceneDefinition(
             Yard,
             TextYardName,

@@ -27,6 +27,22 @@ internal static class SceneGeometry
             40,
             Priority: priority);
 
+    internal static HotspotDefinition NewLabelHotspot(
+        HotspotId id,
+        SceneId scene,
+        SceneLabelDefinition label,
+        double approachX,
+        double approachY) =>
+        NewHotspot(
+            id,
+            scene,
+            label.Position.X,
+            label.Position.Y,
+            label.Width,
+            label.Height,
+            approachX,
+            approachY);
+
     internal static WalkAreaDefinition WalkArea(params (double X, double Y)[] points) =>
         new(Polygon(points));
 

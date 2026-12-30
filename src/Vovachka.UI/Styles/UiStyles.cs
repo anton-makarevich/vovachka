@@ -1,8 +1,47 @@
+using Gum.Forms.Controls;
+using Gum.Wireframe;
+using RenderingLibrary.Graphics;
+
 namespace Sanet.Vovachka.UI.Styles;
 
 /// <summary>Sizing, spacing, and typography constants for the widescreen Gum UI.</summary>
 public static class UiStyles
 {
+    internal static void ApplyCharacterOrder(Panel layer, IReadOnlyList<Image> ordered)
+    {
+        var children = layer.Visual.Children;
+        for (var targetIndex = 0; targetIndex < ordered.Count; targetIndex++)
+        {
+            var currentIndex = children.IndexOf(ordered[targetIndex].Visual);
+            if (currentIndex >= 0 && currentIndex != targetIndex)
+            {
+                children.Move(currentIndex, targetIndex);
+            }
+        }
+    }
+
+    internal static void ApplySceneLabelStyle(Label label)
+    {
+        if (label.TextComponent is not { } textComponent)
+        {
+            return;
+        }
+
+        textComponent.SetProperty("Red", (int)UiPalette.SceneLabelText.R);
+        textComponent.SetProperty("Green", (int)UiPalette.SceneLabelText.G);
+        textComponent.SetProperty("Blue", (int)UiPalette.SceneLabelText.B);
+
+        if (textComponent.TryGetProperty("HorizontalAlignment", out _))
+        {
+            textComponent.SetProperty("HorizontalAlignment", HorizontalAlignment.Center);
+        }
+
+        if (textComponent.TryGetProperty("VerticalAlignment", out _))
+        {
+            textComponent.SetProperty("VerticalAlignment", VerticalAlignment.Center);
+        }
+    }
+
     /// <summary>Logical scene content width in scene-space units; recovered source art is stretched into this extent.</summary>
     public const float SceneWidth = 1100;
 

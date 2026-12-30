@@ -1,5 +1,7 @@
 using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
 using Sanet.Quest.Persistence;
+using Sanet.Quest.Runtime;
 using Sanet.Quest.Tests.Fixtures;
 
 namespace Sanet.Quest.Tests;
@@ -487,5 +489,92 @@ public class SaveValidationTests
         session.State.Scenes[ToyWorld.Hall].Hotspots[ToyWorld.Box].VisibleOverride.ShouldBe(true);
         session.State.Scenes[ToyWorld.Hall].Hotspots[ToyWorld.Box].EnabledOverride.ShouldBe(false);
         session.State.Scenes[ToyWorld.Hall].Properties["state"].ShouldBe("open");
+    }
+
+    [Fact]
+    public void TryRestore_SceneRuntimeWithNullSpritePositions_IsAccepted()
+    {
+        var session = ToyWorld.CreateSession();
+        var save = session.CreateSave();
+        var sceneRuntime = new Dictionary<SceneId, SaveSceneRuntime>(save.SceneRuntime)
+        {
+            [ToyWorld.Hall] = save.SceneRuntime[ToyWorld.Hall] with { SpritePositions = null! }
+        };
+
+        var restored = session.TryRestore(save with { SceneRuntime = sceneRuntime }, out var error);
+
+        restored.ShouldBeTrue();
+        error.ShouldBeNull();
+        session.State.Scenes[ToyWorld.Hall].SpritePositions.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(" ", 10, 10)]
+    [InlineData("scene.test.sprite", double.NaN, 10)]
+    [InlineData("scene.test.sprite", 10, double.PositiveInfinity)]
+    public void TryRestore_SceneRuntimeWithInvalidSpritePositionEntry_ReturnsInvalidSnapshot(
+        string assetKey,
+        double x,
+        double y)
+    {
+        var save = NewSave();
+        var sceneRuntime = new Dictionary<SceneId, SaveSceneRuntime>(save.SceneRuntime)
+        {
+            [ToyWorld.Hall] = save.SceneRuntime[ToyWorld.Hall] with
+            {
+                SpritePositions = new Dictionary<string, ScenePoint> { [assetKey] = new ScenePoint(x, y) }
+            }
+        };
+
+        AssertRejected(save with { SceneRuntime = sceneRuntime });
+    }
+
+    [Fact]
+    public void TryRestore_SceneRuntimeWithUnknownSpritePositionKey_ReturnsInvalidSnapshot()
+    {
+        var save = NewSave();
+        var sceneRuntime = new Dictionary<SceneId, SaveSceneRuntime>(save.SceneRuntime)
+        {
+            [ToyWorld.Hall] = save.SceneRuntime[ToyWorld.Hall] with
+            {
+                SpritePositions = new Dictionary<string, ScenePoint>
+                {
+                    ["scene.test.missing"] = new ScenePoint(10, 10)
+                }
+            }
+        };
+
+        AssertRejected(save with { SceneRuntime = sceneRuntime });
+    }
+
+    [Fact]
+    public void TryRestore_SceneRuntimeWithSpritePositionKeyFromAnotherScene_IsAccepted()
+    {
+        var baseWorld = ToyWorld.Create();
+        var yard = baseWorld.FindScene(ToyWorld.Yard)!;
+        const string spriteKey = "scene.test.yard-sprite";
+        var world = ToyWorld.ReplaceScene(baseWorld, yard with
+        {
+            Sprites = [new SceneSpriteDefinition(spriteKey, new ScenePoint(0, 0), 10, 10)]
+        });
+        var session = new QuestSession(
+            world,
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+        var save = session.CreateSave();
+        var sceneRuntime = new Dictionary<SceneId, SaveSceneRuntime>(save.SceneRuntime)
+        {
+            [ToyWorld.Hall] = save.SceneRuntime[ToyWorld.Hall] with
+            {
+                SpritePositions = new Dictionary<string, ScenePoint>
+                {
+                    [spriteKey] = new ScenePoint(10, 10)
+                }
+            }
+        };
+
+        var restored = session.TryRestore(save with { SceneRuntime = sceneRuntime }, out var error);
+
+        restored.ShouldBeTrue();
+        error.ShouldBeNull();
     }
 }

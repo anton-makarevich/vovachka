@@ -12,9 +12,9 @@ internal static class StreetRules
     [
         Act2Rules.Message("street.sidewalk.look", Hotspots.StreetSidewalk, Verbs.Look, Texts.StreetSidewalkLook),
         Act2Rules.Message("street.sidewalk.use", Hotspots.StreetSidewalk, Verbs.Use, Texts.StreetSidewalkUse),
-        .. NeighborWindowRules("street.window.left", Hotspots.StreetWindowLeft, Hotspots.StreetWindowLeftBroken, Flags.StreetWindowLeftBroken),
-        .. NeighborWindowRules("street.window.middle", Hotspots.StreetWindowMiddle, Hotspots.StreetWindowMiddleBroken, Flags.StreetWindowMiddleBroken),
-        .. NeighborWindowRules("street.window.right", Hotspots.StreetWindowRight, Hotspots.StreetWindowRightBroken, Flags.RightNeighborWindowBroken),
+        .. NeighborWindowRules("street.window.left", RuleIds.StreetWindowLeftHammer, Hotspots.StreetWindowLeft, Hotspots.StreetWindowLeftBroken, Flags.StreetWindowLeftBroken),
+        .. NeighborWindowRules("street.window.middle", RuleIds.StreetWindowMiddleHammer, Hotspots.StreetWindowMiddle, Hotspots.StreetWindowMiddleBroken, Flags.StreetWindowMiddleBroken),
+        .. NeighborWindowRules("street.window.right", RuleIds.StreetWindowRightHammer, Hotspots.StreetWindowRight, Hotspots.StreetWindowRightBroken, Flags.RightNeighborWindowBroken),
         .. HouseRules("street.house", Hotspots.StreetHouse),
         .. HouseRules("street.house-wall", Hotspots.StreetHouseWall),
         .. HouseRules("street.house-detail", Hotspots.StreetHouseDetail),
@@ -32,6 +32,7 @@ internal static class StreetRules
 
     internal static IEnumerable<QuestRule> NeighborWindowRules(
         string prefix,
+        RuleId hammerRuleId,
         HotspotId window,
         HotspotId broken,
         FlagId brokenFlag)
@@ -39,7 +40,7 @@ internal static class StreetRules
         yield return Act2Rules.Message($"{prefix}.look", window, Verbs.Look, Texts.StreetNeighborWindowLook);
         yield return Act2Rules.Message($"{prefix}.use", window, Verbs.Use, Texts.StreetNeighborWindowUse);
         yield return new QuestRule(
-            Act2Rules.Id($"{prefix}.hammer"),
+            hammerRuleId,
             RuleMatch.ForHotspot(window, tool: Items.Hammer),
             Effects:
             [
