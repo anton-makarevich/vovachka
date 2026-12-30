@@ -26,6 +26,8 @@ public sealed class SceneView : ISceneVisual
     private readonly List<(Image Image, Panel Layer)> _spriteImages = [];
     private readonly List<Label> _labelViews = [];
     private readonly List<ActorImage> _actorImages = [];
+    private readonly List<Image> _characterOrder = [];
+    private readonly List<double> _characterOrderFeet = [];
     private IReadOnlyList<HotspotVisualState> _hotspots = [];
     private IReadOnlyList<SceneSpriteVisualState> _sprites = [];
     private IReadOnlyList<SceneLabelVisualState> _labels = [];
@@ -325,7 +327,6 @@ public sealed class SceneView : ISceneVisual
     public void Advance(TimeSpan delta)
     {
         AdvanceActors(delta);
-        UpdateCharacterOrder();
         if (_heroState is not { IsVisible: true, IsMoving: true } ||
             _heroFrameKeys.Count < 2 ||
             delta <= TimeSpan.Zero)
@@ -457,49 +458,37 @@ public sealed class SceneView : ISceneVisual
 
     private void UpdateCharacterOrder()
     {
-        var desired = new List<Image>(_actorImages.Count + 1);
+        _characterOrder.Clear();
+        _characterOrderFeet.Clear();
         foreach (var actor in _actorImages)
         {
-            if (actor.State is not null)
+            if (actor.State is not { } state)
             {
-                InsertCharacterByFeet(desired, actor.Image);
+                continue;
             }
+
+            InsertCharacterByFeet(
+                actor.Image,
+                state.Position.Y + (state.FrameHeight * (1 - state.FootAnchorRatio)));
         }
 
-        InsertCharacterByFeet(desired, _hero);
-        UiStyles.ApplyCharacterOrder(_actorLayer, desired);
+        var heroBottomY = _heroState is { } hero
+            ? hero.Position.Y + (HeroFrameGeometry.FrameHeight * (1 - HeroFrameGeometry.FootAnchorRatio))
+            : double.PositiveInfinity;
+        InsertCharacterByFeet(_hero, heroBottomY);
+        UiStyles.ApplyCharacterOrder(_actorLayer, _characterOrder);
     }
 
-    private void InsertCharacterByFeet(List<Image> desired, Image image)
+    private void InsertCharacterByFeet(Image image, double bottomY)
     {
-        var bottomY = GetCharacterBottomY(image);
-        var index = desired.Count;
-        while (index > 0 && bottomY < GetCharacterBottomY(desired[index - 1]))
+        var index = _characterOrder.Count;
+        while (index > 0 && bottomY < _characterOrderFeet[index - 1])
         {
             index--;
         }
 
-        desired.Insert(index, image);
-    }
-
-    private double GetCharacterBottomY(Image image)
-    {
-        if (ReferenceEquals(image, _hero))
-        {
-            return _heroState is { } hero
-                ? hero.Position.Y + (HeroFrameGeometry.FrameHeight * (1 - HeroFrameGeometry.FootAnchorRatio))
-                : double.PositiveInfinity;
-        }
-
-        foreach (var actor in _actorImages)
-        {
-            if (ReferenceEquals(actor.Image, image) && actor.State is { } state)
-            {
-                return state.Position.Y + (state.FrameHeight * (1 - state.FootAnchorRatio));
-            }
-        }
-
-        return double.PositiveInfinity;
+        _characterOrder.Insert(index, image);
+        _characterOrderFeet.Insert(index, bottomY);
     }
 
     private bool CanReuseSprites(IReadOnlyList<SceneSpriteVisualState> sprites)

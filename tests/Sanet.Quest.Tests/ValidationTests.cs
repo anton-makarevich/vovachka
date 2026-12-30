@@ -1260,7 +1260,7 @@ public class ValidationTests
     }
 
     [Fact]
-    public void Validate_SceneLabelWithBlankTextKeyOrInvalidDimensions_ReturnsInvalidDefinition()
+    public void Validate_SceneLabelWithBlankTextKeyOrInvalidDimensionsOrPosition_ReturnsInvalidDefinition()
     {
         var world = ToyWorld.Create();
         var hall = world.FindScene(ToyWorld.Hall)!;
@@ -1272,7 +1272,9 @@ public class ValidationTests
                 new SceneLabelDefinition(new TextKey("text.test.label.nan"), new ScenePoint(10, 20), double.NaN, 30),
                 new SceneLabelDefinition(new TextKey("text.test.label.infinity"), new ScenePoint(10, 20), 100, double.PositiveInfinity),
                 new SceneLabelDefinition(new TextKey("text.test.label.negative"), new ScenePoint(10, 20), -10, 30),
-                new SceneLabelDefinition(new TextKey("text.test.label.zero"), new ScenePoint(10, 20), 100, 0)
+                new SceneLabelDefinition(new TextKey("text.test.label.zero"), new ScenePoint(10, 20), 100, 0),
+                new SceneLabelDefinition(new TextKey("text.test.label.nan-position"), new ScenePoint(double.NaN, 20), 100, 30),
+                new SceneLabelDefinition(new TextKey("text.test.label.infinity-position"), new ScenePoint(10, double.PositiveInfinity), 100, 30)
             ]
         };
         var invalid = ToyWorld.ReplaceScene(world, invalidHall);
@@ -1286,6 +1288,10 @@ public class ValidationTests
             error.Code == QuestValidationErrorCode.InvalidDefinition &&
             error.Message.Contains("must have finite positive dimensions", StringComparison.Ordinal))
             .ShouldBe(4);
+        result.Errors.Count(error =>
+            error.Code == QuestValidationErrorCode.InvalidDefinition &&
+            error.Message.Contains("must have a finite position", StringComparison.Ordinal))
+            .ShouldBe(2);
     }
 
     [Fact]

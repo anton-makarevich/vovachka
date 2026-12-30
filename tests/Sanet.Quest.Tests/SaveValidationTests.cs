@@ -526,4 +526,22 @@ public class SaveValidationTests
 
         AssertRejected(save with { SceneRuntime = sceneRuntime });
     }
+
+    [Fact]
+    public void TryRestore_SceneRuntimeWithUnknownSpritePositionKey_ReturnsInvalidSnapshot()
+    {
+        var save = NewSave();
+        var sceneRuntime = new Dictionary<SceneId, SaveSceneRuntime>(save.SceneRuntime)
+        {
+            [ToyWorld.Hall] = save.SceneRuntime[ToyWorld.Hall] with
+            {
+                SpritePositions = new Dictionary<string, ScenePoint>
+                {
+                    ["scene.test.missing"] = new ScenePoint(10, 10)
+                }
+            }
+        };
+
+        AssertRejected(save with { SceneRuntime = sceneRuntime });
+    }
 }

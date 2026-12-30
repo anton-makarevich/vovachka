@@ -310,12 +310,17 @@ internal static class SaveSnapshotValueValidator
         }
 
         var propertyError = ValidateSceneProperties(sceneId, scene.Properties, owner);
-        return propertyError ?? ValidateSceneSpritePositions(sceneId, scene.SpritePositions, owner);
+        return propertyError ?? ValidateSceneSpritePositions(
+            sceneId,
+            scene.SpritePositions,
+            definition.FindScene(sceneId),
+            owner);
     }
 
     private static SaveGameValidationError? ValidateSceneSpritePositions(
         SceneId sceneId,
         IReadOnlyDictionary<string, ScenePoint>? positions,
+        SceneDefinition? scene,
         string owner)
     {
         if (positions is null)
@@ -330,6 +335,12 @@ internal static class SaveSnapshotValueValidator
                 !double.IsFinite(entry.Value.Y))
             {
                 return Invalid($"{owner} scene runtime '{sceneId}' has an invalid sprite position entry.");
+            }
+
+            if (scene?.Sprites is null ||
+                !scene.Sprites.Any(sprite => string.Equals(sprite.AssetKey, entry.Key, StringComparison.Ordinal)))
+            {
+                return Invalid($"{owner} scene runtime '{sceneId}' references unknown sprite '{entry.Key}'.");
             }
         }
 

@@ -27,9 +27,9 @@ internal static class ScoreValues
 
     internal static readonly IReadOnlyDictionary<string, int> DialogueScores = new Dictionary<string, int>
     {
-        ["shop.bread"] = 1,
-        ["shop.moonshine"] = 5,
-        ["shop.sausage"] = 5,
-        ["bus.varoni"] = 10
+        [DialogueChoices.ShopBread] = 1,
+        [DialogueChoices.ShopMoonshine] = 5,
+        [DialogueChoices.ShopSausage] = 5,
+        [DialogueChoices.BusVaroni] = 10
     };
 }

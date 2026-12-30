@@ -43,12 +43,12 @@ internal static class Act2Dialogues
                 [SellerMessage(Texts.ShopMoonshineDenied, Texts.SpeakerShopkeeper)],
                 Next: "shop")
         };
-        AddShopItem(options, nodes, "shop.bread", Texts.ShopBreadOption, Items.Bread, Flags.ShopBreadSold, BreadPrice);
+        AddShopItem(options, nodes, DialogueChoices.ShopBread, Texts.ShopBreadOption, Items.Bread, Flags.ShopBreadSold, BreadPrice);
         AddShopItem(options, nodes, "shop.baton", Texts.ShopBatonOption, Items.Baton, Flags.ShopBatonSold, BatonPrice);
         AddShopItem(options, nodes, "shop.milk", Texts.ShopMilkOption, Items.Milk, Flags.ShopMilkSold, MilkPrice);
         AddShopItem(options, nodes, "shop.cola", Texts.ShopColaOption, Items.Cola, Flags.ShopColaSold, ColaPrice);
         AddMoonshine(options, nodes);
-        AddShopItem(options, nodes, "shop.sausage", Texts.ShopSausageOption, Items.Sausage, Flags.ShopSausageSold, SausagePrice);
+        AddShopItem(options, nodes, DialogueChoices.ShopSausage, Texts.ShopSausageOption, Items.Sausage, Flags.ShopSausageSold, SausagePrice);
         options.Add(new DialogueChoice(
             "shop.leave",
             Texts.ShopLeaveOption,
@@ -83,7 +83,7 @@ internal static class Act2Dialogues
     private static void AddMoonshine(List<DialogueChoice> options, List<DialogueNode> nodes)
     {
         options.Add(new DialogueChoice(
-            "shop.moonshine",
+            DialogueChoices.ShopMoonshine,
             Texts.ShopMoonshineOption,
             Conditions: [new FlagClear(Flags.ShopMoonshineSold)],
             Next: "shop.moonshine.check"));
@@ -93,7 +93,7 @@ internal static class Act2Dialogues
             "shop.moonshine.buy",
             "shop.moonshine-denied"));
         var effects = new List<IQuestEffect>();
-        RuleScoring.AddDialogueScore(effects, "shop.moonshine");
+        RuleScoring.AddDialogueScore(effects, DialogueChoices.ShopMoonshine);
         effects.Add(new SetFlag(Flags.ShopMoonshineSold));
         effects.Add(new AddItemVariable(Items.Wallet, ItemVariables.WalletMoney, -MoonshinePrice));
         effects.Add(new GiveItem(Items.Moonshine));
@@ -163,7 +163,7 @@ internal static class Act2Dialogues
                 Next: "bus")
         };
         AddBusDestination(options, nodes, "bus.savichi", Texts.BusSavichiOption, SavichiPrice, wrong: true);
-        AddBusDestination(options, nodes, "bus.varoni", Texts.BusVaroniOption, VaroniPrice, wrong: false);
+        AddBusDestination(options, nodes, DialogueChoices.BusVaroni, Texts.BusVaroniOption, VaroniPrice, wrong: false);
         AddBusDestination(options, nodes, "bus.poci", Texts.BusPociOption, PociPrice, wrong: true);
         options.Add(new DialogueChoice("bus.leave", Texts.BusLeaveOption));
         nodes.Add(new ChoiceNode("bus", options, Texts.BusGreeting));

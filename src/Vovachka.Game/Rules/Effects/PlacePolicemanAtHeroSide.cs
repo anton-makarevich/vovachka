@@ -11,9 +11,6 @@ namespace Sanet.Vovachka.Game.Rules.Effects;
 /// </summary>
 internal sealed record PlacePolicemanAtHeroSide : IQuestEffect
 {
-    internal static readonly ScenePoint LeftEntryPoint = new(100, 698);
-    internal static readonly ScenePoint RightEntryPoint = new(1000, 698);
-
     /// <inheritdoc />
     public void Apply(QuestEffectContext context)
     {
@@ -33,7 +30,11 @@ internal sealed record PlacePolicemanAtHeroSide : IQuestEffect
         var spawn = context.Definition.FindSpawn(scene.Id, state.CurrentSpawn);
         var entryX = spawn?.Position.X ?? hero.Position.X;
         var entersFromLeft = entryX < (scene.Extent.Width / 2d);
-        var point = entersFromLeft ? LeftEntryPoint : RightEntryPoint;
+        var defaultPosition = context.Definition.FindActor(Actors.Policeman)?.DefaultPosition
+            ?? hero.Position;
+        var point = entersFromLeft
+            ? defaultPosition
+            : new ScenePoint(scene.Extent.Width - defaultPosition.X, defaultPosition.Y);
         var facing = entersFromLeft ? Facing.Right : Facing.Left;
         context.Apply(new PlaceActor(Actors.Policeman, scene.Id, point, facing));
     }

@@ -74,6 +74,15 @@ internal static class SceneVisualValidator
                     $"Scene '{owner}' label '{label.Text}' must have finite positive dimensions.",
                     owner);
             }
+
+            if (!double.IsFinite(label.Position.X) || !double.IsFinite(label.Position.Y))
+            {
+                ValidationHelpers.Add(
+                    errors,
+                    QuestValidationErrorCode.InvalidDefinition,
+                    $"Scene '{owner}' label '{label.Text}' must have a finite position.",
+                    owner);
+            }
         }
     }
 }
