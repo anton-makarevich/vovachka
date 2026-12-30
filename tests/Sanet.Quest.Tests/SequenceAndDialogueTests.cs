@@ -640,6 +640,89 @@ public class SequenceAndDialogueTests
         session.State.ActiveSequences.ShouldBeEmpty();
     }
 
+    [Fact]
+    public void Sequence_PursueActor_MovesTowardTargetThenCapturesAndAppliesEffects()
+    {
+        var sequenceId = new SequenceId("sequence.test.pursue");
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Global,
+            [
+                new ApplyEffectsStep(
+                [
+                    new PlaceActor(ToyWorld.Guide, ToyWorld.Yard, new ScenePoint(100, 100), Facing.Right),
+                    new SetActorVisible(ToyWorld.Guide, true),
+                    new PlaceActor(ToyWorld.Hero, ToyWorld.Yard, new ScenePoint(600, 100))
+                ]),
+                new PursueActorStep(ToyWorld.Guide, ToyWorld.Hero, 250, [new SetFlag(ToyWorld.Secret)]),
+                new ShowMessageStep(ToyWorld.TextSeqHello)
+            ]);
+        var session = CreateSessionWithEffects([sequence], new StartSequence(sequenceId));
+        StartEffects(session);
+
+        var startEvents = session.Update(TimeSpan.Zero);
+        session.State.ActiveSequences.ShouldContainKey(sequenceId);
+        session.State.Actors[ToyWorld.Guide].MovementTarget.ShouldBe(new ScenePoint(600, 100));
+        startEvents.OfType<MoveActorEvent>()
+            .ShouldContain(item => item.Actor == ToyWorld.Guide && item.Target == new ScenePoint(600, 100));
+
+        var chaseEvents = session.Update(TimeSpan.FromSeconds(1));
+        chaseEvents.OfType<MoveActorEvent>().ShouldBeEmpty();
+        session.State.Actors[ToyWorld.Guide].Position.ShouldBe(new ScenePoint(250, 100));
+        session.State.ActiveSequences.ShouldContainKey(sequenceId);
+
+        var captureEvents = session.Update(TimeSpan.FromSeconds(1));
+        session.State.Flags.ShouldContain(ToyWorld.Secret);
+        captureEvents.OfType<ShowMessageEvent>().Select(item => item.Text).ShouldContain(ToyWorld.TextSeqHello);
+        session.State.ActiveSequences.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("missing-pursuer")]
+    [InlineData("missing-target")]
+    [InlineData("invisible")]
+    [InlineData("different-scene")]
+    public void Sequence_PursueActor_WhenTargetUnavailable_DoesNotMoveAndKeepsWaiting(string scenario)
+    {
+        var sequenceId = new SequenceId($"sequence.test.pursue.{scenario}");
+        var missingActor = new ActorId("actor.toy.missing");
+        var step = scenario switch
+        {
+            "missing-pursuer" => new PursueActorStep(missingActor, ToyWorld.Hero, 100),
+            "missing-target" => new PursueActorStep(ToyWorld.Guide, missingActor, 100),
+            _ => new PursueActorStep(ToyWorld.Guide, ToyWorld.Hero, 100)
+        };
+        var sequence = new SequenceDefinition(sequenceId, SequenceScope.Global, [step]);
+        var session = CreateSessionWithEffects([sequence], new StartSequence(sequenceId));
+        StartEffects(session);
+        var guide = session.State.Actors[ToyWorld.Guide];
+        guide.Scene = ToyWorld.Yard;
+        guide.Position = new ScenePoint(100, 100);
+        guide.Visible = scenario != "invisible";
+        var hero = session.State.Actors[ToyWorld.Hero];
+        hero.Scene = scenario == "different-scene" ? ToyWorld.Hall : ToyWorld.Yard;
+        hero.Position = new ScenePoint(200, 100);
+
+        var events = session.Update(TimeSpan.Zero);
+
+        events.OfType<MoveActorEvent>().ShouldBeEmpty();
+        session.State.ActiveSequences.ShouldContainKey(sequenceId);
+        session.State.Actors[ToyWorld.Guide].MovementTarget.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Sequence_StopAllSequences_ClearsEveryActiveSequence()
+    {
+        var session = CreateSessionWithEffects(
+            [],
+            new StartSequence(ToyWorld.IntroSequence),
+            new StartSequence(ToyWorld.GlobalTravelSequence),
+            new StopAllSequences());
+        StartEffects(session);
+
+        session.State.ActiveSequences.ShouldBeEmpty();
+    }
+
     private static QuestSession CreateCustomDialogueSession(
         DialogueId dialogueId,
         string entryNodeId,

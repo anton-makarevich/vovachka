@@ -2162,6 +2162,51 @@ public class ValidationTests
             error.Message.Contains("unknown actor", StringComparison.Ordinal)).ShouldBe(2);
     }
 
+    [Fact]
+    public void Validate_PursueActorStepWithUnknownActorsInvalidDistanceAndInvalidCaptureEffects_ReturnsExpectedErrors()
+    {
+        var missingActor = new ActorId("actor.toy.missing");
+        var missingTarget = new ActorId("actor.toy.missing.target");
+        var missingRule = new RuleId("rule.toy.missing");
+
+        var result = ValidateWithSequence(
+            new PursueActorStep(missingActor, missingTarget, -1, [new RunRule(missingRule)]));
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.UnknownReference &&
+            error.Message.Contains($"unknown actor '{missingActor}'", StringComparison.Ordinal));
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.UnknownReference &&
+            error.Message.Contains($"unknown actor '{missingTarget}'", StringComparison.Ordinal));
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidDefinition &&
+            error.Message.Contains("invalid pursue capture distance", StringComparison.Ordinal));
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.UnknownReference &&
+            error.Message.Contains($"unknown rule '{missingRule}'", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(-1)]
+    public void Validate_PursueActorStepWithNonFiniteOrNegativeDistance_ReturnsInvalidDefinition(double distance)
+    {
+        var result = ValidateWithSequence(new PursueActorStep(ToyWorld.Hero, ToyWorld.Guide, distance));
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidDefinition &&
+            error.Message.Contains("invalid pursue capture distance", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Validate_StopAllSequencesAndStopSoundEffects_AreAccepted()
+    {
+        var result = ValidateWithSequence(new ApplyEffectsStep([new StopAllSequences(), new StopSound()]));
+
+        result.IsValid.ShouldBeTrue(string.Join("; ", result.Errors.Select(error => error.Message)));
+    }
+
     private static QuestValidationResult ValidateWithSequence(params SequenceStep[] steps)
     {
         var world = ToyWorld.Create();
