@@ -3,7 +3,7 @@ using Sanet.Vovachka.Game.Ids;
 
 namespace Sanet.Vovachka.Game.Rules;
 
-/// <summary>Per-action score values awarded by Vovachka gameplay rules.</summary>
+/// <summary>Per-action score values awarded by Vovachka gameplay rules and dialogues.</summary>
 internal static class ScoreValues
 {
     internal static readonly IReadOnlyDictionary<RuleId, int> ActionScores = new Dictionary<RuleId, int>
@@ -23,5 +23,13 @@ internal static class ScoreValues
         [RuleIds.PharmacyInteriorPillsUse] = 5,
         [RuleIds.InventorySausageSleepingPills] = 10,
         [RuleIds.PolicemanMoonshine] = 10
+    };
+
+    internal static readonly IReadOnlyDictionary<string, int> DialogueScores = new Dictionary<string, int>
+    {
+        ["shop.bread"] = 1,
+        ["shop.moonshine"] = 5,
+        ["shop.sausage"] = 5,
+        ["bus.varoni"] = 10
     };
 }

@@ -35,7 +35,18 @@ internal static class RuleScoring
         return scored;
     }
 
-    internal static IQuestEffect OneTimeScore(string scoreKey, int amount)
+    internal static void AddDialogueScore(ICollection<IQuestEffect> effects, string dialogueId)
+    {
+        ArgumentNullException.ThrowIfNull(effects);
+        if (!ScoreValues.DialogueScores.TryGetValue(dialogueId, out var amount))
+        {
+            return;
+        }
+
+        effects.Add(OneTimeScore($"dialogue.{dialogueId}", amount));
+    }
+
+    private static Conditional OneTimeScore(string scoreKey, int amount)
     {
         var scoredFlag = new FlagId($"flag.score.{scoreKey}");
         return new Conditional(

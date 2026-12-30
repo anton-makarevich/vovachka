@@ -43,12 +43,12 @@ internal static class Act2Dialogues
                 [SellerMessage(Texts.ShopMoonshineDenied, Texts.SpeakerShopkeeper)],
                 Next: "shop")
         };
-        AddShopItem(options, nodes, "shop.bread", Texts.ShopBreadOption, Items.Bread, Flags.ShopBreadSold, BreadPrice, 1);
-        AddShopItem(options, nodes, "shop.baton", Texts.ShopBatonOption, Items.Baton, Flags.ShopBatonSold, BatonPrice, null);
-        AddShopItem(options, nodes, "shop.milk", Texts.ShopMilkOption, Items.Milk, Flags.ShopMilkSold, MilkPrice, null);
-        AddShopItem(options, nodes, "shop.cola", Texts.ShopColaOption, Items.Cola, Flags.ShopColaSold, ColaPrice, null);
+        AddShopItem(options, nodes, "shop.bread", Texts.ShopBreadOption, Items.Bread, Flags.ShopBreadSold, BreadPrice);
+        AddShopItem(options, nodes, "shop.baton", Texts.ShopBatonOption, Items.Baton, Flags.ShopBatonSold, BatonPrice);
+        AddShopItem(options, nodes, "shop.milk", Texts.ShopMilkOption, Items.Milk, Flags.ShopMilkSold, MilkPrice);
+        AddShopItem(options, nodes, "shop.cola", Texts.ShopColaOption, Items.Cola, Flags.ShopColaSold, ColaPrice);
         AddMoonshine(options, nodes);
-        AddShopItem(options, nodes, "shop.sausage", Texts.ShopSausageOption, Items.Sausage, Flags.ShopSausageSold, SausagePrice, 5);
+        AddShopItem(options, nodes, "shop.sausage", Texts.ShopSausageOption, Items.Sausage, Flags.ShopSausageSold, SausagePrice);
         options.Add(new DialogueChoice(
             "shop.leave",
             Texts.ShopLeaveOption,
@@ -64,8 +64,7 @@ internal static class Act2Dialogues
         TextKey text,
         ItemId item,
         FlagId soldFlag,
-        int price,
-        int? score)
+        int price)
     {
         options.Add(new DialogueChoice(id, text, Conditions: [new FlagClear(soldFlag)], Next: $"{id}.check"));
         nodes.Add(new ConditionNode(
@@ -74,11 +73,7 @@ internal static class Act2Dialogues
             $"{id}.buy",
             "shop.no-money"));
         var effects = new List<IQuestEffect>();
-        if (score is int amount)
-        {
-            effects.Add(RuleScoring.OneTimeScore($"dialogue.{id}", amount));
-        }
-
+        RuleScoring.AddDialogueScore(effects, id);
         effects.Add(new SetFlag(soldFlag));
         effects.Add(new AddItemVariable(Items.Wallet, ItemVariables.WalletMoney, -price));
         effects.Add(new GiveItem(item));
@@ -97,16 +92,13 @@ internal static class Act2Dialogues
             new ItemVariableAtLeast(Items.Wallet, ItemVariables.WalletMoney, MoonshinePrice),
             "shop.moonshine.buy",
             "shop.moonshine-denied"));
-        nodes.Add(new EffectsNode(
-            "shop.moonshine.buy",
-            [
-                RuleScoring.OneTimeScore("dialogue.shop.moonshine", 5),
-                new SetFlag(Flags.ShopMoonshineSold),
-                new AddItemVariable(Items.Wallet, ItemVariables.WalletMoney, -MoonshinePrice),
-                new GiveItem(Items.Moonshine),
-                SellerMessage(Texts.ShopMoonshineOffer, Texts.SpeakerShopkeeper)
-            ],
-            Next: "shop"));
+        var effects = new List<IQuestEffect>();
+        RuleScoring.AddDialogueScore(effects, "shop.moonshine");
+        effects.Add(new SetFlag(Flags.ShopMoonshineSold));
+        effects.Add(new AddItemVariable(Items.Wallet, ItemVariables.WalletMoney, -MoonshinePrice));
+        effects.Add(new GiveItem(Items.Moonshine));
+        effects.Add(SellerMessage(Texts.ShopMoonshineOffer, Texts.SpeakerShopkeeper));
+        nodes.Add(new EffectsNode("shop.moonshine.buy", effects, Next: "shop"));
     }
 
     private static DialogueDefinition PharmacyDialogue()
@@ -123,8 +115,8 @@ internal static class Act2Dialogues
                 [SellerMessage(Texts.PharmacyPrescription, Texts.SpeakerPharmacist)],
                 Next: "pharmacy")
         };
-        AddPharmacyItem(options, nodes, "pharmacy.vitamins", Texts.PharmacyVitaminsOption, Items.Vitamins, Flags.PharmacyVitaminsSold, VitaminsPrice, null);
-        AddPharmacyItem(options, nodes, "pharmacy.aspirin", Texts.PharmacyAspirinOption, Items.Aspirin, Flags.PharmacyAspirinSold, AspirinPrice, null);
+        AddPharmacyItem(options, nodes, "pharmacy.vitamins", Texts.PharmacyVitaminsOption, Items.Vitamins, Flags.PharmacyVitaminsSold, VitaminsPrice);
+        AddPharmacyItem(options, nodes, "pharmacy.aspirin", Texts.PharmacyAspirinOption, Items.Aspirin, Flags.PharmacyAspirinSold, AspirinPrice);
         options.Add(new DialogueChoice(
             "pharmacy.sleeping-pills",
             Texts.PharmacySleepingOption,
@@ -144,8 +136,7 @@ internal static class Act2Dialogues
         TextKey text,
         ItemId item,
         FlagId soldFlag,
-        int price,
-        int? score)
+        int price)
     {
         options.Add(new DialogueChoice(id, text, Conditions: [new FlagClear(soldFlag)], Next: $"{id}.check"));
         nodes.Add(new ConditionNode(
@@ -154,11 +145,7 @@ internal static class Act2Dialogues
             $"{id}.buy",
             "pharmacy.no-money"));
         var effects = new List<IQuestEffect>();
-        if (score is int amount)
-        {
-            effects.Add(RuleScoring.OneTimeScore($"dialogue.{id}", amount));
-        }
-
+        RuleScoring.AddDialogueScore(effects, id);
         effects.Add(new SetFlag(soldFlag));
         effects.Add(new AddItemVariable(Items.Wallet, ItemVariables.WalletMoney, -price));
         effects.Add(new GiveItem(item));
@@ -201,11 +188,7 @@ internal static class Act2Dialogues
             $"{id}.buy",
             "bus.no-money"));
         var effects = new List<IQuestEffect>();
-        if (!wrong)
-        {
-            effects.Add(RuleScoring.OneTimeScore($"dialogue.{id}", 10));
-        }
-
+        RuleScoring.AddDialogueScore(effects, id);
         effects.Add(new AddItemVariable(Items.Wallet, ItemVariables.WalletMoney, -price));
         effects.Add(destinationEffect);
         effects.Add(new StopAllSequences());
