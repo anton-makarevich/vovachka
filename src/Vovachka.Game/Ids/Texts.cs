@@ -641,8 +641,23 @@ public static class Texts
     /// <summary>Sells here</summary>
     public static readonly TextKey ShopInteriorCashierLook = new("shop-interior.cashier.look");
 
+    /// <summary>Shop bread shelf label</summary>
+    public static readonly TextKey ShopInteriorBreadLabel = new("shop-interior.bread-label");
+
+    /// <summary>Shop drinks shelf label</summary>
+    public static readonly TextKey ShopInteriorDrinksLabel = new("shop-interior.drinks-label");
+
+    /// <summary>Shop sausage shelf label</summary>
+    public static readonly TextKey ShopInteriorSausageLabel = new("shop-interior.sausage-label");
+
     /// <summary>Vitamins</summary>
     public static readonly TextKey PharmacyInteriorVitaminsLook = new("pharmacy-interior.vitamins.look");
+
+    /// <summary>Pharmacy vitamins shelf label</summary>
+    public static readonly TextKey PharmacyInteriorVitaminsLabel = new("pharmacy-interior.vitamins-label");
+
+    /// <summary>Pharmacy medicine shelf label</summary>
+    public static readonly TextKey PharmacyInteriorMedicineLabel = new("pharmacy-interior.medicine-label");
 
     /// <summary>Aspirin</summary>
     public static readonly TextKey PharmacyInteriorAspirinLook = new("pharmacy-interior.aspirin.look");

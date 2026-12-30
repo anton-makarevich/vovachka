@@ -35,6 +35,12 @@ public class SceneViewModelTests
             .IsVisible.ShouldBeFalse();
         scene.Hotspots.Single(hotspot => hotspot.Id == PresentationTestWorld.DisabledOverlap)
             .IsEnabled.ShouldBeFalse();
+        var label = scene.Labels.ShouldHaveSingleItem();
+        label.TextKey.ShouldBe(PresentationTestWorld.TextHallLabel);
+        label.Text.ShouldBe("loc:text.test.scene.hall.label");
+        label.Position.ShouldBe(new SceneCoordinate(40, 20));
+        label.Width.ShouldBe(140);
+        label.Height.ShouldBe(30);
     }
 
     [Fact]
@@ -502,22 +508,26 @@ public class SceneViewModelTests
         var translations = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["text.test.scene.hall"] = "Hall-1",
+            ["text.test.scene.hall.label"] = "Label-1",
             ["text.test.hotspot.lever"] = "Lever-1"
         };
         var localization = TestGameFactory.CreateLocalization(translations);
         var game = TestGameFactory.CreateCustomGame(localization);
         translations["text.test.scene.hall"] = "Hall-2";
+        translations["text.test.scene.hall.label"] = "Label-2";
         translations["text.test.hotspot.lever"] = "Lever-2";
         TestGameFactory.RaiseLanguageChanged(localization);
         game.Scene.SceneName.ShouldBe("Hall-1");
         game.Scene.Hotspots.Single(hotspot => hotspot.Id == PresentationTestWorld.Lever)
             .Name.ShouldBe("Lever-1");
+        game.Scene.Labels.ShouldHaveSingleItem().Text.ShouldBe("Label-1");
 
         game.Scene.AttachHandlers();
 
         game.Scene.SceneName.ShouldBe("Hall-2");
         game.Scene.Hotspots.Single(hotspot => hotspot.Id == PresentationTestWorld.Lever)
             .Name.ShouldBe("Lever-2");
+        game.Scene.Labels.ShouldHaveSingleItem().Text.ShouldBe("Label-2");
         game.Scene.DetachHandlers();
         translations["text.test.scene.hall"] = "Hall-3";
         TestGameFactory.RaiseLanguageChanged(localization);

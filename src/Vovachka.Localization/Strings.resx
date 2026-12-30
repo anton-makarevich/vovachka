@@ -535,7 +535,17 @@
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="shop-interior.cashier.look" xml:space="preserve"><value>Гандлюе тут</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.bread-label" xml:space="preserve"><value>Хлеб</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.drinks-label" xml:space="preserve"><value>Напіткі</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.sausage-label" xml:space="preserve"><value>Калбасы</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="pharmacy-interior.vitamins.look" xml:space="preserve"><value>Вітаміны</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-interior.vitamins-label" xml:space="preserve"><value>Вітаміны</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-interior.medicine-label" xml:space="preserve"><value>Лекі</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="pharmacy-interior.aspirin.look" xml:space="preserve"><value>Асперын</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->

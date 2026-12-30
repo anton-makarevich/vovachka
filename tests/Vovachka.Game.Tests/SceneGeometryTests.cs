@@ -258,6 +258,40 @@ public class SceneGeometryTests
     }
 
     [Fact]
+    public void World_Act2InteriorScenes_DeclareLocalizedShelfLabels()
+    {
+        var world = VovachkaWorld.Create();
+
+        var shop = world.FindScene(Scenes.ShopInterior).ShouldNotBeNull();
+        shop.Labels.ShouldNotBeNull();
+        shop.Labels!.Select(label => label.Text).ShouldBe(
+        [
+            Texts.ShopInteriorBreadLabel,
+            Texts.ShopInteriorDrinksLabel,
+            Texts.ShopInteriorSausageLabel
+        ]);
+        shop.Labels!.Select(label => label.Position).ShouldBe(
+        [
+            new ScenePoint(304, 80),
+            new ScenePoint(656, 80),
+            new ScenePoint(656, 496)
+        ]);
+
+        var pharmacy = world.FindScene(Scenes.PharmacyInterior).ShouldNotBeNull();
+        pharmacy.Labels.ShouldNotBeNull();
+        pharmacy.Labels!.Select(label => label.Text).ShouldBe(
+        [
+            Texts.PharmacyInteriorVitaminsLabel,
+            Texts.PharmacyInteriorMedicineLabel
+        ]);
+        pharmacy.Labels!.Select(label => label.Position).ShouldBe(
+        [
+            new ScenePoint(288, 80),
+            new ScenePoint(640, 80)
+        ]);
+    }
+
+    [Fact]
     public void World_Act2RecoveredSpriteAndHotspotDimensions_MatchManifestGoldenRecord()
     {
         var world = VovachkaWorld.Create();

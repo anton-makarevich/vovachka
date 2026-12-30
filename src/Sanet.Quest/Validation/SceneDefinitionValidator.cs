@@ -20,6 +20,7 @@ internal static class SceneDefinitionValidator
             ValidateSpawns(scene, definition, errors, owner);
             ValidateHotspots(scene, definition, errors, hotspotIds, owner);
             ValidateSprites(scene, definition, errors, owner);
+            ValidateLabels(scene, errors, owner);
             ValidateEvents(scene, definition, errors, eventIds, owner);
             ValidateRegions(scene, errors, owner);
             ValidateWalkAreas(scene, errors, owner);
@@ -158,6 +159,41 @@ internal static class SceneDefinitionValidator
                 {
                     ValidationHelpers.Add(errors, QuestValidationErrorCode.UnknownReference, $"Scene '{owner}' sprite '{sprite.AssetKey}' references unknown hotspot '{hotspotId}'.", owner);
                 }
+            }
+        }
+    }
+
+    private static void ValidateLabels(
+        SceneDefinition scene,
+        List<QuestValidationError> errors,
+        string owner)
+    {
+        if (scene.Labels is null)
+        {
+            return;
+        }
+
+        foreach (var label in scene.Labels)
+        {
+            if (string.IsNullOrWhiteSpace(label.Text.Value))
+            {
+                ValidationHelpers.Add(
+                    errors,
+                    QuestValidationErrorCode.InvalidDefinition,
+                    $"Scene '{owner}' has a label with an empty text key.",
+                    owner);
+            }
+
+            if (!double.IsFinite(label.Width) ||
+                !double.IsFinite(label.Height) ||
+                label.Width <= 0 ||
+                label.Height <= 0)
+            {
+                ValidationHelpers.Add(
+                    errors,
+                    QuestValidationErrorCode.InvalidDefinition,
+                    $"Scene '{owner}' label '{label.Text}' must have finite positive dimensions.",
+                    owner);
             }
         }
     }

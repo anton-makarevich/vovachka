@@ -97,6 +97,7 @@ public sealed class SceneBinder : IDisposable
         _visual.SetSceneExtent(_game.Scene.SceneWidth, _game.Scene.SceneHeight);
         ApplyHotspots();
         ApplySprites();
+        ApplyLabels();
         ApplyActors();
         ApplyHero();
         ApplyCursor();
@@ -171,6 +172,21 @@ public sealed class SceneBinder : IDisposable
         }
 
         _visual.SetSceneSprites(sprites);
+    }
+
+    private void ApplyLabels()
+    {
+        var labels = new List<SceneLabelVisualState>(_game.Scene.Labels.Count);
+        foreach (var label in _game.Scene.Labels)
+        {
+            labels.Add(new SceneLabelVisualState(
+                label.Text,
+                label.Position,
+                label.Width,
+                label.Height));
+        }
+
+        _visual.SetSceneLabels(labels);
     }
 
     private void ApplyCursor()
@@ -286,6 +302,12 @@ public sealed class SceneBinder : IDisposable
         if (e.PropertyName == nameof(SceneViewModel.Sprites))
         {
             ApplySprites();
+            return;
+        }
+
+        if (e.PropertyName == nameof(SceneViewModel.Labels))
+        {
+            ApplyLabels();
             return;
         }
 

@@ -24,5 +24,6 @@ internal static class ShopInteriorScene
         ShopInteriorConnections.Create(),
         ShopInteriorEvents.Create(),
         BackgroundKey: Assets.ShopInteriorBackground,
-        Sprites: Act2SceneSprites.CreateShopInterior());
+        Sprites: Act2SceneSprites.CreateShopInterior(),
+        Labels: Act2SceneLabels.CreateShopInterior());
 }

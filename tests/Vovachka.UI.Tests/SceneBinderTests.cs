@@ -39,6 +39,8 @@ public class SceneBinderTests
             "loc:scene.home.hall.name",
             Assets.HallwayBackground);
         visual.Received(1).SetSceneExtent(1100, 800);
+        visual.Received(1).SetSceneLabels(Arg.Is<IReadOnlyList<SceneLabelVisualState>>(labels =>
+            labels.Count == 0));
         hotspots.ShouldNotBeNull();
         hotspots.ShouldContain(item => item.Id == Hotspots.HallWardrobe.Value);
         sprites.ShouldNotBeNull();

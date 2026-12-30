@@ -34,6 +34,22 @@ public class SceneViewTests : IDisposable
     }
 
     [Fact]
+    public void SetSceneLabels_LaysOutLocalizedLabelsInSceneSpace()
+    {
+        _sut.SetSceneLabels([
+            new SceneLabelVisualState("Bread", new SceneCoordinate(100, 50), 200, 40)
+        ]);
+        _sut.SetSceneExtent(2200, 1600);
+
+        var label = HeadlessGumForms.Descendants(_sut.Root).OfType<Label>()
+            .Single(label => label.Text == "Bread");
+        label.X.ShouldBe(50f);
+        label.Y.ShouldBe(25f);
+        label.Width.ShouldBe(100f);
+        label.Height.ShouldBe(20f);
+    }
+
+    [Fact]
     public void UpdatePointerHover_WhenCursorMoves_RaisesScenePointerMovedWithViewportSize()
     {
         _cursor.XRespectingGumZoomAndBounds().Returns(280f);

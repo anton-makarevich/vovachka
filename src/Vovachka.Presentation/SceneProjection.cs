@@ -29,7 +29,8 @@ internal static class SceneProjection
             scene.Extent.Height,
             hotspots,
             SceneContentProjector.BuildSprites(session, scene, hotspots),
-            SceneActorProjector.BuildActors(session, scene));
+            SceneActorProjector.BuildActors(session, scene),
+            SceneContentProjector.BuildLabels(scene, localization));
     }
 
     internal static IReadOnlyList<SceneActorViewModel> ProjectActors(
@@ -106,8 +107,9 @@ internal sealed record SceneProjectionSnapshot(
     double Height,
     IReadOnlyList<HotspotViewModel> Hotspots,
     IReadOnlyList<SceneSpriteViewModel> Sprites,
-    IReadOnlyList<SceneActorViewModel> Actors)
+    IReadOnlyList<SceneActorViewModel> Actors,
+    IReadOnlyList<SceneLabelViewModel> Labels)
 {
     internal static SceneProjectionSnapshot Empty { get; } =
-        new(default, string.Empty, null, 0, 0, [], [], []);
+        new(default, string.Empty, null, 0, 0, [], [], [], []);
 }

@@ -29,6 +29,7 @@ public sealed class SceneViewModel : BaseViewModel
     private IReadOnlyList<HotspotViewModel> _hotspots = [];
     private IReadOnlyList<SceneSpriteViewModel> _sprites = [];
     private IReadOnlyList<SceneActorViewModel> _actors = [];
+    private IReadOnlyList<SceneLabelViewModel> _labels = [];
 
     /// <summary>Creates the scene view model and projects the current session state.</summary>
     public SceneViewModel(IGameSessionHost host, ILocalizationService localization)
@@ -107,6 +108,13 @@ public sealed class SceneViewModel : BaseViewModel
     {
         get => _actors;
         private set => SetProperty(ref _actors, value);
+    }
+
+    /// <summary>Localized scene text labels positioned in scene space.</summary>
+    public IReadOnlyList<SceneLabelViewModel> Labels
+    {
+        get => _labels;
+        private set => SetProperty(ref _labels, value);
     }
 
     /// <summary>Current hero position in scene space.</summary>
@@ -300,6 +308,7 @@ public sealed class SceneViewModel : BaseViewModel
         Hotspots = projection.Hotspots;
         Sprites = projection.Sprites;
         Actors = projection.Actors;
+        Labels = projection.Labels;
         RefreshHeroFromSession();
     }
 
@@ -363,6 +372,7 @@ public sealed class SceneViewModel : BaseViewModel
         Hotspots = projection.Hotspots;
         Sprites = projection.Sprites;
         Actors = projection.Actors;
+        Labels = projection.Labels;
     }
 
     private void OnLanguageChanged(object? sender, EventArgs e) => RefreshLocalization();

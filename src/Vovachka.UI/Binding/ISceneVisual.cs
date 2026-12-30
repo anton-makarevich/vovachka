@@ -21,6 +21,9 @@ public interface ISceneVisual
     /// <summary>Applies the visible scene sprites and overlays for the current scene.</summary>
     void SetSceneSprites(IReadOnlyList<SceneSpriteVisualState> sprites);
 
+    /// <summary>Applies the localized scene text labels for the current scene.</summary>
+    void SetSceneLabels(IReadOnlyList<SceneLabelVisualState> labels);
+
     /// <summary>Applies visible non-hero actors in the current scene.</summary>
     void SetActors(IReadOnlyList<SceneActorVisualState> actors);
 

@@ -105,4 +105,23 @@ internal static class SceneContentProjector
 
         return views;
     }
+
+    internal static List<SceneLabelViewModel> BuildLabels(
+        SceneDefinition scene,
+        ILocalizationService localization)
+    {
+        var views = new List<SceneLabelViewModel>();
+        if (scene.Labels is null || scene.Labels.Count == 0)
+        {
+            return views;
+        }
+
+        foreach (var label in scene.Labels)
+        {
+            var text = LocalizationHelper.Resolve(localization, label.Text);
+            views.Add(new SceneLabelViewModel(label, text));
+        }
+
+        return views;
+    }
 }

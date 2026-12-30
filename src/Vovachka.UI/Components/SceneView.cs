@@ -14,6 +14,7 @@ public sealed class SceneView : ISceneVisual
     private readonly Panel _sceneCanvas;
     private readonly Image _background;
     private readonly Panel _spriteLayer;
+    private readonly Panel _labelLayer;
     private readonly Panel _actorLayer;
     private readonly Panel _hotspotLayer;
     private readonly Image _hero;
@@ -21,9 +22,11 @@ public sealed class SceneView : ISceneVisual
     private readonly Label _cursorLabel;
     private readonly List<Panel> _hotspotRegions = [];
     private readonly List<Image> _spriteImages = [];
+    private readonly List<Label> _labelViews = [];
     private readonly List<ActorImage> _actorImages = [];
     private IReadOnlyList<HotspotVisualState> _hotspots = [];
     private IReadOnlyList<SceneSpriteVisualState> _sprites = [];
+    private IReadOnlyList<SceneLabelVisualState> _labels = [];
     private HeroVisualState? _heroState;
     private IReadOnlyList<string> _heroFrameKeys = [];
     private string _heroAnimationKey = string.Empty;
@@ -120,6 +123,18 @@ public sealed class SceneView : ISceneVisual
         _hotspotLayer.Visual.IsInputBlocked = true;
         _sceneCanvas.AddChild(_hotspotLayer);
 
+        _labelLayer = new Panel
+        {
+            X = 0,
+            Y = 0,
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = UiStyles.SceneViewportWidth,
+            HeightUnits = DimensionUnitType.Absolute,
+            Height = UiStyles.SceneViewportHeight
+        };
+        _labelLayer.Visual.HasEvents = false;
+        _sceneCanvas.AddChild(_labelLayer);
+
         _sceneName = new Label
         {
             X = UiStyles.OverlayPadding,
@@ -195,6 +210,13 @@ public sealed class SceneView : ISceneVisual
     {
         _sprites = sprites;
         RebuildSprites();
+    }
+
+    /// <inheritdoc />
+    public void SetSceneLabels(IReadOnlyList<SceneLabelVisualState> labels)
+    {
+        _labels = labels;
+        RebuildLabels();
     }
 
     /// <inheritdoc />
@@ -382,6 +404,8 @@ public sealed class SceneView : ISceneVisual
         _background.Height = height;
         _spriteLayer.Width = width;
         _spriteLayer.Height = height;
+        _labelLayer.Width = width;
+        _labelLayer.Height = height;
         _actorLayer.Width = width;
         _actorLayer.Height = height;
         _hotspotLayer.Width = width;
@@ -389,6 +413,7 @@ public sealed class SceneView : ISceneVisual
         _cursorLabel.Y = UiStyles.SceneViewportHeight - UiStyles.LabelHeight - UiStyles.OverlayPadding;
         RebuildHotspots();
         RebuildSprites();
+        RebuildLabels();
         foreach (var actor in _actorImages)
         {
             if (actor.State is { } state)
@@ -424,6 +449,32 @@ public sealed class SceneView : ISceneVisual
             image.Visual.HasEvents = false;
             _spriteImages.Add(image);
             _spriteLayer.AddChild(image);
+        }
+    }
+
+    private void RebuildLabels()
+    {
+        foreach (var label in _labelViews)
+        {
+            _labelLayer.RemoveChild(label);
+        }
+
+        _labelViews.Clear();
+        foreach (var label in _labels)
+        {
+            var view = new Label
+            {
+                X = (float)(label.Position.X * _sceneScale),
+                Y = (float)(label.Position.Y * _sceneScale),
+                WidthUnits = DimensionUnitType.Absolute,
+                Width = Math.Max(1f, (float)(label.Width * _sceneScale)),
+                HeightUnits = DimensionUnitType.Absolute,
+                Height = Math.Max(1f, (float)(label.Height * _sceneScale)),
+                Text = label.Text
+            };
+            view.Visual.HasEvents = false;
+            _labelViews.Add(view);
+            _labelLayer.AddChild(view);
         }
     }
 
