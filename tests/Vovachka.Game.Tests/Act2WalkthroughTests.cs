@@ -333,11 +333,13 @@ public class Act2WalkthroughTests
         session.State.Inventory.Add(Items.Aspirin);
         session.State.Inventory.Add(Items.Hammer);
 
+        var scoreBeforeSleeping = session.State.Score;
         var sleeping = Combine(session, Items.SleepingPills, Items.Sausage);
         sleeping.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.SausageSleepingMade);
         session.State.Inventory.Contains(Items.Sausage).ShouldBeFalse();
         session.State.Inventory.Contains(Items.SausageSleeping).ShouldBeTrue();
         session.State.Inventory.Contains(Items.SleepingPills).ShouldBeFalse();
+        session.State.Score.ShouldBe(scoreBeforeSleeping + 10);
 
         var doctors = Combine(session, Items.Vitamins, Items.SausageSleeping);
         doctors.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.SausageDoctorsVitaminsMade);

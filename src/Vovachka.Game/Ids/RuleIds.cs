@@ -227,6 +227,12 @@ public static class RuleIds
     /// <summary>Inventory wallet use fallback.</summary>
     public static readonly RuleId InventoryWalletUse = new("inventory.wallet.use");
 
+    /// <summary>Sleeping-pills-on-sausage crafting rule.</summary>
+    public static readonly RuleId InventorySausageSleepingPills = new("inventory.sausage.sleeping-pills");
+
+    /// <summary>Sleeping-pills-on-doctors-sausage crafting rule.</summary>
+    public static readonly RuleId InventorySausageDoctorsSleepingPills = new("inventory.sausage-doctors.sleeping-pills");
+
     /// <summary>Hero look rule.</summary>
     public static readonly RuleId SelfLook = new("self.look");
 

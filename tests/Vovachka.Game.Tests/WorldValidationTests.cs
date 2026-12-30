@@ -225,6 +225,9 @@ public class WorldValidationTests
         AssertOneTimeScore(world.FindRule(new RuleId("pharmacy-exterior.window.hammer"))!, 5);
         AssertOneTimeScore(world.FindRule(new RuleId("pharmacy-interior.cabinet.hammer"))!, 10);
         AssertOneTimeScore(world.FindRule(new RuleId("pharmacy-interior.pills.use"))!, 5);
+        AssertOneTimeScore(world.FindRule(RuleIds.InventorySausageSleepingPills)!, 10);
+        AssertOneTimeScore(world.FindRule(RuleIds.InventorySausageDoctorsSleepingPills)!, 10);
+        AssertNoScore(world.FindRule(new RuleId("inventory.sausage-sleeping.sleeping-pills"))!);
         AssertOneTimeScore(world.FindRule(new RuleId("policeman.moonshine"))!, 10);
         AssertNoScore(world.FindRule(new RuleId("street.exit.shop"))!);
         AssertNoScore(world.FindRule(new RuleId("shop-interior.bread.look"))!);

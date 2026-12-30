@@ -27,6 +27,7 @@ internal static class ScoreValues
         [RuleIds.PharmacyExteriorWindowHammer] = 5,
         [RuleIds.PharmacyInteriorCabinetHammer] = 10,
         [RuleIds.PharmacyInteriorPillsUse] = 5,
+        [RuleIds.InventorySausageSleepingPills] = 10,
         [RuleIds.PolicemanMoonshine] = 10
     };
 }
