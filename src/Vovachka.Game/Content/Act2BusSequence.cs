@@ -39,13 +39,11 @@ internal static class Act2BusSequence
                 [
                     new StopSound(AudioCues.BusEngine),
                     new PlaySound(AudioCues.BusStop, Loop: true),
-                    new SetFlag(Flags.BusAtStop),
                     new SetActorVisible(Actors.Hero, false)
                 ]),
                 new WaitStep(TimeSpan.FromSeconds(5)),
                 new ApplyEffectsStep(
                 [
-                    new ClearFlag(Flags.BusAtStop),
                     new StopSound(AudioCues.BusStop),
                     new PlaySound(AudioCues.BusEngine, Loop: true)
                 ]),

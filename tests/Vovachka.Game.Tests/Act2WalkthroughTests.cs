@@ -212,7 +212,6 @@ public class Act2WalkthroughTests
         session.Update(TimeSpan.FromSeconds(3));
         session.State.Scenes[Scenes.BusStop].SpritePositions[Assets.BusStopBus]
             .ShouldBe(stop);
-        session.State.Flags.ShouldContain(Flags.BusAtStop);
         session.State.HeroState.Visible.ShouldBeFalse();
 
         session.Update(TimeSpan.FromSeconds(5));
@@ -230,7 +229,6 @@ public class Act2WalkthroughTests
         session.State.CurrentScene.ShouldBe(Scenes.Village);
         session.State.HeroState.Visible.ShouldBeTrue();
         session.State.Flags.ShouldNotContain(Flags.BusVisible);
-        session.State.Flags.ShouldNotContain(Flags.BusAtStop);
     }
 
     [Fact]

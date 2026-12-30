@@ -104,6 +104,12 @@ public sealed record QuestDefinition
         return null;
     }
 
+    /// <summary>Returns whether any scene declares a sprite with the given asset key.</summary>
+    internal bool HasSceneSprite(string assetKey) =>
+        Scenes.Any(scene =>
+            scene.Sprites is not null &&
+            scene.Sprites.Any(sprite => string.Equals(sprite.AssetKey, assetKey, StringComparison.Ordinal)));
+
     /// <summary>Finds a spawn point by scene and id.</summary>
     public SpawnPointDefinition? FindSpawn(SceneId sceneId, SpawnId spawnId)
     {

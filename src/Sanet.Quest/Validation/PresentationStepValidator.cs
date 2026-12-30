@@ -28,7 +28,7 @@ internal static class PresentationStepValidator
                 {
                     ValidationHelpers.RequireIdentifier(moveSprite.AssetKey, "scene sprite", errors, owner);
                 }
-                else if (!HasSceneSprite(definition, moveSprite.AssetKey))
+                else if (!definition.HasSceneSprite(moveSprite.AssetKey))
                 {
                     ValidationHelpers.Add(
                         errors,
@@ -64,11 +64,6 @@ internal static class PresentationStepValidator
                 return false;
         }
     }
-
-    private static bool HasSceneSprite(QuestDefinition definition, string assetKey) =>
-        definition.Scenes.Any(scene =>
-            scene.Sprites is not null &&
-            scene.Sprites.Any(sprite => sprite.AssetKey == assetKey));
 
     private static bool IsFinite(ScenePoint point) =>
         double.IsFinite(point.X) && double.IsFinite(point.Y);
