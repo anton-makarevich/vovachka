@@ -453,6 +453,24 @@ public class SequenceAndDialogueTests
         message.ContinueText.ShouldBe(continueText);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Dialogue_SayWithCloseOnContinue_EmitsFlagInMessageEvent(bool closeOnContinue)
+    {
+        var dialogueId = new DialogueId("dialogue.test.close-on-continue");
+        var session = CreateCustomDialogueSession(
+            dialogueId,
+            "start",
+            [new SayNode("start", ToyWorld.TextShopGreeting, CloseOnContinue: closeOnContinue)]);
+
+        var outcome = StartCustomDialogue(session);
+
+        var message = outcome.Events.OfType<ShowMessageEvent>().ShouldHaveSingleItem();
+        message.Text.ShouldBe(ToyWorld.TextShopGreeting);
+        message.CloseOnContinue.ShouldBe(closeOnContinue);
+    }
+
     [Fact]
     public void Dialogue_ChoiceNodeWithPrompt_EmitsQuestionInShowChoicesEvent()
     {
