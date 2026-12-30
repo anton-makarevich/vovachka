@@ -29,4 +29,17 @@ public class SceneRuntimeStateTests
         original.Properties["mood"].ShouldBe("calm");
         original.Properties.ContainsKey("extra").ShouldBeFalse();
     }
+
+    [Fact]
+    public void Clone_WithSpritePositions_CreatesIndependentCopy()
+    {
+        var original = new SceneRuntimeState();
+        original.SpritePositions["scene.test.sprite"] = new ScenePoint(10, 20);
+
+        var clone = original.Clone();
+
+        clone.SpritePositions["scene.test.sprite"].ShouldBe(new ScenePoint(10, 20));
+        clone.SpritePositions["scene.test.sprite"] = new ScenePoint(99, 88);
+        original.SpritePositions["scene.test.sprite"].ShouldBe(new ScenePoint(10, 20));
+    }
 }

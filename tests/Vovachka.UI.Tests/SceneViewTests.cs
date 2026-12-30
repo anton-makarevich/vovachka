@@ -1,5 +1,8 @@
+using Gum.Forms;
 using Gum.Forms.Controls;
 using Gum.Wireframe;
+using RenderingLibrary;
+using RenderingLibrary.Graphics;
 using Sanet.Quest.Core;
 using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Presentation;
@@ -51,6 +54,80 @@ public class SceneViewTests : IDisposable
         label.Height.ShouldBe(20f);
         HeadlessGumForms.GetAppliedTextColor(label).ShouldBe(
             ((int)UiPalette.SceneLabelText.R, (int)UiPalette.SceneLabelText.G, (int)UiPalette.SceneLabelText.B));
+    }
+
+    [Fact]
+    public void SetSceneLabels_WhenTextComponentSupportsAlignment_AppliesCenteredTextAndPaletteColor()
+    {
+        var templates = FrameworkElement.DefaultFormsTemplates;
+        var originalTemplate = templates[typeof(Label)];
+        templates[typeof(Label)] = new VisualTemplate((_, _) =>
+        {
+            var root = HeadlessGumForms.CreateGue();
+            var textElement = new HeadlessTextStyleElement(
+                HeadlessGumForms.CreateTextRenderable(),
+                "TextInstance");
+            root.AddChild(textElement);
+            root.AddExposedVariable("Text", "TextInstance.Text");
+            return root;
+        });
+
+        try
+        {
+            _sut.SetSceneLabels([
+                new SceneLabelVisualState("Bread", new SceneCoordinate(100, 50), 200, 40)
+            ]);
+
+            var label = HeadlessGumForms.Descendants(_sut.Root).OfType<Label>()
+                .Single(label => label.Text == "Bread");
+            var textComponent = label.TextComponent.ShouldNotBeNull();
+            HeadlessGumForms.GetAppliedTextColor(label).ShouldBe(
+                ((int)UiPalette.SceneLabelText.R, (int)UiPalette.SceneLabelText.G, (int)UiPalette.SceneLabelText.B));
+            textComponent.TryGetProperty("HorizontalAlignment", out var horizontal).ShouldBeTrue();
+            horizontal.ShouldBe(HorizontalAlignment.Center);
+            textComponent.TryGetProperty("VerticalAlignment", out var vertical).ShouldBeTrue();
+            vertical.ShouldBe(VerticalAlignment.Center);
+        }
+        finally
+        {
+            templates[typeof(Label)] = originalTemplate;
+        }
+    }
+
+    [Fact]
+    public void SetSceneLabels_WhenTextComponentHasNoAlignmentProperties_StillAppliesPaletteColor()
+    {
+        var templates = FrameworkElement.DefaultFormsTemplates;
+        var originalTemplate = templates[typeof(Label)];
+        templates[typeof(Label)] = new VisualTemplate((_, _) =>
+        {
+            var root = HeadlessGumForms.CreateGue();
+            root.AddChild(HeadlessGumForms.CreateGue(name: "TextInstance"));
+            root.AddExposedVariable("Text", "TextInstance.Text");
+            return root;
+        });
+
+        try
+        {
+            _sut.SetSceneLabels([
+                new SceneLabelVisualState("Bread", new SceneCoordinate(100, 50), 200, 40)
+            ]);
+
+            var label = HeadlessGumForms.Descendants(_sut.Root).OfType<Label>().First();
+            label.X.ShouldBe(100f);
+            label.Y.ShouldBe(50f);
+            label.Width.ShouldBe(200f);
+            label.Height.ShouldBe(40f);
+            HeadlessGumForms.GetAppliedTextColor(label).ShouldBe(
+                ((int)UiPalette.SceneLabelText.R, (int)UiPalette.SceneLabelText.G, (int)UiPalette.SceneLabelText.B));
+            var textComponent = label.TextComponent.ShouldNotBeNull();
+            textComponent.TryGetProperty("HorizontalAlignment", out _).ShouldBeFalse();
+            textComponent.TryGetProperty("VerticalAlignment", out _).ShouldBeFalse();
+        }
+        finally
+        {
+            templates[typeof(Label)] = originalTemplate;
+        }
     }
 
     [Fact]
@@ -513,5 +590,21 @@ public class SceneViewTests : IDisposable
         var root = _sut.Root.ShouldBeOfType<Panel>();
         var sceneCanvas = root.Visual.Children[0];
         return sceneCanvas.Children.OfType<InteractiveGue>().ElementAt(2);
+    }
+
+    private sealed class HeadlessTextStyleElement : GraphicalUiElement
+    {
+        public HeadlessTextStyleElement(IRenderable renderable, string name)
+            : base(renderable, null)
+        {
+            Name = name;
+            AddToManagers(ISystemManagers.Default, null);
+            HorizontalAlignment = HorizontalAlignment.Left;
+            VerticalAlignment = VerticalAlignment.Top;
+        }
+
+        public HorizontalAlignment HorizontalAlignment { get; set; }
+
+        public VerticalAlignment VerticalAlignment { get; set; }
     }
 }
