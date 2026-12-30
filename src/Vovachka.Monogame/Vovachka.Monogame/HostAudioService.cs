@@ -168,8 +168,14 @@ internal sealed class HostAudioService : IDisposable
         }
     }
 
-    public void StopLoopingSound()
+    public void StopLoopingSound(AudioCueId? cue = null)
     {
+        if (cue is { } activeCue)
+        {
+            StopLoopingSound(activeCue.Value);
+            return;
+        }
+
         foreach (var instance in _loopingSoundInstances.Values)
         {
             StopLoopingSound(instance);

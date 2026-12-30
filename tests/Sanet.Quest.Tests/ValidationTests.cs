@@ -2207,6 +2207,14 @@ public class ValidationTests
         result.IsValid.ShouldBeTrue(string.Join("; ", result.Errors.Select(error => error.Message)));
     }
 
+    [Fact]
+    public void Validate_StopSoundWithEmptyCue_ReturnsInvalidDefinition()
+    {
+        var result = ValidateWithSequence(new ApplyEffectsStep([new StopSound(new AudioCueId(""))]));
+
+        result.Errors.ShouldContain(error => error.Message.Contains("audio cue id is empty", StringComparison.Ordinal));
+    }
+
     private static QuestValidationResult ValidateWithSequence(params SequenceStep[] steps)
     {
         var world = ToyWorld.Create();

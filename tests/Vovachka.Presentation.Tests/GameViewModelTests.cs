@@ -1229,6 +1229,73 @@ public class GameViewModelTests
     }
 
     [Fact]
+    public void HostCue_FromStopSoundEventWithCue_PropagatesCueToStopSoundCue()
+    {
+        var game = TestGameFactory.CreateCustomGameWithBag();
+        var cues = new List<HostCue>();
+        game.HostCueRequested += (_, cue) => cues.Add(cue);
+
+        game.Execute(_ => new InteractionOutcome(
+            [new StopSoundEvent(AudioCues.Alarm)],
+            game.Session.Status,
+            game.Session.InputLocked,
+            null));
+
+        cues.OfType<StopSoundHostCue>().ShouldHaveSingleItem().Cue.ShouldBe(AudioCues.Alarm);
+    }
+
+    [Fact]
+    public void Update_WhenNonHeroMoveActorEventArrives_RefreshesActorsWithoutRebuildingHotspots()
+    {
+        var definition = PresentationTestWorld.CreateDefinition();
+        var mentor = new ActorDefinition(
+            Actors.Mentor,
+            new TextKey("text.test.actor.mentor"),
+            ActorScope.Scene,
+            PresentationTestWorld.Hall,
+            DefaultPosition: new ScenePoint(300, 300));
+        var sequenceId = new SequenceId("sequence.test.pursuit-move");
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Global,
+            [
+                new PursueActorStep(
+                    Actors.Mentor,
+                    PresentationTestWorld.Hero,
+                    10,
+                    [new SetFlag(PresentationTestWorld.Secret)])
+            ]);
+        var rule = new QuestRule(
+            new RuleId("rule.test.pursuit-move"),
+            RuleMatch.ForHotspot(PresentationTestWorld.TimedChest, PresentationTestWorld.Use),
+            Effects: [new StartSequence(sequenceId)],
+            Approach: InteractionApproach.Immediate);
+        var quest = new VovachkaQuest(
+            definition with
+            {
+                Actors = [.. definition.Actors, mentor],
+                Rules = [rule],
+                Sequences = [.. definition.Sequences, sequence]
+            },
+            new InMemorySaveStore().Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        var game = new GameViewModel(quest, TestGameFactory.CreateLocalization());
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.TimedChest);
+        var hotspots = game.Scene.Hotspots;
+        var sprites = game.Scene.Sprites;
+
+        game.Update(TimeSpan.FromMilliseconds(16));
+
+        game.Scene.Hotspots.ShouldBeSameAs(hotspots);
+        game.Scene.Sprites.ShouldBeSameAs(sprites);
+        var actor = game.Scene.Actors.ShouldHaveSingleItem();
+        actor.Id.ShouldBe(Actors.Mentor);
+        actor.IsMoving.ShouldBeTrue();
+    }
+
+    [Fact]
     public void Execute_WhenNonHeroMoveActorEventArrives_RefreshesActorProjection()
     {
         var game = CreateGameWithMentorInHall();

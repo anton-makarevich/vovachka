@@ -28,7 +28,8 @@ internal static class MentorRules
             Effects:
             [
                 new StopAllSequences(),
-                new StopSound(),
+                new StopSound(AudioCues.Alarm),
+                new StopSound(AudioCues.MentorStep),
                 new ClearFlag(Flags.AlarmActive),
                 new RemoveItem(Items.Moonshine),
                 new SetActorVisible(Actors.Mentor, false),

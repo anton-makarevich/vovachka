@@ -32,7 +32,7 @@ internal static class Act2MentorChaseSequences
                 new ApplyEffectsStep(
                 [
                     new PlaySound(AudioCues.Mentor),
-                    new PlaySound(AudioCues.MentorStep),
+                    new PlaySound(AudioCues.MentorStep, Loop: true),
                     new PlaceActor(Actors.Mentor, scene, start, facing),
                     new SetActorVisible(Actors.Mentor, true)
                 ]),
@@ -41,7 +41,8 @@ internal static class Act2MentorChaseSequences
                     Actors.Hero,
                     MentorCaptureDistance,
                     [
-                        new StopSound(),
+                        new StopSound(AudioCues.Alarm),
+                        new StopSound(AudioCues.MentorStep),
                         new PlayMusic(AudioCues.MusicFailure),
                         new EndGame(Endings.Arrested)
                     ])

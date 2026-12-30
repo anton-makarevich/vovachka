@@ -15,11 +15,16 @@ internal static class Act2BusSequence
             Sequences.BusRide,
             SequenceScope.Scene,
             [
-                new ApplyEffectsStep([new StopSound(), new PlaySound(AudioCues.BusEngine, Loop: true)]),
+                new ApplyEffectsStep(
+                [
+                    new StopSound(AudioCues.Alarm),
+                    new StopSound(AudioCues.MentorStep),
+                    new PlaySound(AudioCues.BusEngine, Loop: true)
+                ]),
                 new WaitStep(TimeSpan.FromSeconds(4)),
                 new ApplyEffectsStep(
                 [
-                    new StopSound(),
+                    new StopSound(AudioCues.BusEngine),
                     new PlaySound(AudioCues.BusStop, Loop: true),
                     new SetFlag(Flags.BusAtStop)
                 ]),
@@ -27,14 +32,14 @@ internal static class Act2BusSequence
                 new ApplyEffectsStep(
                 [
                     new ClearFlag(Flags.BusAtStop),
-                    new StopSound(),
+                    new StopSound(AudioCues.BusStop),
                     new PlaySound(AudioCues.BusEngine, Loop: true),
                     new SetActorVisible(Actors.Hero, false)
                 ]),
                 new WaitStep(TimeSpan.FromSeconds(3)),
                 new ApplyEffectsStep(
                 [
-                    new StopSound(),
+                    new StopSound(AudioCues.BusEngine),
                     new SetActorVisible(Actors.Hero, true),
                     new Conditional(
                         new FlagSet(Flags.BusCorrectDestination),

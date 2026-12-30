@@ -651,7 +651,7 @@ These are gameplay/quality decisions, not accidental deviations:
 - Fix the swapped save-slot labels and the wrong wardrobe control reference.
 - Decide the aspirin price once: 48, matching the visible price and charge.
 - Decide the moonshine price once: 30, matching the shopkeeper's personal-bottle offer and label.
-- Act II hazard sequences (alarm delay and pursuit) are non-blocking sequences (`LocksInput = false`) so the hero can keep moving and use moonshine while they run; all other sequences remain input-blocking.
+- Act II hazard sequences (alarm delay and pursuit) are non-blocking sequences (`LocksInput = false`) so the hero can keep moving and use moonshine while they run; all other sequences remain input-blocking. Pursuit uses straight-line movement clipped to walkable geometry (no pathfinding), so a pursuer blocked by geometry waits in place while the sequence stays active until capture, cancellation, or alarm disarm.
 - Keep the dead `Form2.Label7` book-drawing branch out unless a pencil item is added.
 - Keep the 2015 prototype's localization intent, not its architecture.
 

@@ -209,7 +209,9 @@ public class Act2WalkthroughTests
 
         session.Update(TimeSpan.FromSeconds(5));
         session.State.Flags.ShouldContain(Flags.AlarmActive);
-        session.Update(TimeSpan.Zero);
+        var chaseEvents = session.Update(TimeSpan.Zero);
+        chaseEvents.OfType<PlaySoundEvent>()
+            .ShouldContain(item => item.Cue == AudioCues.MentorStep && item.Loop);
         session.State.Actors[Actors.Mentor].Scene.ShouldBe(Scenes.ShopExterior);
         session.State.Actors[Actors.Mentor].Visible.ShouldBeTrue();
 

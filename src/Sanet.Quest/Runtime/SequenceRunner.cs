@@ -172,6 +172,7 @@ public sealed class SequenceRunner
         if (!state.Actors.TryGetValue(step.Actor, out var pursuer) ||
             !state.Actors.TryGetValue(step.Target, out var target) ||
             !pursuer.Visible ||
+            !target.Visible ||
             pursuer.Scene != target.Scene)
         {
             return false;

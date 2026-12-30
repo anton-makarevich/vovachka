@@ -25,7 +25,12 @@ internal static class PresentationEffectValidator
                 return true;
             case StopMusic:
                 return true;
-            case StopSound:
+            case StopSound stopSound:
+                if (stopSound.Cue is { } cue)
+                {
+                    EffectValidationHelpers.RequireIdentifier(cue.Value, "audio cue", errors, owner);
+                }
+
                 return true;
             case PlayAnimation animation:
                 EffectValidationHelpers.RequireIdentifier(animation.Cue.Value, "animation cue", errors, owner);

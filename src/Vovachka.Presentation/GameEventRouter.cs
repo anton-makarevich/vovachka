@@ -31,7 +31,7 @@ internal static class GameEventRouter
             game.MessageLog.Update(delta);
         }
 
-        var requiresFullRefresh = events.Count > 0 ||
+        var requiresFullRefresh = RequiresFullRefresh(events) ||
                                   sequenceProgress != ComputeSequenceProgress(session.State);
         ProcessEvents(game, events);
         ReopenInventoryAfterDialogue(game);
@@ -158,6 +158,19 @@ internal static class GameEventRouter
         for (var next = index + 1; next < events.Count; next++)
         {
             if (events[next] is EndGameEvent)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool RequiresFullRefresh(IReadOnlyList<QuestEvent> events)
+    {
+        foreach (var questEvent in events)
+        {
+            if (questEvent is not (MoveActorEvent or PlaceActorEvent or SetActorVisibleEvent or ActorArrivedEvent))
             {
                 return true;
             }

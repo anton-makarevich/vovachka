@@ -681,6 +681,7 @@ public class SequenceAndDialogueTests
     [InlineData("missing-pursuer")]
     [InlineData("missing-target")]
     [InlineData("invisible")]
+    [InlineData("invisible-target")]
     [InlineData("different-scene")]
     public void Sequence_PursueActor_WhenTargetUnavailable_DoesNotMoveAndKeepsWaiting(string scenario)
     {
@@ -702,6 +703,7 @@ public class SequenceAndDialogueTests
         var hero = session.State.Actors[ToyWorld.Hero];
         hero.Scene = scenario == "different-scene" ? ToyWorld.Hall : ToyWorld.Yard;
         hero.Position = new ScenePoint(200, 100);
+        hero.Visible = scenario != "invisible-target";
 
         var events = session.Update(TimeSpan.Zero);
 
@@ -738,6 +740,13 @@ public class SequenceAndDialogueTests
 
         chaseEvents.OfType<MoveActorEvent>().ShouldBeEmpty();
         session.State.Actors[ToyWorld.Guide].MovementTarget.ShouldBe(new ScenePoint(300, 460));
+
+        session.Update(TimeSpan.FromSeconds(1));
+        var stallEvents = session.Update(TimeSpan.Zero);
+
+        stallEvents.OfType<MoveActorEvent>().ShouldBeEmpty();
+        session.State.Actors[ToyWorld.Guide].MovementTarget.ShouldBeNull();
+        session.State.ActiveSequences.ShouldContainKey(sequenceId);
     }
 
     [Fact]

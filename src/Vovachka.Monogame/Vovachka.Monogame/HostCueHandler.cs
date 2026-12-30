@@ -38,8 +38,8 @@ internal sealed class HostCueHandler
             case MusicHostCue music:
                 _audio.PlayMusic(music.Cue);
                 break;
-            case StopSoundHostCue:
-                _audio.StopLoopingSound();
+            case StopSoundHostCue stopSound:
+                _audio.StopLoopingSound(stopSound.Cue);
                 break;
             case StopMusicHostCue:
                 _audio.StopMusic();
