@@ -420,6 +420,35 @@ public class Act2WalkthroughTests
         session.State.ActiveDialogue.ShouldBeNull();
     }
 
+    [Fact]
+    public void PolicemanChase_WhenTravelingBetweenScenes_EntersFromHeroSide()
+    {
+        var session = PrepareAct2();
+        session.State.Flags.Add(Flags.AlarmActive);
+
+        session.EnterScene(Scenes.ShopExterior, Spawns.ShopExteriorFromPharmacy);
+        session.Update(TimeSpan.Zero);
+
+        var policeman = session.State.Actors[Actors.Policeman];
+        policeman.Scene.ShouldBe(Scenes.ShopExterior);
+        policeman.Position.ShouldBe(new ScenePoint(1000, 698));
+        session.Status.ShouldBe(QuestStatus.Running);
+
+        session.EnterScene(Scenes.ShopExterior, Spawns.ShopExteriorFromStreet);
+        session.Update(TimeSpan.Zero);
+
+        policeman.Scene.ShouldBe(Scenes.ShopExterior);
+        policeman.Position.ShouldBe(new ScenePoint(100, 698));
+        session.Status.ShouldBe(QuestStatus.Running);
+
+        session.EnterScene(Scenes.PharmacyExterior, Spawns.PharmacyExteriorFromShop);
+        session.Update(TimeSpan.Zero);
+
+        policeman.Scene.ShouldBe(Scenes.PharmacyExterior);
+        policeman.Position.ShouldBe(new ScenePoint(100, 698));
+        session.Status.ShouldBe(QuestStatus.Running);
+    }
+
     private static QuestSession PrepareAct2(List<QuestEvent>? streetEvents = null)
     {
         var session = Act1TestDriver.NewSession();

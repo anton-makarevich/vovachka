@@ -2,29 +2,26 @@ using Sanet.Quest.Core;
 using Sanet.Quest.Definitions;
 using Sanet.Quest.Rules.Effects;
 using Sanet.Vovachka.Game.Ids;
+using PolicemanEffects = Sanet.Vovachka.Game.Rules.Effects;
 
 namespace Sanet.Vovachka.Game.Content;
 
 /// <summary>Builds Act II policeman pursuit sequences.</summary>
 internal static class Act2PolicemanChaseSequences
 {
-    private const double PolicemanCaptureDistance = 120;
+    private const double PolicemanCaptureDistance = 30;
 
     internal static IReadOnlyList<SequenceDefinition> Create() =>
     [
-        PolicemanChase(Sequences.PolicemanChaseStreet, Scenes.Street, new ScenePoint(100, 698), Facing.Right),
-        PolicemanChase(Sequences.PolicemanChaseShopExterior, Scenes.ShopExterior, new ScenePoint(100, 698), Facing.Right),
-        PolicemanChase(Sequences.PolicemanChasePharmacyExterior, Scenes.PharmacyExterior, new ScenePoint(384, 698), Facing.Right),
-        PolicemanChase(Sequences.PolicemanChaseShopInterior, Scenes.ShopInterior, new ScenePoint(60, 698), Facing.Right),
-        PolicemanChase(Sequences.PolicemanChasePharmacyInterior, Scenes.PharmacyInterior, new ScenePoint(960, 698), Facing.Left),
-        PolicemanChase(Sequences.PolicemanChaseBusStop, Scenes.BusStop, new ScenePoint(920, 698), Facing.Left)
+        PolicemanChase(Sequences.PolicemanChaseStreet),
+        PolicemanChase(Sequences.PolicemanChaseShopExterior),
+        PolicemanChase(Sequences.PolicemanChasePharmacyExterior),
+        PolicemanChase(Sequences.PolicemanChaseShopInterior),
+        PolicemanChase(Sequences.PolicemanChasePharmacyInterior),
+        PolicemanChase(Sequences.PolicemanChaseBusStop)
     ];
 
-    private static SequenceDefinition PolicemanChase(
-        SequenceId id,
-        SceneId scene,
-        ScenePoint start,
-        Facing facing) =>
+    private static SequenceDefinition PolicemanChase(SequenceId id) =>
         new(
             id,
             SequenceScope.Scene,
@@ -33,7 +30,7 @@ internal static class Act2PolicemanChaseSequences
                 [
                     new PlaySound(AudioCues.Policeman),
                     new PlaySound(AudioCues.PolicemanStep, Loop: true),
-                    new PlaceActor(Actors.Policeman, scene, start, facing),
+                    new PolicemanEffects.PlacePolicemanAtHeroSide(),
                     new SetActorVisible(Actors.Policeman, true)
                 ]),
                 new PursueActorStep(
