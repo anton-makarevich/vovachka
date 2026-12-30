@@ -741,6 +741,63 @@ public class SequenceAndDialogueTests
     }
 
     [Fact]
+    public void Sequence_PursueActor_WhenSharedSceneIsMissingFromDefinition_KeepsWaitingWithoutMovingOrCapturing()
+    {
+        var sequenceId = new SequenceId("sequence.test.pursue.missing-scene");
+        var missingScene = new SceneId("scene.toy.missing");
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Global,
+            [
+                new PlaceActorStep(ToyWorld.Guide, missingScene, new ScenePoint(100, 100), Facing.Right, true),
+                new PlaceActorStep(ToyWorld.Hero, missingScene, new ScenePoint(500, 100), Facing.Right, true),
+                new PursueActorStep(ToyWorld.Guide, ToyWorld.Hero, 20, [new SetFlag(ToyWorld.Secret)]),
+                new ShowMessageStep(ToyWorld.TextSeqHello)
+            ]);
+        var session = CreateSessionWithEffects([sequence], new StartSequence(sequenceId));
+        StartEffects(session);
+
+        var events = session.Update(TimeSpan.Zero);
+
+        events.OfType<MoveActorEvent>().ShouldBeEmpty();
+        events.OfType<ShowMessageEvent>().ShouldBeEmpty();
+        session.State.Actors[ToyWorld.Guide].Position.ShouldBe(new ScenePoint(100, 100));
+        session.State.Actors[ToyWorld.Guide].MovementTarget.ShouldBeNull();
+        session.State.Flags.ShouldNotContain(ToyWorld.Secret);
+        session.State.ActiveSequences.ShouldContainKey(sequenceId);
+        session.State.ActiveSequences[sequenceId].StepIndex.ShouldBe(2);
+    }
+
+    [Fact]
+    public void Sequence_PursueActor_WhenClippedTargetIsAtCurrentPosition_StopsCurrentMovementAndKeepsWaiting()
+    {
+        var sequenceId = new SequenceId("sequence.test.pursue.blocked-at-source");
+        var pursuerPosition = new ScenePoint(299.99995, 460);
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Global,
+            [
+                new PlaceActorStep(ToyWorld.Guide, ToyWorld.Hall, pursuerPosition, Facing.Right, true),
+                new PlaceActorStep(ToyWorld.Hero, ToyWorld.Hall, new ScenePoint(500, 460), Facing.Left, true),
+                new MoveActorStep(ToyWorld.Guide, new ScenePoint(200, 460)),
+                new PursueActorStep(ToyWorld.Guide, ToyWorld.Hero, 20, [new SetFlag(ToyWorld.Secret)]),
+                new ShowMessageStep(ToyWorld.TextSeqHello)
+            ]);
+        var session = CreateSessionWithEffects([sequence], new StartSequence(sequenceId));
+        StartEffects(session);
+
+        var events = session.Update(TimeSpan.Zero);
+
+        events.OfType<MoveActorEvent>().ShouldHaveSingleItem().Target.ShouldBe(new ScenePoint(200, 460));
+        events.OfType<ShowMessageEvent>().ShouldBeEmpty();
+        session.State.Actors[ToyWorld.Guide].Position.ShouldBe(pursuerPosition);
+        session.State.Actors[ToyWorld.Guide].MovementTarget.ShouldBeNull();
+        session.State.Flags.ShouldNotContain(ToyWorld.Secret);
+        session.State.ActiveSequences.ShouldContainKey(sequenceId);
+        session.State.ActiveSequences[sequenceId].StepIndex.ShouldBe(3);
+    }
+
+    [Fact]
     public void Sequence_StopAllSequences_ClearsEveryActiveSequence()
     {
         var session = CreateSessionWithEffects(
