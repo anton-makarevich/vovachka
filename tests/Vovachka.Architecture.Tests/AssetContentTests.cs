@@ -52,7 +52,7 @@ public class AssetContentTests
             Path.IsPathRooted(asset.File).ShouldBeFalse();
             asset.Width.ShouldBeGreaterThan(0);
             asset.Height.ShouldBeGreaterThan(0);
-            AssertProvenance(asset.Source, asset.Conversion, asset.LegacyCopies, ["copy", "ico-to-png", "generated-png"]);
+            AssertProvenance(asset.Source, asset.Conversion, asset.LegacyCopies, ["copy", "ico-to-png", "generated-png", "frx-jpeg"]);
         }
 
         foreach (var asset in Manifest.Audio)
@@ -193,14 +193,20 @@ public class AssetContentTests
             .Where(asset => asset.Kind == "scene-background")
             .ToList();
 
-        backgrounds.Count.ShouldBe(5);
+        backgrounds.Count.ShouldBe(11);
         backgrounds.Select(asset => asset.Key).ShouldBe(
             [
                 "scene.home.hall.background",
                 "scene.home.bedroom.background",
                 "scene.home.living.background",
                 "scene.home.corridor.background",
-                "scene.street.background"
+                "scene.street.background",
+                "scene.shop.exterior.background",
+                "scene.pharmacy.exterior.background",
+                "scene.shop.interior.background",
+                "scene.pharmacy.interior.background",
+                "scene.bus-stop.background",
+                "scene.village.background"
             ],
             ignoreOrder: true);
         foreach (var background in backgrounds)
@@ -247,7 +253,16 @@ public class AssetContentTests
                 "item.letter.icon",
                 "item.hammer.icon",
                 "item.wallet.icon",
-                "item.key.icon"
+                "item.key.icon",
+                "item.bread.icon",
+                "item.baton.icon",
+                "item.milk.icon",
+                "item.cola.icon",
+                "item.sausage.icon",
+                "item.moonshine.icon",
+                "item.vitamins.icon",
+                "item.aspirin.icon",
+                "item.sleeping-pills.icon"
             ],
             ignoreOrder: true);
         var cursors = Manifest.Textures.Where(asset => asset.Kind == "verb-cursor").ToList();
@@ -319,12 +334,22 @@ public class AssetContentTests
                 "scene.home.hall.wardrobe-open",
                 "scene.home.bedroom.lamp-on",
                 "scene.home.living.door-open",
-                "scene.home.corridor.toilet-open"
+                "scene.home.corridor.toilet-open",
+                "scene.street.window-left-broken",
+                "scene.street.window-middle-broken",
+                "scene.street.window-right-broken",
+                "scene.shop.exterior.window-broken",
+                "scene.shop.exterior.shop-window-broken",
+                "scene.pharmacy.exterior.window-broken",
+                "scene.shop.interior.window-broken",
+                "scene.pharmacy.interior.window-broken",
+                "scene.pharmacy.interior.cabinet-broken",
+                "scene.bus-stop.bus"
             ],
             ignoreOrder: true);
         foreach (var overlay in overlays)
         {
-            overlay.Conversion.ShouldBe("copy");
+            overlay.Conversion.ShouldBeOneOf("copy", "frx-jpeg");
             File.Exists(ResolveAssetFile(overlay.File)).ShouldBeTrue();
         }
     }

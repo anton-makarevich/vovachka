@@ -25,4 +25,37 @@ public static class Connections
 
     /// <summary>Hallway to street, gated by the key and wardrobe state.</summary>
     public static readonly SceneConnectionId HallToStreet = new("connection.hall.street");
+
+    /// <summary>Street to shop exterior.</summary>
+    public static readonly SceneConnectionId StreetToShopExterior = new("connection.street.shop-exterior");
+
+    /// <summary>Shop exterior to street.</summary>
+    public static readonly SceneConnectionId ShopExteriorToStreet = new("connection.shop-exterior.street");
+
+    /// <summary>Shop exterior to pharmacy exterior.</summary>
+    public static readonly SceneConnectionId ShopExteriorToPharmacyExterior = new("connection.shop-exterior.pharmacy-exterior");
+
+    /// <summary>Pharmacy exterior to shop exterior.</summary>
+    public static readonly SceneConnectionId PharmacyExteriorToShopExterior = new("connection.pharmacy-exterior.shop-exterior");
+
+    /// <summary>Shop exterior to shop interior.</summary>
+    public static readonly SceneConnectionId ShopExteriorToShopInterior = new("connection.shop-exterior.shop-interior");
+
+    /// <summary>Shop interior to shop exterior.</summary>
+    public static readonly SceneConnectionId ShopInteriorToShopExterior = new("connection.shop-interior.shop-exterior");
+
+    /// <summary>Pharmacy exterior to pharmacy interior.</summary>
+    public static readonly SceneConnectionId PharmacyExteriorToPharmacyInterior = new("connection.pharmacy-exterior.pharmacy-interior");
+
+    /// <summary>Pharmacy interior to pharmacy exterior.</summary>
+    public static readonly SceneConnectionId PharmacyInteriorToPharmacyExterior = new("connection.pharmacy-interior.pharmacy-exterior");
+
+    /// <summary>Street to bus stop.</summary>
+    public static readonly SceneConnectionId StreetToBusStop = new("connection.street.bus-stop");
+
+    /// <summary>Bus stop to street.</summary>
+    public static readonly SceneConnectionId BusStopToStreet = new("connection.bus-stop.street");
+
+    /// <summary>Bus stop to village.</summary>
+    public static readonly SceneConnectionId BusStopToVillage = new("connection.bus-stop.village");
 }

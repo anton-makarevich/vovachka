@@ -37,6 +37,8 @@ internal static class FlowEffectValidator
                 return true;
             case RestartChapter:
                 return true;
+            case StopAllSequences:
+                return true;
             case RunRule rule:
                 EffectValidationHelpers.RequireRule(rule.Rule, definition, errors, owner);
                 return true;

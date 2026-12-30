@@ -381,6 +381,7 @@ A readable document dialogue with one text page and a single close button labell
   - Buy a ticket to Varoni.
 - Exit condition: board the correct bus. Wrong destination -> `ending.wrong-village`; mentor catch -> `ending.arrested`.
 - The legacy toilet gate on street entry belongs here as an Act I/II boundary rule.
+- Implementation status: Act II is rebuilt with the street, shop exterior/interior, pharmacy exterior/interior and bus stop scenes, shop/pharmacy/bus dialogues, hammer-breakable windows, alarm and mentor pursuit with moonshine disarm, the pharmacy glass/pills pickup, inventory variants (sleeping/doctor's/Molotov sausage), the bus departure sequence and the Act III village arrival stub. The shared renderer also draws the chapter-scoped non-hero actor (policeman) with recovered `actor.mentor.walk.*` frames and actor hit-testing.
 
 ### Act III — "Смярцельная бітва" (Deadly battle)
 
@@ -648,8 +649,9 @@ These are gameplay/quality decisions, not accidental deviations:
 - Save active sequence id/step so mid-sequence saves work; do not disable saving during the mentor/dog hazards.
 - Treat the old speed slider as a host-side `delta` multiplier; the engine remains deterministic.
 - Fix the swapped save-slot labels and the wrong wardrobe control reference.
-- Decide the aspirin price once (recommended 48, matching the visible price).
-- Decide the moonshine price once (the legacy button says 38 but charges 30 in `Krama.Command5_Click`; recommended 30 to match the shopkeeper's personal-bottle offer).
+- Decide the aspirin price once: 48, matching the visible price and charge.
+- Decide the moonshine price once: 30, matching the shopkeeper's personal-bottle offer and label.
+- Act II hazard sequences (alarm delay and pursuit) are non-blocking sequences (`LocksInput = false`) so the hero can keep moving and use moonshine while they run; all other sequences remain input-blocking.
 - Keep the dead `Form2.Label7` book-drawing branch out unless a pencil item is added.
 - Keep the 2015 prototype's localization intent, not its architecture.
 

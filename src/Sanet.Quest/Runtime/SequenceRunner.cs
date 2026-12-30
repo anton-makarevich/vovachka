@@ -93,6 +93,11 @@ public sealed class SequenceRunner
             return AdvanceDialogueStep(active, runDialogue, events);
         }
 
+        if (step is PursueActorStep pursue)
+        {
+            return AdvancePursueStep(active, pursue, events);
+        }
+
         _stepExecutor.Execute(step, events);
         active.StepIndex++;
         active.StepElapsed = TimeSpan.Zero;
@@ -155,6 +160,40 @@ public sealed class SequenceRunner
         active.StepIndex++;
         active.StepElapsed = TimeSpan.Zero;
         return true;
+    }
+
+    private bool AdvancePursueStep(
+        ActiveSequenceState active,
+        PursueActorStep step,
+        List<QuestEvent> events)
+    {
+        var state = _session.State;
+        if (!state.Actors.TryGetValue(step.Actor, out var pursuer) ||
+            !state.Actors.TryGetValue(step.Target, out var target) ||
+            !pursuer.Visible ||
+            pursuer.Scene != target.Scene)
+        {
+            return false;
+        }
+
+        var dx = target.Position.X - pursuer.Position.X;
+        var dy = target.Position.Y - pursuer.Position.Y;
+        var distance = Math.Sqrt((dx * dx) + (dy * dy));
+        if (distance <= step.CaptureDistance)
+        {
+            _session.Flow.ApplyEffects(step.CaptureEffects, events);
+            active.StepIndex++;
+            active.StepElapsed = TimeSpan.Zero;
+            return true;
+        }
+
+        if (pursuer.MovementTarget is not { } currentTarget ||
+            currentTarget.DistanceTo(target.Position) > 0.0001)
+        {
+            events.AddRange(_session.Movement.MoveActor(state, step.Actor, target.Position));
+        }
+
+        return false;
     }
 
     private bool IsMoving(ActorId actorId) =>

@@ -21,6 +21,9 @@ public interface ISceneVisual
     /// <summary>Applies the visible scene sprites and overlays for the current scene.</summary>
     void SetSceneSprites(IReadOnlyList<SceneSpriteVisualState> sprites);
 
+    /// <summary>Applies visible non-hero actors in the current scene.</summary>
+    void SetActors(IReadOnlyList<SceneActorVisualState> actors);
+
     /// <summary>Applies the hero position, facing, animation state, frames, and visibility.</summary>
     void SetHero(HeroVisualState hero);
 

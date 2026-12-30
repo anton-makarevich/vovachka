@@ -66,7 +66,7 @@ public sealed class QuestSession
     /// <summary>Whether movement or a sequence is currently busy.</summary>
     public bool IsBusy =>
         Actors.HasPendingInteraction ||
-        _state.ActiveSequences.Count > 0 ||
+        BlockingSequenceEvaluator.HasBlockingSequence(_definition, _state) ||
         _state.ActiveDialogue is not null ||
         Actors.IsHeroMoving();
 

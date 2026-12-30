@@ -20,6 +20,7 @@ internal static class Act1Rules
             .. BedroomRules.Create(),
             .. LivingRules.Create(),
             .. CorridorRules.Create(),
+            .. Act2Rules.Create(),
             .. InventoryRules.Create(),
             .. SelfRules.Create()
         ]);

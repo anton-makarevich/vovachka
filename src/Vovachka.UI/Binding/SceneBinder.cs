@@ -97,6 +97,7 @@ public sealed class SceneBinder : IDisposable
         _visual.SetSceneExtent(_game.Scene.SceneWidth, _game.Scene.SceneHeight);
         ApplyHotspots();
         ApplySprites();
+        ApplyActors();
         ApplyHero();
         ApplyCursor();
         ApplyInputEnabled();
@@ -124,6 +125,25 @@ public sealed class SceneBinder : IDisposable
         }
 
         _visual.SetHotspots(hotspots);
+    }
+
+    private void ApplyActors()
+    {
+        var actors = new List<SceneActorVisualState>(_game.Scene.Actors.Count);
+        foreach (var actor in _game.Scene.Actors)
+        {
+            actors.Add(new SceneActorVisualState(
+                actor.IdValue,
+                actor.Position,
+                actor.AnimationKey,
+                actor.FrameKeys,
+                actor.FrameWidth,
+                actor.FrameHeight,
+                actor.FootAnchorRatio,
+                actor.IsMoving));
+        }
+
+        _visual.SetActors(actors);
     }
 
     private void ApplyHero()
@@ -266,6 +286,14 @@ public sealed class SceneBinder : IDisposable
         if (e.PropertyName == nameof(SceneViewModel.Sprites))
         {
             ApplySprites();
+            return;
+        }
+
+        if (e.PropertyName == nameof(SceneViewModel.Actors))
+        {
+            ApplyActors();
+            RefreshHoverState();
+            ApplyCursor();
             return;
         }
 

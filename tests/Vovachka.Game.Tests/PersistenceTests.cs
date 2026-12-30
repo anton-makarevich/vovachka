@@ -104,7 +104,11 @@ public class PersistenceTests
             ChapterCatalog.TryGetNameKey(chapter.Id, out var nameKey)
                 .ShouldBeTrue($"Chapter '{chapter.Id}' needs a registered name key.");
             nameKey.ShouldBe(
-                chapter.Id == Chapters.Act1 ? Texts.ChapterAct1Name : Texts.ChapterAct2Name);
+                chapter.Id == Chapters.Act1
+                    ? Texts.ChapterAct1Name
+                    : chapter.Id == Chapters.Act2
+                        ? Texts.ChapterAct2Name
+                        : Texts.ChapterAct3Name);
         }
 
         ChapterCatalog.TryGetNameKey(new ChapterId("act-missing"), out _).ShouldBeFalse();

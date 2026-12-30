@@ -1,12 +1,12 @@
 # Vovachka runtime assets
 
-The Act I and street-start runtime content is recovered from the read-only legacy tree
+The Act I, Act II and village-arrival runtime content is recovered from the read-only legacy tree
 under `references/Old/Vovachka` and consumed by the MonoGame host at runtime.
 
 - `manifest.json` (version 1) is the authoritative mapping from stable asset keys and
   audio cues to runtime files, dimensions, legacy sources, legacy FRX copies, and
   conversion kinds.
-- `Textures/` contains the recovered backgrounds, hero frames, overlays, item icons,
+- `Textures/` contains the recovered backgrounds, hero and mentor frames, overlays, item icons,
   verb/cursor icons, and original UI action icons (Menu/Save). Original JPEGs are copied
   as-is; `.ico` icons are converted to RGBA `.png`; authored UI icons are generated as
   RGBA `.png` by the recovery script.

@@ -180,4 +180,304 @@
   <data name="ui.settings.title" xml:space="preserve"><value>Settings</value></data>
   <data name="ui.settings.language" xml:space="preserve"><value>Language</value></data>
   <data name="ui.settings.close" xml:space="preserve"><value>Close</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="actor.mentor.name" xml:space="preserve"><value>Policeman</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="scene.shop.exterior.name" xml:space="preserve"><value>Near the shop. </value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="scene.pharmacy.exterior.name" xml:space="preserve"><value>Near the pharmacy. </value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="scene.shop.interior.name" xml:space="preserve"><value>In the shop. </value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="scene.pharmacy.interior.name" xml:space="preserve"><value>In the pharmacy. </value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="scene.bus-stop.name" xml:space="preserve"><value>At the bus stop. </value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="scene.village.name" xml:space="preserve"><value>In the village. </value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="chapter.act3.name" xml:space="preserve"><value>Act III: Deadly Battle</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="speaker.shopkeeper" xml:space="preserve"><value>Shopkeeper</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="speaker.pharmacist" xml:space="preserve"><value>Pharmacist</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="speaker.mentor" xml:space="preserve"><value>Policeman</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.bread.name" xml:space="preserve"><value>Bread</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.bread.description" xml:space="preserve"><value>Bread</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.bread.look" xml:space="preserve"><value>Bread</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.baton.name" xml:space="preserve"><value>Baton</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.baton.description" xml:space="preserve"><value>Baton</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.baton.look" xml:space="preserve"><value>Baton</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.milk.name" xml:space="preserve"><value>Milk</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.milk.description" xml:space="preserve"><value>Milk</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.milk.look" xml:space="preserve"><value>Milk</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.cola.name" xml:space="preserve"><value>Cola</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.cola.description" xml:space="preserve"><value>Cola</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.cola.look" xml:space="preserve"><value>Cola</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sausage.name" xml:space="preserve"><value>Sausage</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sausage.description" xml:space="preserve"><value>Half a sausage</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sausage.look" xml:space="preserve"><value>Half a sausage</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sausage.sleeping.name" xml:space="preserve"><value>Sleeping sausage</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sausage.sleeping.description" xml:space="preserve"><value>Half a sleeping sausage</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sausage.sleeping.look" xml:space="preserve"><value>Half a sleeping sausage</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sausage.doctors.name" xml:space="preserve"><value>Doctor's sausage</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sausage.doctors.description" xml:space="preserve"><value>Half a doctor's sausage</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sausage.doctors.look" xml:space="preserve"><value>Half a doctor's sausage</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sausage.sleeping-doctors.name" xml:space="preserve"><value>Sleeping doctor's sausage</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sausage.sleeping-doctors.description" xml:space="preserve"><value>Half a sleeping sausage</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sausage.sleeping-doctors.look" xml:space="preserve"><value>Half a sleeping sausage</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.moonshine.name" xml:space="preserve"><value>Moonshine</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.moonshine.description" xml:space="preserve"><value>The shopkeeper brewed it herself</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.moonshine.look" xml:space="preserve"><value>The shopkeeper brewed it herself</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.vitamins.name" xml:space="preserve"><value>Vitamins</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.vitamins.description" xml:space="preserve"><value>Vitamins are good for your health</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.vitamins.look" xml:space="preserve"><value>Vitamins are good for your health</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.aspirin.name" xml:space="preserve"><value>Aspirin</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.aspirin.description" xml:space="preserve"><value>Just aspirin...</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.aspirin.look" xml:space="preserve"><value>Just aspirin...</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sleeping-pills.name" xml:space="preserve"><value>Sleeping pills</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sleeping-pills.description" xml:space="preserve"><value>Sleeping pills (very strong)</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sleeping-pills.look" xml:space="preserve"><value>Sleeping pills (very strong)</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.use.generic" xml:space="preserve"><value>I should use this item on something.</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="street.sidewalk.look" xml:space="preserve"><value>Sidewalk</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="street.sidewalk.use" xml:space="preserve"><value>I do not think I can lift this slab</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="street.house.look" xml:space="preserve"><value>My house</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="street.house.hammer" xml:space="preserve"><value>I do not want to become homeless</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="street.home-entrance.look" xml:space="preserve"><value>My entrance</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="street.home-entrance.use" xml:space="preserve"><value>I did not take the key</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="street.home-entrance.hammer" xml:space="preserve"><value>No matter how much I break it, I will not get home</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="street.neighbor-window.look" xml:space="preserve"><value>The neighbors' windows</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="street.neighbor-window.use" xml:space="preserve"><value>The window is closed from inside</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="street.window.break" xml:space="preserve"><value>I threw the hammer at the window</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="window.broken.look" xml:space="preserve"><value>My handiwork!!!</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="window.broken.use" xml:space="preserve"><value>I do not think I will repair this</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-exterior.notice.look" xml:space="preserve"><value>They are open until seven</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-exterior.notice.use" xml:space="preserve"><value>I do not need this piece of paper</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-exterior.goods.look" xml:space="preserve"><value>Groceries</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-exterior.goods.use" xml:space="preserve"><value>And how would I climb up there?</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-exterior.window.break" xml:space="preserve"><value>I threw the hammer at the shop window</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-exterior.shop-window.look" xml:space="preserve"><value>Groceries for every taste</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-exterior.shop-window.use" xml:space="preserve"><value>All of this is painted on</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-exterior.entrance.look" xml:space="preserve"><value>The entrance to the grocery shop</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-exterior.window.look" xml:space="preserve"><value>Aspirin, vitamins and... sleeping pills</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-exterior.window.use" xml:space="preserve"><value>To buy all this, I need to go inside</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-exterior.entrance.look" xml:space="preserve"><value>The entrance to the pharmacy</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-exterior.sign.look" xml:space="preserve"><value>Pharmacy</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-exterior.sign.use" xml:space="preserve"><value>I have no time for mountaineering</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-exterior.building.look" xml:space="preserve"><value>Some sturdy building</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-exterior.building.use" xml:space="preserve"><value>It would take me forty years to dismantle this wall</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.bread.look" xml:space="preserve"><value>Bread</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.baton.look" xml:space="preserve"><value>Baton</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.milk.look" xml:space="preserve"><value>Milk</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.cola.look" xml:space="preserve"><value>Cola</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.sausage.look" xml:space="preserve"><value>The sausages are here</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.buy-at-seller" xml:space="preserve"><value>To buy it you need to talk to the shopkeeper</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.milk.use" xml:space="preserve"><value>Grandfather's milk is much better</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.moonshine.look" xml:space="preserve"><value>Moonshine</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.moonshine.use" xml:space="preserve"><value>Why do I need it? Grandfather has moonshine</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.sign.look" xml:space="preserve"><value>It says what goods are sold here</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.sign.use" xml:space="preserve"><value>You cannot buy this sign</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.floor.look" xml:space="preserve"><value>The shop floor</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.floor.use" xml:space="preserve"><value>This is not a circus; I will not walk on my hands</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.exit.look" xml:space="preserve"><value>The exit to the street</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.window.look" xml:space="preserve"><value>The window to the street</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.register.look" xml:space="preserve"><value>The cash register</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.register.use" xml:space="preserve"><value>The cashier will add it all up</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.cashier.look" xml:space="preserve"><value>Sells here</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-interior.vitamins.look" xml:space="preserve"><value>Vitamins</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-interior.aspirin.look" xml:space="preserve"><value>Aspirin</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-interior.cabinet.look" xml:space="preserve"><value>Sleeping pills... behind the glass</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-interior.cabinet.use" xml:space="preserve"><value>BEHIND THE GLASS</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-interior.break-message" xml:space="preserve"><value>Police! Hooligans are robbing us!</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-interior.cabinet-sign.look" xml:space="preserve"><value>The entire stock is behind unbreakable glass</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-interior.cabinet-sign.use" xml:space="preserve"><value>BEHIND UNBREAKABLE GLASS</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="bus-stop.sign.look" xml:space="preserve"><value>Bus stop</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="bus-stop.sign.use" xml:space="preserve"><value>Do I look like a mountaineer?</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="bus-stop.schedule.look" xml:space="preserve"><value>My bus will arrive soon</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="bus-stop.information.look" xml:space="preserve"><value>Some nonsense about grown-up service on buses...</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="bus-stop.ticket.look" xml:space="preserve"><value>You can buy tickets to the village here</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="bus-stop.fence.look" xml:space="preserve"><value>A clean fence</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="bus-stop.fence.use" xml:space="preserve"><value>I will not climb over here</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="bus-stop.fence-section.use" xml:space="preserve"><value>Even if I climb over, will it help? Do I have to take the fence apart?</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="bus-stop.fence-inscription.look" xml:space="preserve"><value>My friend Vasya wrote it (or maybe pooped it)</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="bus-stop.fence-inscription.use" xml:space="preserve"><value>I will not climb over here</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="mentor.look" xml:space="preserve"><value>A cop!!! I need to run</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="mentor.use" xml:space="preserve"><value>I think my chances in a fistfight are slim</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="mentor.moonshine" xml:space="preserve"><value>Thank you, I was just looking for somewhere to drink</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="mentor.arrested" xml:space="preserve"><value>Vovachka will spend the next 15 days in the police station</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="self.milk" xml:space="preserve"><value>Water, not milk. Grandfather's is much better</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="self.cola" xml:space="preserve"><value>American poison, but it is drinkable</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="self.moonshine" xml:space="preserve"><value>I do not drink any rubbish!!!</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="inventory.sausage.sleeping-made" xml:space="preserve"><value>I stuffed all the sleeping pills into the sausage, now I have a sleeping sausage</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="inventory.sausage.doctors-vitamins-made" xml:space="preserve"><value>I stuffed all the vitamins into the sausage, now I have a "doctor's" sausage</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="inventory.sausage.doctors-aspirin-made" xml:space="preserve"><value>I stuffed all the aspirin into the sausage, now I have a "doctor's" sausage</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="inventory.sausage.molotov" xml:space="preserve"><value>If we are mixing, then mixing: not a sausage, but a Molotov cocktail...</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="inventory.bread.hit-refusal" xml:space="preserve"><value>I will not hit bread!</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="inventory.sleeping-pills.bread" xml:space="preserve"><value>Grandfather will oversleep and forget to feed the pigs, hee-hee</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="inventory.milk.hammer" xml:space="preserve"><value>Right! Why take milk to the village?</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="inventory.moonshine.hammer" xml:space="preserve"><value>Right! Why take moonshine to the village?</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="inventory.cola.hammer" xml:space="preserve"><value>The bottle is glass!!!</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="inventory.key.hammer" xml:space="preserve"><value>If I do that, the key might break</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="inventory.sausage.hammer" xml:space="preserve"><value>And what is this supposed to be?</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.shop.greeting" xml:space="preserve"><value>What are you going to buy?</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.shop.bread" xml:space="preserve"><value>Bread, 19 rubles</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.shop.baton" xml:space="preserve"><value>Baton, 27 rubles</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.shop.milk" xml:space="preserve"><value>Milk, 29 rubles</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.shop.cola" xml:space="preserve"><value>Cola, 34 rubles</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.shop.moonshine" xml:space="preserve"><value>Moonshine, 30 rubles</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.shop.sausage" xml:space="preserve"><value>Sausage, 45 rubles</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.shop.leave" xml:space="preserve"><value>That is all</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.shop.no-money" xml:space="preserve"><value>Not enough money</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.shop.moonshine-offer" xml:space="preserve"><value>We do not sell moonshine to children, but if you have money I will sell you my personal moonshine for 30 rubles.</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.shop.moonshine-denied" xml:space="preserve"><value>We do not sell moonshine to children</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.shop.thanks" xml:space="preserve"><value>Thank you for your purchase</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.pharmacy.vitamins" xml:space="preserve"><value>Vitamins, 38 rubles</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.pharmacy.aspirin" xml:space="preserve"><value>Aspirin, 48 rubles</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.pharmacy.sleeping" xml:space="preserve"><value>Sleeping pills, 59 rubles</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.pharmacy.prescription" xml:space="preserve"><value>Prescription only</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.bus.greeting" xml:space="preserve"><value>       Where are we going?</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.bus.savichi" xml:space="preserve"><value>To Savichi, 56 rubles</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.bus.varoni" xml:space="preserve"><value>To Varoni, 54 rubles</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.bus.poci" xml:space="preserve"><value>To Poci, 52 rubles</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.bus.leave" xml:space="preserve"><value>Nowhere</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="bus.wrong-village" xml:space="preserve"><value>Vovachka arrived in some unknown village and wandered there until his death in 2064</value></data>
 </root>

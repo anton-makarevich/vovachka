@@ -491,6 +491,375 @@
       "legacyCopies": [
         "references/Old/Vovachka/DATA/FORM4.FRX:9378"
       ]
+    },
+    {
+      "key": "scene.shop.exterior.background",
+      "file": "Textures/scene.shop.exterior.background.jpg",
+      "kind": "scene-background",
+      "width": 550,
+      "height": 400,
+      "source": "references/Old/Vovachka/GRAF/FORM6.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM6.FRX:0000"
+      ]
+    },
+    {
+      "key": "scene.pharmacy.exterior.background",
+      "file": "Textures/scene.pharmacy.exterior.background.jpg",
+      "kind": "scene-background",
+      "width": 550,
+      "height": 400,
+      "source": "references/Old/Vovachka/GRAF/FORM7.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM7.FRX:0000"
+      ]
+    },
+    {
+      "key": "scene.shop.interior.background",
+      "file": "Textures/scene.shop.interior.background.jpg",
+      "kind": "scene-background",
+      "width": 550,
+      "height": 400,
+      "source": "references/Old/Vovachka/GRAF/FORM8.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM8.FRX:0000"
+      ]
+    },
+    {
+      "key": "scene.pharmacy.interior.background",
+      "file": "Textures/scene.pharmacy.interior.background.jpg",
+      "kind": "scene-background",
+      "width": 550,
+      "height": 400,
+      "source": "references/Old/Vovachka/GRAF/FORM9.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM9.FRX:0000"
+      ]
+    },
+    {
+      "key": "scene.bus-stop.background",
+      "file": "Textures/scene.bus-stop.background.jpg",
+      "kind": "scene-background",
+      "width": 550,
+      "height": 400,
+      "source": "references/Old/Vovachka/GRAF/FORM10.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM10.FRX:0000"
+      ]
+    },
+    {
+      "key": "scene.village.background",
+      "file": "Textures/scene.village.background.jpg",
+      "kind": "scene-background",
+      "width": 550,
+      "height": 400,
+      "source": "references/Old/Vovachka/GRAF/FORM11.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM11.FRX:0000"
+      ]
+    },
+    {
+      "key": "item.bread.icon",
+      "file": "Textures/item.bread.icon.png",
+      "kind": "item-icon",
+      "width": 32,
+      "height": 32,
+      "source": "references/Old/Vovachka/GRAF/HLEB.ICO",
+      "conversion": "ico-to-png",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/SUMK.FRX:38AB",
+        "references/Old/Vovachka/DATA/FORM8.FRX:C69A"
+      ]
+    },
+    {
+      "key": "item.baton.icon",
+      "file": "Textures/item.baton.icon.png",
+      "kind": "item-icon",
+      "width": 32,
+      "height": 32,
+      "source": "references/Old/Vovachka/GRAF/BATON.ICO",
+      "conversion": "ico-to-png",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/SUMK.FRX:35A1",
+        "references/Old/Vovachka/DATA/FORM8.FRX:C390"
+      ]
+    },
+    {
+      "key": "item.milk.icon",
+      "file": "Textures/item.milk.icon.png",
+      "kind": "item-icon",
+      "width": 32,
+      "height": 32,
+      "source": "references/Old/Vovachka/GRAF/MALAK.ICO",
+      "conversion": "ico-to-png",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/SUMK.FRX:3297",
+        "references/Old/Vovachka/DATA/FORM8.FRX:BD7C"
+      ]
+    },
+    {
+      "key": "item.cola.icon",
+      "file": "Textures/item.cola.icon.png",
+      "kind": "item-icon",
+      "width": 32,
+      "height": 32,
+      "source": "references/Old/Vovachka/GRAF/COCA.ICO",
+      "conversion": "ico-to-png",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/SUMK.FRX:2F8D",
+        "references/Old/Vovachka/DATA/FORM8.FRX:C086"
+      ]
+    },
+    {
+      "key": "item.sausage.icon",
+      "file": "Textures/item.sausage.icon.png",
+      "kind": "item-icon",
+      "width": 32,
+      "height": 32,
+      "source": "references/Old/Vovachka/GRAF/KALB.ICO",
+      "conversion": "ico-to-png",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/SUMK.FRX:2C83",
+        "references/Old/Vovachka/DATA/FORM8.FRX:7E21"
+      ]
+    },
+    {
+      "key": "item.moonshine.icon",
+      "file": "Textures/item.moonshine.icon.png",
+      "kind": "item-icon",
+      "width": 32,
+      "height": 32,
+      "source": "references/Old/Vovachka/GRAF/SAMAG.ICO",
+      "conversion": "ico-to-png",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/SUMK.FRX:2979"
+      ]
+    },
+    {
+      "key": "item.vitamins.icon",
+      "file": "Textures/item.vitamins.icon.png",
+      "kind": "item-icon",
+      "width": 32,
+      "height": 32,
+      "source": "references/Old/Vovachka/GRAF/VITAM.ICO",
+      "conversion": "ico-to-png",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/SUMK.FRX:266F",
+        "references/Old/Vovachka/DATA/FORM9.FRX:10185"
+      ]
+    },
+    {
+      "key": "item.aspirin.icon",
+      "file": "Textures/item.aspirin.icon.png",
+      "kind": "item-icon",
+      "width": 32,
+      "height": 32,
+      "source": "references/Old/Vovachka/GRAF/ASPER.ICO",
+      "conversion": "ico-to-png",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/SUMK.FRX:2365",
+        "references/Old/Vovachka/DATA/FORM9.FRX:FE7B"
+      ]
+    },
+    {
+      "key": "item.sleeping-pills.icon",
+      "file": "Textures/item.sleeping-pills.icon.png",
+      "kind": "item-icon",
+      "width": 32,
+      "height": 32,
+      "source": "references/Old/Vovachka/GRAF/SON.ICO",
+      "conversion": "ico-to-png",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/SUMK.FRX:205B",
+        "references/Old/Vovachka/DATA/FORM9.FRX:71E7"
+      ]
+    },
+    {
+      "key": "actor.mentor.walk.1",
+      "file": "Textures/actor.mentor.walk.1.jpg",
+      "kind": "actor-frame",
+      "width": 70,
+      "height": 174,
+      "source": "references/Old/Vovachka/GRAF/MENT.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:1D512"
+      ]
+    },
+    {
+      "key": "actor.mentor.walk.2",
+      "file": "Textures/actor.mentor.walk.2.jpg",
+      "kind": "actor-frame",
+      "width": 70,
+      "height": 174,
+      "source": "references/Old/Vovachka/GRAF/MENT1.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:1B60F"
+      ]
+    },
+    {
+      "key": "actor.mentor.walk.3",
+      "file": "Textures/actor.mentor.walk.3.jpg",
+      "kind": "actor-frame",
+      "width": 70,
+      "height": 174,
+      "source": "references/Old/Vovachka/GRAF/MENT2.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:1980A"
+      ]
+    },
+    {
+      "key": "actor.mentor.walk.4",
+      "file": "Textures/actor.mentor.walk.4.jpg",
+      "kind": "actor-frame",
+      "width": 70,
+      "height": 174,
+      "source": "references/Old/Vovachka/GRAF/MENT3.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:17BA3"
+      ]
+    },
+    {
+      "key": "actor.mentor.walk.5",
+      "file": "Textures/actor.mentor.walk.5.jpg",
+      "kind": "actor-frame",
+      "width": 70,
+      "height": 174,
+      "source": "references/Old/Vovachka/GRAF/MENT4.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:16155"
+      ]
+    },
+    {
+      "key": "scene.street.window-left-broken",
+      "file": "Textures/scene.street.window-left-broken.jpg",
+      "kind": "scene-overlay",
+      "width": 83,
+      "height": 104,
+      "source": "references/Old/Vovachka/GRAF/RAZAK2.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM5.FRX:1255A"
+      ]
+    },
+    {
+      "key": "scene.street.window-middle-broken",
+      "file": "Textures/scene.street.window-middle-broken.jpg",
+      "kind": "scene-overlay",
+      "width": 83,
+      "height": 104,
+      "source": "references/Old/Vovachka/GRAF/RAZAK1.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM5.FRX:1009A"
+      ]
+    },
+    {
+      "key": "scene.street.window-right-broken",
+      "file": "Textures/scene.street.window-right-broken.jpg",
+      "kind": "scene-overlay",
+      "width": 83,
+      "height": 104,
+      "source": "references/Old/Vovachka/GRAF/RAZAK2.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM5.FRX:DC42"
+      ]
+    },
+    {
+      "key": "scene.shop.exterior.window-broken",
+      "file": "Textures/scene.shop.exterior.window-broken.jpg",
+      "kind": "scene-overlay",
+      "width": 83,
+      "height": 104,
+      "source": "references/Old/Vovachka/GRAF/RAZAK2.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM6.FRX:1122E"
+      ]
+    },
+    {
+      "key": "scene.shop.exterior.shop-window-broken",
+      "file": "Textures/scene.shop.exterior.shop-window-broken.jpg",
+      "kind": "scene-overlay",
+      "width": 254,
+      "height": 157,
+      "source": "references/Old/Vovachka/GRAF/VITR.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM6.FRX:DF95"
+      ]
+    },
+    {
+      "key": "scene.pharmacy.exterior.window-broken",
+      "file": "Textures/scene.pharmacy.exterior.window-broken.jpg",
+      "kind": "scene-overlay",
+      "width": 254,
+      "height": 158,
+      "source": "references/Old/Vovachka/GRAF/VITR2.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM7.FRX:DD9A"
+      ]
+    },
+    {
+      "key": "scene.pharmacy.interior.window-broken",
+      "file": "Textures/scene.pharmacy.interior.window-broken.jpg",
+      "kind": "scene-overlay",
+      "width": 44,
+      "height": 130,
+      "source": "references/Old/Vovachka/GRAF/VITR4.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM9.FRX:B538"
+      ]
+    },
+    {
+      "key": "scene.pharmacy.interior.cabinet-broken",
+      "file": "Textures/scene.pharmacy.interior.cabinet-broken.jpg",
+      "kind": "scene-overlay",
+      "width": 73,
+      "height": 107,
+      "source": "references/Old/Vovachka/GRAF/APT.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM9.FRX:74F1"
+      ]
+    },
+    {
+      "key": "scene.bus-stop.bus",
+      "file": "Textures/scene.bus-stop.bus.jpg",
+      "kind": "scene-overlay",
+      "width": 495,
+      "height": 231,
+      "source": "references/Old/Vovachka/GRAF/AUTO.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM10.FRX:E05D"
+      ]
+    },
+    {
+      "key": "scene.shop.interior.window-broken",
+      "file": "Textures/scene.shop.interior.window-broken.jpg",
+      "kind": "scene-overlay",
+      "width": 44,
+      "height": 130,
+      "source": "references/Old/Vovachka/DATA/FORM8.FRX",
+      "conversion": "frx-jpeg",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM8.FRX:A02B"
+      ],
+      "frxOffset": "A02B"
     }
   ],
   "audio": [
@@ -549,6 +918,48 @@
       "source": "references/Old/Vovachka/MUSIC/5.MID",
       "conversion": "mid-to-wav",
       "loopable": true
+    },
+    {
+      "cue": "sfx.glass",
+      "file": "Audio/sfx.glass.wav",
+      "source": "references/Old/Vovachka/GUKI/AKNO.WAV",
+      "conversion": "copy",
+      "loopable": false
+    },
+    {
+      "cue": "sfx.mentor",
+      "file": "Audio/sfx.mentor.wav",
+      "source": "references/Old/Vovachka/GUKI/MENT.WAV",
+      "conversion": "wav-to-pcm",
+      "loopable": false
+    },
+    {
+      "cue": "sfx.mentor-step",
+      "file": "Audio/sfx.mentor-step.wav",
+      "source": "references/Old/Vovachka/GUKI/MKROK.WAV",
+      "conversion": "copy",
+      "loopable": false
+    },
+    {
+      "cue": "sfx.alarm",
+      "file": "Audio/sfx.alarm.wav",
+      "source": "references/Old/Vovachka/GUKI/ALARM.WAV",
+      "conversion": "copy",
+      "loopable": false
+    },
+    {
+      "cue": "sfx.bus-engine",
+      "file": "Audio/sfx.bus-engine.wav",
+      "source": "references/Old/Vovachka/GUKI/AEDE.WAV",
+      "conversion": "copy",
+      "loopable": false
+    },
+    {
+      "cue": "sfx.bus-stop",
+      "file": "Audio/sfx.bus-stop.wav",
+      "source": "references/Old/Vovachka/GUKI/ASTOP.WAV",
+      "conversion": "copy",
+      "loopable": false
     }
   ]
 }

@@ -348,4 +348,304 @@
   <data name="ui.settings.language" xml:space="preserve"><value>Мова</value></data>
   <!-- Source: references/Old/Vovachka/DATA/Sumk.frm:169 -->
   <data name="ui.settings.close" xml:space="preserve"><value>Закрыць</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="actor.mentor.name" xml:space="preserve"><value>Мент</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="scene.shop.exterior.name" xml:space="preserve"><value>Каля крамы. </value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="scene.pharmacy.exterior.name" xml:space="preserve"><value>Каля аптэкі. </value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="scene.shop.interior.name" xml:space="preserve"><value>У краме. </value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="scene.pharmacy.interior.name" xml:space="preserve"><value>У аптэцы. </value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="scene.bus-stop.name" xml:space="preserve"><value>На прыпынку. </value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="scene.village.name" xml:space="preserve"><value>У вёсцы. </value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="chapter.act3.name" xml:space="preserve"><value>Акт ІІІ: Смярцельная бітва</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="speaker.shopkeeper" xml:space="preserve"><value>Прадаўшчыца</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="speaker.pharmacist" xml:space="preserve"><value>Аптэкарша</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="speaker.mentor" xml:space="preserve"><value>Мент</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.bread.name" xml:space="preserve"><value>Хлеб</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.bread.description" xml:space="preserve"><value>Хлеб</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.bread.look" xml:space="preserve"><value>Хлеб</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.baton.name" xml:space="preserve"><value>Батон</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.baton.description" xml:space="preserve"><value>Батон</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.baton.look" xml:space="preserve"><value>Батон</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.milk.name" xml:space="preserve"><value>Малако</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.milk.description" xml:space="preserve"><value>Малако</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.milk.look" xml:space="preserve"><value>Maлако</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.cola.name" xml:space="preserve"><value>Кола</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.cola.description" xml:space="preserve"><value>Кола</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.cola.look" xml:space="preserve"><value>Кола</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sausage.name" xml:space="preserve"><value>Калбаса</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sausage.description" xml:space="preserve"><value>Паўпалкі калбасы</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sausage.look" xml:space="preserve"><value>Паўпалкі калбасы</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sausage.sleeping.name" xml:space="preserve"><value>Усыпляючая калбаса</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sausage.sleeping.description" xml:space="preserve"><value>Паўпалкі усыпляючай калбасы</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sausage.sleeping.look" xml:space="preserve"><value>Паўпалкі усыпляючай калбасы</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sausage.doctors.name" xml:space="preserve"><value>Доктарская калбаса</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sausage.doctors.description" xml:space="preserve"><value>Паўпалкі "доктарскай" калбасы</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sausage.doctors.look" xml:space="preserve"><value>Паўпалкі "доктарскай" калбасы</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sausage.sleeping-doctors.name" xml:space="preserve"><value>Усыпляючая доктарская калбаса</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sausage.sleeping-doctors.description" xml:space="preserve"><value>Паўпалкі усыпляючай калбасы</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sausage.sleeping-doctors.look" xml:space="preserve"><value>Паўпалкі усыпляючай калбасы</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.moonshine.name" xml:space="preserve"><value>Гарэлка</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.moonshine.description" xml:space="preserve"><value>Прадаўшчыца сама гнала</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.moonshine.look" xml:space="preserve"><value>Прадаўшчыца сама гнала</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.vitamins.name" xml:space="preserve"><value>Вітаміны</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.vitamins.description" xml:space="preserve"><value>Вiтамiны - карысна для зароўя</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.vitamins.look" xml:space="preserve"><value>Вiтамiны - карысна для зароўя</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.aspirin.name" xml:space="preserve"><value>Асперын</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.aspirin.description" xml:space="preserve"><value>Проста асперын...</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.aspirin.look" xml:space="preserve"><value>Проста асперын...</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sleeping-pills.name" xml:space="preserve"><value>Снатворнае</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sleeping-pills.description" xml:space="preserve"><value>Снатворнае (вельмі моцнае)</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.sleeping-pills.look" xml:space="preserve"><value>Снатворнае (вельмі моцнае)</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="item.use.generic" xml:space="preserve"><value>Трэба выкарыстаць гэты прадмет на чымсьці.</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="street.sidewalk.look" xml:space="preserve"><value>Тратуар</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="street.sidewalk.use" xml:space="preserve"><value>Не думаю, што я змагу дастаць гэту пліту</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="street.house.look" xml:space="preserve"><value>Мой дом</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="street.house.hammer" xml:space="preserve"><value>Я не хачу стаць бамжом</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="street.home-entrance.look" xml:space="preserve"><value>Мой пад'езд</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="street.home-entrance.use" xml:space="preserve"><value>Я ж не ўзяў ключ</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="street.home-entrance.hammer" xml:space="preserve"><value>Ламай не ламай, а дахаты я не патраплю</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="street.neighbor-window.look" xml:space="preserve"><value>Суседскія вокны</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="street.neighbor-window.use" xml:space="preserve"><value>Акно зачынена знутры</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="street.window.break" xml:space="preserve"><value>Я запусціў малатком у акно</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="window.broken.look" xml:space="preserve"><value>Мая работа !!!</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="window.broken.use" xml:space="preserve"><value>Не думаю, што я гэта парамантую</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-exterior.notice.look" xml:space="preserve"><value>Працуюць да сямі</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-exterior.notice.use" xml:space="preserve"><value>Мне не трэба гэта паперка</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-exterior.goods.look" xml:space="preserve"><value>Прадукты</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-exterior.goods.use" xml:space="preserve"><value>І як я туды залезу?</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-exterior.window.break" xml:space="preserve"><value>Я запусціў малатком у вітрыну</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-exterior.shop-window.look" xml:space="preserve"><value>Прадукты на любы густ</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-exterior.shop-window.use" xml:space="preserve"><value>Усё гэта намалёванае</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-exterior.entrance.look" xml:space="preserve"><value>Уваход у прадуктовую краму</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-exterior.window.look" xml:space="preserve"><value>Асперыны, вітаміны і... снатворнае</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-exterior.window.use" xml:space="preserve"><value>Каб усё гэта купіць, трэба увайсці ўнутр</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-exterior.entrance.look" xml:space="preserve"><value>Уваход у аптэку</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-exterior.sign.look" xml:space="preserve"><value>Аптэка</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-exterior.sign.use" xml:space="preserve"><value>Няма часу займацца альпінізмам</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-exterior.building.look" xml:space="preserve"><value>Нейкі здаровы будынак</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-exterior.building.use" xml:space="preserve"><value>Гэту сценку я буду разбіраць год 40</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.bread.look" xml:space="preserve"><value>Хлеб</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.baton.look" xml:space="preserve"><value>Батон</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.milk.look" xml:space="preserve"><value>Малако</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.cola.look" xml:space="preserve"><value>Кола</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.sausage.look" xml:space="preserve"><value>Тут ляжаць калбасы</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.buy-at-seller" xml:space="preserve"><value>Каб купіць трэба звярнуцца да прадаўца</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.milk.use" xml:space="preserve"><value>Дзедава малако нашмат лепш</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.moonshine.look" xml:space="preserve"><value>Гарэлка</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.moonshine.use" xml:space="preserve"><value>Навошта яна мне? У дзеда ёсць самагон</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.sign.look" xml:space="preserve"><value>Напісана які тавар тут прадаецца</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.sign.use" xml:space="preserve"><value>Гэты надпіс нельга купіць</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.floor.look" xml:space="preserve"><value>Падлга крамы</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.floor.use" xml:space="preserve"><value>Гэта не цырк, каб хадзіць на руках</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.exit.look" xml:space="preserve"><value>Выхад на вуліцу</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.window.look" xml:space="preserve"><value>Акно на вуліцу</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.register.look" xml:space="preserve"><value>Касавы апарат</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.register.use" xml:space="preserve"><value>Касірша сама ўсё падлічыць</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="shop-interior.cashier.look" xml:space="preserve"><value>Гандлюе тут</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-interior.vitamins.look" xml:space="preserve"><value>Вітаміны</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-interior.aspirin.look" xml:space="preserve"><value>Асперын</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-interior.cabinet.look" xml:space="preserve"><value>Снатворнае... за шклом</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-interior.cabinet.use" xml:space="preserve"><value>ЗА ШКЛОМ</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-interior.break-message" xml:space="preserve"><value>Міліцыя! Хуліганы аграбляюць!</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-interior.cabinet-sign.look" xml:space="preserve"><value>Увесь асартымент за неразбіваемым шклом</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="pharmacy-interior.cabinet-sign.use" xml:space="preserve"><value>ЗА НЕРАЗБІВАЕМЫМ ШКЛОМ</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="bus-stop.sign.look" xml:space="preserve"><value>Аўтобусны прыпынак</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="bus-stop.sign.use" xml:space="preserve"><value>Я што падабен на альпініста?</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="bus-stop.schedule.look" xml:space="preserve"><value>Мой аўтобус хутка прыйдзе</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="bus-stop.information.look" xml:space="preserve"><value>Нейкая ахінея аб узросшым сэрвісе ў аўтобусах...</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="bus-stop.ticket.look" xml:space="preserve"><value>Тут можна купіць білеты на вёску</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="bus-stop.fence.look" xml:space="preserve"><value>Чысты плот</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="bus-stop.fence.use" xml:space="preserve"><value>Не тут я не пералезу</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="bus-stop.fence-section.use" xml:space="preserve"><value>Нават калi я i пералезу, мне гэта не дапаможа? Цi я павинен разабрать плот?</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="bus-stop.fence-inscription.look" xml:space="preserve"><value>Напісаў мой сябар Вася (а можа накакаў)</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="bus-stop.fence-inscription.use" xml:space="preserve"><value>Не тут я не пералезу</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="mentor.look" xml:space="preserve"><value>Мент!!! Трэба уцікаць</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="mentor.use" xml:space="preserve"><value>Думаю, што ў рукапашную шанцы невялікія</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="mentor.moonshine" xml:space="preserve"><value>Вось дзякуй я якраз шукаў дзе б выпіць</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="mentor.arrested" xml:space="preserve"><value>Наступныя 15 сутак Вовачка правядзе у пастарунку</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="self.milk" xml:space="preserve"><value>Вада, а не малако. Дзедава шмат лепш</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="self.cola" xml:space="preserve"><value>Амерыканская атрута, але піць можна</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="self.moonshine" xml:space="preserve"><value>Я не п'ю усякую дрэнь!!!</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="inventory.sausage.sleeping-made" xml:space="preserve"><value>Я усабачыў у калбасу усё снатворнае, цяпер у мяне ёсць усыпляючая калбаса</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="inventory.sausage.doctors-vitamins-made" xml:space="preserve"><value>Я усабачыў у калбасу усе вiтамiны, цяпер у мяне ёсць "доктарская" калбаса</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="inventory.sausage.doctors-aspirin-made" xml:space="preserve"><value>Я усабачыў у калбасу увесь асперын, цяпер у мяне ёсць "доктарская" калбаса</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="inventory.sausage.molotov" xml:space="preserve"><value>Бухаць дык бухаць, у сэнсе саваць дык саваць, карацей: не калбаса, а кактэйль Молатава...</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="inventory.bread.hit-refusal" xml:space="preserve"><value>Хлеб я біць не буду!</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="inventory.sleeping-pills.bread" xml:space="preserve"><value>Дзед праспіць карміць свіней, гы-гы</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="inventory.milk.hammer" xml:space="preserve"><value>Правільна! Навошта везці ў вёску малако?</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="inventory.moonshine.hammer" xml:space="preserve"><value>Правільна! Навошта везці ў вёску самагон?</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="inventory.cola.hammer" xml:space="preserve"><value>Бутылка шкляная!!!</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="inventory.key.hammer" xml:space="preserve"><value>Калі, так зрабіць, ключ можа сапсавацца</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="inventory.sausage.hammer" xml:space="preserve"><value>Ну і што гэта будзе?</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.shop.greeting" xml:space="preserve"><value>Што будзеш купляць?</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.shop.bread" xml:space="preserve"><value>Хлеб за 19р.</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.shop.baton" xml:space="preserve"><value>Батон за 27р.</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.shop.milk" xml:space="preserve"><value>Малако за 29р.</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.shop.cola" xml:space="preserve"><value>Колу за 34р.</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.shop.moonshine" xml:space="preserve"><value>Гарэлку за 30р.</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.shop.sausage" xml:space="preserve"><value>Калбасу за 45р.</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.shop.leave" xml:space="preserve"><value>Больш нічога</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.shop.no-money" xml:space="preserve"><value>Нехапае грошай</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.shop.moonshine-offer" xml:space="preserve"><value>Наогул то мы не прадаём гарэлку дзецям, але калі ёсць грошы дык прадам табе мой асабісты самагон за 30р.</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.shop.moonshine-denied" xml:space="preserve"><value>Не прадаём гарэлку дзецям</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.shop.thanks" xml:space="preserve"><value>Дзякуй за пакупку</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.pharmacy.vitamins" xml:space="preserve"><value>Вітаміны за 38р.</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.pharmacy.aspirin" xml:space="preserve"><value>Асперын за 48р.</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.pharmacy.sleeping" xml:space="preserve"><value>Снатворнае за 59р.</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.pharmacy.prescription" xml:space="preserve"><value>Толькі па рэцэпту</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.bus.greeting" xml:space="preserve"><value>       Куды паедзем ?</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.bus.savichi" xml:space="preserve"><value>У Савічы за 56р.</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.bus.varoni" xml:space="preserve"><value>У Вароні за 54р.</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.bus.poci" xml:space="preserve"><value>У Поці за 52р.</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="dialogue.bus.leave" xml:space="preserve"><value>Нікуды</value></data>
+  <!-- Source: references/Old/Vovachka Act II / new English translation -->
+  <data name="bus.wrong-village" xml:space="preserve"><value>Вовачка прыехаў у незнаёмую яму вёску і прабадзяўся там да смерці ў 2064 годзе</value></data>
 </root>

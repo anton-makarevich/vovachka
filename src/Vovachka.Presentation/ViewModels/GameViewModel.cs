@@ -567,7 +567,7 @@ public sealed class GameViewModel : BaseViewModel
         EndingId = session.State.Ending;
         RefreshGameOver(session);
         RefreshBusyState();
-        Scene.RefreshHeroFromSession();
+        Scene.RefreshFrameState();
         if (previousStatus != Status ||
             previousInputLocked != InputLocked ||
             previousIsPaused != IsPaused)

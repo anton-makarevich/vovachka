@@ -14,12 +14,14 @@ public sealed class SceneView : ISceneVisual
     private readonly Panel _sceneCanvas;
     private readonly Image _background;
     private readonly Panel _spriteLayer;
+    private readonly Panel _actorLayer;
     private readonly Panel _hotspotLayer;
     private readonly Image _hero;
     private readonly Label _sceneName;
     private readonly Label _cursorLabel;
     private readonly List<Panel> _hotspotRegions = [];
     private readonly List<Image> _spriteImages = [];
+    private readonly List<ActorImage> _actorImages = [];
     private IReadOnlyList<HotspotVisualState> _hotspots = [];
     private IReadOnlyList<SceneSpriteVisualState> _sprites = [];
     private HeroVisualState? _heroState;
@@ -79,6 +81,18 @@ public sealed class SceneView : ISceneVisual
         };
         _spriteLayer.Visual.HasEvents = false;
         _sceneCanvas.AddChild(_spriteLayer);
+
+        _actorLayer = new Panel
+        {
+            X = 0,
+            Y = 0,
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = UiStyles.SceneViewportWidth,
+            HeightUnits = DimensionUnitType.Absolute,
+            Height = UiStyles.SceneViewportHeight
+        };
+        _actorLayer.Visual.HasEvents = false;
+        _sceneCanvas.AddChild(_actorLayer);
 
         _hero = new Image
         {
@@ -184,6 +198,46 @@ public sealed class SceneView : ISceneVisual
     }
 
     /// <inheritdoc />
+    public void SetActors(IReadOnlyList<SceneActorVisualState> actors)
+    {
+        while (_actorImages.Count > actors.Count)
+        {
+            var last = _actorImages[^1];
+            _actorLayer.RemoveChild(last.Image);
+            _actorImages.RemoveAt(_actorImages.Count - 1);
+        }
+
+        while (_actorImages.Count < actors.Count)
+        {
+            var image = new Image
+            {
+                WidthUnits = DimensionUnitType.Absolute,
+                HeightUnits = DimensionUnitType.Absolute,
+                IsVisible = false
+            };
+            image.Visual.HasEvents = false;
+            _actorLayer.AddChild(image);
+            _actorImages.Add(new ActorImage(image));
+        }
+
+        for (var index = 0; index < actors.Count; index++)
+        {
+            var actor = actors[index];
+            var state = _actorImages[index];
+            if (!string.Equals(state.AnimationKey, actor.AnimationKey, StringComparison.Ordinal))
+            {
+                state.AnimationKey = actor.AnimationKey;
+                state.FrameIndex = 0;
+                state.FrameElapsed = 0;
+            }
+
+            state.State = actor;
+            ApplyActorLayout(state, actor);
+            ApplyActorFrame(state);
+        }
+    }
+
+    /// <inheritdoc />
     public void SetHero(HeroVisualState hero)
     {
         if (!string.Equals(_heroAnimationKey, hero.AnimationKey, StringComparison.Ordinal))
@@ -223,6 +277,7 @@ public sealed class SceneView : ISceneVisual
     /// <summary>Advances hero frame playback for the elapsed time.</summary>
     public void Advance(TimeSpan delta)
     {
+        AdvanceActors(delta);
         if (_heroState is not { IsVisible: true, IsMoving: true } ||
             _heroFrameKeys.Count < 2 ||
             delta <= TimeSpan.Zero)
@@ -246,6 +301,67 @@ public sealed class SceneView : ISceneVisual
         _hero.Source = _heroFrameKeys[_heroFrameIndex];
     }
 
+    private void AdvanceActors(TimeSpan delta)
+    {
+        if (delta <= TimeSpan.Zero)
+        {
+            return;
+        }
+
+        foreach (var actor in _actorImages)
+        {
+            if (actor.State is not { IsMoving: true } state ||
+                state.FrameKeys.Count < 2)
+            {
+                actor.FrameElapsed = 0;
+                continue;
+            }
+
+            actor.FrameElapsed += delta.TotalSeconds;
+            if (actor.FrameElapsed < HeroWalkFrameSeconds)
+            {
+                continue;
+            }
+
+            while (actor.FrameElapsed >= HeroWalkFrameSeconds)
+            {
+                actor.FrameElapsed -= HeroWalkFrameSeconds;
+                actor.FrameIndex = (actor.FrameIndex + 1) % state.FrameKeys.Count;
+            }
+
+            ApplyActorFrame(actor);
+        }
+    }
+
+    private void ApplyActorLayout(ActorImage actor, SceneActorVisualState state)
+    {
+        actor.Image.IsVisible = true;
+        var viewport = GetViewportSize();
+        var scaleX = viewport.Width / _sceneWidth;
+        var scaleY = viewport.Height / _sceneHeight;
+        actor.Image.Width = Math.Max(1f, (float)(state.FrameWidth * scaleX));
+        actor.Image.Height = Math.Max(1f, (float)(state.FrameHeight * scaleY));
+        var topLeft = SceneActorGeometry.MapTopLeft(
+            state.Position,
+            state.FrameWidth,
+            state.FrameHeight,
+            state.FootAnchorRatio);
+        actor.Image.X = (float)(topLeft.X * scaleX);
+        actor.Image.Y = (float)(topLeft.Y * scaleY);
+    }
+
+    private static void ApplyActorFrame(ActorImage actor)
+    {
+        if (actor.State is not { } state || state.FrameKeys.Count == 0)
+        {
+            actor.Image.IsVisible = false;
+            return;
+        }
+
+        actor.Image.IsVisible = true;
+        actor.Image.Source = state.FrameKeys[actor.FrameIndex % state.FrameKeys.Count];
+    }
+
     private void ApplyProjection()
     {
         var shell = ShellLayoutProjection.Calculate(
@@ -267,11 +383,21 @@ public sealed class SceneView : ISceneVisual
         _background.Height = height;
         _spriteLayer.Width = width;
         _spriteLayer.Height = height;
+        _actorLayer.Width = width;
+        _actorLayer.Height = height;
         _hotspotLayer.Width = width;
         _hotspotLayer.Height = height;
         _cursorLabel.Y = UiStyles.SceneViewportHeight - UiStyles.LabelHeight - UiStyles.OverlayPadding;
         RebuildHotspots();
         RebuildSprites();
+        foreach (var actor in _actorImages)
+        {
+            if (actor.State is { } state)
+            {
+                ApplyActorLayout(actor, state);
+            }
+        }
+
         ApplyHeroLayout();
     }
 
@@ -394,6 +520,24 @@ public sealed class SceneView : ISceneVisual
         var width = _sceneCanvas.ActualWidth > 0 ? _sceneCanvas.ActualWidth : _sceneCanvas.Width;
         var height = _sceneCanvas.ActualHeight > 0 ? _sceneCanvas.ActualHeight : _sceneCanvas.Height;
         return (width, height);
+    }
+
+    private sealed class ActorImage
+    {
+        internal ActorImage(Image image)
+        {
+            Image = image;
+        }
+
+        internal Image Image { get; }
+
+        internal SceneActorVisualState? State { get; set; }
+
+        internal string? AnimationKey { get; set; }
+
+        internal int FrameIndex { get; set; }
+
+        internal double FrameElapsed { get; set; }
     }
 
     private static (double X, double Y, double Width, double Height) GetBounds(

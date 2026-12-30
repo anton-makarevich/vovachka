@@ -1,19 +1,23 @@
 using Sanet.Quest.Core;
 using Sanet.Quest.Definitions;
-using Sanet.Quest.Rules.Effects;
 using Sanet.Vovachka.Game.Ids;
 
 namespace Sanet.Vovachka.Game.Content;
 
-/// <summary>Builds the minimal street scene where Act II starts.</summary>
+/// <summary>Builds the Act II street scene.</summary>
 internal static class StreetScene
 {
+
     internal static SceneDefinition Create() => new(
         Scenes.Street,
         Texts.SceneStreetName,
         SceneGeometry.DefaultExtent,
-        [new SpawnPointDefinition(Spawns.StreetFromHall, new ScenePoint(796, 534), Facing.Right)],
-        [],
+        [
+            new SpawnPointDefinition(Spawns.StreetFromHall, new ScenePoint(796, 534), Facing.Right),
+            new SpawnPointDefinition(Spawns.StreetFromShop, new ScenePoint(1067, 667), Facing.Left),
+            new SpawnPointDefinition(Spawns.StreetFromBusStop, new ScenePoint(31, 667), Facing.Right)
+        ],
+        StreetHotspots.Create(),
         [
             SceneGeometry.WalkArea(
                 (0, 544),
@@ -25,12 +29,8 @@ internal static class StreetScene
                 (1100, 800),
                 (0, 800))
         ],
-        [],
-        [
-            new SceneEventDefinition(
-                SceneEvents.StreetEnter,
-                SceneEventKind.Enter,
-                Effects: [new StartSequence(Sequences.StreetTransition)])
-        ],
-        BackgroundKey: Assets.StreetBackground);
+        StreetConnections.Create(),
+        StreetEvents.Create(),
+        BackgroundKey: Assets.StreetBackground,
+        Sprites: Act2SceneSprites.CreateStreet());
 }

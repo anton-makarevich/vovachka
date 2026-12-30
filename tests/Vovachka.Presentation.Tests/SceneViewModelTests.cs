@@ -820,4 +820,37 @@ public class SceneViewModelTests
 
         target.ShouldBe(new InteractionTarget.Scene(point));
     }
+
+    [Fact]
+    public void Actors_VisibleMentor_IsProjectedAndHitTestedBeforeHotspots()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        game.Execute(session => session.EnterScene(Scenes.ShopExterior, Spawns.ShopExteriorFromStreet));
+        var mentor = game.Session.State.Actors[Actors.Mentor];
+        mentor.Scene = Scenes.ShopExterior;
+        mentor.Position = new ScenePoint(400, 698);
+        mentor.Visible = true;
+        game.Update(TimeSpan.Zero);
+
+        var hidden = game.Session.State.Actors[Actors.Mentor];
+        hidden.IsActing = false;
+        var actor = game.Scene.Actors.ShouldHaveSingleItem();
+        actor.Id.ShouldBe(Actors.Mentor);
+        actor.FrameWidth.ShouldBe(140);
+        actor.FrameHeight.ShouldBe(348);
+        actor.FrameKeys.ShouldBe([Assets.MentorFrame1]);
+        game.Scene.HitTestTarget(new ScenePoint(400, 500))
+            .ShouldBe(new InteractionTarget.Actor(Actors.Mentor));
+
+        game.Toolbar.SelectVerb(Verbs.Look);
+        var outcome = game.Scene.ClickScenePoint(new ScenePoint(400, 500));
+        outcome.Accepted.ShouldBeTrue();
+        game.MessageLog.Entries.First().TextKey.ShouldBe(Texts.MentorLook);
+
+        mentor.Visible = false;
+        game.Update(TimeSpan.Zero);
+        game.Scene.Actors.ShouldBeEmpty();
+        game.Scene.HitTestTarget(new ScenePoint(400, 500))
+            .ShouldNotBe(new InteractionTarget.Actor(Actors.Mentor));
+    }
 }

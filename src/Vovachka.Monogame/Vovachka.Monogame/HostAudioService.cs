@@ -166,7 +166,7 @@ internal sealed class HostAudioService : IDisposable
         }
     }
 
-    private void StopLoopingSound()
+    public void StopLoopingSound()
     {
         if (_loopingSoundInstance is null)
         {

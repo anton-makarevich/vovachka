@@ -33,6 +33,9 @@ internal static class MovementStepValidator
                 }
 
                 return true;
+            case PursueActorStep pursue:
+                ValidatePursueActor(pursue, definition, errors, owner);
+                return true;
             default:
                 return false;
         }
@@ -57,6 +60,26 @@ internal static class MovementStepValidator
             move.Target,
             errors,
             owner);
+    }
+
+    private static void ValidatePursueActor(
+        PursueActorStep pursue,
+        QuestDefinition definition,
+        List<QuestValidationError> errors,
+        string owner)
+    {
+        EffectValidationHelpers.RequireActor(pursue.Actor, definition, errors, owner);
+        EffectValidationHelpers.RequireActor(pursue.Target, definition, errors, owner);
+        if (!double.IsFinite(pursue.CaptureDistance) || pursue.CaptureDistance < 0)
+        {
+            ValidationHelpers.Add(
+                errors,
+                QuestValidationErrorCode.InvalidDefinition,
+                $"Sequence '{owner}' has an invalid pursue capture distance.",
+                owner);
+        }
+
+        QuestEffectValidator.ValidateList(pursue.CaptureEffects, definition, errors, owner);
     }
 
     private static void ValidatePlaceActor(
