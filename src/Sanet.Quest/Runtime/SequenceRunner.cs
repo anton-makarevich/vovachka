@@ -178,17 +178,6 @@ public sealed class SequenceRunner
             return false;
         }
 
-        var dx = target.Position.X - pursuer.Position.X;
-        var dy = target.Position.Y - pursuer.Position.Y;
-        var distance = Math.Sqrt((dx * dx) + (dy * dy));
-        if (distance <= step.CaptureDistance)
-        {
-            _session.Flow.ApplyEffects(step.CaptureEffects, events);
-            active.StepIndex++;
-            active.StepElapsed = TimeSpan.Zero;
-            return true;
-        }
-
         var scene = _session.Definition.FindScene(pursuer.Scene);
         if (scene is null)
         {
@@ -196,6 +185,16 @@ public sealed class SequenceRunner
         }
 
         var clippedTarget = MovementService.ClipToWalkable(scene, pursuer.Position, target.Position);
+        var hasClearPath = clippedTarget.DistanceTo(target.Position) <= MovementTargetTolerance;
+        var distance = pursuer.Position.DistanceTo(target.Position);
+        if (hasClearPath && distance <= step.CaptureDistance)
+        {
+            _session.Flow.ApplyEffects(step.CaptureEffects, events);
+            active.StepIndex++;
+            active.StepElapsed = TimeSpan.Zero;
+            return true;
+        }
+
         if (clippedTarget.DistanceTo(pursuer.Position) <= MovementTargetTolerance)
         {
             pursuer.MovementTarget = null;

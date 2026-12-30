@@ -837,6 +837,36 @@ public class SequenceAndDialogueTests
     }
 
     [Fact]
+    public void Sequence_PursueActor_WhenObstacleSeparatesActors_DoesNotCaptureThroughObstruction()
+    {
+        var sequenceId = new SequenceId("sequence.test.pursue.obstructed-capture");
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Global,
+            [
+                new ApplyEffectsStep(
+                [
+                    new PlaceActor(ToyWorld.Guide, ToyWorld.Hall, new ScenePoint(250, 460), Facing.Right),
+                    new SetActorVisible(ToyWorld.Guide, true),
+                    new PlaceActor(ToyWorld.Hero, ToyWorld.Hall, new ScenePoint(450, 460))
+                ]),
+                new PursueActorStep(ToyWorld.Guide, ToyWorld.Hero, 300, [new SetFlag(ToyWorld.Secret)])
+            ]);
+        var session = CreateSessionWithEffects([sequence], new StartSequence(sequenceId));
+        StartEffects(session);
+
+        var startEvents = session.Update(TimeSpan.Zero);
+        var chaseEvents = session.Update(TimeSpan.FromSeconds(1));
+
+        startEvents.OfType<MoveActorEvent>()
+            .ShouldContain(item => item.Actor == ToyWorld.Guide && item.Target == new ScenePoint(300, 460));
+        chaseEvents.OfType<MoveActorEvent>().ShouldBeEmpty();
+        session.State.Flags.ShouldNotContain(ToyWorld.Secret);
+        session.State.ActiveSequences.ShouldContainKey(sequenceId);
+        session.State.Actors[ToyWorld.Guide].Position.ShouldBe(new ScenePoint(300, 460));
+    }
+
+    [Fact]
     public void Sequence_StopAllSequences_ClearsEveryActiveSequence()
     {
         var session = CreateSessionWithEffects(
