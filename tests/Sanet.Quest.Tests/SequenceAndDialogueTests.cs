@@ -868,11 +868,9 @@ public class SequenceAndDialogueTests
     }
 
     [Fact]
-    public void Sequence_StopAllSequences_WhenNoActiveSequences_DoesNotEmitStopSoundEvent()
+    public void Sequence_StopAllSequences_WhenNoActiveSequences_StillEmitsStopSoundEvent()
     {
-        var session = CreateSessionWithEffects(
-            [],
-            new StopAllSequences());
+        var session = CreateSessionWithEffects([], new StopAllSequences());
         session.State.Inventory.Add(ToyWorld.Letter);
 
         var outcome = session.Interact(new InteractionRequest(

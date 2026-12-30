@@ -8,11 +8,6 @@ public sealed record StopAllSequences : IQuestEffect
     /// <inheritdoc />
     public void Apply(QuestEffectContext context)
     {
-        if (context.State.ActiveSequences.Count == 0)
-        {
-            return;
-        }
-
         context.State.ActiveSequences.Clear();
         context.Emit(new StopSoundEvent());
     }
