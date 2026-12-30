@@ -879,7 +879,7 @@ public class SequenceAndDialogueTests
             new InteractionTarget.InventoryItem(ToyWorld.Letter)));
 
         outcome.Accepted.ShouldBeTrue();
-        outcome.Events.OfType<StopSoundEvent>().ShouldBeEmpty();
+        outcome.Events.OfType<StopSoundEvent>().ShouldHaveSingleItem();
         session.State.ActiveSequences.ShouldBeEmpty();
     }
 
