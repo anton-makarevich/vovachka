@@ -6,4 +6,5 @@ namespace Sanet.Quest.Definitions;
 public sealed record SequenceDefinition(
     SequenceId Id,
     SequenceScope Scope,
-    IReadOnlyList<SequenceStep> Steps);
+    IReadOnlyList<SequenceStep> Steps,
+    bool LocksInput = true);

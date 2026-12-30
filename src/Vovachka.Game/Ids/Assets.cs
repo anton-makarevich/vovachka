@@ -18,6 +18,24 @@ public static class Assets
     /// <summary>Street background id.</summary>
     public const string StreetBackground = "scene.street.background";
 
+    /// <summary>Shop exterior background id.</summary>
+    public const string ShopExteriorBackground = "scene.shop.exterior.background";
+
+    /// <summary>Pharmacy exterior background id.</summary>
+    public const string PharmacyExteriorBackground = "scene.pharmacy.exterior.background";
+
+    /// <summary>Shop interior background id.</summary>
+    public const string ShopInteriorBackground = "scene.shop.interior.background";
+
+    /// <summary>Pharmacy interior background id.</summary>
+    public const string PharmacyInteriorBackground = "scene.pharmacy.interior.background";
+
+    /// <summary>Bus stop background id.</summary>
+    public const string BusStopBackground = "scene.bus-stop.background";
+
+    /// <summary>Village background id.</summary>
+    public const string VillageBackground = "scene.village.background";
+
     /// <summary>Hallway open-wardrobe overlay id.</summary>
     public const string HallWardrobeOpenOverlay = "scene.home.hall.wardrobe-open";
 
@@ -29,6 +47,36 @@ public static class Assets
 
     /// <summary>Corridor open-toilet overlay id.</summary>
     public const string CorridorToiletOpenOverlay = "scene.home.corridor.toilet-open";
+
+    /// <summary>Broken left street window overlay id.</summary>
+    public const string StreetWindowLeftBrokenOverlay = "scene.street.window-left-broken";
+
+    /// <summary>Broken middle street window overlay id.</summary>
+    public const string StreetWindowMiddleBrokenOverlay = "scene.street.window-middle-broken";
+
+    /// <summary>Broken right street window overlay id.</summary>
+    public const string StreetWindowRightBrokenOverlay = "scene.street.window-right-broken";
+
+    /// <summary>Broken shop exterior neighbor window overlay id.</summary>
+    public const string ShopExteriorWindowBrokenOverlay = "scene.shop.exterior.window-broken";
+
+    /// <summary>Broken shop facade window overlay id.</summary>
+    public const string ShopExteriorShopWindowBrokenOverlay = "scene.shop.exterior.shop-window-broken";
+
+    /// <summary>Broken pharmacy facade window overlay id.</summary>
+    public const string PharmacyExteriorWindowBrokenOverlay = "scene.pharmacy.exterior.window-broken";
+
+    /// <summary>Broken shop interior window overlay id.</summary>
+    public const string ShopInteriorWindowBrokenOverlay = "scene.shop.interior.window-broken";
+
+    /// <summary>Broken pharmacy interior window overlay id.</summary>
+    public const string PharmacyInteriorWindowBrokenOverlay = "scene.pharmacy.interior.window-broken";
+
+    /// <summary>Broken pharmacy medicine cabinet overlay id.</summary>
+    public const string PharmacyInteriorCabinetBrokenOverlay = "scene.pharmacy.interior.cabinet-broken";
+
+    /// <summary>Bus at stop sprite id.</summary>
+    public const string BusStopBus = "scene.bus-stop.bus";
 
     /// <summary>Idle hero frame id.</summary>
     public const string HeroIdleFrame = "actor.hero.idle";
@@ -93,6 +141,21 @@ public static class Assets
     /// <summary>Hero walk-down frame 5 id.</summary>
     public const string HeroWalkDownFrame5 = "actor.hero.walk.down.5";
 
+    /// <summary>Mentor frame 1 id.</summary>
+    public const string MentorFrame1 = "actor.mentor.walk.1";
+
+    /// <summary>Mentor frame 2 id.</summary>
+    public const string MentorFrame2 = "actor.mentor.walk.2";
+
+    /// <summary>Mentor frame 3 id.</summary>
+    public const string MentorFrame3 = "actor.mentor.walk.3";
+
+    /// <summary>Mentor frame 4 id.</summary>
+    public const string MentorFrame4 = "actor.mentor.walk.4";
+
+    /// <summary>Mentor frame 5 id.</summary>
+    public const string MentorFrame5 = "actor.mentor.walk.5";
+
     /// <summary>Bag inventory and pickup icon id.</summary>
     public const string BagIcon = "item.bag.icon";
 
@@ -107,6 +170,33 @@ public static class Assets
 
     /// <summary>Key item icon id.</summary>
     public const string KeyIcon = "item.key.icon";
+
+    /// <summary>Bread item icon id.</summary>
+    public const string BreadIcon = "item.bread.icon";
+
+    /// <summary>Baton item icon id.</summary>
+    public const string BatonIcon = "item.baton.icon";
+
+    /// <summary>Milk item icon id.</summary>
+    public const string MilkIcon = "item.milk.icon";
+
+    /// <summary>Cola item icon id.</summary>
+    public const string ColaIcon = "item.cola.icon";
+
+    /// <summary>Sausage item icon id.</summary>
+    public const string SausageIcon = "item.sausage.icon";
+
+    /// <summary>Moonshine item icon id.</summary>
+    public const string MoonshineIcon = "item.moonshine.icon";
+
+    /// <summary>Vitamins item icon id.</summary>
+    public const string VitaminsIcon = "item.vitamins.icon";
+
+    /// <summary>Aspirin item icon id.</summary>
+    public const string AspirinIcon = "item.aspirin.icon";
+
+    /// <summary>Sleeping pills item icon id.</summary>
+    public const string SleepingPillsIcon = "item.sleeping-pills.icon";
 
     /// <summary>Walk cursor id.</summary>
     public const string WalkCursor = "verb.walk.cursor";

@@ -8,6 +8,7 @@ internal static class HostCueTranslator
         questEvent switch
         {
             PlaySoundEvent sound => new SoundHostCue(sound.Cue, sound.Loop),
+            StopSoundEvent => new StopSoundHostCue(),
             PlayMusicEvent music => new MusicHostCue(music.Cue),
             StopMusicEvent => new StopMusicHostCue(),
             PlayAnimationEvent animation => new AnimationHostCue(animation.Cue, animation.Actor),

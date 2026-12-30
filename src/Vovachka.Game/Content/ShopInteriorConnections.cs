@@ -1,0 +1,23 @@
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Rules.Effects;
+using Sanet.Vovachka.Game.Ids;
+
+namespace Sanet.Vovachka.Game.Content;
+
+/// <summary>Builds ShopInterior scene connections.</summary>
+internal static class ShopInteriorConnections
+{
+    internal static IReadOnlyList<SceneConnectionDefinition> Create() =>
+    [
+            new SceneConnectionDefinition(
+                Connections.ShopInteriorToShopExterior,
+                Scenes.ShopInterior,
+                Scenes.ShopExterior,
+                Spawns.ShopExteriorFromInterior,
+                SceneConnectionTrigger.Hotspot,
+                SceneTransitionStyle.Fade,
+                Effects: [new PlaySound(AudioCues.Door)],
+                TriggerHotspot: Hotspots.ShopInteriorExit)
+        ];
+}

@@ -493,15 +493,29 @@ def generate_ui_icon(key: str, destination: Path) -> None:
     image.save(destination, format="PNG")
 
 
+def extract_frx_payload(frx_path: Path, offset_value: str) -> bytes:
+    offset = int(offset_value, 16)
+    data = frx_path.read_bytes()
+    if offset < 0 or offset + 12 > len(data):
+        raise ValueError(f"'{frx_path}' has no FRX chunk at 0x{offset:X}")
+    length = struct.unpack_from("<I", data, offset + 8)[0]
+    end = offset + 12 + length
+    if end > len(data):
+        raise ValueError(f"'{frx_path}' FRX chunk at 0x{offset:X} extends past end of file")
+    return data[offset + 12 : end]
+
+
 def convert_texture(entry: dict, source: Path | None, destination: Path) -> None:
     conversion = entry["conversion"]
-    if conversion not in ("copy", "ico-to-png", "generated-png"):
+    if conversion not in ("copy", "ico-to-png", "generated-png", "frx-jpeg"):
         raise ValueError(f"Unsupported texture conversion '{conversion}' for '{entry['key']}'")
     with staged_destination(destination) as temporary_path:
         if conversion == "generated-png":
             generate_ui_icon(entry["key"], temporary_path)
         elif conversion == "copy":
             shutil.copyfile(source, temporary_path)
+        elif conversion == "frx-jpeg":
+            temporary_path.write_bytes(extract_frx_payload(source, entry["frxOffset"]))
         else:
             with Image.open(source) as image:
                 converted = image.convert("RGBA")
@@ -596,7 +610,7 @@ def main() -> int:
         conversion = entry["conversion"]
         if conversion == "generated-png":
             source = None
-        elif conversion in ("copy", "ico-to-png"):
+        elif conversion in ("copy", "ico-to-png", "frx-jpeg"):
             source = resolve_legacy_source(source_root, entry["source"])
         else:
             raise ValueError(f"Unsupported texture conversion '{conversion}' for '{entry['key']}'")

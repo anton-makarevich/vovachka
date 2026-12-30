@@ -17,7 +17,7 @@ public class WorldValidationTests
 
         world.WorldId.ShouldBe("vovachka");
         world.FormatVersion.ShouldBe(1);
-        world.Chapters.Count.ShouldBe(2);
+        world.Chapters.Count.ShouldBe(3);
         world.Chapters[0].Id.ShouldBe(Chapters.Act1);
         world.Chapters[0].StartScene.ShouldBe(Scenes.HomeHall);
         world.Chapters[0].StartSpawn.ShouldBe(Spawns.HomeHallStart);
@@ -25,19 +25,47 @@ public class WorldValidationTests
         world.Chapters[1].Id.ShouldBe(Chapters.Act2);
         world.Chapters[1].StartScene.ShouldBe(Scenes.Street);
         world.Chapters[1].StartSpawn.ShouldBe(Spawns.StreetFromHall);
+        world.Chapters[1].NextChapter.ShouldBe(Chapters.Act3);
+        world.Chapters[2].Id.ShouldBe(Chapters.Act3);
+        world.Chapters[2].StartScene.ShouldBe(Scenes.Village);
+        world.Chapters[2].StartSpawn.ShouldBe(Spawns.VillageFromBus);
         world.Scenes.Select(scene => scene.Id).ShouldBe(
             [
                 Scenes.HomeHall,
                 Scenes.HomeBedroom,
                 Scenes.HomeLiving,
                 Scenes.HomeCorridor,
-                Scenes.Street
+                Scenes.Street,
+                Scenes.ShopExterior,
+                Scenes.PharmacyExterior,
+                Scenes.ShopInterior,
+                Scenes.PharmacyInterior,
+                Scenes.BusStop,
+                Scenes.Village
             ]);
         world.Items.Select(item => item.Id).ShouldBe(
-            [Items.Letter, Items.Hammer, Items.Wallet, Items.Key]);
+            [
+                Items.Letter,
+                Items.Hammer,
+                Items.Wallet,
+                Items.Key,
+                Items.Bread,
+                Items.Baton,
+                Items.Milk,
+                Items.Cola,
+                Items.Sausage,
+                Items.Moonshine,
+                Items.Vitamins,
+                Items.Aspirin,
+                Items.SleepingPills,
+                Items.SausageSleeping,
+                Items.SausageDoctors,
+                Items.SausageSleepingDoctors
+            ]);
         world.Verbs.Select(verb => verb.Id).ShouldBe([Verbs.Walk, Verbs.Use, Verbs.Look]);
-        world.Actors.Select(actor => actor.Id).ShouldBe([Actors.Hero]);
-        world.Endings.Select(ending => ending.Id).ShouldBe([Endings.Suicide, Endings.ToiletAccident]);
+        world.Actors.Select(actor => actor.Id).ShouldBe([Actors.Hero, Actors.Mentor]);
+        world.Endings.Select(ending => ending.Id).ShouldBe(
+            [Endings.Suicide, Endings.ToiletAccident, Endings.Arrested, Endings.WrongVillage]);
     }
 
     [Fact]
@@ -67,7 +95,7 @@ public class WorldValidationTests
         var world = VovachkaWorld.Create();
         var connections = world.Scenes.SelectMany(scene => scene.Connections).ToList();
 
-        connections.Count.ShouldBe(7);
+        connections.Count.ShouldBe(18);
         foreach (var connection in connections)
         {
             connection.From.ShouldBe(world.Scenes.Single(scene => scene.Connections.Contains(connection)).Id);
@@ -214,6 +242,26 @@ public class WorldValidationTests
             CollectItems(rule.Effects, sources);
         }
 
+        foreach (var dialogue in world.Dialogues)
+        {
+            foreach (var node in dialogue.Nodes)
+            {
+                switch (node)
+                {
+                    case ChoiceNode choice:
+                        foreach (var option in choice.Options)
+                        {
+                            CollectItems(option.Effects, sources);
+                        }
+
+                        break;
+                    case EffectsNode effects:
+                        CollectItems(effects.Effects, sources);
+                        break;
+                }
+            }
+        }
+
         foreach (var scene in world.Scenes)
         {
             foreach (var connection in scene.Connections)
@@ -296,6 +344,10 @@ public class WorldValidationTests
             if (effect is GiveItem give)
             {
                 sources.Add(give.Item);
+            }
+            else if (effect is TransformItem transform)
+            {
+                sources.Add(transform.To);
             }
             else if (effect is Conditional conditional)
             {

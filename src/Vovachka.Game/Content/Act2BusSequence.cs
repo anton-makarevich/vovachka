@@ -1,0 +1,49 @@
+using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+using Sanet.Quest.Rules.Conditions;
+using Sanet.Quest.Rules.Effects;
+using Sanet.Vovachka.Game.Ids;
+
+namespace Sanet.Vovachka.Game.Content;
+
+/// <summary>Builds the Act II bus departure sequence.</summary>
+internal static class Act2BusSequence
+{
+    internal static IReadOnlyList<SequenceDefinition> Create() =>
+    [
+        new(
+            Sequences.BusRide,
+            SequenceScope.Scene,
+            [
+                new ApplyEffectsStep([new PlaySound(AudioCues.BusEngine, Loop: true)]),
+                new WaitStep(TimeSpan.FromSeconds(4)),
+                new ApplyEffectsStep(
+                [
+                    new StopSound(),
+                    new PlaySound(AudioCues.BusStop, Loop: true),
+                    new SetFlag(Flags.BusAtStop)
+                ]),
+                new WaitStep(TimeSpan.FromSeconds(5)),
+                new ApplyEffectsStep(
+                [
+                    new ClearFlag(Flags.BusAtStop),
+                    new StopSound(),
+                    new PlaySound(AudioCues.BusEngine, Loop: true),
+                    new SetActorVisible(Actors.Hero, false)
+                ]),
+                new WaitStep(TimeSpan.FromSeconds(3)),
+                new ApplyEffectsStep(
+                [
+                    new StopSound(),
+                    new SetActorVisible(Actors.Hero, true),
+                    new Conditional(
+                        new FlagSet(Flags.BusCorrectDestination),
+                        [new NavigateScene(Connections.BusStopToVillage)],
+                        [
+                            new PlayMusic(AudioCues.MusicFailure),
+                            new EndGame(Endings.WrongVillage)
+                        ])
+                ])
+            ])
+    ];
+}

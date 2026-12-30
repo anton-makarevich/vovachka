@@ -1,0 +1,395 @@
+using Sanet.Quest.Core;
+using Sanet.Quest.Rules;
+using Sanet.Quest.Runtime;
+using Sanet.Vovachka.Game.Ids;
+using Sanet.Vovachka.Game.Tests.Fixtures;
+
+namespace Sanet.Vovachka.Game.Tests;
+
+public class Act2WalkthroughTests
+{
+    [Fact]
+    public void Walkthrough_Act2ShopsPharmacyAlarmAndBus_ReachesAct3OrFailureAsExpected()
+    {
+        var events = new List<QuestEvent>();
+        var session = PrepareAct2(events);
+
+        session.State.Chapter.ShouldBe(Chapters.Act2);
+        session.State.CurrentScene.ShouldBe(Scenes.Street);
+        session.State.Inventory.Contains(Items.Hammer).ShouldBeTrue();
+        session.State.Inventory.Contains(Items.Wallet).ShouldBeTrue();
+        session.State.Inventory.GetVariable(Items.Wallet, ItemVariables.WalletMoney).ShouldBe(150);
+        events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.StreetForgotKey);
+
+        Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.StreetExitShop), events: events);
+        session.State.CurrentScene.ShouldBe(Scenes.ShopExterior);
+        session.State.CurrentSpawn.ShouldBe(Spawns.ShopExteriorFromStreet);
+
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.ShopExteriorEntrance), events: events);
+        session.State.CurrentScene.ShouldBe(Scenes.ShopInterior);
+        session.State.CurrentSpawn.ShouldBe(Spawns.ShopInteriorFromStreet);
+
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.ShopInteriorCashier), events: events);
+        session.State.ActiveDialogue.ShouldNotBeNull();
+        session.ContinueDialogue();
+        session.Dialogues.GetAvailableChoices().Select(choice => choice.Id)
+            .ShouldContain("shop.bread");
+
+        var bread = session.ChooseDialogueOption("shop.bread");
+        bread.Accepted.ShouldBeTrue();
+        session.State.Inventory.Contains(Items.Bread).ShouldBeTrue();
+        session.State.Inventory.GetVariable(Items.Wallet, ItemVariables.WalletMoney).ShouldBe(131);
+
+        var moonshine = session.ChooseDialogueOption("shop.moonshine");
+        moonshine.Accepted.ShouldBeTrue();
+        session.State.Inventory.Contains(Items.Moonshine).ShouldBeTrue();
+        session.State.Inventory.GetVariable(Items.Wallet, ItemVariables.WalletMoney).ShouldBe(101);
+        moonshine.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.ShopMoonshineOffer);
+        session.ContinueDialogue();
+
+        var sausage = session.ChooseDialogueOption("shop.sausage");
+        sausage.Accepted.ShouldBeTrue();
+        session.State.Inventory.Contains(Items.Sausage).ShouldBeTrue();
+        session.State.Inventory.GetVariable(Items.Wallet, ItemVariables.WalletMoney).ShouldBe(56);
+
+        var leave = session.ChooseDialogueOption("shop.leave");
+        leave.Accepted.ShouldBeTrue();
+        leave.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.ShopThanks);
+        session.ContinueDialogue();
+        session.State.ActiveDialogue.ShouldBeNull();
+
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.ShopInteriorExit), events: events);
+        session.State.CurrentScene.ShouldBe(Scenes.ShopExterior);
+
+        Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.ShopExteriorExitPharmacy), events: events);
+        session.State.CurrentScene.ShouldBe(Scenes.PharmacyExterior);
+
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.PharmacyExteriorEntrance), events: events);
+        session.State.CurrentScene.ShouldBe(Scenes.PharmacyInterior);
+
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.PharmacyInteriorCashier), events: events);
+        session.ContinueDialogue();
+        var vitamins = session.ChooseDialogueOption("pharmacy.vitamins");
+        vitamins.Accepted.ShouldBeTrue();
+        session.State.Inventory.Contains(Items.Vitamins).ShouldBeTrue();
+        session.State.Inventory.GetVariable(Items.Wallet, ItemVariables.WalletMoney).ShouldBe(18);
+        var poorAspirin = session.ChooseDialogueOption("pharmacy.aspirin");
+        poorAspirin.Accepted.ShouldBeTrue();
+        poorAspirin.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.ShopNoMoney);
+        session.ContinueDialogue();
+        var prescription = session.ChooseDialogueOption("pharmacy.sleeping-pills");
+        prescription.Accepted.ShouldBeTrue();
+        prescription.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.PharmacyPrescription);
+        session.ContinueDialogue();
+        session.ChooseDialogueOption("pharmacy.leave");
+        session.ContinueDialogue();
+        session.State.ActiveDialogue.ShouldBeNull();
+
+        var glassEvents = new List<QuestEvent>();
+        Act(
+            session,
+            Verbs.Use,
+            new InteractionTarget.Hotspot(Hotspots.PharmacyInteriorCabinet),
+            tool: Items.Hammer,
+            events: glassEvents);
+        session.State.Flags.ShouldContain(Flags.PharmacyGlassBroken);
+        session.State.Inventory.Contains(Items.Hammer).ShouldBeFalse();
+        glassEvents.OfType<PlaySoundEvent>().ShouldContain(item => item.Cue == AudioCues.Glass);
+        glassEvents.OfType<PlaySoundEvent>().ShouldContain(item => item.Cue == AudioCues.Alarm && item.Loop);
+
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.PharmacyInteriorPills), events: events);
+        session.State.Inventory.Contains(Items.SleepingPills).ShouldBeTrue();
+        session.State.Flags.ShouldContain(Flags.PharmacyPillsTaken);
+
+        session.Update(TimeSpan.FromSeconds(10));
+        session.State.Flags.ShouldContain(Flags.AlarmActive);
+        session.Update(TimeSpan.Zero);
+        session.State.Actors[Actors.Mentor].Scene.ShouldBe(Scenes.PharmacyInterior);
+
+        var disarm = session.Interact(new InteractionRequest(
+            Verbs.Use,
+            Items.Moonshine,
+            new InteractionTarget.Actor(Actors.Mentor)));
+        disarm.Accepted.ShouldBeTrue();
+        disarm.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.MentorMoonshine);
+        session.State.Flags.ShouldNotContain(Flags.AlarmActive);
+        session.State.Actors[Actors.Mentor].Visible.ShouldBeFalse();
+        session.State.Inventory.Contains(Items.Moonshine).ShouldBeFalse();
+        session.InputLocked.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void BusTicket_Varoni_PurchasesTicketRidesBusAndStartsAct3()
+    {
+        var session = PrepareAct2();
+        session.State.Inventory.SetVariable(Items.Wallet, ItemVariables.WalletMoney, 150);
+        Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.StreetExitBusStop));
+        session.State.CurrentScene.ShouldBe(Scenes.BusStop);
+
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.BusStopTicketWindow));
+        session.State.ActiveDialogue.ShouldNotBeNull();
+        session.ContinueDialogue();
+        session.Dialogues.GetAvailableChoices().Select(choice => choice.Id)
+            .ShouldContain("bus.varoni");
+        var ticket = session.ChooseDialogueOption("bus.varoni");
+        ticket.Accepted.ShouldBeTrue();
+        ticket.Events.OfType<StartDialogueEvent>().ShouldBeEmpty();
+        ticket.Events.OfType<DialogueEndedEvent>().ShouldNotBeEmpty();
+        session.State.Inventory.GetVariable(Items.Wallet, ItemVariables.WalletMoney).ShouldBe(96);
+        session.State.Flags.ShouldContain(Flags.BusCorrectDestination);
+        session.State.ActiveSequences.ShouldContainKey(Sequences.BusRide);
+
+        Drive(session, TimeSpan.FromSeconds(5), 10);
+        session.State.Chapter.ShouldBe(Chapters.Act3);
+        session.State.CurrentScene.ShouldBe(Scenes.Village);
+        session.State.CurrentSpawn.ShouldBe(Spawns.VillageFromBus);
+        session.State.HeroState.Visible.ShouldBeTrue();
+        session.Status.ShouldBe(QuestStatus.Running);
+    }
+
+    [Fact]
+    public void BusTicket_Savichi_EndsWithWrongVillageEnding()
+    {
+        var session = PrepareAct2();
+        session.State.Inventory.SetVariable(Items.Wallet, ItemVariables.WalletMoney, 150);
+        Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.StreetExitBusStop));
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.BusStopTicketWindow));
+        session.ContinueDialogue();
+        var endEvents = new List<QuestEvent>();
+        var ticket = session.ChooseDialogueOption("bus.savichi");
+        endEvents.AddRange(ticket.Events);
+        endEvents.AddRange(Drive(session, TimeSpan.FromSeconds(5), 10));
+
+        session.State.Ending.ShouldBe(Endings.WrongVillage);
+        session.Status.ShouldBe(QuestStatus.Ended);
+        endEvents.OfType<PlayMusicEvent>().ShouldContain(item => item.Cue == AudioCues.MusicFailure);
+        endEvents.OfType<EndGameEvent>().ShouldContain(item =>
+            item.Ending == Endings.WrongVillage && item.Kind == EndingKind.Failure);
+    }
+
+    [Fact]
+    public void StreetWindowBreak_AfterDelaySpawnsPursuingMentorAndCatchingEndsWithArrested()
+    {
+        var session = PrepareAct2();
+        Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.StreetExitShop));
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.ShopExteriorEntrance));
+        session.State.CurrentScene.ShouldBe(Scenes.ShopInterior);
+        session.EnterScene(Scenes.ShopExterior, Spawns.ShopExteriorFromInterior);
+
+        var breakEvents = new List<QuestEvent>();
+        Act(
+            session,
+            Verbs.Use,
+            new InteractionTarget.Hotspot(Hotspots.ShopExteriorShopWindow),
+            tool: Items.Hammer,
+            events: breakEvents);
+
+        session.State.Flags.ShouldContain(Flags.ShopWindowBroken);
+        session.State.Inventory.Contains(Items.Hammer).ShouldBeFalse();
+        session.InputLocked.ShouldBeFalse();
+        breakEvents.OfType<PlaySoundEvent>().ShouldContain(item => item.Cue == AudioCues.Glass);
+
+        session.Update(TimeSpan.FromSeconds(5));
+        session.State.Flags.ShouldContain(Flags.AlarmActive);
+        session.Update(TimeSpan.Zero);
+        session.State.Actors[Actors.Mentor].Scene.ShouldBe(Scenes.ShopExterior);
+        session.State.Actors[Actors.Mentor].Visible.ShouldBeTrue();
+
+        var endEvents = new List<QuestEvent>();
+        for (var index = 0; index < 20 && session.Status == QuestStatus.Running; index++)
+        {
+            endEvents.AddRange(session.Update(TimeSpan.FromSeconds(1)));
+        }
+
+        session.State.Ending.ShouldBe(Endings.Arrested);
+        session.Status.ShouldBe(QuestStatus.Ended);
+        endEvents.OfType<EndGameEvent>().ShouldContain(item =>
+            item.Ending == Endings.Arrested && item.Kind == EndingKind.Failure);
+    }
+
+    [Fact]
+    public void WindowBreak_WhileAlarmActive_WalkingToOtherSceneTransfersMentorPursuit()
+    {
+        var session = PrepareAct2();
+        session.EnterScene(Scenes.ShopExterior, Spawns.ShopExteriorFromInterior);
+        Act(
+            session,
+            Verbs.Use,
+            new InteractionTarget.Hotspot(Hotspots.ShopExteriorWindow),
+            tool: Items.Hammer);
+        session.Update(TimeSpan.FromSeconds(5));
+        session.State.Flags.ShouldContain(Flags.AlarmActive);
+        session.Update(TimeSpan.Zero);
+        session.State.Actors[Actors.Mentor].Scene.ShouldBe(Scenes.ShopExterior);
+
+        Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.ShopExteriorExitPharmacy));
+        session.State.CurrentScene.ShouldBe(Scenes.PharmacyExterior);
+        session.Update(TimeSpan.Zero);
+        session.State.Actors[Actors.Mentor].Scene.ShouldBe(Scenes.PharmacyExterior);
+        session.State.Actors[Actors.Mentor].Visible.ShouldBeTrue();
+        session.State.Flags.ShouldContain(Flags.RightNeighborWindowBroken);
+    }
+
+    [Fact]
+    public void Inventory_Combinations_ProduceVariantsAndPreserveLegacyMessages()
+    {
+        var session = Act1TestDriver.NewSession();
+        session.State.Inventory.Add(Items.Sausage);
+        session.State.Inventory.Add(Items.SleepingPills);
+        session.State.Inventory.Add(Items.Vitamins);
+        session.State.Inventory.Add(Items.Aspirin);
+        session.State.Inventory.Add(Items.Hammer);
+
+        var sleeping = Combine(session, Items.SleepingPills, Items.Sausage);
+        sleeping.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.SausageSleepingMade);
+        session.State.Inventory.Contains(Items.Sausage).ShouldBeFalse();
+        session.State.Inventory.Contains(Items.SausageSleeping).ShouldBeTrue();
+        session.State.Inventory.Contains(Items.SleepingPills).ShouldBeFalse();
+
+        var doctors = Combine(session, Items.Vitamins, Items.SausageSleeping);
+        doctors.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.SausageDoctorsVitaminsMade);
+        session.State.Inventory.Contains(Items.SausageSleepingDoctors).ShouldBeTrue();
+        session.State.Inventory.Contains(Items.Vitamins).ShouldBeFalse();
+
+        var molotov = Combine(session, Items.Aspirin, Items.SausageSleepingDoctors);
+        molotov.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.SausageMolotov);
+        session.State.Inventory.Contains(Items.Aspirin).ShouldBeFalse();
+        session.State.Inventory.Contains(Items.SausageSleepingDoctors).ShouldBeTrue();
+
+        session.State.Inventory.Add(Items.Milk);
+        var milkHammer = Combine(session, Items.Hammer, Items.Milk);
+        milkHammer.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.HammerOnMilk);
+        milkHammer.Events.OfType<PlaySoundEvent>().ShouldContain(item => item.Cue == AudioCues.Glass);
+        session.State.Inventory.Contains(Items.Milk).ShouldBeFalse();
+
+        session.State.Inventory.Add(Items.Bread);
+        session.State.Inventory.Add(Items.SleepingPills);
+        var pillsOnBread = Combine(session, Items.SleepingPills, Items.Bread);
+        pillsOnBread.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.SleepingPillsOnBread);
+        session.State.Inventory.Contains(Items.Bread).ShouldBeTrue();
+        session.State.Inventory.Contains(Items.SleepingPills).ShouldBeFalse();
+
+        session.State.Inventory.Add(Items.Baton);
+        var breadOnBaton = Combine(session, Items.Bread, Items.Baton);
+        breadOnBaton.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.BreadHitRefusal);
+        session.State.Inventory.Contains(Items.Bread).ShouldBeTrue();
+        session.State.Inventory.Contains(Items.Baton).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void SelfItemUse_ConsumesMilkAndColaButNotMoonshine()
+    {
+        var session = PrepareAct2();
+        session.State.Inventory.Add(Items.Milk);
+        session.State.Inventory.Add(Items.Cola);
+        session.State.Inventory.Add(Items.Moonshine);
+
+        var milk = session.Interact(new InteractionRequest(Verbs.Use, Items.Milk, new InteractionTarget.Actor(Actors.Hero)));
+        milk.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.SelfMilk);
+        session.State.Inventory.Contains(Items.Milk).ShouldBeFalse();
+
+        var cola = session.Interact(new InteractionRequest(Verbs.Use, Items.Cola, new InteractionTarget.Actor(Actors.Hero)));
+        cola.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.SelfCola);
+        session.State.Inventory.Contains(Items.Cola).ShouldBeFalse();
+
+        var moonshine = session.Interact(new InteractionRequest(Verbs.Use, Items.Moonshine, new InteractionTarget.Actor(Actors.Hero)));
+        moonshine.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.SelfMoonshine);
+        session.State.Inventory.Contains(Items.Moonshine).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Shop_Dialogue_HidesPurchasedItemsAndRejectsUnaffordablePurchase()
+    {
+        var session = PrepareAct2();
+        session.State.Inventory.SetVariable(Items.Wallet, ItemVariables.WalletMoney, 20);
+        session.EnterScene(Scenes.ShopInterior, Spawns.ShopInteriorFromStreet);
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.ShopInteriorCashier));
+        session.ContinueDialogue();
+
+        var before = session.Dialogues.GetAvailableChoices().Select(choice => choice.Id).ToList();
+        before.ShouldContain("shop.bread");
+        before.ShouldContain("shop.moonshine");
+        before.ShouldContain("shop.baton");
+
+        var moonshineDenied = session.ChooseDialogueOption("shop.moonshine");
+        moonshineDenied.Accepted.ShouldBeTrue();
+        moonshineDenied.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.ShopMoonshineDenied);
+        session.ContinueDialogue();
+
+        session.ChooseDialogueOption("shop.bread");
+        session.State.Inventory.GetVariable(Items.Wallet, ItemVariables.WalletMoney).ShouldBe(1);
+        var after = session.Dialogues.GetAvailableChoices().Select(choice => choice.Id).ToList();
+        after.ShouldNotContain("shop.bread");
+        after.ShouldContain("shop.moonshine");
+
+        var poorBaton = session.ChooseDialogueOption("shop.baton");
+        poorBaton.Accepted.ShouldBeTrue();
+        poorBaton.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.ShopNoMoney);
+        session.ContinueDialogue();
+        session.ChooseDialogueOption("shop.leave");
+        session.ContinueDialogue();
+        session.State.ActiveDialogue.ShouldBeNull();
+    }
+
+    private static QuestSession PrepareAct2(List<QuestEvent>? streetEvents = null)
+    {
+        var session = Act1TestDriver.NewSession();
+        Act1TestDriver.AcquireBagAndCloseWardrobe(session);
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallExitBedroom));
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.BedroomHammer));
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.BedroomExitHall));
+        Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.HallExitLiving));
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingDoor));
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingKey));
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingWallet));
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingDoorClose));
+        Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.LivingExitHall));
+        Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.HallExitCorridor));
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.CorridorToilet));
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.CorridorToiletSeat));
+        Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.CorridorExitHall));
+        Act(
+            session,
+            Verbs.Use,
+            new InteractionTarget.Hotspot(Hotspots.HallExitStreet),
+            tool: Items.Key,
+            events: streetEvents);
+        session.State.Chapter.ShouldBe(Chapters.Act2);
+        session.State.CurrentScene.ShouldBe(Scenes.Street);
+        return session;
+    }
+
+    private static InteractionOutcome Act(
+        QuestSession session,
+        VerbId verb,
+        InteractionTarget target,
+        ItemId? tool = null,
+        List<QuestEvent>? events = null)
+    {
+        var outcome = session.Interact(new InteractionRequest(verb, tool, target));
+        events?.AddRange(outcome.Events);
+        var driven = Drive(session, TimeSpan.FromSeconds(5), 32);
+        events?.AddRange(driven);
+        return outcome;
+    }
+
+    private static InteractionOutcome Combine(QuestSession session, ItemId tool, ItemId target) =>
+        session.Interact(new InteractionRequest(
+            null,
+            tool,
+            new InteractionTarget.InventoryItem(target),
+            Approach: InteractionApproach.Immediate));
+
+    private static List<QuestEvent> Drive(QuestSession session, TimeSpan step, int maxSteps)
+    {
+        var events = new List<QuestEvent>();
+        for (var index = 0;
+             index < maxSteps && session.Status == QuestStatus.Running && (session.IsBusy || session.InputLocked);
+             index++)
+        {
+            events.AddRange(session.Update(step));
+        }
+
+        return events;
+    }
+}

@@ -10,4 +10,7 @@ public static class Chapters
 
     /// <summary>Act II: Final preparations.</summary>
     public static readonly ChapterId Act2 = new("act2");
+
+    /// <summary>Act III: Deadly battle.</summary>
+    public static readonly ChapterId Act3 = new("act3");
 }

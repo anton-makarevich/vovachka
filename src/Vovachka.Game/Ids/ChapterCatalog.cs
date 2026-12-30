@@ -8,7 +8,8 @@ public static class ChapterCatalog
     private static readonly Dictionary<ChapterId, TextKey> ChapterNameKeys = new()
     {
         [Chapters.Act1] = Texts.ChapterAct1Name,
-        [Chapters.Act2] = Texts.ChapterAct2Name
+        [Chapters.Act2] = Texts.ChapterAct2Name,
+        [Chapters.Act3] = Texts.ChapterAct3Name
     };
 
     /// <summary>Returns the display-name key registered for a chapter, when known.</summary>

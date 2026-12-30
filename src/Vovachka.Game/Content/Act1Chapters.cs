@@ -4,7 +4,7 @@ using Sanet.Vovachka.Game.Ids;
 
 namespace Sanet.Vovachka.Game.Content;
 
-/// <summary>Builds the Act I and Act II chapter definitions.</summary>
+/// <summary>Builds the Act I, Act II and Act III chapter definitions.</summary>
 internal static class Act1Chapters
 {
     internal static IReadOnlyList<ChapterDefinition> Create() =>
@@ -19,7 +19,12 @@ internal static class Act1Chapters
         new ChapterDefinition(
             Chapters.Act2,
             Scenes.Street,
+            NextChapter: Chapters.Act3,
             StartSpawn: Spawns.StreetFromHall,
-            AmbienceCue: AudioCues.MusicStreet)
+            AmbienceCue: AudioCues.MusicStreet),
+        new ChapterDefinition(
+            Chapters.Act3,
+            Scenes.Village,
+            StartSpawn: Spawns.VillageFromBus)
     ];
 }
