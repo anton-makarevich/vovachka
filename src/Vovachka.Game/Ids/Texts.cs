@@ -363,7 +363,7 @@ public static class Texts
     public static readonly TextKey CorridorLightSwitchLook = new("corridor.light-switch.look");
 
     /// <summary>Policeman</summary>
-    public static readonly TextKey ActorMentorName = new("actor.mentor.name");
+    public static readonly TextKey ActorPolicemanName = new("actor.policeman.name");
 
     /// <summary>Near the shop. </summary>
     public static readonly TextKey SceneShopExteriorName = new("scene.shop.exterior.name");
@@ -393,7 +393,7 @@ public static class Texts
     public static readonly TextKey SpeakerPharmacist = new("speaker.pharmacist");
 
     /// <summary>Policeman</summary>
-    public static readonly TextKey SpeakerMentor = new("speaker.mentor");
+    public static readonly TextKey SpeakerPoliceman = new("speaker.policeman");
 
     /// <summary>Bread</summary>
     public static readonly TextKey ItemBreadName = new("item.bread.name");
@@ -693,16 +693,16 @@ public static class Texts
     public static readonly TextKey BusStopFenceInscriptionUse = new("bus-stop.fence-inscription.use");
 
     /// <summary>A cop!!! I need to run</summary>
-    public static readonly TextKey MentorLook = new("mentor.look");
+    public static readonly TextKey PolicemanLook = new("policeman.look");
 
     /// <summary>I think my chances in a fistfight are slim</summary>
-    public static readonly TextKey MentorUse = new("mentor.use");
+    public static readonly TextKey PolicemanUse = new("policeman.use");
 
     /// <summary>Thank you, I was just looking for somewhere to drink</summary>
-    public static readonly TextKey MentorMoonshine = new("mentor.moonshine");
+    public static readonly TextKey PolicemanMoonshine = new("policeman.moonshine");
 
     /// <summary>Vovachka will spend the next 15 days in the police station</summary>
-    public static readonly TextKey MentorArrested = new("mentor.arrested");
+    public static readonly TextKey PolicemanArrested = new("policeman.arrested");
 
     /// <summary>Water, not milk. Grandfather's is much better</summary>
     public static readonly TextKey SelfMilk = new("self.milk");

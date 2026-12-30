@@ -18,7 +18,7 @@ internal static class Act2BusSequence
                 new ApplyEffectsStep(
                 [
                     new StopSound(AudioCues.Alarm),
-                    new StopSound(AudioCues.MentorStep),
+                    new StopSound(AudioCues.PolicemanStep),
                     new PlaySound(AudioCues.BusEngine, Loop: true)
                 ]),
                 new WaitStep(TimeSpan.FromSeconds(4)),

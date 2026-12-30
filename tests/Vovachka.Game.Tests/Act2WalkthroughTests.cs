@@ -104,17 +104,17 @@ public class Act2WalkthroughTests
         session.Update(TimeSpan.FromSeconds(10));
         session.State.Flags.ShouldContain(Flags.AlarmActive);
         session.Update(TimeSpan.Zero);
-        session.State.Actors[Actors.Mentor].Scene.ShouldBe(Scenes.PharmacyInterior);
+        session.State.Actors[Actors.Policeman].Scene.ShouldBe(Scenes.PharmacyInterior);
 
         var disarm = session.Interact(new InteractionRequest(
             Verbs.Use,
             Items.Moonshine,
-            new InteractionTarget.Actor(Actors.Mentor)));
+            new InteractionTarget.Actor(Actors.Policeman)));
         disarm.Accepted.ShouldBeTrue();
-        disarm.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.MentorMoonshine);
+        disarm.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.PolicemanMoonshine);
         session.State.Flags.ShouldNotContain(Flags.AlarmActive);
-        session.State.Actors[Actors.Mentor].Visible.ShouldBeTrue();
-        session.State.Actors[Actors.Mentor].MovementTarget.ShouldBeNull();
+        session.State.Actors[Actors.Policeman].Visible.ShouldBeTrue();
+        session.State.Actors[Actors.Policeman].MovementTarget.ShouldBeNull();
         session.State.Inventory.Contains(Items.Moonshine).ShouldBeFalse();
         session.InputLocked.ShouldBeFalse();
     }
@@ -159,7 +159,7 @@ public class Act2WalkthroughTests
         session.State.Flags.Add(Flags.AlarmActive);
         session.EnterScene(Scenes.BusStop, Spawns.BusStopFromStreet);
         session.Update(TimeSpan.Zero);
-        session.State.ActiveSequences.ShouldContainKey(Sequences.MentorChaseBusStop);
+        session.State.ActiveSequences.ShouldContainKey(Sequences.PolicemanChaseBusStop);
         var ticketWindow = session.Interact(new InteractionRequest(
             Verbs.Use,
             null,
@@ -171,7 +171,7 @@ public class Act2WalkthroughTests
         session.ChooseDialogueOption("bus.varoni");
 
         session.State.ActiveSequences.ShouldContainKey(Sequences.BusRide);
-        session.State.ActiveSequences.ShouldNotContainKey(Sequences.MentorChaseBusStop);
+        session.State.ActiveSequences.ShouldNotContainKey(Sequences.PolicemanChaseBusStop);
         Drive(session, TimeSpan.FromSeconds(5), 10);
         session.Status.ShouldBe(QuestStatus.Running);
         session.State.Chapter.ShouldBe(Chapters.Act3);
@@ -214,7 +214,7 @@ public class Act2WalkthroughTests
     }
 
     [Fact]
-    public void StreetWindowBreak_AfterDelaySpawnsPursuingMentorAndCatchingEndsWithArrested()
+    public void StreetWindowBreak_AfterDelaySpawnsPursuingPolicemanAndCatchingEndsWithArrested()
     {
         var session = PrepareAct2();
         Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.StreetExitShop));
@@ -239,9 +239,9 @@ public class Act2WalkthroughTests
         session.State.Flags.ShouldContain(Flags.AlarmActive);
         var chaseEvents = session.Update(TimeSpan.Zero);
         chaseEvents.OfType<PlaySoundEvent>()
-            .ShouldContain(item => item.Cue == AudioCues.MentorStep && item.Loop);
-        session.State.Actors[Actors.Mentor].Scene.ShouldBe(Scenes.ShopExterior);
-        session.State.Actors[Actors.Mentor].Visible.ShouldBeTrue();
+            .ShouldContain(item => item.Cue == AudioCues.PolicemanStep && item.Loop);
+        session.State.Actors[Actors.Policeman].Scene.ShouldBe(Scenes.ShopExterior);
+        session.State.Actors[Actors.Policeman].Visible.ShouldBeTrue();
 
         var endEvents = new List<QuestEvent>();
         for (var index = 0; index < 20 && session.Status == QuestStatus.Running; index++)
@@ -256,7 +256,7 @@ public class Act2WalkthroughTests
     }
 
     [Fact]
-    public void WindowBreak_WhileAlarmActive_WalkingToOtherSceneTransfersMentorPursuit()
+    public void WindowBreak_WhileAlarmActive_WalkingToOtherSceneTransfersPolicemanPursuit()
     {
         var session = PrepareAct2();
         session.EnterScene(Scenes.ShopExterior, Spawns.ShopExteriorFromInterior);
@@ -268,13 +268,13 @@ public class Act2WalkthroughTests
         session.Update(TimeSpan.FromSeconds(5));
         session.State.Flags.ShouldContain(Flags.AlarmActive);
         session.Update(TimeSpan.Zero);
-        session.State.Actors[Actors.Mentor].Scene.ShouldBe(Scenes.ShopExterior);
+        session.State.Actors[Actors.Policeman].Scene.ShouldBe(Scenes.ShopExterior);
 
         Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.ShopExteriorExitPharmacy));
         session.State.CurrentScene.ShouldBe(Scenes.PharmacyExterior);
         session.Update(TimeSpan.Zero);
-        session.State.Actors[Actors.Mentor].Scene.ShouldBe(Scenes.PharmacyExterior);
-        session.State.Actors[Actors.Mentor].Visible.ShouldBeTrue();
+        session.State.Actors[Actors.Policeman].Scene.ShouldBe(Scenes.PharmacyExterior);
+        session.State.Actors[Actors.Policeman].Visible.ShouldBeTrue();
         session.State.Flags.ShouldContain(Flags.RightNeighborWindowBroken);
     }
 

@@ -149,12 +149,12 @@ public class SceneViewTests : IDisposable
     [Fact]
     public void SetActors_WithMovingActor_LaysOutAndAnimatesFrames()
     {
-        var frames = new[] { "actor.mentor.walk.1", "actor.mentor.walk.2" };
+        var frames = new[] { "actor.policeman.walk.1", "actor.policeman.walk.2" };
         _sut.SetActors([
             new SceneActorVisualState(
-                "actor.mentor",
+                "actor.policeman",
                 new SceneCoordinate(400, 600),
-                "actor.mentor.walk.right",
+                "actor.policeman.walk.right",
                 frames,
                 140,
                 348,
@@ -181,9 +181,9 @@ public class SceneViewTests : IDisposable
 
         _sut.SetActors([
             new SceneActorVisualState(
-                "actor.mentor",
+                "actor.policeman",
                 new SceneCoordinate(400, 600),
-                "actor.mentor.walk.left",
+                "actor.policeman.walk.left",
                 frames,
                 140,
                 348,

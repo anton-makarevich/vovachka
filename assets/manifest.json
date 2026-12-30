@@ -681,8 +681,8 @@
       ]
     },
     {
-      "key": "actor.mentor.walk.1",
-      "file": "Textures/actor.mentor.walk.1.jpg",
+      "key": "actor.policeman.walk.1",
+      "file": "Textures/actor.policeman.walk.1.jpg",
       "kind": "actor-frame",
       "width": 70,
       "height": 174,
@@ -693,8 +693,8 @@
       ]
     },
     {
-      "key": "actor.mentor.walk.2",
-      "file": "Textures/actor.mentor.walk.2.jpg",
+      "key": "actor.policeman.walk.2",
+      "file": "Textures/actor.policeman.walk.2.jpg",
       "kind": "actor-frame",
       "width": 70,
       "height": 174,
@@ -705,8 +705,8 @@
       ]
     },
     {
-      "key": "actor.mentor.walk.3",
-      "file": "Textures/actor.mentor.walk.3.jpg",
+      "key": "actor.policeman.walk.3",
+      "file": "Textures/actor.policeman.walk.3.jpg",
       "kind": "actor-frame",
       "width": 70,
       "height": 174,
@@ -717,8 +717,8 @@
       ]
     },
     {
-      "key": "actor.mentor.walk.4",
-      "file": "Textures/actor.mentor.walk.4.jpg",
+      "key": "actor.policeman.walk.4",
+      "file": "Textures/actor.policeman.walk.4.jpg",
       "kind": "actor-frame",
       "width": 70,
       "height": 174,
@@ -729,8 +729,8 @@
       ]
     },
     {
-      "key": "actor.mentor.walk.5",
-      "file": "Textures/actor.mentor.walk.5.jpg",
+      "key": "actor.policeman.walk.5",
+      "file": "Textures/actor.policeman.walk.5.jpg",
       "kind": "actor-frame",
       "width": 70,
       "height": 174,
@@ -927,15 +927,15 @@
       "loopable": false
     },
     {
-      "cue": "sfx.mentor",
-      "file": "Audio/sfx.mentor.wav",
+      "cue": "sfx.policeman",
+      "file": "Audio/sfx.policeman.wav",
       "source": "references/Old/Vovachka/GUKI/MENT.WAV",
       "conversion": "wav-to-pcm",
       "loopable": false
     },
     {
-      "cue": "sfx.mentor-step",
-      "file": "Audio/sfx.mentor-step.wav",
+      "cue": "sfx.policeman-step",
+      "file": "Audio/sfx.policeman-step.wav",
       "source": "references/Old/Vovachka/GUKI/MKROK.WAV",
       "conversion": "copy",
       "loopable": false

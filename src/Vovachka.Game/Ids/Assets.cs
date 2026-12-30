@@ -141,20 +141,20 @@ public static class Assets
     /// <summary>Hero walk-down frame 5 id.</summary>
     public const string HeroWalkDownFrame5 = "actor.hero.walk.down.5";
 
-    /// <summary>Mentor frame 1 id.</summary>
-    public const string MentorFrame1 = "actor.mentor.walk.1";
+    /// <summary>Policeman frame 1 id.</summary>
+    public const string PolicemanFrame1 = "actor.policeman.walk.1";
 
-    /// <summary>Mentor frame 2 id.</summary>
-    public const string MentorFrame2 = "actor.mentor.walk.2";
+    /// <summary>Policeman frame 2 id.</summary>
+    public const string PolicemanFrame2 = "actor.policeman.walk.2";
 
-    /// <summary>Mentor frame 3 id.</summary>
-    public const string MentorFrame3 = "actor.mentor.walk.3";
+    /// <summary>Policeman frame 3 id.</summary>
+    public const string PolicemanFrame3 = "actor.policeman.walk.3";
 
-    /// <summary>Mentor frame 4 id.</summary>
-    public const string MentorFrame4 = "actor.mentor.walk.4";
+    /// <summary>Policeman frame 4 id.</summary>
+    public const string PolicemanFrame4 = "actor.policeman.walk.4";
 
-    /// <summary>Mentor frame 5 id.</summary>
-    public const string MentorFrame5 = "actor.mentor.walk.5";
+    /// <summary>Policeman frame 5 id.</summary>
+    public const string PolicemanFrame5 = "actor.policeman.walk.5";
 
     /// <summary>Bag inventory and pickup icon id.</summary>
     public const string BagIcon = "item.bag.icon";

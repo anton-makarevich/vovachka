@@ -1248,9 +1248,9 @@ public class GameViewModelTests
     public void Update_WhenNonHeroMoveActorEventArrives_RefreshesActorsWithoutRebuildingHotspots()
     {
         var definition = PresentationTestWorld.CreateDefinition();
-        var mentor = new ActorDefinition(
-            Actors.Mentor,
-            new TextKey("text.test.actor.mentor"),
+        var policeman = new ActorDefinition(
+            Actors.Policeman,
+            new TextKey("text.test.actor.policeman"),
             ActorScope.Scene,
             PresentationTestWorld.Hall,
             DefaultPosition: new ScenePoint(300, 300));
@@ -1260,7 +1260,7 @@ public class GameViewModelTests
             SequenceScope.Global,
             [
                 new PursueActorStep(
-                    Actors.Mentor,
+                    Actors.Policeman,
                     PresentationTestWorld.Hero,
                     10,
                     [new SetFlag(PresentationTestWorld.Secret)])
@@ -1273,7 +1273,7 @@ public class GameViewModelTests
         var quest = new VovachkaQuest(
             definition with
             {
-                Actors = [.. definition.Actors, mentor],
+                Actors = [.. definition.Actors, policeman],
                 Rules = [rule],
                 Sequences = [.. definition.Sequences, sequence]
             },
@@ -1291,38 +1291,38 @@ public class GameViewModelTests
         game.Scene.Hotspots.ShouldBeSameAs(hotspots);
         game.Scene.Sprites.ShouldBeSameAs(sprites);
         var actor = game.Scene.Actors.ShouldHaveSingleItem();
-        actor.Id.ShouldBe(Actors.Mentor);
+        actor.Id.ShouldBe(Actors.Policeman);
         actor.IsMoving.ShouldBeTrue();
     }
 
     [Fact]
     public void Execute_WhenNonHeroMoveActorEventArrives_RefreshesActorProjection()
     {
-        var game = CreateGameWithMentorInHall();
-        var mentor = game.Session.State.Actors[Actors.Mentor];
-        mentor.Facing = Facing.Right;
-        mentor.MovementTarget = new ScenePoint(500, 300);
+        var game = CreateGameWithPolicemanInHall();
+        var policeman = game.Session.State.Actors[Actors.Policeman];
+        policeman.Facing = Facing.Right;
+        policeman.MovementTarget = new ScenePoint(500, 300);
 
         game.Execute(_ => new InteractionOutcome(
-            [new MoveActorEvent(Actors.Mentor, new ScenePoint(500, 300))],
+            [new MoveActorEvent(Actors.Policeman, new ScenePoint(500, 300))],
             game.Session.Status,
             game.Session.InputLocked,
             null));
 
         var actor = game.Scene.Actors.ShouldHaveSingleItem();
-        actor.Id.ShouldBe(Actors.Mentor);
-        actor.AnimationKey.ShouldBe("actor.mentor.walk.right");
+        actor.Id.ShouldBe(Actors.Policeman);
+        actor.AnimationKey.ShouldBe("actor.policeman.walk.right");
         actor.IsMoving.ShouldBeTrue();
     }
 
     [Fact]
     public void Execute_WhenNonHeroPlaceActorEventArrives_RefreshesActorProjection()
     {
-        var game = CreateGameWithMentorInHall();
-        game.Session.State.Actors[Actors.Mentor].Position = new ScenePoint(450, 450);
+        var game = CreateGameWithPolicemanInHall();
+        game.Session.State.Actors[Actors.Policeman].Position = new ScenePoint(450, 450);
 
         game.Execute(_ => new InteractionOutcome(
-            [new PlaceActorEvent(Actors.Mentor, PresentationTestWorld.Hall, new ScenePoint(450, 450))],
+            [new PlaceActorEvent(Actors.Policeman, PresentationTestWorld.Hall, new ScenePoint(450, 450))],
             game.Session.Status,
             game.Session.InputLocked,
             null));
@@ -1334,11 +1334,11 @@ public class GameViewModelTests
     [Fact]
     public void Execute_WhenNonHeroSetActorVisibleEventArrives_RefreshesActorProjection()
     {
-        var game = CreateGameWithMentorInHall();
-        game.Session.State.Actors[Actors.Mentor].Visible = false;
+        var game = CreateGameWithPolicemanInHall();
+        game.Session.State.Actors[Actors.Policeman].Visible = false;
 
         game.Execute(_ => new InteractionOutcome(
-            [new SetActorVisibleEvent(Actors.Mentor, false)],
+            [new SetActorVisibleEvent(Actors.Policeman, false)],
             game.Session.Status,
             game.Session.InputLocked,
             null));
@@ -1349,34 +1349,34 @@ public class GameViewModelTests
     [Fact]
     public void Execute_WhenNonHeroActorArrivedEventArrives_RefreshesActorProjection()
     {
-        var game = CreateGameWithMentorInHall();
-        var mentor = game.Session.State.Actors[Actors.Mentor];
-        mentor.Position = new ScenePoint(500, 300);
-        mentor.MovementTarget = null;
+        var game = CreateGameWithPolicemanInHall();
+        var policeman = game.Session.State.Actors[Actors.Policeman];
+        policeman.Position = new ScenePoint(500, 300);
+        policeman.MovementTarget = null;
 
         game.Execute(_ => new InteractionOutcome(
-            [new ActorArrivedEvent(Actors.Mentor, new ScenePoint(500, 300))],
+            [new ActorArrivedEvent(Actors.Policeman, new ScenePoint(500, 300))],
             game.Session.Status,
             game.Session.InputLocked,
             null));
 
         var actor = game.Scene.Actors.ShouldHaveSingleItem();
         actor.Position.ShouldBe(new SceneCoordinate(500, 300));
-        actor.AnimationKey.ShouldBe("actor.mentor.walk");
+        actor.AnimationKey.ShouldBe("actor.policeman.walk");
         actor.IsMoving.ShouldBeFalse();
     }
 
-    private static GameViewModel CreateGameWithMentorInHall()
+    private static GameViewModel CreateGameWithPolicemanInHall()
     {
         var definition = PresentationTestWorld.CreateDefinition();
-        var mentor = new ActorDefinition(
-            Actors.Mentor,
-            new TextKey("text.test.actor.mentor"),
+        var policeman = new ActorDefinition(
+            Actors.Policeman,
+            new TextKey("text.test.actor.policeman"),
             ActorScope.Scene,
             PresentationTestWorld.Hall,
             DefaultPosition: new ScenePoint(300, 300));
         var quest = new VovachkaQuest(
-            definition with { Actors = [.. definition.Actors, mentor] },
+            definition with { Actors = [.. definition.Actors, policeman] },
             new InMemorySaveStore().Store,
             TestGameFactory.FixedNow,
             new ManualTimeProvider(TestGameFactory.FixedNow));

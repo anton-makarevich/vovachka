@@ -98,7 +98,7 @@ Each legacy form becomes a scene with a stable id and display key. In Vovachka t
 | `Form2` | `scene.home.bedroom` | `scene.home.bedroom.name` | Мой пакой | Bedroom, hammer, lamp, book |
 | `Form3` | `scene.home.living` | `scene.home.living.name` | Зала | Living room, key, wallet, father, TV |
 | `Form4` | `scene.home.corridor` | `scene.home.corridor.name` | Калідор | Bath, toilet, kitchen |
-| `Form5` | `scene.street` | `scene.street.name` | Вуліца | Street, windows, mentor, home entrance |
+| `Form5` | `scene.street` | `scene.street.name` | Вуліца | Street, windows, policeman, home entrance |
 | `Form6` | `scene.shop.exterior` | `scene.shop.exterior.name` | Каля крамы | Shop facade, entrance, breakable window |
 | `Form7` | `scene.pharmacy.exterior` | `scene.pharmacy.exterior.name` | Каля аптэкі | Pharmacy facade, entrance, breakable window |
 | `Form8` | `scene.shop.interior` | `scene.shop.interior.name` | У краме | Shop goods, cashier |
@@ -175,7 +175,7 @@ Navigation notes:
 - `scene.home.living`: key and wallet are found here. `scene.home.living` has a door overlay; model it as a hotspot/door state, not a nested form. The foreground floor strips are non-walkable look/use controls that answer the walk verb with a joke.
 - `scene.home.corridor`: the toilet is a two-stage state (`flag.corridor.toilet.open`): opening the closed door shows the recovered overlay and enables the door/seat controls; using the seat walks inside, faces up toward the toilet and holds the recovered up-facing still frame (`intro.Image13` / `actor.hero.walk.up.3`) while waiting 5 seconds, walks back out, plays the door sound, sets `flag.toilet.done` and clears the open flag. The kitchen/bath are mostly flavour.
 - `scene.street`: entering without `flag.toilet.done` triggers the accident ending (in the legacy game via a 500 ms timer). Model this as an explicit street-entry rule/sequence, not a hidden timer.
-- `scene.shop.exterior` / `scene.pharmacy.exterior`: breakable windows set the alarm state and spawn the mentor.
+- `scene.shop.exterior` / `scene.pharmacy.exterior`: breakable windows set the alarm state and spawn the policeman.
 - `scene.shop.interior` / `scene.pharmacy.interior`: shop stock and cashier dialogues.
 - `scene.bus-stop`: bus ticket choice and departure sequence.
 - `scene.village` / `scene.bekish.yard`: dog hazard; `scene.grandfather.yard` ends the game when the dog is dead.
@@ -309,9 +309,9 @@ Money is the wallet's item-scoped variable `variable.wallet.money`; the wallet s
 | --- | --- | --- |
 | `actor.hero` | Global | The player-controlled hero; always present in the current scene. |
 | `actor.dog` | Chapter (`act3`) | Appears in `scene.village` and `scene.bekish.yard`; the same rules must work in both scenes. |
-| `actor.mentor` | Chapter (`act2`) | Appears in street/shop/pharmacy scenes after an alarm; catch ends the game. |
+| `actor.policeman` | Chapter (`act2`) | Appears in street/shop/pharmacy scenes after an alarm; catch ends the game. |
 
-Actors have an `ActorScope` and a scene placement. A chapter-scoped actor can be moved between scenes by a chapter/global sequence (`PlaceActor`/`MoveActor`), and rules can target `actor.dog` without naming a scene. Scene-bound actors are active only in their scene. This is how the legacy `Form11`/`Form12` dog and the `Form5`–`Form10` mentor are modelled without duplicating rules per scene.
+Actors have an `ActorScope` and a scene placement. A chapter-scoped actor can be moved between scenes by a chapter/global sequence (`PlaceActor`/`MoveActor`), and rules can target `actor.dog` without naming a scene. Scene-bound actors are active only in their scene. This is how the legacy `Form11`/`Form12` dog and the `Form5`–`Form10` policeman are modelled without duplicating rules per scene.
 
 ## 6. Shops and dialogues
 
@@ -377,11 +377,11 @@ A readable document dialogue with one text page and a single close button labell
 - Available: street, shop exterior/interior, pharmacy exterior/interior, bus stop.
 - Core objectives:
   - Buy or obtain items: sausage and sleeping pills for the dog, optionally bread (an extra ending line), vitamins/aspirin/moonshine, and the bus ticket.
-  - Deal with the mentor if the alarm was triggered.
+  - Deal with the policeman if the alarm was triggered.
   - Buy a ticket to Varoni.
-- Exit condition: board the correct bus. Wrong destination -> `ending.wrong-village`; mentor catch -> `ending.arrested`.
+- Exit condition: board the correct bus. Wrong destination -> `ending.wrong-village`; policeman catch -> `ending.arrested`.
 - The legacy toilet gate on street entry belongs here as an Act I/II boundary rule.
-- Implementation status: Act II is rebuilt with the street, shop exterior/interior, pharmacy exterior/interior and bus stop scenes, shop/pharmacy/bus dialogues, hammer-breakable windows, alarm and mentor pursuit with moonshine disarm, the pharmacy glass/pills pickup, inventory variants (sleeping/doctor's/Molotov sausage), the bus departure sequence and the Act III village arrival stub. The shared renderer also draws the chapter-scoped non-hero actor (policeman) with recovered `actor.mentor.walk.*` frames and actor hit-testing.
+- Implementation status: Act II is rebuilt with the street, shop exterior/interior, pharmacy exterior/interior and bus stop scenes, shop/pharmacy/bus dialogues, hammer-breakable windows, alarm and policeman pursuit with moonshine disarm, the pharmacy glass/pills pickup, inventory variants (sleeping/doctor's/Molotov sausage), the bus departure sequence and the Act III village arrival stub. The shared renderer also draws the chapter-scoped non-hero actor (policeman) with recovered `actor.policeman.walk.*` frames and actor hit-testing.
 
 ### Act III — "Смярцельная бітва" (Deadly battle)
 
@@ -509,7 +509,7 @@ Rule pharmacy.glass.break
     SetFlag("flag.pharmacy.alarm")
     PlaySound("sfx.glass")
     ShowMessage("pharmacy.alarm")
-    StartSequence("sequence.mentor-arrives")
+    StartSequence("sequence.policeman-arrives")
 
 Rule pharmacy.pills.take
   match: scene.pharmacy.interior, hotspot.pharmacy.pills, verb.use
@@ -521,7 +521,7 @@ Rule pharmacy.pills.take
     ShowMessage("pharmacy.pills.taken")
 ```
 
-This is deliberate: the legacy handler walks to the cabinet and only adds the pills on arrival (`Form9.Timer7`). The engine models that as `WalkThenApply`, not as a hand use that gives the item instantly. The alarm/mentor sequence is game content.
+This is deliberate: the legacy handler walks to the cabinet and only adds the pills on arrival (`Form9.Timer7`). The engine models that as `WalkThenApply`, not as a hand use that gives the item instantly. The alarm/policeman sequence is game content.
 
 ### Dog encounter
 
@@ -597,7 +597,7 @@ src/Vovachka.Game/
 │   │   └── letter.json
 │   ├── sequences/
 │   │   ├── toilet-accident.json
-│   │   ├── mentor-arrives.json
+│   │   ├── policeman-arrives.json
 │   │   ├── dog-chase.json
 │   │   ├── bus-ride.json
 │   │   └── ending-win.json
@@ -625,7 +625,7 @@ Rules can be authored in JSON or in C# builders. Prefer JSON for data-shaped rul
 | --- | --- |
 | `GRAF/FORM*.JPG` | Scene background id (`scene.home.hall.background`, etc.) |
 | `GRAF/*.ICO` | Item icon ids (`item.hammer.icon`, etc.) |
-| Form-embedded FRX character frames | Hero/mentor/dog animation assets |
+| Form-embedded FRX character frames | Hero/policeman/dog animation assets |
 | `GUKI/*.WAV` | Audio cue ids (`sfx.door`, `sfx.glass`, `sfx.dog`, etc.) |
 | `MUSIC/*.MID` | Music cue ids (`music.hall`, `music.street`, `music.village`, `music.death`) |
 | Hardcoded `MsgBox` strings | Localization keys in `Vovachka.Localization` |
@@ -646,7 +646,7 @@ These are gameplay/quality decisions, not accidental deviations:
 - Replace `Kuded` with a named destination flag and a chapter transition.
 - Replace `Sumk.time1..9` timer freezing with a paused game clock while inventory/dialogue is open.
 - Restart Act III on a dog catch with `RestartChapter(act3)`, not a fake ending.
-- Save active sequence id/step so mid-sequence saves work; do not disable saving during the mentor/dog hazards.
+- Save active sequence id/step so mid-sequence saves work; do not disable saving during the policeman/dog hazards.
 - Treat the old speed slider as a host-side `delta` multiplier; the engine remains deterministic.
 - Fix the swapped save-slot labels and the wrong wardrobe control reference.
 - Decide the aspirin price once: 48, matching the visible price and charge.
@@ -667,6 +667,6 @@ These are gameplay/quality decisions, not accidental deviations:
 - **Walkthroughs**: a headless Act I/II/III scripted walkthrough reaches the win ending; each failure ending is reachable intentionally.
 - **Save round-trip**: save at representative points in each act, including during a chapter/global sequence; load and complete.
 - **Save slots/store**: `SaveSlotInfo` metadata/titles derived from the snapshot and chapter/scene; `ISaveStore` contract with an in-memory double.
-- **Sequence scope**: scene-bound sequences cancel on scene change; chapter/global hazards (mentor, dog) survive; the dog rules work in both village scenes.
+- **Sequence scope**: scene-bound sequences cancel on scene change; chapter/global hazards (policeman, dog) survive; the dog rules work in both village scenes.
 - **Localization**: every text key emitted by rules/dialogues exists in `Vovachka.Localization`.
 - **Architecture**: `Vovachka.Game` references only `Sanet.Quest` (and the approved localization leaf if needed), never UI, MonoGame, Gum, Avalonia or MVVM.

@@ -20,6 +20,6 @@ internal static class StreetEvents
                 SceneEvents.StreetAlarm,
                 SceneEventKind.Enter,
                 Conditions: [new FlagSet(Flags.AlarmActive)],
-                Effects: [new StartSequence(Sequences.MentorChaseStreet)])
+                Effects: [new StartSequence(Sequences.PolicemanChaseStreet)])
         ];
 }

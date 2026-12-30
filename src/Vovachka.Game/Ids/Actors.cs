@@ -9,5 +9,5 @@ public static class Actors
     public static readonly ActorId Hero = new("actor.hero");
 
     /// <summary>Pursuing policeman in Act II.</summary>
-    public static readonly ActorId Mentor = new("actor.mentor");
+    public static readonly ActorId Policeman = new("actor.policeman");
 }

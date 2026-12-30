@@ -151,7 +151,7 @@ There is no item ownership abstraction: an item is "owned" if its inventory imag
 | `Form2` | `mal` (drew in a book), lamp image |
 | `Form3` | Door overlay and item images |
 | `Form4` | Toilet sequence, `scau` |
-| `Form5`–`Form10` | Alarm/mentor timers and images, window images, shop goods, bus animation |
+| `Form5`–`Form10` | Alarm/policeman timers and images, window images, shop goods, bus animation |
 | `Form10` | `Kuded` bus destination |
 | `Form11`/`Form12` | Dog chase state, `Form12.zdoh` (dog killed), smoke animation |
 | `Form13` | Ending trigger based on `Form12.zdoh` |
@@ -240,9 +240,9 @@ The bag check (`intro.osumk`) is present in the key, wallet, hammer and letter h
 | Shop purchases | `Krama` buttons check `Sumk.grosh`, subtract price, hide the shop image, show the inventory icon, disable the button |
 | Shop price mismatches | `Krama.Command5` (moonshine) displays "38р." but charges 30; `Aptek.Command2` (aspirin) displays "48р." but charges 38 |
 | Pharmacy purchases | `Aptek` buttons do the same for vitamins and aspirin; sleeping pills are "prescription only" |
-| Sleeping pills | Break the pharmacy glass with the hammer; alarm starts, pharmacist shouts, mentor arrives; after walking away, `Timer7` adds the pills |
-| Break a window | Hammer on street/shop/pharmacy windows; alarm, mentor spawn, chase; some windows set room-specific images |
-| Deal with the mentor | Use moonshine on the mentor -> he leaves; if he reaches the player -> 15-day arrest ending |
+| Sleeping pills | Break the pharmacy glass with the hammer; alarm starts, pharmacist shouts, policeman arrives; after walking away, `Timer7` adds the pills |
+| Break a window | Hammer on street/shop/pharmacy windows; alarm, policeman spawn, chase; some windows set room-specific images |
+| Deal with the policeman | Use moonshine on the policeman -> he leaves; if he reaches the player -> 15-day arrest ending |
 | Milk/cola red herrings | Using milk or cola on yourself on the street destroys the item with a joke |
 | Buy a bus ticket | `Pryp` offers Savichi (56), Varoni (54), Poci (52); only Varoni reaches Act III |
 | Wrong destination | `Kuded = 2` triggers the "unknown village until 2064" death after the bus ride |
@@ -270,7 +270,7 @@ A save captures:
 - Active verb/item (`klm`, `klm2`).
 - Global flags (`sumk`, `scau`, `zdar`, `score`).
 - Money (`grosh`), music/volume/speed settings.
-- Per-room flags and item visibility: wardrobe (`dver`), lamp, letter, hammer, wallet, key, windows, mentor, goods, purchases, etc.
+- Per-room flags and item visibility: wardrobe (`dver`), lamp, letter, hammer, wallet, key, windows, policeman, goods, purchases, etc.
 
 It does not capture:
 
@@ -291,7 +291,7 @@ Known defects worth preserving as "do not copy":
 ## 11. Audio and presentation
 
 - MIDI tracks: `1.mid` in the hallway, `2.mid` on the street, `3.mid` in the village, `5.mid` for death/endings. `4.mid` is not referenced by the forms.
-- WAV cues: `bol` (hit), `dver` (door), `krok` (step), `item` (pickup), `tual` (toilet), `ment` (mentor shout), `akno` (glass), `mkrok` (mentor step), `alarm` (looping alarm), `aede` (bus engine), `astop` (bus stop), `suka`/`sukaa`/`sukaz`/`sukar` (dog).
+- WAV cues: `bol` (hit), `dver` (door), `krok` (step), `item` (pickup), `tual` (toilet), `ment` (policeman shout), `akno` (glass), `mkrok` (policeman step), `alarm` (looping alarm), `aede` (bus engine), `astop` (bus stop), `suka`/`sukaa`/`sukaz`/`sukar` (dog).
 - Music is restarted/stopped by `intro.Timer2`; volume comes from `Opt.Slider2`.
 - Graphics are room backgrounds (`GRAF/FORM*.JPG`), item icons (`GRAF/*.ICO`), character frames embedded in the forms, and cursors.
 - Text is hardcoded Belarusian/Russian in the form handlers. The 2015 prototype already had English/Russian/Belarusian text, so the rebuild must treat text as localized keys from day one.
@@ -305,7 +305,7 @@ Preserve:
 - Inventory item cursor, item-on-world and item-on-item interactions.
 - The 13 rooms, their connectivity, puzzles, shops, bus destination choice, dog encounter and endings.
 - Act structure and the three splash transitions.
-- Sound cues, music per act and the alarm/mentor and dog hazards.
+- Sound cues, music per act and the alarm/policeman and dog hazards.
 - Save slots and the ability to resume mid-act.
 
 Drop or redesign:

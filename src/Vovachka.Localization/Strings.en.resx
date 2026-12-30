@@ -181,7 +181,7 @@
   <data name="ui.settings.language" xml:space="preserve"><value>Language</value></data>
   <data name="ui.settings.close" xml:space="preserve"><value>Close</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
-  <data name="actor.mentor.name" xml:space="preserve"><value>Policeman</value></data>
+  <data name="actor.policeman.name" xml:space="preserve"><value>Policeman</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="scene.shop.exterior.name" xml:space="preserve"><value>Near the shop. </value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
@@ -201,7 +201,7 @@
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="speaker.pharmacist" xml:space="preserve"><value>Pharmacist</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
-  <data name="speaker.mentor" xml:space="preserve"><value>Policeman</value></data>
+  <data name="speaker.policeman" xml:space="preserve"><value>Policeman</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="item.bread.name" xml:space="preserve"><value>Bread</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
@@ -401,13 +401,13 @@
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="bus-stop.fence-inscription.use" xml:space="preserve"><value>I will not climb over here</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
-  <data name="mentor.look" xml:space="preserve"><value>A cop!!! I need to run</value></data>
+  <data name="policeman.look" xml:space="preserve"><value>A cop!!! I need to run</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
-  <data name="mentor.use" xml:space="preserve"><value>I think my chances in a fistfight are slim</value></data>
+  <data name="policeman.use" xml:space="preserve"><value>I think my chances in a fistfight are slim</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
-  <data name="mentor.moonshine" xml:space="preserve"><value>Thank you, I was just looking for somewhere to drink</value></data>
+  <data name="policeman.moonshine" xml:space="preserve"><value>Thank you, I was just looking for somewhere to drink</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
-  <data name="mentor.arrested" xml:space="preserve"><value>Vovachka will spend the next 15 days in the police station</value></data>
+  <data name="policeman.arrested" xml:space="preserve"><value>Vovachka will spend the next 15 days in the police station</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="self.milk" xml:space="preserve"><value>Water, not milk. Grandfather's is much better</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->

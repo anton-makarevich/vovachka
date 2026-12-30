@@ -6,27 +6,27 @@ namespace Sanet.Vovachka.Presentation;
 /// <summary>Maps non-hero actor ids to recovered frame keys and logical frame geometry.</summary>
 internal static class ActorVisualCatalog
 {
-    internal const double MentorFrameWidth = 140;
-    internal const double MentorFrameHeight = 348;
+    internal const double PolicemanFrameWidth = 140;
+    internal const double PolicemanFrameHeight = 348;
 
-    private static readonly string[] MentorFrames =
+    private static readonly string[] PolicemanFrames =
     [
-        Assets.MentorFrame1,
-        Assets.MentorFrame2,
-        Assets.MentorFrame3,
-        Assets.MentorFrame4,
-        Assets.MentorFrame5
+        Assets.PolicemanFrame1,
+        Assets.PolicemanFrame2,
+        Assets.PolicemanFrame3,
+        Assets.PolicemanFrame4,
+        Assets.PolicemanFrame5
     ];
 
     internal static ActorVisualAppearance? Resolve(ActorId actorId)
     {
-        if (actorId == Actors.Mentor)
+        if (actorId == Actors.Policeman)
         {
             return new ActorVisualAppearance(
-                "actor.mentor.walk",
-                MentorFrames,
-                MentorFrameWidth,
-                MentorFrameHeight,
+                "actor.policeman.walk",
+                PolicemanFrames,
+                PolicemanFrameWidth,
+                PolicemanFrameHeight,
                 HeroFrameGeometry.FootAnchorRatio);
         }
 

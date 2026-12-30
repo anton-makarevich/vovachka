@@ -825,36 +825,36 @@ public class SceneViewModelTests
     }
 
     [Fact]
-    public void Actors_VisibleMentor_IsProjectedAndHitTestedBeforeHotspots()
+    public void Actors_VisiblePoliceman_IsProjectedAndHitTestedBeforeHotspots()
     {
         var game = TestGameFactory.CreateAct1Game();
         game.Execute(session => session.EnterScene(Scenes.ShopExterior, Spawns.ShopExteriorFromStreet));
-        var mentor = game.Session.State.Actors[Actors.Mentor];
-        mentor.Scene = Scenes.ShopExterior;
-        mentor.Position = new ScenePoint(400, 698);
-        mentor.Visible = true;
+        var policeman = game.Session.State.Actors[Actors.Policeman];
+        policeman.Scene = Scenes.ShopExterior;
+        policeman.Position = new ScenePoint(400, 698);
+        policeman.Visible = true;
         game.Update(TimeSpan.Zero);
 
-        var hidden = game.Session.State.Actors[Actors.Mentor];
+        var hidden = game.Session.State.Actors[Actors.Policeman];
         hidden.IsActing = false;
         var actor = game.Scene.Actors.ShouldHaveSingleItem();
-        actor.Id.ShouldBe(Actors.Mentor);
+        actor.Id.ShouldBe(Actors.Policeman);
         actor.FrameWidth.ShouldBe(140);
         actor.FrameHeight.ShouldBe(348);
-        actor.FrameKeys.ShouldBe([Assets.MentorFrame1]);
+        actor.FrameKeys.ShouldBe([Assets.PolicemanFrame1]);
         game.Scene.HitTestTarget(new ScenePoint(400, 500))
-            .ShouldBe(new InteractionTarget.Actor(Actors.Mentor));
+            .ShouldBe(new InteractionTarget.Actor(Actors.Policeman));
 
         game.Toolbar.SelectVerb(Verbs.Look);
         var outcome = game.Scene.ClickScenePoint(new ScenePoint(400, 500));
         outcome.Accepted.ShouldBeTrue();
-        game.MessageLog.Entries.First().TextKey.ShouldBe(Texts.MentorLook);
+        game.MessageLog.Entries.First().TextKey.ShouldBe(Texts.PolicemanLook);
 
-        mentor.Visible = false;
+        policeman.Visible = false;
         game.Update(TimeSpan.Zero);
         game.Scene.Actors.ShouldBeEmpty();
         game.Scene.HitTestTarget(new ScenePoint(400, 500))
-            .ShouldNotBe(new InteractionTarget.Actor(Actors.Mentor));
+            .ShouldNotBe(new InteractionTarget.Actor(Actors.Policeman));
     }
 
     [Fact]
@@ -880,37 +880,37 @@ public class SceneViewModelTests
     }
 
     [Theory]
-    [InlineData(Facing.Left, "actor.mentor.walk.left")]
-    [InlineData(Facing.Right, "actor.mentor.walk.right")]
-    [InlineData(Facing.Up, "actor.mentor.walk.up")]
-    [InlineData(Facing.Down, "actor.mentor.walk.down")]
-    public void Actors_MovingMentor_ProjectsDirectionFramesGeometryAndMovementState(
+    [InlineData(Facing.Left, "actor.policeman.walk.left")]
+    [InlineData(Facing.Right, "actor.policeman.walk.right")]
+    [InlineData(Facing.Up, "actor.policeman.walk.up")]
+    [InlineData(Facing.Down, "actor.policeman.walk.down")]
+    public void Actors_MovingPoliceman_ProjectsDirectionFramesGeometryAndMovementState(
         Facing facing,
         string expectedAnimationKey)
     {
         var game = TestGameFactory.CreateAct1Game();
         game.Execute(session => session.EnterScene(Scenes.ShopExterior, Spawns.ShopExteriorFromStreet));
-        var mentor = game.Session.State.Actors[Actors.Mentor];
-        mentor.Scene = Scenes.ShopExterior;
-        mentor.Position = new ScenePoint(400, 698);
-        mentor.Visible = true;
-        mentor.Facing = facing;
-        mentor.MovementTarget = new ScenePoint(600, 698);
+        var policeman = game.Session.State.Actors[Actors.Policeman];
+        policeman.Scene = Scenes.ShopExterior;
+        policeman.Position = new ScenePoint(400, 698);
+        policeman.Visible = true;
+        policeman.Facing = facing;
+        policeman.MovementTarget = new ScenePoint(600, 698);
 
         game.Scene.RefreshFromSession();
 
         var actor = game.Scene.Actors.ShouldHaveSingleItem();
-        actor.Id.ShouldBe(Actors.Mentor);
-        actor.IdValue.ShouldBe(Actors.Mentor.Value);
+        actor.Id.ShouldBe(Actors.Policeman);
+        actor.IdValue.ShouldBe(Actors.Policeman.Value);
         actor.Position.ShouldBe(new SceneCoordinate(400, 698));
         actor.AnimationKey.ShouldBe(expectedAnimationKey);
         actor.FrameKeys.ShouldBe(
         [
-            Assets.MentorFrame1,
-            Assets.MentorFrame2,
-            Assets.MentorFrame3,
-            Assets.MentorFrame4,
-            Assets.MentorFrame5
+            Assets.PolicemanFrame1,
+            Assets.PolicemanFrame2,
+            Assets.PolicemanFrame3,
+            Assets.PolicemanFrame4,
+            Assets.PolicemanFrame5
         ]);
         actor.FrameWidth.ShouldBe(140);
         actor.FrameHeight.ShouldBe(348);

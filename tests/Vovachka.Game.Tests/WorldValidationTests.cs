@@ -63,7 +63,7 @@ public class WorldValidationTests
                 Items.SausageSleepingDoctors
             ]);
         world.Verbs.Select(verb => verb.Id).ShouldBe([Verbs.Walk, Verbs.Use, Verbs.Look]);
-        world.Actors.Select(actor => actor.Id).ShouldBe([Actors.Hero, Actors.Mentor]);
+        world.Actors.Select(actor => actor.Id).ShouldBe([Actors.Hero, Actors.Policeman]);
         world.Endings.Select(ending => ending.Id).ShouldBe(
             [Endings.Suicide, Endings.ToiletAccident, Endings.Arrested, Endings.WrongVillage]);
     }

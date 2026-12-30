@@ -41,27 +41,27 @@ internal static class Act2AlarmSequences
     private static Conditional StartChaseInCurrentScene() =>
         new(
             new SceneIs(Scenes.Street),
-            [new StartSequence(Sequences.MentorChaseStreet)],
+            [new StartSequence(Sequences.PolicemanChaseStreet)],
             [
                 new Conditional(
                     new SceneIs(Scenes.ShopExterior),
-                    [new StartSequence(Sequences.MentorChaseShopExterior)],
+                    [new StartSequence(Sequences.PolicemanChaseShopExterior)],
                     [
                         new Conditional(
                             new SceneIs(Scenes.PharmacyExterior),
-                            [new StartSequence(Sequences.MentorChasePharmacyExterior)],
+                            [new StartSequence(Sequences.PolicemanChasePharmacyExterior)],
                             [
                                 new Conditional(
                                     new SceneIs(Scenes.ShopInterior),
-                                    [new StartSequence(Sequences.MentorChaseShopInterior)],
+                                    [new StartSequence(Sequences.PolicemanChaseShopInterior)],
                                     [
                                         new Conditional(
                                             new SceneIs(Scenes.PharmacyInterior),
-                                            [new StartSequence(Sequences.MentorChasePharmacyInterior)],
+                                            [new StartSequence(Sequences.PolicemanChasePharmacyInterior)],
                                             [
                                                 new Conditional(
                                                     new SceneIs(Scenes.BusStop),
-                                                    [new StartSequence(Sequences.MentorChaseBusStop)])
+                                                    [new StartSequence(Sequences.PolicemanChaseBusStop)])
                                             ])
                                     ])
                             ])

@@ -154,12 +154,12 @@ public class SceneBinderTests
     public void Attach_WithVisibleActor_ProjectsActorVisualState()
     {
         var game = TestUiFactory.CreateGame();
-        var mentor = game.Session.State.Actors[Actors.Mentor];
-        mentor.Scene = Scenes.HomeHall;
-        mentor.Position = new ScenePoint(600, 698);
-        mentor.Facing = Facing.Right;
-        mentor.Visible = true;
-        mentor.MovementTarget = new ScenePoint(800, 698);
+        var policeman = game.Session.State.Actors[Actors.Policeman];
+        policeman.Scene = Scenes.HomeHall;
+        policeman.Position = new ScenePoint(600, 698);
+        policeman.Facing = Facing.Right;
+        policeman.Visible = true;
+        policeman.MovementTarget = new ScenePoint(800, 698);
         game.Scene.RefreshFromSession();
         var visual = Substitute.For<ISceneVisual>();
         IReadOnlyList<SceneActorVisualState>? actors = null;
@@ -170,16 +170,16 @@ public class SceneBinderTests
         sut.Attach();
 
         var actor = actors.ShouldNotBeNull().ShouldHaveSingleItem();
-        actor.ActorKey.ShouldBe(Actors.Mentor.Value);
+        actor.ActorKey.ShouldBe(Actors.Policeman.Value);
         actor.Position.ShouldBe(new SceneCoordinate(600, 698));
-        actor.AnimationKey.ShouldBe("actor.mentor.walk.right");
+        actor.AnimationKey.ShouldBe("actor.policeman.walk.right");
         actor.FrameKeys.ShouldBe(
         [
-            Assets.MentorFrame1,
-            Assets.MentorFrame2,
-            Assets.MentorFrame3,
-            Assets.MentorFrame4,
-            Assets.MentorFrame5
+            Assets.PolicemanFrame1,
+            Assets.PolicemanFrame2,
+            Assets.PolicemanFrame3,
+            Assets.PolicemanFrame4,
+            Assets.PolicemanFrame5
         ]);
         actor.FrameWidth.ShouldBe(140);
         actor.FrameHeight.ShouldBe(348);

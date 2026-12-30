@@ -6,7 +6,7 @@ under `references/Old/Vovachka` and consumed by the MonoGame host at runtime.
 - `manifest.json` (version 1) is the authoritative mapping from stable asset keys and
   audio cues to runtime files, dimensions, legacy sources, legacy FRX copies, and
   conversion kinds.
-- `Textures/` contains the recovered backgrounds, hero and mentor frames, overlays, item icons,
+- `Textures/` contains the recovered backgrounds, hero and policeman frames, overlays, item icons,
   verb/cursor icons, and original UI action icons (Menu/Save). Original JPEGs are copied
   as-is; `.ico` icons are converted to RGBA `.png`; authored UI icons are generated as
   RGBA `.png` by the recovery script.
