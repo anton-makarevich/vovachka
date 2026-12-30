@@ -185,7 +185,7 @@ public class SceneBinderTests
         ]);
         actor.FrameWidth.ShouldBe(140);
         actor.FrameHeight.ShouldBe(348);
-        actor.FootAnchorRatio.ShouldBe(0.9);
+        actor.FootAnchorRatio.ShouldBe(0.95);
         actor.IsMoving.ShouldBeTrue();
     }
 

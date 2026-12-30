@@ -142,7 +142,7 @@ public class SceneViewModelTests
     {
         var game = TestGameFactory.CreateCustomGame();
         game.Toolbar.SelectVerb(PresentationTestWorld.Look);
-        game.Session.State.HeroState.Position = new ScenePoint(250, 250);
+        game.Session.State.HeroState.Position = new ScenePoint(250, 262);
         game.Update(TimeSpan.Zero);
         var leverPoint = new ScenePoint(270, 260);
         var overlapPoint = new ScenePoint(230, 230);
@@ -942,7 +942,7 @@ public class SceneViewModelTests
         ]);
         actor.FrameWidth.ShouldBe(140);
         actor.FrameHeight.ShouldBe(348);
-        actor.FootAnchorRatio.ShouldBe(0.9);
+        actor.FootAnchorRatio.ShouldBe(0.95);
         actor.IsMoving.ShouldBeTrue();
     }
 }

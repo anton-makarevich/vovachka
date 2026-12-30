@@ -7,6 +7,19 @@ namespace Sanet.Vovachka.UI.Styles;
 /// <summary>Sizing, spacing, and typography constants for the widescreen Gum UI.</summary>
 public static class UiStyles
 {
+    internal static void ApplyCharacterOrder(Panel layer, IReadOnlyList<Image> ordered)
+    {
+        var children = layer.Visual.Children;
+        for (var targetIndex = 0; targetIndex < ordered.Count; targetIndex++)
+        {
+            var currentIndex = children.IndexOf(ordered[targetIndex].Visual);
+            if (currentIndex >= 0 && currentIndex != targetIndex)
+            {
+                children.Move(currentIndex, targetIndex);
+            }
+        }
+    }
+
     internal static void ApplySceneLabelStyle(Label label)
     {
         if (label.TextComponent is not { } textComponent)

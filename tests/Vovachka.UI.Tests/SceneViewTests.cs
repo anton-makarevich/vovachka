@@ -1,5 +1,7 @@
 using Gum.Forms.Controls;
 using Gum.Wireframe;
+using Sanet.Quest.Core;
+using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Presentation;
 using Sanet.Vovachka.UI.Binding;
 using Sanet.Vovachka.UI.Components;
@@ -345,6 +347,108 @@ public class SceneViewTests : IDisposable
             new SceneActorVisualState(
                 "actor.policeman",
                 new SceneCoordinate(300, 700),
+                "actor.policeman.walk",
+                ["actor.frame"],
+                140,
+                348,
+                0.9,
+                false)
+        ]);
+
+        var images = CharacterImages();
+        var heroIndex = images.IndexOf(images.Single(image => image.Name == "Hero"));
+        var actorIndex = images.IndexOf(images.Single(image => image.Name != "Hero"));
+
+        actorIndex.ShouldBeGreaterThan(heroIndex);
+    }
+
+    [Fact]
+    public void SetCharacters_WhenBothMovePastEachOther_ReordersZOnEachUpdate()
+    {
+        _sut.SetHero(new HeroVisualState(
+            new SceneCoordinate(300, 600),
+            "down",
+            "hero.idle",
+            ["hero.frame"],
+            true,
+            false));
+        _sut.SetActors([PolicemanAt(700)]);
+
+        var images = CharacterImages();
+        var hero = images.Single(image => image.Name == "Hero");
+        var actor = images.Single(image => image.Name != "Hero");
+        images.IndexOf(actor).ShouldBeGreaterThan(images.IndexOf(hero));
+
+        _sut.SetHero(new HeroVisualState(
+            new SceneCoordinate(300, 800),
+            "down",
+            "hero.idle",
+            ["hero.frame"],
+            true,
+            false));
+        images = CharacterImages();
+        images.IndexOf(hero).ShouldBeGreaterThan(images.IndexOf(actor));
+
+        _sut.SetActors([PolicemanAt(900)]);
+        images = CharacterImages();
+        images.IndexOf(actor).ShouldBeGreaterThan(images.IndexOf(hero));
+    }
+
+    [Fact]
+    public void SceneBinder_WhenHeroAndActorMovePastEachOther_ReordersCharactersDynamically()
+    {
+        var game = TestUiFactory.CreateGame();
+        var hero = game.Session.State.Actors[Actors.Hero];
+        var policeman = game.Session.State.Actors[Actors.Policeman];
+        policeman.Scene = Scenes.HomeHall;
+        policeman.Visible = true;
+        policeman.Position = new ScenePoint(600, 700);
+        hero.Position = new ScenePoint(600, 600);
+        game.Scene.RefreshFromSession();
+        using var binder = new SceneBinder(game, new SceneUiCommands(game.Scene), _sut);
+        binder.Attach();
+
+        var images = CharacterImages();
+        var heroImage = images.Single(image => image.Name == "Hero");
+        var actorImage = images.Single(image => image.Name != "Hero");
+        images.IndexOf(actorImage).ShouldBeGreaterThan(images.IndexOf(heroImage));
+
+        hero.Position = new ScenePoint(600, 800);
+        game.Update(TimeSpan.Zero);
+        images = CharacterImages();
+        images.IndexOf(heroImage).ShouldBeGreaterThan(images.IndexOf(actorImage));
+
+        policeman.Position = new ScenePoint(600, 900);
+        game.Update(TimeSpan.Zero);
+        images = CharacterImages();
+        images.IndexOf(actorImage).ShouldBeGreaterThan(images.IndexOf(heroImage));
+    }
+
+    private static SceneActorVisualState PolicemanAt(double feetY) =>
+        new(
+            "actor.policeman",
+            new SceneCoordinate(300, feetY),
+            "actor.policeman.walk",
+            ["actor.frame"],
+            140,
+            348,
+            0.9,
+            false);
+
+    [Fact]
+    public void SetActors_WhenTallerActorBottomEdgeIsLowerThanHero_RendersActorAboveHero()
+    {
+        _sut.SetHero(new HeroVisualState(
+            new SceneCoordinate(300, 698),
+            "down",
+            "hero.idle",
+            ["hero.frame"],
+            true,
+            false));
+        _sut.SetActors([
+            new SceneActorVisualState(
+                "actor.policeman",
+                new SceneCoordinate(300, 690),
                 "actor.policeman.walk",
                 ["actor.frame"],
                 140,

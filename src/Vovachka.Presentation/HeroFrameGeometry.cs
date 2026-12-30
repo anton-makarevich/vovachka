@@ -9,8 +9,8 @@ public static class HeroFrameGeometry
     /// <summary>Logical hero frame height in scene-space units.</summary>
     public const double FrameHeight = 170;
 
-    /// <summary>Foot anchor ratio along the hero frame height (legacy 0.9).</summary>
-    public const double FootAnchorRatio = 0.9;
+    /// <summary>Foot anchor ratio along the hero frame height.</summary>
+    public const double FootAnchorRatio = 0.95;
 
     /// <summary>Maps a scene-space foot anchor to the top-left of the hero frame.</summary>
     public static SceneCoordinate MapTopLeft(SceneCoordinate anchor) =>

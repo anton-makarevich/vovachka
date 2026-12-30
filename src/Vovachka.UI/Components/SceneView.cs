@@ -25,7 +25,6 @@ public sealed class SceneView : ISceneVisual
     private readonly List<Panel> _hotspotRegions = [];
     private readonly List<(Image Image, Panel Layer)> _spriteImages = [];
     private readonly List<Label> _labelViews = [];
-    private readonly List<Image> _characterOrder = [];
     private readonly List<ActorImage> _actorImages = [];
     private IReadOnlyList<HotspotVisualState> _hotspots = [];
     private IReadOnlyList<SceneSpriteVisualState> _sprites = [];
@@ -319,6 +318,7 @@ public sealed class SceneView : ISceneVisual
     public void Advance(TimeSpan delta)
     {
         AdvanceActors(delta);
+        UpdateCharacterOrder();
         if (_heroState is not { IsVisible: true, IsMoving: true } ||
             _heroFrameKeys.Count < 2 ||
             delta <= TimeSpan.Zero)
@@ -460,32 +460,14 @@ public sealed class SceneView : ISceneVisual
         }
 
         InsertCharacterByFeet(desired, _hero);
-        var unchanged = desired.Count == _characterOrder.Count;
-        for (var index = 0; unchanged && index < desired.Count; index++)
-        {
-            unchanged = ReferenceEquals(desired[index], _characterOrder[index]);
-        }
-
-        if (unchanged)
-        {
-            return;
-        }
-
-        foreach (var image in desired)
-        {
-            _actorLayer.RemoveChild(image);
-            _actorLayer.AddChild(image);
-        }
-
-        _characterOrder.Clear();
-        _characterOrder.AddRange(desired);
+        UiStyles.ApplyCharacterOrder(_actorLayer, desired);
     }
 
     private void InsertCharacterByFeet(List<Image> desired, Image image)
     {
-        var feetY = GetCharacterFeetY(image);
+        var bottomY = GetCharacterBottomY(image);
         var index = desired.Count;
-        while (index > 0 && feetY < GetCharacterFeetY(desired[index - 1]))
+        while (index > 0 && bottomY < GetCharacterBottomY(desired[index - 1]))
         {
             index--;
         }
@@ -493,18 +475,20 @@ public sealed class SceneView : ISceneVisual
         desired.Insert(index, image);
     }
 
-    private double GetCharacterFeetY(Image image)
+    private double GetCharacterBottomY(Image image)
     {
         if (ReferenceEquals(image, _hero))
         {
-            return _heroState?.Position.Y ?? double.PositiveInfinity;
+            return _heroState is { } hero
+                ? hero.Position.Y + (HeroFrameGeometry.FrameHeight * (1 - HeroFrameGeometry.FootAnchorRatio))
+                : double.PositiveInfinity;
         }
 
         foreach (var actor in _actorImages)
         {
             if (ReferenceEquals(actor.Image, image) && actor.State is { } state)
             {
-                return state.Position.Y;
+                return state.Position.Y + (state.FrameHeight * (1 - state.FootAnchorRatio));
             }
         }
 
