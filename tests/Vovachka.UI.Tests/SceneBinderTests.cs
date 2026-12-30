@@ -1,4 +1,6 @@
 using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
+using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Presentation;
 using Sanet.Vovachka.Presentation.ViewModels;
@@ -663,6 +665,48 @@ public class SceneBinderTests
 
         game.Execute(session => session.EnterScene(Scenes.HomeLiving, Spawns.HomeLivingFromHall));
         game.Scene.HitTestHotspot(new ScenePoint(420, 640)).ShouldBe(Hotspots.LivingWallet);
+    }
+
+    [Fact]
+    public void Attach_WhenSceneDefinesLabels_ProjectsSceneLabelsToVisual()
+    {
+        var world = VovachkaWorld.Create();
+        var label = new SceneLabelDefinition(
+            new TextKey("text.scene.home.hall.label"),
+            new ScenePoint(120, 240),
+            180,
+            40);
+        var definition = world with
+        {
+            Scenes = world.Scenes
+                .Select(scene => scene.Id == Scenes.HomeHall
+                    ? scene with { Labels = [label] }
+                    : scene)
+                .ToList()
+        };
+        var quest = new VovachkaQuest(
+            definition,
+            new InMemorySaveStore().Store,
+            TestUiFactory.FixedNow,
+            new ManualTimeProvider(TestUiFactory.FixedNow));
+        var game = new GameViewModel(quest, TestUiFactory.CreateLocalization());
+        game.AttachHandlers();
+        TestUiFactory.DismissIntroDialogue(game);
+        game.DetachHandlers();
+        var visual = Substitute.For<ISceneVisual>();
+        IReadOnlyList<SceneLabelVisualState>? labels = null;
+        visual.When(target => target.SetSceneLabels(Arg.Any<IReadOnlyList<SceneLabelVisualState>>()))
+            .Do(call => labels = call.Arg<IReadOnlyList<SceneLabelVisualState>>());
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+
+        sut.Attach();
+
+        labels.ShouldNotBeNull().ShouldHaveSingleItem().ShouldBe(
+            new SceneLabelVisualState(
+                "loc:text.scene.home.hall.label",
+                new SceneCoordinate(120, 240),
+                180,
+                40));
     }
 
     private static ScenePointer FitPointer(double sceneX, double sceneY) =>
