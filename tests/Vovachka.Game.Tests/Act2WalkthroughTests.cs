@@ -493,6 +493,70 @@ public class Act2WalkthroughTests
         session.Status.ShouldBe(QuestStatus.Running);
     }
 
+    [Fact]
+    public void PolicemanChase_InShopInterior_SpawnsAtDoorEvenWhenHeroMovedToOppositeSide()
+    {
+        var session = PrepareAct2();
+        session.EnterScene(Scenes.ShopExterior, Spawns.ShopExteriorFromStreet);
+        var windowBreak = session.Interact(new InteractionRequest(
+            Verbs.Use,
+            Items.Hammer,
+            new InteractionTarget.Hotspot(Hotspots.ShopExteriorWindow),
+            Approach: InteractionApproach.Immediate));
+        windowBreak.Accepted.ShouldBeTrue();
+        session.EnterScene(Scenes.ShopInterior, Spawns.ShopInteriorFromStreet);
+        session.State.HeroState.Position = new ScenePoint(900, 700);
+
+        session.Update(TimeSpan.FromSeconds(5));
+        session.Update(TimeSpan.Zero);
+
+        var policeman = session.State.Actors[Actors.Policeman];
+        policeman.Scene.ShouldBe(Scenes.ShopInterior);
+        policeman.Position.ShouldBe(new ScenePoint(100, 698));
+    }
+
+    [Fact]
+    public void PolicemanChase_InPharmacyInterior_SpawnsAtDoorEvenWhenHeroMovedToOppositeSide()
+    {
+        var session = PrepareAct2();
+        session.EnterScene(Scenes.PharmacyInterior, Spawns.PharmacyInteriorFromStreet);
+        var cabinet = session.Interact(new InteractionRequest(
+            Verbs.Use,
+            Items.Hammer,
+            new InteractionTarget.Hotspot(Hotspots.PharmacyInteriorCabinet),
+            Approach: InteractionApproach.Immediate));
+        cabinet.Accepted.ShouldBeTrue();
+        session.State.HeroState.Position = new ScenePoint(100, 700);
+
+        session.Update(TimeSpan.FromSeconds(10));
+        session.Update(TimeSpan.Zero);
+
+        var policeman = session.State.Actors[Actors.Policeman];
+        policeman.Scene.ShouldBe(Scenes.PharmacyInterior);
+        policeman.Position.ShouldBe(new ScenePoint(1000, 698));
+    }
+
+    [Fact]
+    public void PolicemanChase_InExteriorScene_SpawnsOnSideHeroEnteredEvenAfterHeroMoves()
+    {
+        var session = PrepareAct2();
+        session.EnterScene(Scenes.ShopExterior, Spawns.ShopExteriorFromStreet);
+        var windowBreak = session.Interact(new InteractionRequest(
+            Verbs.Use,
+            Items.Hammer,
+            new InteractionTarget.Hotspot(Hotspots.ShopExteriorWindow),
+            Approach: InteractionApproach.Immediate));
+        windowBreak.Accepted.ShouldBeTrue();
+        session.State.HeroState.Position = new ScenePoint(900, 700);
+
+        session.Update(TimeSpan.FromSeconds(5));
+        session.Update(TimeSpan.Zero);
+
+        var policeman = session.State.Actors[Actors.Policeman];
+        policeman.Scene.ShouldBe(Scenes.ShopExterior);
+        policeman.Position.ShouldBe(new ScenePoint(100, 698));
+    }
+
     private static QuestSession PrepareAct2(List<QuestEvent>? streetEvents = null)
     {
         var session = Act1TestDriver.NewSession();

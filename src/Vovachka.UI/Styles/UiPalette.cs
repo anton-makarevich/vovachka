@@ -15,6 +15,9 @@ public static class UiPalette
     /// <summary>Secondary text color.</summary>
     public static readonly UiColor MutedText = new(180, 168, 144);
 
+    /// <summary>Text color for labels painted onto light scene backgrounds.</summary>
+    public static readonly UiColor SceneLabelText = new(24, 20, 16);
+
     /// <summary>Accent color for active verbs and selections.</summary>
     public static readonly UiColor Accent = new(214, 164, 62);
 

@@ -10,6 +10,7 @@ namespace Sanet.Vovachka.UI.Components;
 public sealed class SceneView : ISceneVisual
 {
     private const double HeroWalkFrameSeconds = 0.12;
+    private const string HeroImageName = "Hero";
     private readonly Panel _root;
     private readonly Panel _sceneCanvas;
     private readonly Image _background;
@@ -24,6 +25,7 @@ public sealed class SceneView : ISceneVisual
     private readonly List<Panel> _hotspotRegions = [];
     private readonly List<(Image Image, Panel Layer)> _spriteImages = [];
     private readonly List<Label> _labelViews = [];
+    private readonly List<Image> _characterOrder = [];
     private readonly List<ActorImage> _actorImages = [];
     private IReadOnlyList<HotspotVisualState> _hotspots = [];
     private IReadOnlyList<SceneSpriteVisualState> _sprites = [];
@@ -100,6 +102,7 @@ public sealed class SceneView : ISceneVisual
 
         _hero = new Image
         {
+            Name = HeroImageName,
             X = 0,
             Y = 0,
             WidthUnits = DimensionUnitType.Absolute,
@@ -109,7 +112,7 @@ public sealed class SceneView : ISceneVisual
             IsVisible = false
         };
         _hero.Visual.HasEvents = false;
-        _sceneCanvas.AddChild(_hero);
+        _actorLayer.AddChild(_hero);
 
         _foregroundSpriteLayer = new Panel
         {
@@ -270,6 +273,8 @@ public sealed class SceneView : ISceneVisual
             ApplyActorLayout(state, actor);
             ApplyActorFrame(state);
         }
+
+        UpdateCharacterOrder();
     }
 
     /// <inheritdoc />
@@ -295,6 +300,7 @@ public sealed class SceneView : ISceneVisual
 
         _heroState = hero;
         ApplyHeroLayout();
+        UpdateCharacterOrder();
     }
 
     /// <inheritdoc />
@@ -439,6 +445,70 @@ public sealed class SceneView : ISceneVisual
         }
 
         ApplyHeroLayout();
+        UpdateCharacterOrder();
+    }
+
+    private void UpdateCharacterOrder()
+    {
+        var desired = new List<Image>(_actorImages.Count + 1);
+        foreach (var actor in _actorImages)
+        {
+            if (actor.State is not null)
+            {
+                InsertCharacterByFeet(desired, actor.Image);
+            }
+        }
+
+        InsertCharacterByFeet(desired, _hero);
+        var unchanged = desired.Count == _characterOrder.Count;
+        for (var index = 0; unchanged && index < desired.Count; index++)
+        {
+            unchanged = ReferenceEquals(desired[index], _characterOrder[index]);
+        }
+
+        if (unchanged)
+        {
+            return;
+        }
+
+        foreach (var image in desired)
+        {
+            _actorLayer.RemoveChild(image);
+            _actorLayer.AddChild(image);
+        }
+
+        _characterOrder.Clear();
+        _characterOrder.AddRange(desired);
+    }
+
+    private void InsertCharacterByFeet(List<Image> desired, Image image)
+    {
+        var feetY = GetCharacterFeetY(image);
+        var index = desired.Count;
+        while (index > 0 && feetY < GetCharacterFeetY(desired[index - 1]))
+        {
+            index--;
+        }
+
+        desired.Insert(index, image);
+    }
+
+    private double GetCharacterFeetY(Image image)
+    {
+        if (ReferenceEquals(image, _hero))
+        {
+            return _heroState?.Position.Y ?? double.PositiveInfinity;
+        }
+
+        foreach (var actor in _actorImages)
+        {
+            if (ReferenceEquals(actor.Image, image) && actor.State is { } state)
+            {
+                return state.Position.Y;
+            }
+        }
+
+        return double.PositiveInfinity;
     }
 
     private void RebuildSprites()
@@ -488,6 +558,7 @@ public sealed class SceneView : ISceneVisual
                 Height = Math.Max(1f, (float)(label.Height * _sceneScale)),
                 Text = label.Text
             };
+            UiStyles.ApplySceneLabelStyle(view);
             view.Visual.HasEvents = false;
             _labelViews.Add(view);
             _labelLayer.AddChild(view);

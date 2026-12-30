@@ -47,6 +47,8 @@ public class SceneViewTests : IDisposable
         label.Y.ShouldBe(25f);
         label.Width.ShouldBe(100f);
         label.Height.ShouldBe(20f);
+        HeadlessGumForms.GetAppliedTextColor(label).ShouldBe(
+            ((int)UiPalette.SceneLabelText.R, (int)UiPalette.SceneLabelText.G, (int)UiPalette.SceneLabelText.B));
     }
 
     [Fact]
@@ -329,15 +331,83 @@ public class SceneViewTests : IDisposable
         HeadlessGumForms.GetAppliedSource(images[1]).ShouldBe("single.1");
     }
 
-    private IReadOnlyList<Image> ActorImages()
+    [Fact]
+    public void SetActors_WhenActorFeetAreLowerThanHero_RendersActorAboveHero()
     {
-        var root = _sut.Root.ShouldBeOfType<Panel>();
-        var sceneCanvas = root.Visual.Children[0];
-        var actorLayer = sceneCanvas.Children.OfType<InteractiveGue>().ElementAt(2);
-        return actorLayer.Children
+        _sut.SetHero(new HeroVisualState(
+            new SceneCoordinate(300, 600),
+            "down",
+            "hero.idle",
+            ["hero.frame"],
+            true,
+            false));
+        _sut.SetActors([
+            new SceneActorVisualState(
+                "actor.policeman",
+                new SceneCoordinate(300, 700),
+                "actor.policeman.walk",
+                ["actor.frame"],
+                140,
+                348,
+                0.9,
+                false)
+        ]);
+
+        var images = CharacterImages();
+        var heroIndex = images.IndexOf(images.Single(image => image.Name == "Hero"));
+        var actorIndex = images.IndexOf(images.Single(image => image.Name != "Hero"));
+
+        actorIndex.ShouldBeGreaterThan(heroIndex);
+    }
+
+    [Fact]
+    public void SetHero_WhenHeroFeetAreLowerThanActor_RendersHeroAboveActor()
+    {
+        _sut.SetActors([
+            new SceneActorVisualState(
+                "actor.policeman",
+                new SceneCoordinate(300, 600),
+                "actor.policeman.walk",
+                ["actor.frame"],
+                140,
+                348,
+                0.9,
+                false)
+        ]);
+        _sut.SetHero(new HeroVisualState(
+            new SceneCoordinate(300, 700),
+            "down",
+            "hero.idle",
+            ["hero.frame"],
+            true,
+            false));
+
+        var images = CharacterImages();
+        var heroIndex = images.IndexOf(images.Single(image => image.Name == "Hero"));
+        var actorIndex = images.IndexOf(images.Single(image => image.Name != "Hero"));
+
+        heroIndex.ShouldBeGreaterThan(actorIndex);
+    }
+
+    private List<Image> ActorImages() =>
+        ActorLayer().Children
+            .OfType<InteractiveGue>()
+            .Select(child => child.FormsControlAsObject)
+            .OfType<Image>()
+            .Where(image => image.Name != "Hero")
+            .ToList();
+
+    private List<Image> CharacterImages() =>
+        ActorLayer().Children
             .OfType<InteractiveGue>()
             .Select(child => child.FormsControlAsObject)
             .OfType<Image>()
             .ToList();
+
+    private InteractiveGue ActorLayer()
+    {
+        var root = _sut.Root.ShouldBeOfType<Panel>();
+        var sceneCanvas = root.Visual.Children[0];
+        return sceneCanvas.Children.OfType<InteractiveGue>().ElementAt(2);
     }
 }
