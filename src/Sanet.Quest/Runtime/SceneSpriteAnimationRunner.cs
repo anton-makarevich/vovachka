@@ -30,7 +30,7 @@ internal sealed class SceneSpriteAnimationRunner
 
         if (moveSprite.Duration <= TimeSpan.Zero)
         {
-            SetPosition(moveSprite.AssetKey, moveSprite.To, events);
+            SetPosition(active, moveSprite.AssetKey, moveSprite.To, events);
             active.StepIndex++;
             active.StepElapsed = TimeSpan.Zero;
             completed = true;
@@ -43,6 +43,7 @@ internal sealed class SceneSpriteAnimationRunner
             active.StepElapsed += remaining;
             remaining = TimeSpan.Zero;
             SetPosition(
+                active,
                 moveSprite.AssetKey,
                 Lerp(
                     moveSprite.From,
@@ -55,18 +56,23 @@ internal sealed class SceneSpriteAnimationRunner
         remaining -= needed;
         active.StepIndex++;
         active.StepElapsed = TimeSpan.Zero;
-        SetPosition(moveSprite.AssetKey, moveSprite.To, events);
+        SetPosition(active, moveSprite.AssetKey, moveSprite.To, events);
         completed = true;
         return true;
     }
 
-    private void SetPosition(string assetKey, ScenePoint position, List<QuestEvent> events)
+    private void SetPosition(
+        ActiveSequenceState active,
+        string assetKey,
+        ScenePoint position,
+        List<QuestEvent> events)
     {
         var state = _session.State;
-        if (!state.Scenes.TryGetValue(state.CurrentScene, out var runtime))
+        var scene = active.OriginScene ?? state.CurrentScene;
+        if (!state.Scenes.TryGetValue(scene, out var runtime))
         {
             runtime = new SceneRuntimeState();
-            state.Scenes[state.CurrentScene] = runtime;
+            state.Scenes[scene] = runtime;
         }
 
         if (runtime.SpritePositions.TryGetValue(assetKey, out var current) &&

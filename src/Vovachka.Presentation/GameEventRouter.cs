@@ -171,7 +171,7 @@ internal static class GameEventRouter
     {
         foreach (var questEvent in events)
         {
-            if (questEvent is not (MoveActorEvent or PlaceActorEvent or SetActorVisibleEvent or ActorArrivedEvent))
+            if (questEvent is not (MoveActorEvent or PlaceActorEvent or SetActorVisibleEvent or ActorArrivedEvent or SceneSpriteMovedEvent))
             {
                 return true;
             }

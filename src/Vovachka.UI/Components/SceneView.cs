@@ -223,6 +223,13 @@ public sealed class SceneView : ISceneVisual
     /// <inheritdoc />
     public void SetSceneSprites(IReadOnlyList<SceneSpriteVisualState> sprites)
     {
+        if (CanReuseSprites(sprites))
+        {
+            _sprites = sprites;
+            ApplySpriteLayout();
+            return;
+        }
+
         _sprites = sprites;
         RebuildSprites();
     }
@@ -493,6 +500,42 @@ public sealed class SceneView : ISceneVisual
         }
 
         return double.PositiveInfinity;
+    }
+
+    private bool CanReuseSprites(IReadOnlyList<SceneSpriteVisualState> sprites)
+    {
+        if (_spriteImages.Count != sprites.Count || _sprites.Count != sprites.Count)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < sprites.Count; index++)
+        {
+            var existing = _sprites[index];
+            var sprite = sprites[index];
+            var layer = sprite.AboveActors ? _foregroundSpriteLayer : _spriteLayer;
+            if (!string.Equals(existing.AssetKey, sprite.AssetKey, StringComparison.Ordinal) ||
+                existing.Width != sprite.Width ||
+                existing.Height != sprite.Height ||
+                existing.AboveActors != sprite.AboveActors ||
+                !ReferenceEquals(layer, _spriteImages[index].Layer))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private void ApplySpriteLayout()
+    {
+        for (var index = 0; index < _sprites.Count; index++)
+        {
+            var sprite = _sprites[index];
+            var image = _spriteImages[index].Image;
+            image.X = (float)(sprite.Position.X * _sceneScale);
+            image.Y = (float)(sprite.Position.Y * _sceneScale);
+        }
     }
 
     private void RebuildSprites()

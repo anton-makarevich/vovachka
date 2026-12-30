@@ -37,7 +37,7 @@ internal static class ShopExteriorRules
         yield return Act2Rules.Message("shop-exterior.window.look", Hotspots.ShopExteriorWindow, Verbs.Look, Texts.StreetNeighborWindowLook);
         yield return Act2Rules.Message("shop-exterior.window.use", Hotspots.ShopExteriorWindow, Verbs.Use, Texts.StreetNeighborWindowUse);
         yield return new QuestRule(
-            Act2Rules.Id("shop-exterior.window.hammer"),
+            RuleIds.ShopExteriorWindowHammer,
             RuleMatch.ForHotspot(Hotspots.ShopExteriorWindow, tool: Items.Hammer),
             Effects:
             [
@@ -57,7 +57,7 @@ internal static class ShopExteriorRules
         yield return Act2Rules.Message("shop-exterior.shop-window.look", Hotspots.ShopExteriorShopWindow, Verbs.Look, Texts.ShopExteriorShopWindowLook);
         yield return Act2Rules.Message("shop-exterior.shop-window.use", Hotspots.ShopExteriorShopWindow, Verbs.Use, Texts.ShopExteriorShopWindowUse);
         yield return new QuestRule(
-            Act2Rules.Id("shop-exterior.shop-window.hammer"),
+            RuleIds.ShopExteriorShopWindowHammer,
             RuleMatch.ForHotspot(Hotspots.ShopExteriorShopWindow, tool: Items.Hammer),
             Effects:
             [

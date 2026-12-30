@@ -60,6 +60,44 @@ public class SceneSpriteMotionTests
     }
 
     [Fact]
+    public void Update_MoveSceneSpriteInGlobalSequenceAfterNavigation_KeepsMovementBoundToOriginScene()
+    {
+        var sequenceId = new SequenceId("sequence.test.move-sprite.global");
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Global,
+            [
+                new MoveSceneSpriteStep(
+                    SpriteKey,
+                    new ScenePoint(0, 10),
+                    new ScenePoint(100, 10),
+                    TimeSpan.FromSeconds(2))
+            ],
+            LocksInput: false);
+        var session = CreateSpriteSession(sequence);
+
+        session.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+        session.Update(TimeSpan.FromSeconds(1));
+        session.EnterScene(ToyWorld.Yard, ToyWorld.YardGate);
+        var completionEvents = session.Update(TimeSpan.FromSeconds(1));
+
+        session.State.CurrentScene.ShouldBe(ToyWorld.Yard);
+        completionEvents.OfType<SceneSpriteMovedEvent>().ShouldContain(item =>
+            item.AssetKey == SpriteKey && item.Position == new ScenePoint(100, 10));
+        session.State.Scenes[ToyWorld.Hall].SpritePositions[SpriteKey]
+            .ShouldBe(new ScenePoint(100, 10));
+        if (session.State.Scenes.TryGetValue(ToyWorld.Yard, out var yardRuntime))
+        {
+            yardRuntime.SpritePositions.ShouldNotContainKey(SpriteKey);
+        }
+
+        session.State.ActiveSequences.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void Validate_MoveSceneSpriteStep_RejectsUnknownSpriteNonFinitePointAndNegativeDuration()
     {
         var sequenceId = new SequenceId("sequence.test.move-sprite.invalid");

@@ -1296,6 +1296,61 @@ public class GameViewModelTests
     }
 
     [Fact]
+    public void Update_WhenSceneSpriteMovedEventArrives_RefreshesSpritesWithoutRebuildingHotspots()
+    {
+        var definition = PresentationTestWorld.CreateDefinition();
+        var hall = definition.FindScene(PresentationTestWorld.Hall)!;
+        const string spriteKey = "sprite.test.moving";
+        var hallWithSprite = hall with
+        {
+            Sprites = [new SceneSpriteDefinition(spriteKey, new ScenePoint(0, 10), 100, 50)]
+        };
+        var sequenceId = new SequenceId("sequence.test.sprite-move");
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Scene,
+            [
+                new MoveSceneSpriteStep(
+                    spriteKey,
+                    new ScenePoint(0, 10),
+                    new ScenePoint(100, 10),
+                    TimeSpan.FromSeconds(1))
+            ]);
+        var rule = new QuestRule(
+            new RuleId("rule.test.sprite-move"),
+            RuleMatch.ForHotspot(PresentationTestWorld.TimedChest, PresentationTestWorld.Use),
+            Effects: [new StartSequence(sequenceId)],
+            Priority: 100,
+            Approach: InteractionApproach.Immediate);
+        var quest = new VovachkaQuest(
+            definition with
+            {
+                Scenes = definition.Scenes
+                    .Select(scene => scene.Id == hall.Id ? hallWithSprite : scene)
+                    .ToList(),
+                Rules = [.. definition.Rules, rule],
+                Sequences = [.. definition.Sequences, sequence]
+            },
+            new InMemorySaveStore().Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        var game = new GameViewModel(quest, TestGameFactory.CreateLocalization());
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.TimedChest);
+        var hotspots = game.Scene.Hotspots;
+        var labels = game.Scene.Labels;
+        var sprites = game.Scene.Sprites;
+
+        game.Update(TimeSpan.FromMilliseconds(500));
+
+        game.Scene.Hotspots.ShouldBeSameAs(hotspots);
+        game.Scene.Labels.ShouldBeSameAs(labels);
+        game.Scene.Sprites.ShouldNotBeSameAs(sprites);
+        game.Scene.Sprites.ShouldHaveSingleItem()
+            .Position.ShouldBe(new SceneCoordinate(50, 10));
+    }
+
+    [Fact]
     public void Execute_WhenNonHeroMoveActorEventArrives_RefreshesActorProjection()
     {
         var game = CreateGameWithPolicemanInHall();

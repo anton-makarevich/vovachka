@@ -332,6 +332,55 @@ public sealed class SceneViewModel : BaseViewModel
         RefreshActorsFromSession();
     }
 
+    internal void RefreshSpritesFromSession()
+    {
+        var session = _host.Quest.Session;
+        var scene = _host.Quest.Definition.FindScene(session.State.CurrentScene);
+        if (scene is null)
+        {
+            if (_sprites.Count != 0)
+            {
+                Sprites = [];
+            }
+
+            return;
+        }
+
+        var sprites = SceneContentProjector.BuildSprites(session, scene, _hotspots);
+        if (SpritesMatch(_sprites, sprites))
+        {
+            return;
+        }
+
+        Sprites = sprites;
+    }
+
+    private static bool SpritesMatch(
+        IReadOnlyList<SceneSpriteViewModel> current,
+        IReadOnlyList<SceneSpriteViewModel> updated)
+    {
+        if (current.Count != updated.Count)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < current.Count; index++)
+        {
+            var left = current[index];
+            var right = updated[index];
+            if (left.AssetKey != right.AssetKey ||
+                left.Position != right.Position ||
+                left.Width != right.Width ||
+                left.Height != right.Height ||
+                left.AboveActors != right.AboveActors)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     internal void RefreshActorsFromSession()
     {
         var session = _host.Quest.Session;

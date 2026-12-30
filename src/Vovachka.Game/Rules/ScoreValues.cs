@@ -19,14 +19,14 @@ internal static class ScoreValues
         [RuleIds.LivingWalletTake] = 5,
         [RuleIds.CorridorToiletUse] = 1,
         [RuleIds.CorridorToiletSeatUse] = 10,
-        [new RuleId("street.window.left.hammer")] = 1,
-        [new RuleId("street.window.middle.hammer")] = 1,
-        [new RuleId("street.window.right.hammer")] = 1,
-        [new RuleId("shop-exterior.window.hammer")] = 1,
-        [new RuleId("shop-exterior.shop-window.hammer")] = 5,
-        [new RuleId("pharmacy-exterior.window.hammer")] = 5,
-        [new RuleId("pharmacy-interior.cabinet.hammer")] = 10,
-        [new RuleId("pharmacy-interior.pills.use")] = 5,
-        [new RuleId("policeman.moonshine")] = 10
+        [RuleIds.StreetWindowLeftHammer] = 1,
+        [RuleIds.StreetWindowMiddleHammer] = 1,
+        [RuleIds.StreetWindowRightHammer] = 1,
+        [RuleIds.ShopExteriorWindowHammer] = 1,
+        [RuleIds.ShopExteriorShopWindowHammer] = 5,
+        [RuleIds.PharmacyExteriorWindowHammer] = 5,
+        [RuleIds.PharmacyInteriorCabinetHammer] = 10,
+        [RuleIds.PharmacyInteriorPillsUse] = 5,
+        [RuleIds.PolicemanMoonshine] = 10
     };
 }

@@ -217,6 +217,38 @@ public class SceneViewTests : IDisposable
     }
 
     [Fact]
+    public void SetSceneSprites_WhenSpriteMoves_ReusesImageAndUpdatesLayout()
+    {
+        _sut.SetSceneExtent(2200, 1600);
+        _sut.SetSceneSprites([
+            new SceneSpriteVisualState(
+                "sprite.test.bus",
+                new SceneCoordinate(0, 10),
+                100,
+                50)
+        ]);
+        var image = HeadlessGumForms.Descendants(_sut.Root)
+            .OfType<Image>()
+            .Single(candidate => HeadlessGumForms.GetAppliedSource(candidate) == "sprite.test.bus");
+
+        _sut.SetSceneSprites([
+            new SceneSpriteVisualState(
+                "sprite.test.bus",
+                new SceneCoordinate(40, 10),
+                100,
+                50)
+        ]);
+
+        var updated = HeadlessGumForms.Descendants(_sut.Root)
+            .OfType<Image>()
+            .Single(candidate => HeadlessGumForms.GetAppliedSource(candidate) == "sprite.test.bus");
+        updated.ShouldBeSameAs(image);
+        ((double)updated.X).ShouldBe(20, 0.001);
+        ((double)updated.Y).ShouldBe(5, 0.001);
+        HeadlessGumForms.GetAppliedSource(updated).ShouldBe("sprite.test.bus");
+    }
+
+    [Fact]
     public void SetHotspots_WithEmptyShapePoints_PlacesRegionAtOrigin()
     {
         var root = _sut.Root.ShouldBeOfType<Panel>();

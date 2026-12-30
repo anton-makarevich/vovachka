@@ -9,9 +9,12 @@ namespace Sanet.Vovachka.Game.Content;
 /// <summary>Builds the Act II bus departure sequence.</summary>
 internal static class Act2BusSequence
 {
-    internal static readonly ScenePoint StopPosition = new(66, 352);
-    internal static readonly ScenePoint RightEntryPosition = new(1100, 352);
-    internal static readonly ScenePoint LeftExitPosition = new(-990, 352);
+    internal static readonly ScenePoint RightEntryPosition = new(
+        SceneGeometry.DefaultExtent.Width,
+        Act2SceneSprites.BusStopPosition.Y);
+    internal static readonly ScenePoint LeftExitPosition = new(
+        -Act2SceneSprites.BusWidth,
+        Act2SceneSprites.BusStopPosition.Y);
     internal static readonly TimeSpan TravelDuration = TimeSpan.FromSeconds(4);
 
     internal static IReadOnlyList<SequenceDefinition> Create() =>
@@ -30,7 +33,7 @@ internal static class Act2BusSequence
                 new MoveSceneSpriteStep(
                     Assets.BusStopBus,
                     RightEntryPosition,
-                    StopPosition,
+                    Act2SceneSprites.BusStopPosition,
                     TravelDuration),
                 new ApplyEffectsStep(
                 [
@@ -48,7 +51,7 @@ internal static class Act2BusSequence
                 ]),
                 new MoveSceneSpriteStep(
                     Assets.BusStopBus,
-                    StopPosition,
+                    Act2SceneSprites.BusStopPosition,
                     LeftExitPosition,
                     TravelDuration),
                 new ApplyEffectsStep(

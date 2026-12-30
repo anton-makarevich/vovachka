@@ -70,7 +70,7 @@ internal static class SceneContentProjector
         return views;
     }
 
-    internal static List<SceneSpriteViewModel> BuildSprites(
+    internal static IReadOnlyList<SceneSpriteViewModel> BuildSprites(
         QuestSession session,
         SceneDefinition scene,
         IReadOnlyList<HotspotViewModel> hotspots)

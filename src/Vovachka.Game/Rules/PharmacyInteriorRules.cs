@@ -14,14 +14,14 @@ internal static class PharmacyInteriorRules
         .. ProductRule("pharmacy-interior.aspirin", Hotspots.PharmacyInteriorAspirin, Texts.PharmacyInteriorAspirinLook, Texts.ShopInteriorBuyAtSeller),
         Act2Rules.NoOp("pharmacy-interior.pills.look", Hotspots.PharmacyInteriorPills, Verbs.Look),
         new(
-            Act2Rules.Id("pharmacy-interior.pills.use"),
+            RuleIds.PharmacyInteriorPillsUse,
             RuleMatch.ForHotspot(Hotspots.PharmacyInteriorPills, Verbs.Use),
             Effects: [new StartSequence(Sequences.PharmacyPillsTake)],
             Approach: InteractionApproach.WalkThenApply),
         Act2Rules.Message("pharmacy-interior.cabinet.look", Hotspots.PharmacyInteriorCabinet, Verbs.Look, Texts.PharmacyInteriorCabinetLook),
         Act2Rules.Message("pharmacy-interior.cabinet.use", Hotspots.PharmacyInteriorCabinet, Verbs.Use, Texts.PharmacyInteriorCabinetUse),
         new(
-            Act2Rules.Id("pharmacy-interior.cabinet.hammer"),
+            RuleIds.PharmacyInteriorCabinetHammer,
             RuleMatch.ForHotspot(Hotspots.PharmacyInteriorCabinet, tool: Items.Hammer),
             Effects:
             [

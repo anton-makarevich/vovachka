@@ -22,7 +22,7 @@ internal static class PolicemanRules
             Effects: [new ShowMessage(Texts.PolicemanUse)],
             Approach: InteractionApproach.Immediate),
         new(
-            Act2Rules.Id("policeman.moonshine"),
+            RuleIds.PolicemanMoonshine,
             RuleMatch.ForActor(Actors.Policeman, tool: Items.Moonshine),
             Conditions: [new FlagSet(Flags.AlarmActive)],
             Effects:

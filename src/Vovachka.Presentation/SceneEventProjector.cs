@@ -38,6 +38,9 @@ internal static class SceneEventProjector
             case ActorArrivedEvent:
                 scene.RefreshActorsFromSession();
                 break;
+            case SceneSpriteMovedEvent:
+                scene.RefreshSpritesFromSession();
+                break;
         }
     }
 }

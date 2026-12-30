@@ -8,6 +8,10 @@ namespace Sanet.Vovachka.Game.Content;
 /// <summary>Builds recovered Act II overlay, product and bus sprites.</summary>
 internal static class Act2SceneSprites
 {
+    internal const double BusWidth = 990;
+    internal const double BusHeight = 462;
+    internal static readonly ScenePoint BusStopPosition = new(66, 352);
+
     internal static IReadOnlyList<SceneSpriteDefinition> CreateStreet() =>
     [
         new(
@@ -94,9 +98,9 @@ internal static class Act2SceneSprites
     [
         new(
             Assets.BusStopBus,
-            new ScenePoint(66, 352),
-            990,
-            462,
+            BusStopPosition,
+            BusWidth,
+            BusHeight,
             VisibleWhen: [new FlagSet(Flags.BusVisible)],
             AboveActors: true)
     ];

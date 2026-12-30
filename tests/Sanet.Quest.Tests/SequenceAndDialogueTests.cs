@@ -4,6 +4,7 @@ using Sanet.Quest.Rules;
 using Sanet.Quest.Rules.Conditions;
 using Sanet.Quest.Rules.Effects;
 using Sanet.Quest.Runtime;
+using Sanet.Quest.State;
 using Sanet.Quest.Tests.Fixtures;
 
 namespace Sanet.Quest.Tests;
@@ -934,6 +935,33 @@ public class SequenceAndDialogueTests
         session.State.HeroState.MovementTarget.ShouldBeNull();
         session.State.Actors[ToyWorld.Guide].MovementTarget.ShouldBeNull();
         session.State.ActiveSequences.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Sequence_StopAllSequences_ClearsPendingInteractionWithoutApplyingIt()
+    {
+        var sequenceId = new SequenceId("sequence.test.stop-pending");
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Global,
+            [
+                new WaitStep(TimeSpan.FromSeconds(1)),
+                new ApplyEffectsStep([new StopAllSequences()])
+            ],
+            LocksInput: false);
+        var session = CreateSessionWithEffects([sequence], new StartSequence(sequenceId));
+        StartEffects(session);
+        session.State.PendingInteraction = new PendingInteractionState(RuleId: ToyWorld.RuleChestDefault);
+        session.State.HeroState.MovementTarget = new ScenePoint(700, 100);
+
+        session.Update(TimeSpan.FromSeconds(1));
+        var followUp = session.Update(TimeSpan.FromSeconds(1));
+
+        session.State.PendingInteraction.ShouldBeNull();
+        session.State.HeroState.MovementTarget.ShouldBeNull();
+        session.State.Inventory.Contains(ToyWorld.Key).ShouldBeFalse();
+        followUp.OfType<ShowMessageEvent>().Select(item => item.Text)
+            .ShouldNotContain(ToyWorld.TextChestDefault);
     }
 
     [Fact]
