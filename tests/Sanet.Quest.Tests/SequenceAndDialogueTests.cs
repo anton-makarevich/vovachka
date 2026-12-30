@@ -713,6 +713,36 @@ public class SequenceAndDialogueTests
     }
 
     [Fact]
+    public void Sequence_PursueActor_WhenSceneIsMissingFromDefinition_DoesNotMoveAndKeepsWaiting()
+    {
+        var sequenceId = new SequenceId("sequence.test.pursue.missing-scene");
+        var missingScene = new SceneId("scene.toy.missing");
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Global,
+            [new PursueActorStep(ToyWorld.Guide, ToyWorld.Hero, 100, [new SetFlag(ToyWorld.Secret)])]);
+        var session = CreateSessionWithEffects([sequence], new StartSequence(sequenceId));
+        StartEffects(session);
+        var guide = session.State.Actors[ToyWorld.Guide];
+        guide.Scene = missingScene;
+        guide.Position = new ScenePoint(100, 100);
+        guide.Visible = true;
+        var hero = session.State.Actors[ToyWorld.Hero];
+        hero.Scene = missingScene;
+        hero.Position = new ScenePoint(500, 100);
+        hero.Visible = true;
+
+        var events = session.Update(TimeSpan.Zero);
+
+        events.OfType<MoveActorEvent>().ShouldBeEmpty();
+        session.State.ActiveSequences.ShouldContainKey(sequenceId);
+        session.State.ActiveSequences[sequenceId].StepIndex.ShouldBe(0);
+        guide.MovementTarget.ShouldBeNull();
+        guide.Position.ShouldBe(new ScenePoint(100, 100));
+        session.State.Flags.ShouldNotContain(ToyWorld.Secret);
+    }
+
+    [Fact]
     public void Sequence_PursueActor_WhenTargetIsClippedByObstacle_DoesNotReissueMoveEvents()
     {
         var sequenceId = new SequenceId("sequence.test.pursue.clipped");
