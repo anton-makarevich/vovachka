@@ -867,6 +867,24 @@ public class SequenceAndDialogueTests
         outcome.Events.OfType<StopSoundEvent>().ShouldHaveSingleItem();
     }
 
+    [Fact]
+    public void Sequence_StopAllSequences_WhenNoActiveSequences_DoesNotEmitStopSoundEvent()
+    {
+        var session = CreateSessionWithEffects(
+            [],
+            new StopAllSequences());
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<StopSoundEvent>().ShouldBeEmpty();
+        session.State.ActiveSequences.ShouldBeEmpty();
+    }
+
     private static QuestSession CreateCustomDialogueSession(
         DialogueId dialogueId,
         string entryNodeId,
