@@ -151,6 +151,33 @@ public class Act2WalkthroughTests
     }
 
     [Fact]
+    public void BusTicket_DuringActiveChase_CancelsChaseAndResolvesDeparture()
+    {
+        var session = PrepareAct2();
+        session.State.Inventory.SetVariable(Items.Wallet, ItemVariables.WalletMoney, 150);
+        session.State.Flags.Add(Flags.AlarmActive);
+        session.EnterScene(Scenes.BusStop, Spawns.BusStopFromStreet);
+        session.Update(TimeSpan.Zero);
+        session.State.ActiveSequences.ShouldContainKey(Sequences.MentorChaseBusStop);
+        var ticketWindow = session.Interact(new InteractionRequest(
+            Verbs.Use,
+            null,
+            new InteractionTarget.Hotspot(Hotspots.BusStopTicketWindow),
+            Approach: InteractionApproach.Immediate));
+        ticketWindow.Accepted.ShouldBeTrue();
+        session.ContinueDialogue();
+
+        session.ChooseDialogueOption("bus.varoni");
+
+        session.State.ActiveSequences.ShouldContainKey(Sequences.BusRide);
+        session.State.ActiveSequences.ShouldNotContainKey(Sequences.MentorChaseBusStop);
+        Drive(session, TimeSpan.FromSeconds(5), 10);
+        session.Status.ShouldBe(QuestStatus.Running);
+        session.State.Chapter.ShouldBe(Chapters.Act3);
+        session.State.CurrentScene.ShouldBe(Scenes.Village);
+    }
+
+    [Fact]
     public void BusTicket_Savichi_EndsWithWrongVillageEnding()
     {
         var session = PrepareAct2();

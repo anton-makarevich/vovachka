@@ -181,6 +181,7 @@ internal static class Act2Dialogues
             [
                 new AddItemVariable(Items.Wallet, ItemVariables.WalletMoney, -price),
                 destinationEffect,
+                new StopAllSequences(),
                 new StartSequence(Sequences.BusRide)
             ]));
     }
