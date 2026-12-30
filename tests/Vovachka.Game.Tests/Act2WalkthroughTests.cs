@@ -113,7 +113,8 @@ public class Act2WalkthroughTests
         disarm.Accepted.ShouldBeTrue();
         disarm.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.MentorMoonshine);
         session.State.Flags.ShouldNotContain(Flags.AlarmActive);
-        session.State.Actors[Actors.Mentor].Visible.ShouldBeFalse();
+        session.State.Actors[Actors.Mentor].Visible.ShouldBeTrue();
+        session.State.Actors[Actors.Mentor].MovementTarget.ShouldBeNull();
         session.State.Inventory.Contains(Items.Moonshine).ShouldBeFalse();
         session.InputLocked.ShouldBeFalse();
     }

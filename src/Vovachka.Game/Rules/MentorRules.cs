@@ -30,7 +30,6 @@ internal static class MentorRules
                 new StopAllSequences(),
                 new ClearFlag(Flags.AlarmActive),
                 new RemoveItem(Items.Moonshine),
-                new SetActorVisible(Actors.Mentor, false),
                 new ShowMessage(Texts.MentorMoonshine, Speaker: Texts.SpeakerMentor)
             ],
             Approach: InteractionApproach.Immediate)
