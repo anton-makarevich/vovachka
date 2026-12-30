@@ -711,6 +711,36 @@ public class SequenceAndDialogueTests
     }
 
     [Fact]
+    public void Sequence_PursueActor_WhenTargetIsClippedByObstacle_DoesNotReissueMoveEvents()
+    {
+        var sequenceId = new SequenceId("sequence.test.pursue.clipped");
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Global,
+            [
+                new ApplyEffectsStep(
+                [
+                    new PlaceActor(ToyWorld.Guide, ToyWorld.Hall, new ScenePoint(200, 460), Facing.Right),
+                    new SetActorVisible(ToyWorld.Guide, true),
+                    new PlaceActor(ToyWorld.Hero, ToyWorld.Hall, new ScenePoint(500, 460))
+                ]),
+                new PursueActorStep(ToyWorld.Guide, ToyWorld.Hero, 20, [new SetFlag(ToyWorld.Secret)])
+            ]);
+        var session = CreateSessionWithEffects([sequence], new StartSequence(sequenceId));
+        StartEffects(session);
+
+        var startEvents = session.Update(TimeSpan.Zero);
+        startEvents.OfType<MoveActorEvent>()
+            .ShouldContain(item => item.Actor == ToyWorld.Guide && item.Target == new ScenePoint(300, 460));
+        session.State.Actors[ToyWorld.Guide].MovementTarget.ShouldBe(new ScenePoint(300, 460));
+
+        var chaseEvents = session.Update(TimeSpan.FromSeconds(0.1));
+
+        chaseEvents.OfType<MoveActorEvent>().ShouldBeEmpty();
+        session.State.Actors[ToyWorld.Guide].MovementTarget.ShouldBe(new ScenePoint(300, 460));
+    }
+
+    [Fact]
     public void Sequence_StopAllSequences_ClearsEveryActiveSequence()
     {
         var session = CreateSessionWithEffects(

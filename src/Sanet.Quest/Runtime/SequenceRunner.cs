@@ -8,6 +8,7 @@ namespace Sanet.Quest.Runtime;
 public sealed class SequenceRunner
 {
     private const int MaxStepsPerUpdate = 10000;
+    private const double MovementTargetTolerance = 0.0001;
     private readonly QuestSession _session;
     private readonly SequenceStepExecutor _stepExecutor;
 
@@ -187,8 +188,21 @@ public sealed class SequenceRunner
             return true;
         }
 
+        var scene = _session.Definition.FindScene(pursuer.Scene);
+        if (scene is null)
+        {
+            return false;
+        }
+
+        var clippedTarget = MovementService.ClipToWalkable(scene, pursuer.Position, target.Position);
+        if (clippedTarget.DistanceTo(pursuer.Position) <= MovementTargetTolerance)
+        {
+            pursuer.MovementTarget = null;
+            return false;
+        }
+
         if (pursuer.MovementTarget is not { } currentTarget ||
-            currentTarget.DistanceTo(target.Position) > 0.0001)
+            currentTarget.DistanceTo(clippedTarget) > MovementTargetTolerance)
         {
             events.AddRange(_session.Movement.MoveActor(state, step.Actor, target.Position));
         }

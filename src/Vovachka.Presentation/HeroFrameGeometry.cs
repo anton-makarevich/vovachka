@@ -14,17 +14,9 @@ public static class HeroFrameGeometry
 
     /// <summary>Maps a scene-space foot anchor to the top-left of the hero frame.</summary>
     public static SceneCoordinate MapTopLeft(SceneCoordinate anchor) =>
-        new(
-            anchor.X - (FrameWidth / 2d),
-            anchor.Y - (FrameHeight * FootAnchorRatio));
+        SceneActorGeometry.MapTopLeft(anchor, FrameWidth, FrameHeight, FootAnchorRatio);
 
     /// <summary>Returns whether a scene-space point lies inside the hero frame at the anchor.</summary>
-    public static bool Contains(SceneCoordinate anchor, SceneCoordinate point)
-    {
-        var topLeft = MapTopLeft(anchor);
-        return point.X >= topLeft.X &&
-               point.X <= topLeft.X + FrameWidth &&
-               point.Y >= topLeft.Y &&
-               point.Y <= topLeft.Y + FrameHeight;
-    }
+    public static bool Contains(SceneCoordinate anchor, SceneCoordinate point) =>
+        SceneActorGeometry.Contains(anchor, point, FrameWidth, FrameHeight, FootAnchorRatio);
 }

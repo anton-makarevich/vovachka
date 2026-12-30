@@ -137,6 +137,7 @@ public class Act2WalkthroughTests
         ticket.Events.OfType<DialogueEndedEvent>().ShouldNotBeEmpty();
         session.State.Inventory.GetVariable(Items.Wallet, ItemVariables.WalletMoney).ShouldBe(96);
         session.State.Flags.ShouldContain(Flags.BusCorrectDestination);
+        session.State.Flags.Add(Flags.AlarmActive);
         session.State.ActiveSequences.ShouldContainKey(Sequences.BusRide);
 
         Drive(session, TimeSpan.FromSeconds(5), 10);
@@ -144,6 +145,8 @@ public class Act2WalkthroughTests
         session.State.CurrentScene.ShouldBe(Scenes.Village);
         session.State.CurrentSpawn.ShouldBe(Spawns.VillageFromBus);
         session.State.HeroState.Visible.ShouldBeTrue();
+        session.State.Flags.ShouldNotContain(Flags.AlarmActive);
+        session.State.Flags.ShouldNotContain(Flags.BusCorrectDestination);
         session.Status.ShouldBe(QuestStatus.Running);
     }
 
@@ -165,6 +168,21 @@ public class Act2WalkthroughTests
         endEvents.OfType<PlayMusicEvent>().ShouldContain(item => item.Cue == AudioCues.MusicFailure);
         endEvents.OfType<EndGameEvent>().ShouldContain(item =>
             item.Ending == Endings.WrongVillage && item.Kind == EndingKind.Failure);
+    }
+
+    [Fact]
+    public void BusTicket_Savichi_ClearsStaleCorrectDestinationFlag()
+    {
+        var session = PrepareAct2();
+        session.State.Inventory.SetVariable(Items.Wallet, ItemVariables.WalletMoney, 150);
+        session.State.Flags.Add(Flags.BusCorrectDestination);
+        Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.StreetExitBusStop));
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.BusStopTicketWindow));
+        session.ContinueDialogue();
+
+        session.ChooseDialogueOption("bus.savichi");
+
+        session.State.Flags.ShouldNotContain(Flags.BusCorrectDestination);
     }
 
     [Fact]

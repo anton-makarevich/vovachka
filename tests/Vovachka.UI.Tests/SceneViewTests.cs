@@ -261,6 +261,27 @@ public class SceneViewTests : IDisposable
     }
 
     [Fact]
+    public void SetSceneExtent_WhenActorHasNoFrames_KeepsActorImageHidden()
+    {
+        _sut.SetActors([
+            new SceneActorVisualState(
+                "actor.empty",
+                new SceneCoordinate(100, 100),
+                "anim.empty",
+                [],
+                20,
+                20,
+                1,
+                false)
+        ]);
+
+        _sut.SetSceneExtent(2200, 1600);
+
+        var image = ActorImages().ShouldHaveSingleItem();
+        image.IsVisible.ShouldBeFalse();
+    }
+
+    [Fact]
     public void Advance_WhenActorIsStationaryOrHasSingleFrame_DoesNotAdvanceFrames()
     {
         var stationaryFrames = new[] { "stationary.1", "stationary.2" };

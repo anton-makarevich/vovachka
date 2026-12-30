@@ -8,7 +8,6 @@ internal static class ActorVisualCatalog
 {
     internal const double MentorFrameWidth = 140;
     internal const double MentorFrameHeight = 348;
-    internal const double MentorFootAnchorRatio = 0.9;
 
     private static readonly string[] MentorFrames =
     [
@@ -28,7 +27,7 @@ internal static class ActorVisualCatalog
                 MentorFrames,
                 MentorFrameWidth,
                 MentorFrameHeight,
-                MentorFootAnchorRatio);
+                HeroFrameGeometry.FootAnchorRatio);
         }
 
         return null;

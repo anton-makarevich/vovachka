@@ -27,6 +27,11 @@ internal static class BusStopConnections
                 SceneConnectionTrigger.TravelNode,
                 SceneTransitionStyle.Travel,
                 Conditions: [new FlagSet(Flags.BusCorrectDestination)],
-                Effects: [new StartChapter(Chapters.Act3)])
+                Effects:
+                [
+                    new ClearFlag(Flags.AlarmActive),
+                    new ClearFlag(Flags.BusCorrectDestination),
+                    new StartChapter(Chapters.Act3)
+                ])
         ];
 }

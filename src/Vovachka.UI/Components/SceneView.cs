@@ -335,7 +335,6 @@ public sealed class SceneView : ISceneVisual
 
     private void ApplyActorLayout(ActorImage actor, SceneActorVisualState state)
     {
-        actor.Image.IsVisible = true;
         var viewport = GetViewportSize();
         var scaleX = viewport.Width / _sceneWidth;
         var scaleY = viewport.Height / _sceneHeight;
@@ -395,6 +394,7 @@ public sealed class SceneView : ISceneVisual
             if (actor.State is { } state)
             {
                 ApplyActorLayout(actor, state);
+                ApplyActorFrame(actor);
             }
         }
 

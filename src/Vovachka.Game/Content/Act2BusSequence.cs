@@ -15,7 +15,7 @@ internal static class Act2BusSequence
             Sequences.BusRide,
             SequenceScope.Scene,
             [
-                new ApplyEffectsStep([new PlaySound(AudioCues.BusEngine, Loop: true)]),
+                new ApplyEffectsStep([new StopSound(), new PlaySound(AudioCues.BusEngine, Loop: true)]),
                 new WaitStep(TimeSpan.FromSeconds(4)),
                 new ApplyEffectsStep(
                 [

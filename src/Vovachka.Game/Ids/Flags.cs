@@ -77,9 +77,6 @@ public static class Flags
     /// <summary>Whether a bus ticket to the correct destination has been bought.</summary>
     public static readonly FlagId BusCorrectDestination = new("flag.bus.correct-destination");
 
-    /// <summary>Whether a bus ticket to a wrong destination has been bought.</summary>
-    public static readonly FlagId BusWrongDestination = new("flag.bus.wrong-destination");
-
     /// <summary>Whether the bus is waiting at the stop during the departure sequence.</summary>
     public static readonly FlagId BusAtStop = new("flag.bus.at-stop");
 }

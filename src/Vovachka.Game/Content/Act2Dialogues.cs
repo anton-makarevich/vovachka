@@ -167,7 +167,9 @@ internal static class Act2Dialogues
         int price,
         bool wrong)
     {
-        var flag = wrong ? Flags.BusWrongDestination : Flags.BusCorrectDestination;
+        IQuestEffect destinationEffect = wrong
+            ? new ClearFlag(Flags.BusCorrectDestination)
+            : new SetFlag(Flags.BusCorrectDestination);
         options.Add(new DialogueChoice(id, text, Next: $"{id}.check"));
         nodes.Add(new ConditionNode(
             $"{id}.check",
@@ -178,7 +180,7 @@ internal static class Act2Dialogues
             $"{id}.buy",
             [
                 new AddItemVariable(Items.Wallet, ItemVariables.WalletMoney, -price),
-                new SetFlag(flag),
+                destinationEffect,
                 new StartSequence(Sequences.BusRide)
             ]));
     }
