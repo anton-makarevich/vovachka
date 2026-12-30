@@ -180,6 +180,50 @@ public class Act2WalkthroughTests
     }
 
     [Fact]
+    public void BusTicket_Varoni_AnimatesBusFromRightHidesHeroAndDepartsLeft()
+    {
+        var session = PrepareAct2();
+        session.State.Inventory.SetVariable(Items.Wallet, ItemVariables.WalletMoney, 150);
+        Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.StreetExitBusStop));
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.BusStopTicketWindow));
+        session.ChooseDialogueOption("bus.varoni");
+
+        var stop = new ScenePoint(66, 352);
+        var rightEntry = new ScenePoint(1100, 352);
+        var leftExit = new ScenePoint(-990, 352);
+        var arrival = session.Update(TimeSpan.FromSeconds(1));
+        arrival.OfType<SceneSpriteMovedEvent>().ShouldContain(item =>
+            item.AssetKey == Assets.BusStopBus &&
+            item.Position.X > stop.X &&
+            item.Position.X < rightEntry.X);
+        session.State.Flags.ShouldContain(Flags.BusVisible);
+        session.State.HeroState.Visible.ShouldBeTrue();
+
+        session.Update(TimeSpan.FromSeconds(3));
+        session.State.Scenes[Scenes.BusStop].SpritePositions[Assets.BusStopBus]
+            .ShouldBe(stop);
+        session.State.Flags.ShouldContain(Flags.BusAtStop);
+        session.State.HeroState.Visible.ShouldBeFalse();
+
+        session.Update(TimeSpan.FromSeconds(5));
+        session.State.Scenes[Scenes.BusStop].SpritePositions[Assets.BusStopBus]
+            .ShouldBe(stop);
+        session.Update(TimeSpan.FromSeconds(1));
+        var departure = session.State.Scenes[Scenes.BusStop].SpritePositions[Assets.BusStopBus];
+        departure.X.ShouldBeLessThan(stop.X);
+        departure.X.ShouldBeGreaterThan(leftExit.X);
+        session.State.HeroState.Visible.ShouldBeFalse();
+        session.State.CurrentScene.ShouldBe(Scenes.BusStop);
+
+        session.Update(TimeSpan.FromSeconds(4));
+
+        session.State.CurrentScene.ShouldBe(Scenes.Village);
+        session.State.HeroState.Visible.ShouldBeTrue();
+        session.State.Flags.ShouldNotContain(Flags.BusVisible);
+        session.State.Flags.ShouldNotContain(Flags.BusAtStop);
+    }
+
+    [Fact]
     public void BusTicket_Savichi_EndsWithWrongVillageEnding()
     {
         var session = PrepareAct2();

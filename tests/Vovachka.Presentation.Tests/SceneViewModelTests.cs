@@ -503,6 +503,24 @@ public class SceneViewModelTests
     }
 
     [Fact]
+    public void VisualSprites_ProjectRuntimePositionOverrideAndForegroundOrdering()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        game.Session.State.CurrentScene = Scenes.BusStop;
+        game.Session.State.Flags.Add(Flags.BusVisible);
+        game.Session.State.Scenes[Scenes.BusStop].SpritePositions[Assets.BusStopBus] =
+            new ScenePoint(400, 352);
+        game.Scene.RefreshFromSession();
+
+        var bus = game.Scene.Sprites.ShouldHaveSingleItem();
+        bus.AssetKey.ShouldBe(Assets.BusStopBus);
+        bus.Position.ShouldBe(new SceneCoordinate(400, 352));
+        bus.Width.ShouldBe(990);
+        bus.Height.ShouldBe(462);
+        bus.AboveActors.ShouldBeTrue();
+    }
+
+    [Fact]
     public void AttachHandlers_WhenLanguageChangedWhileDetached_RefreshesSceneAndHotspotNames()
     {
         var translations = new Dictionary<string, string>(StringComparer.Ordinal)

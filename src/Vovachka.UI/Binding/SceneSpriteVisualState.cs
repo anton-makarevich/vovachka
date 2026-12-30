@@ -7,4 +7,5 @@ public sealed record SceneSpriteVisualState(
     string AssetKey,
     SceneCoordinate Position,
     double Width,
-    double Height);
+    double Height,
+    bool AboveActors = false);

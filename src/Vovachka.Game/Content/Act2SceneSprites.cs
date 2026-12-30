@@ -97,6 +97,7 @@ internal static class Act2SceneSprites
             new ScenePoint(66, 352),
             990,
             462,
-            VisibleWhen: [new FlagSet(Flags.BusAtStop)])
+            VisibleWhen: [new FlagSet(Flags.BusVisible)],
+            AboveActors: true)
     ];
 }

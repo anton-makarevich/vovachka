@@ -11,11 +11,13 @@ public sealed class SequenceRunner
     private const double MovementTargetTolerance = 0.0001;
     private readonly QuestSession _session;
     private readonly SequenceStepExecutor _stepExecutor;
+    private readonly SceneSpriteAnimationRunner _spriteAnimator;
 
     internal SequenceRunner(QuestSession session)
     {
         _session = session;
         _stepExecutor = new SequenceStepExecutor(session);
+        _spriteAnimator = new SceneSpriteAnimationRunner(session);
     }
 
     internal void UpdateInternal(TimeSpan delta, List<QuestEvent> events)
@@ -87,6 +89,11 @@ public sealed class SequenceRunner
         if (step is WaitUntilArrivedStep waitUntilArrived)
         {
             return AdvanceWaitUntilArrived(active, waitUntilArrived);
+        }
+
+        if (_spriteAnimator.TryAdvance(active, step, ref remaining, events, out var completed))
+        {
+            return completed;
         }
 
         if (step is RunDialogueStep runDialogue)

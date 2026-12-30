@@ -87,6 +87,7 @@ internal static class SceneContentProjector
             hotspotsById[hotspot.Id] = hotspot;
         }
 
+        session.State.Scenes.TryGetValue(scene.Id, out var runtime);
         foreach (var sprite in scene.Sprites)
         {
             if (!QuestConditionEvaluator.EvaluateAll(session.Definition, session.State, sprite.VisibleWhen))
@@ -100,7 +101,14 @@ internal static class SceneContentProjector
                 continue;
             }
 
-            views.Add(new SceneSpriteViewModel(sprite));
+            ScenePoint? positionOverride = null;
+            if (runtime is not null &&
+                runtime.SpritePositions.TryGetValue(sprite.AssetKey, out var runtimePosition))
+            {
+                positionOverride = runtimePosition;
+            }
+
+            views.Add(new SceneSpriteViewModel(sprite, positionOverride));
         }
 
         return views;

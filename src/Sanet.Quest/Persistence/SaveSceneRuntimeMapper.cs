@@ -22,7 +22,13 @@ internal static class SaveSceneRuntimeMapper
             properties[entry.Key] = entry.Value;
         }
 
-        return new SaveSceneRuntime(hotspots, properties, state.VisitCount);
+        var spritePositions = new Dictionary<string, ScenePoint>();
+        foreach (var entry in state.SpritePositions)
+        {
+            spritePositions[entry.Key] = entry.Value;
+        }
+
+        return new SaveSceneRuntime(hotspots, properties, state.VisitCount, spritePositions);
     }
 
     internal static SceneRuntimeState ToState(SaveSceneRuntime save)
@@ -45,6 +51,14 @@ internal static class SaveSceneRuntimeMapper
             foreach (var entry in save.Properties)
             {
                 state.Properties[entry.Key] = entry.Value;
+            }
+        }
+
+        if (save.SpritePositions is not null)
+        {
+            foreach (var entry in save.SpritePositions)
+            {
+                state.SpritePositions[entry.Key] = entry.Value;
             }
         }
 

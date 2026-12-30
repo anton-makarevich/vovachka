@@ -14,6 +14,7 @@ public sealed class SceneView : ISceneVisual
     private readonly Panel _sceneCanvas;
     private readonly Image _background;
     private readonly Panel _spriteLayer;
+    private readonly Panel _foregroundSpriteLayer;
     private readonly Panel _labelLayer;
     private readonly Panel _actorLayer;
     private readonly Panel _hotspotLayer;
@@ -21,7 +22,7 @@ public sealed class SceneView : ISceneVisual
     private readonly Label _sceneName;
     private readonly Label _cursorLabel;
     private readonly List<Panel> _hotspotRegions = [];
-    private readonly List<Image> _spriteImages = [];
+    private readonly List<(Image Image, Panel Layer)> _spriteImages = [];
     private readonly List<Label> _labelViews = [];
     private readonly List<ActorImage> _actorImages = [];
     private IReadOnlyList<HotspotVisualState> _hotspots = [];
@@ -109,6 +110,18 @@ public sealed class SceneView : ISceneVisual
         };
         _hero.Visual.HasEvents = false;
         _sceneCanvas.AddChild(_hero);
+
+        _foregroundSpriteLayer = new Panel
+        {
+            X = 0,
+            Y = 0,
+            WidthUnits = DimensionUnitType.Absolute,
+            Width = UiStyles.SceneViewportWidth,
+            HeightUnits = DimensionUnitType.Absolute,
+            Height = UiStyles.SceneViewportHeight
+        };
+        _foregroundSpriteLayer.Visual.HasEvents = false;
+        _sceneCanvas.AddChild(_foregroundSpriteLayer);
 
         _hotspotLayer = new Panel
         {
@@ -404,6 +417,8 @@ public sealed class SceneView : ISceneVisual
         _background.Height = height;
         _spriteLayer.Width = width;
         _spriteLayer.Height = height;
+        _foregroundSpriteLayer.Width = width;
+        _foregroundSpriteLayer.Height = height;
         _labelLayer.Width = width;
         _labelLayer.Height = height;
         _actorLayer.Width = width;
@@ -428,9 +443,9 @@ public sealed class SceneView : ISceneVisual
 
     private void RebuildSprites()
     {
-        foreach (var image in _spriteImages)
+        foreach (var entry in _spriteImages)
         {
-            _spriteLayer.RemoveChild(image);
+            entry.Layer.RemoveChild(entry.Image);
         }
 
         _spriteImages.Clear();
@@ -447,8 +462,9 @@ public sealed class SceneView : ISceneVisual
                 Source = sprite.AssetKey
             };
             image.Visual.HasEvents = false;
-            _spriteImages.Add(image);
-            _spriteLayer.AddChild(image);
+            var layer = sprite.AboveActors ? _foregroundSpriteLayer : _spriteLayer;
+            _spriteImages.Add((image, layer));
+            layer.AddChild(image);
         }
     }
 

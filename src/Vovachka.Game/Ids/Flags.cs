@@ -79,4 +79,7 @@ public static class Flags
 
     /// <summary>Whether the bus is waiting at the stop during the departure sequence.</summary>
     public static readonly FlagId BusAtStop = new("flag.bus.at-stop");
+
+    /// <summary>Whether the animated bus overlay is currently visible at the stop.</summary>
+    public static readonly FlagId BusVisible = new("flag.bus.visible");
 }
