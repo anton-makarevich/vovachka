@@ -213,6 +213,24 @@ public class WorldValidationTests
     }
 
     [Fact]
+    public void World_Act2ActionRules_AwardOnceWithPerActionValuesAndSkipNonScoringRules()
+    {
+        var world = VovachkaWorld.Create();
+
+        AssertOneTimeScore(world.FindRule(new RuleId("street.window.left.hammer"))!, 1);
+        AssertOneTimeScore(world.FindRule(new RuleId("street.window.middle.hammer"))!, 1);
+        AssertOneTimeScore(world.FindRule(new RuleId("street.window.right.hammer"))!, 1);
+        AssertOneTimeScore(world.FindRule(new RuleId("shop-exterior.window.hammer"))!, 1);
+        AssertOneTimeScore(world.FindRule(new RuleId("shop-exterior.shop-window.hammer"))!, 5);
+        AssertOneTimeScore(world.FindRule(new RuleId("pharmacy-exterior.window.hammer"))!, 5);
+        AssertOneTimeScore(world.FindRule(new RuleId("pharmacy-interior.cabinet.hammer"))!, 10);
+        AssertOneTimeScore(world.FindRule(new RuleId("pharmacy-interior.pills.use"))!, 5);
+        AssertOneTimeScore(world.FindRule(new RuleId("policeman.moonshine"))!, 10);
+        AssertNoScore(world.FindRule(new RuleId("street.exit.shop"))!);
+        AssertNoScore(world.FindRule(new RuleId("shop-interior.bread.look"))!);
+    }
+
+    [Fact]
     public void World_EveryHotspot_HasLookAndUseFallbackRules()
     {
         var world = VovachkaWorld.Create();

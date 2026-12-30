@@ -359,13 +359,17 @@ public class Act2WalkthroughTests
         before.ShouldContain("shop.moonshine");
         before.ShouldContain("shop.baton");
 
+        var scoreBefore = session.State.Score;
+        session.State.Inventory.GetVariable(Items.Wallet, ItemVariables.WalletMoney).ShouldBe(20);
         var moonshineDenied = session.ChooseDialogueOption("shop.moonshine");
         moonshineDenied.Accepted.ShouldBeTrue();
         moonshineDenied.Events.OfType<ShowMessageEvent>().ShouldContain(item => item.Text == Texts.ShopMoonshineDenied);
+        session.State.Score.ShouldBe(scoreBefore);
         session.ContinueDialogue();
 
         session.ChooseDialogueOption("shop.bread");
         session.State.Inventory.GetVariable(Items.Wallet, ItemVariables.WalletMoney).ShouldBe(1);
+        session.State.Score.ShouldBe(scoreBefore + 1);
         var after = session.Dialogues.GetAvailableChoices().Select(choice => choice.Id).ToList();
         after.ShouldNotContain("shop.bread");
         after.ShouldContain("shop.moonshine");

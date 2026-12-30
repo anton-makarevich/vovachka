@@ -52,6 +52,17 @@ The rebuild restores the legacy player score as gameplay state. Selected progres
 | `living.wallet.take` | Take the wallet | 5 |
 | `corridor.toilet.use` | Open the corridor toilet | 1 |
 | `corridor.toilet.seat.use` | Complete the toilet sequence | 10 |
+| `street.window.left.hammer` | Break the left neighbor window | 1 |
+| `street.window.middle.hammer` | Break the middle neighbor window | 1 |
+| `street.window.right.hammer` | Break the right neighbor window | 1 |
+| `shop-exterior.window.hammer` | Break the shop-side neighbor window | 1 |
+| `shop-exterior.shop-window.hammer` | Break the shop facade window | 5 |
+| `pharmacy-exterior.window.hammer` | Break the pharmacy facade window | 5 |
+| `pharmacy-interior.cabinet.hammer` | Break the pharmacy glass cabinet | 10 |
+| `pharmacy-interior.pills.use` | Take the sleeping pills | 5 |
+| `policeman.moonshine` | Disarm the policeman with moonshine | 10 |
+
+Shop, pharmacy and correct-destination bus purchases also award one-time scores through the same `flag.score.<action>` guard (sausage and moonshine score 5, the correct Varoni ticket scores 10, and other shop/pharmacy purchases score 1).
 
 Each scoring rule is wrapped with a persisted `flag.score.<rule id>` guard and `AddScore`, so repeating the same action never awards score again.
 
