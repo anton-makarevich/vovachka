@@ -8,6 +8,7 @@ namespace Sanet.Quest.Runtime;
 public sealed class SequenceRunner
 {
     private const int MaxStepsPerUpdate = 10000;
+    private const double MovementTargetTolerance = 0.0001;
     private readonly QuestSession _session;
     private readonly SequenceStepExecutor _stepExecutor;
 
@@ -93,6 +94,11 @@ public sealed class SequenceRunner
             return AdvanceDialogueStep(active, runDialogue, events);
         }
 
+        if (step is PursueActorStep pursue)
+        {
+            return AdvancePursueStep(active, pursue, events);
+        }
+
         _stepExecutor.Execute(step, events);
         active.StepIndex++;
         active.StepElapsed = TimeSpan.Zero;
@@ -155,6 +161,54 @@ public sealed class SequenceRunner
         active.StepIndex++;
         active.StepElapsed = TimeSpan.Zero;
         return true;
+    }
+
+    private bool AdvancePursueStep(
+        ActiveSequenceState active,
+        PursueActorStep step,
+        List<QuestEvent> events)
+    {
+        var state = _session.State;
+        if (!state.Actors.TryGetValue(step.Actor, out var pursuer) ||
+            !state.Actors.TryGetValue(step.Target, out var target) ||
+            !pursuer.Visible ||
+            !target.Visible ||
+            pursuer.Scene != target.Scene)
+        {
+            return false;
+        }
+
+        var dx = target.Position.X - pursuer.Position.X;
+        var dy = target.Position.Y - pursuer.Position.Y;
+        var distance = Math.Sqrt((dx * dx) + (dy * dy));
+        if (distance <= step.CaptureDistance)
+        {
+            _session.Flow.ApplyEffects(step.CaptureEffects, events);
+            active.StepIndex++;
+            active.StepElapsed = TimeSpan.Zero;
+            return true;
+        }
+
+        var scene = _session.Definition.FindScene(pursuer.Scene);
+        if (scene is null)
+        {
+            return false;
+        }
+
+        var clippedTarget = MovementService.ClipToWalkable(scene, pursuer.Position, target.Position);
+        if (clippedTarget.DistanceTo(pursuer.Position) <= MovementTargetTolerance)
+        {
+            pursuer.MovementTarget = null;
+            return false;
+        }
+
+        if (pursuer.MovementTarget is not { } currentTarget ||
+            currentTarget.DistanceTo(clippedTarget) > MovementTargetTolerance)
+        {
+            events.AddRange(_session.Movement.MoveActor(state, step.Actor, target.Position));
+        }
+
+        return false;
     }
 
     private bool IsMoving(ActorId actorId) =>

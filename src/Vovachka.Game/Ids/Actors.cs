@@ -2,9 +2,12 @@ using Sanet.Quest.Core;
 
 namespace Sanet.Vovachka.Game.Ids;
 
-/// <summary>Stable actor identifiers.</summary>
+/// <summary>Stable actor identifiers for the Vovachka world.</summary>
 public static class Actors
 {
-    /// <summary>The global player-controlled hero.</summary>
+    /// <summary>The player-controlled hero.</summary>
     public static readonly ActorId Hero = new("actor.hero");
+
+    /// <summary>Pursuing policeman in Act II.</summary>
+    public static readonly ActorId Mentor = new("actor.mentor");
 }

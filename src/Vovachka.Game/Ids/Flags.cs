@@ -22,4 +22,61 @@ public static class Flags
 
     /// <summary>Whether the corridor toilet door is open.</summary>
     public static readonly FlagId CorridorToiletOpen = new("flag.corridor.toilet.open");
+
+    /// <summary>Whether the Act II street entry gate has already run.</summary>
+    public static readonly FlagId StreetEntered = new("flag.street.entered");
+
+    /// <summary>Whether the left street window is broken.</summary>
+    public static readonly FlagId StreetWindowLeftBroken = new("flag.street.window-left.broken");
+
+    /// <summary>Whether the middle street window is broken.</summary>
+    public static readonly FlagId StreetWindowMiddleBroken = new("flag.street.window-middle.broken");
+
+    /// <summary>Whether the shared right neighbor window is broken.</summary>
+    public static readonly FlagId RightNeighborWindowBroken = new("flag.window.right-neighbor.broken");
+
+    /// <summary>Whether the shop facade window is broken.</summary>
+    public static readonly FlagId ShopWindowBroken = new("flag.shop.window.broken");
+
+    /// <summary>Whether the pharmacy facade window is broken.</summary>
+    public static readonly FlagId PharmacyWindowBroken = new("flag.pharmacy.window.broken");
+
+    /// <summary>Whether the pharmacy medicine cabinet glass is broken.</summary>
+    public static readonly FlagId PharmacyGlassBroken = new("flag.pharmacy.glass.broken");
+
+    /// <summary>Whether the pharmacy sleeping pills have been taken.</summary>
+    public static readonly FlagId PharmacyPillsTaken = new("flag.pharmacy.pills.taken");
+
+    /// <summary>Whether the alarm is active and the policeman is hunting.</summary>
+    public static readonly FlagId AlarmActive = new("flag.alarm.active");
+
+    /// <summary>Whether bread has been purchased from the shop.</summary>
+    public static readonly FlagId ShopBreadSold = new("flag.shop.bread.sold");
+
+    /// <summary>Whether a baton has been purchased from the shop.</summary>
+    public static readonly FlagId ShopBatonSold = new("flag.shop.baton.sold");
+
+    /// <summary>Whether milk has been purchased from the shop.</summary>
+    public static readonly FlagId ShopMilkSold = new("flag.shop.milk.sold");
+
+    /// <summary>Whether cola has been purchased from the shop.</summary>
+    public static readonly FlagId ShopColaSold = new("flag.shop.cola.sold");
+
+    /// <summary>Whether sausage has been purchased from the shop.</summary>
+    public static readonly FlagId ShopSausageSold = new("flag.shop.sausage.sold");
+
+    /// <summary>Whether moonshine has been purchased from the shop.</summary>
+    public static readonly FlagId ShopMoonshineSold = new("flag.shop.moonshine.sold");
+
+    /// <summary>Whether vitamins have been purchased from the pharmacy.</summary>
+    public static readonly FlagId PharmacyVitaminsSold = new("flag.pharmacy.vitamins.sold");
+
+    /// <summary>Whether aspirin has been purchased from the pharmacy.</summary>
+    public static readonly FlagId PharmacyAspirinSold = new("flag.pharmacy.aspirin.sold");
+
+    /// <summary>Whether a bus ticket to the correct destination has been bought.</summary>
+    public static readonly FlagId BusCorrectDestination = new("flag.bus.correct-destination");
+
+    /// <summary>Whether the bus is waiting at the stop during the departure sequence.</summary>
+    public static readonly FlagId BusAtStop = new("flag.bus.at-stop");
 }

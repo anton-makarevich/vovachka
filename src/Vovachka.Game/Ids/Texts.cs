@@ -361,4 +361,454 @@ public static class Texts
 
     /// <summary>Corridor light-switch look text.</summary>
     public static readonly TextKey CorridorLightSwitchLook = new("corridor.light-switch.look");
+
+    /// <summary>Policeman</summary>
+    public static readonly TextKey ActorMentorName = new("actor.mentor.name");
+
+    /// <summary>Near the shop. </summary>
+    public static readonly TextKey SceneShopExteriorName = new("scene.shop.exterior.name");
+
+    /// <summary>Near the pharmacy. </summary>
+    public static readonly TextKey ScenePharmacyExteriorName = new("scene.pharmacy.exterior.name");
+
+    /// <summary>In the shop. </summary>
+    public static readonly TextKey SceneShopInteriorName = new("scene.shop.interior.name");
+
+    /// <summary>In the pharmacy. </summary>
+    public static readonly TextKey ScenePharmacyInteriorName = new("scene.pharmacy.interior.name");
+
+    /// <summary>At the bus stop. </summary>
+    public static readonly TextKey SceneBusStopName = new("scene.bus-stop.name");
+
+    /// <summary>In the village. </summary>
+    public static readonly TextKey SceneVillageName = new("scene.village.name");
+
+    /// <summary>Act III: Deadly Battle</summary>
+    public static readonly TextKey ChapterAct3Name = new("chapter.act3.name");
+
+    /// <summary>Shopkeeper</summary>
+    public static readonly TextKey SpeakerShopkeeper = new("speaker.shopkeeper");
+
+    /// <summary>Pharmacist</summary>
+    public static readonly TextKey SpeakerPharmacist = new("speaker.pharmacist");
+
+    /// <summary>Policeman</summary>
+    public static readonly TextKey SpeakerMentor = new("speaker.mentor");
+
+    /// <summary>Bread</summary>
+    public static readonly TextKey ItemBreadName = new("item.bread.name");
+
+    /// <summary>Bread</summary>
+    public static readonly TextKey ItemBreadDescription = new("item.bread.description");
+
+    /// <summary>Bread</summary>
+    public static readonly TextKey ItemBreadLook = new("item.bread.look");
+
+    /// <summary>Baton</summary>
+    public static readonly TextKey ItemBatonName = new("item.baton.name");
+
+    /// <summary>Baton</summary>
+    public static readonly TextKey ItemBatonDescription = new("item.baton.description");
+
+    /// <summary>Baton</summary>
+    public static readonly TextKey ItemBatonLook = new("item.baton.look");
+
+    /// <summary>Milk</summary>
+    public static readonly TextKey ItemMilkName = new("item.milk.name");
+
+    /// <summary>Milk</summary>
+    public static readonly TextKey ItemMilkDescription = new("item.milk.description");
+
+    /// <summary>Milk</summary>
+    public static readonly TextKey ItemMilkLook = new("item.milk.look");
+
+    /// <summary>Cola</summary>
+    public static readonly TextKey ItemColaName = new("item.cola.name");
+
+    /// <summary>Cola</summary>
+    public static readonly TextKey ItemColaDescription = new("item.cola.description");
+
+    /// <summary>Cola</summary>
+    public static readonly TextKey ItemColaLook = new("item.cola.look");
+
+    /// <summary>Sausage</summary>
+    public static readonly TextKey ItemSausageName = new("item.sausage.name");
+
+    /// <summary>Half a sausage</summary>
+    public static readonly TextKey ItemSausageDescription = new("item.sausage.description");
+
+    /// <summary>Half a sausage</summary>
+    public static readonly TextKey ItemSausageLook = new("item.sausage.look");
+
+    /// <summary>Sleeping sausage</summary>
+    public static readonly TextKey ItemSausageSleepingName = new("item.sausage.sleeping.name");
+
+    /// <summary>Half a sleeping sausage</summary>
+    public static readonly TextKey ItemSausageSleepingDescription = new("item.sausage.sleeping.description");
+
+    /// <summary>Half a sleeping sausage</summary>
+    public static readonly TextKey ItemSausageSleepingLook = new("item.sausage.sleeping.look");
+
+    /// <summary>Doctor's sausage</summary>
+    public static readonly TextKey ItemSausageDoctorsName = new("item.sausage.doctors.name");
+
+    /// <summary>Half a doctor's sausage</summary>
+    public static readonly TextKey ItemSausageDoctorsDescription = new("item.sausage.doctors.description");
+
+    /// <summary>Half a doctor's sausage</summary>
+    public static readonly TextKey ItemSausageDoctorsLook = new("item.sausage.doctors.look");
+
+    /// <summary>Sleeping doctor's sausage</summary>
+    public static readonly TextKey ItemSausageSleepingDoctorsName = new("item.sausage.sleeping-doctors.name");
+
+    /// <summary>Half a sleeping sausage</summary>
+    public static readonly TextKey ItemSausageSleepingDoctorsDescription = new("item.sausage.sleeping-doctors.description");
+
+    /// <summary>Half a sleeping sausage</summary>
+    public static readonly TextKey ItemSausageSleepingDoctorsLook = new("item.sausage.sleeping-doctors.look");
+
+    /// <summary>Moonshine</summary>
+    public static readonly TextKey ItemMoonshineName = new("item.moonshine.name");
+
+    /// <summary>The shopkeeper brewed it herself</summary>
+    public static readonly TextKey ItemMoonshineDescription = new("item.moonshine.description");
+
+    /// <summary>The shopkeeper brewed it herself</summary>
+    public static readonly TextKey ItemMoonshineLook = new("item.moonshine.look");
+
+    /// <summary>Vitamins</summary>
+    public static readonly TextKey ItemVitaminsName = new("item.vitamins.name");
+
+    /// <summary>Vitamins are good for your health</summary>
+    public static readonly TextKey ItemVitaminsDescription = new("item.vitamins.description");
+
+    /// <summary>Vitamins are good for your health</summary>
+    public static readonly TextKey ItemVitaminsLook = new("item.vitamins.look");
+
+    /// <summary>Aspirin</summary>
+    public static readonly TextKey ItemAspirinName = new("item.aspirin.name");
+
+    /// <summary>Just aspirin...</summary>
+    public static readonly TextKey ItemAspirinDescription = new("item.aspirin.description");
+
+    /// <summary>Just aspirin...</summary>
+    public static readonly TextKey ItemAspirinLook = new("item.aspirin.look");
+
+    /// <summary>Sleeping pills</summary>
+    public static readonly TextKey ItemSleepingPillsName = new("item.sleeping-pills.name");
+
+    /// <summary>Sleeping pills (very strong)</summary>
+    public static readonly TextKey ItemSleepingPillsDescription = new("item.sleeping-pills.description");
+
+    /// <summary>Sleeping pills (very strong)</summary>
+    public static readonly TextKey ItemSleepingPillsLook = new("item.sleeping-pills.look");
+
+    /// <summary>I should use this item on something.</summary>
+    public static readonly TextKey ItemUseGeneric = new("item.use.generic");
+
+    /// <summary>Sidewalk</summary>
+    public static readonly TextKey StreetSidewalkLook = new("street.sidewalk.look");
+
+    /// <summary>I do not think I can lift this slab</summary>
+    public static readonly TextKey StreetSidewalkUse = new("street.sidewalk.use");
+
+    /// <summary>My house</summary>
+    public static readonly TextKey StreetHouseLook = new("street.house.look");
+
+    /// <summary>I do not want to become homeless</summary>
+    public static readonly TextKey StreetHouseHammer = new("street.house.hammer");
+
+    /// <summary>My entrance</summary>
+    public static readonly TextKey StreetHomeEntranceLook = new("street.home-entrance.look");
+
+    /// <summary>I did not take the key</summary>
+    public static readonly TextKey StreetHomeEntranceUse = new("street.home-entrance.use");
+
+    /// <summary>No matter how much I break it, I will not get home</summary>
+    public static readonly TextKey StreetHomeEntranceHammer = new("street.home-entrance.hammer");
+
+    /// <summary>The neighbors' windows</summary>
+    public static readonly TextKey StreetNeighborWindowLook = new("street.neighbor-window.look");
+
+    /// <summary>The window is closed from inside</summary>
+    public static readonly TextKey StreetNeighborWindowUse = new("street.neighbor-window.use");
+
+    /// <summary>I threw the hammer at the window</summary>
+    public static readonly TextKey StreetWindowBreak = new("street.window.break");
+
+    /// <summary>My handiwork!!!</summary>
+    public static readonly TextKey StreetWindowBrokenLook = new("window.broken.look");
+
+    /// <summary>I do not think I will repair this</summary>
+    public static readonly TextKey StreetWindowBrokenUse = new("window.broken.use");
+
+    /// <summary>They are open until seven</summary>
+    public static readonly TextKey ShopExteriorNoticeLook = new("shop-exterior.notice.look");
+
+    /// <summary>I do not need this piece of paper</summary>
+    public static readonly TextKey ShopExteriorNoticeUse = new("shop-exterior.notice.use");
+
+    /// <summary>Groceries</summary>
+    public static readonly TextKey ShopExteriorGoodsLook = new("shop-exterior.goods.look");
+
+    /// <summary>And how would I climb up there?</summary>
+    public static readonly TextKey ShopExteriorGoodsUse = new("shop-exterior.goods.use");
+
+    /// <summary>I threw the hammer at the shop window</summary>
+    public static readonly TextKey ShopExteriorWindowBreak = new("shop-exterior.window.break");
+
+    /// <summary>Groceries for every taste</summary>
+    public static readonly TextKey ShopExteriorShopWindowLook = new("shop-exterior.shop-window.look");
+
+    /// <summary>All of this is painted on</summary>
+    public static readonly TextKey ShopExteriorShopWindowUse = new("shop-exterior.shop-window.use");
+
+    /// <summary>The entrance to the grocery shop</summary>
+    public static readonly TextKey ShopExteriorEntranceLook = new("shop-exterior.entrance.look");
+
+    /// <summary>Aspirin, vitamins and... sleeping pills</summary>
+    public static readonly TextKey PharmacyExteriorWindowLook = new("pharmacy-exterior.window.look");
+
+    /// <summary>To buy all this, I need to go inside</summary>
+    public static readonly TextKey PharmacyExteriorWindowUse = new("pharmacy-exterior.window.use");
+
+    /// <summary>The entrance to the pharmacy</summary>
+    public static readonly TextKey PharmacyExteriorEntranceLook = new("pharmacy-exterior.entrance.look");
+
+    /// <summary>Pharmacy</summary>
+    public static readonly TextKey PharmacyExteriorSignLook = new("pharmacy-exterior.sign.look");
+
+    /// <summary>I have no time for mountaineering</summary>
+    public static readonly TextKey PharmacyExteriorSignUse = new("pharmacy-exterior.sign.use");
+
+    /// <summary>Some sturdy building</summary>
+    public static readonly TextKey PharmacyExteriorBuildingLook = new("pharmacy-exterior.building.look");
+
+    /// <summary>It would take me forty years to dismantle this wall</summary>
+    public static readonly TextKey PharmacyExteriorBuildingUse = new("pharmacy-exterior.building.use");
+
+    /// <summary>Bread</summary>
+    public static readonly TextKey ShopInteriorBreadLook = new("shop-interior.bread.look");
+
+    /// <summary>Baton</summary>
+    public static readonly TextKey ShopInteriorBatonLook = new("shop-interior.baton.look");
+
+    /// <summary>Milk</summary>
+    public static readonly TextKey ShopInteriorMilkLook = new("shop-interior.milk.look");
+
+    /// <summary>Cola</summary>
+    public static readonly TextKey ShopInteriorColaLook = new("shop-interior.cola.look");
+
+    /// <summary>The sausages are here</summary>
+    public static readonly TextKey ShopInteriorSausageLook = new("shop-interior.sausage.look");
+
+    /// <summary>To buy it you need to talk to the shopkeeper</summary>
+    public static readonly TextKey ShopInteriorBuyAtSeller = new("shop-interior.buy-at-seller");
+
+    /// <summary>Grandfather's milk is much better</summary>
+    public static readonly TextKey ShopInteriorMilkUse = new("shop-interior.milk.use");
+
+    /// <summary>Moonshine</summary>
+    public static readonly TextKey ShopInteriorMoonshineLook = new("shop-interior.moonshine.look");
+
+    /// <summary>Why do I need it? Grandfather has moonshine</summary>
+    public static readonly TextKey ShopInteriorMoonshineUse = new("shop-interior.moonshine.use");
+
+    /// <summary>It says what goods are sold here</summary>
+    public static readonly TextKey ShopInteriorSignLook = new("shop-interior.sign.look");
+
+    /// <summary>You cannot buy this sign</summary>
+    public static readonly TextKey ShopInteriorSignUse = new("shop-interior.sign.use");
+
+    /// <summary>The shop floor</summary>
+    public static readonly TextKey ShopInteriorFloorLook = new("shop-interior.floor.look");
+
+    /// <summary>This is not a circus; I will not walk on my hands</summary>
+    public static readonly TextKey ShopInteriorFloorUse = new("shop-interior.floor.use");
+
+    /// <summary>The exit to the street</summary>
+    public static readonly TextKey ShopInteriorExitLook = new("shop-interior.exit.look");
+
+    /// <summary>The window to the street</summary>
+    public static readonly TextKey ShopInteriorWindowLook = new("shop-interior.window.look");
+
+    /// <summary>The cash register</summary>
+    public static readonly TextKey ShopInteriorRegisterLook = new("shop-interior.register.look");
+
+    /// <summary>The cashier will add it all up</summary>
+    public static readonly TextKey ShopInteriorRegisterUse = new("shop-interior.register.use");
+
+    /// <summary>Sells here</summary>
+    public static readonly TextKey ShopInteriorCashierLook = new("shop-interior.cashier.look");
+
+    /// <summary>Vitamins</summary>
+    public static readonly TextKey PharmacyInteriorVitaminsLook = new("pharmacy-interior.vitamins.look");
+
+    /// <summary>Aspirin</summary>
+    public static readonly TextKey PharmacyInteriorAspirinLook = new("pharmacy-interior.aspirin.look");
+
+    /// <summary>Sleeping pills... behind the glass</summary>
+    public static readonly TextKey PharmacyInteriorCabinetLook = new("pharmacy-interior.cabinet.look");
+
+    /// <summary>BEHIND THE GLASS</summary>
+    public static readonly TextKey PharmacyInteriorCabinetUse = new("pharmacy-interior.cabinet.use");
+
+    /// <summary>Police! Hooligans are robbing us!</summary>
+    public static readonly TextKey PharmacyInteriorBreakMessage = new("pharmacy-interior.break-message");
+
+    /// <summary>The entire stock is behind unbreakable glass</summary>
+    public static readonly TextKey PharmacyInteriorCabinetSignLook = new("pharmacy-interior.cabinet-sign.look");
+
+    /// <summary>BEHIND UNBREAKABLE GLASS</summary>
+    public static readonly TextKey PharmacyInteriorCabinetSignUse = new("pharmacy-interior.cabinet-sign.use");
+
+    /// <summary>Bus stop</summary>
+    public static readonly TextKey BusStopSignLook = new("bus-stop.sign.look");
+
+    /// <summary>Do I look like a mountaineer?</summary>
+    public static readonly TextKey BusStopSignUse = new("bus-stop.sign.use");
+
+    /// <summary>My bus will arrive soon</summary>
+    public static readonly TextKey BusStopScheduleLook = new("bus-stop.schedule.look");
+
+    /// <summary>Some nonsense about grown-up service on buses...</summary>
+    public static readonly TextKey BusStopInformationLook = new("bus-stop.information.look");
+
+    /// <summary>You can buy tickets to the village here</summary>
+    public static readonly TextKey BusStopTicketLook = new("bus-stop.ticket.look");
+
+    /// <summary>A clean fence</summary>
+    public static readonly TextKey BusStopFenceLook = new("bus-stop.fence.look");
+
+    /// <summary>I will not climb over here</summary>
+    public static readonly TextKey BusStopFenceUse = new("bus-stop.fence.use");
+
+    /// <summary>Even if I climb over, will it help? Do I have to take the fence apart?</summary>
+    public static readonly TextKey BusStopFenceSectionUse = new("bus-stop.fence-section.use");
+
+    /// <summary>My friend Vasya wrote it (or maybe pooped it)</summary>
+    public static readonly TextKey BusStopFenceInscriptionLook = new("bus-stop.fence-inscription.look");
+
+    /// <summary>I will not climb over here</summary>
+    public static readonly TextKey BusStopFenceInscriptionUse = new("bus-stop.fence-inscription.use");
+
+    /// <summary>A cop!!! I need to run</summary>
+    public static readonly TextKey MentorLook = new("mentor.look");
+
+    /// <summary>I think my chances in a fistfight are slim</summary>
+    public static readonly TextKey MentorUse = new("mentor.use");
+
+    /// <summary>Thank you, I was just looking for somewhere to drink</summary>
+    public static readonly TextKey MentorMoonshine = new("mentor.moonshine");
+
+    /// <summary>Vovachka will spend the next 15 days in the police station</summary>
+    public static readonly TextKey MentorArrested = new("mentor.arrested");
+
+    /// <summary>Water, not milk. Grandfather's is much better</summary>
+    public static readonly TextKey SelfMilk = new("self.milk");
+
+    /// <summary>American poison, but it is drinkable</summary>
+    public static readonly TextKey SelfCola = new("self.cola");
+
+    /// <summary>I do not drink any rubbish!!!</summary>
+    public static readonly TextKey SelfMoonshine = new("self.moonshine");
+
+    /// <summary>I stuffed all the sleeping pills into the sausage, now I have a sleeping sausage</summary>
+    public static readonly TextKey SausageSleepingMade = new("inventory.sausage.sleeping-made");
+
+    /// <summary>I stuffed all the vitamins into the sausage, now I have a 'doctor's' sausage</summary>
+    public static readonly TextKey SausageDoctorsVitaminsMade = new("inventory.sausage.doctors-vitamins-made");
+
+    /// <summary>I stuffed all the aspirin into the sausage, now I have a 'doctor's' sausage</summary>
+    public static readonly TextKey SausageDoctorsAspirinMade = new("inventory.sausage.doctors-aspirin-made");
+
+    /// <summary>If we are mixing, then mixing: not a sausage, but a Molotov cocktail...</summary>
+    public static readonly TextKey SausageMolotov = new("inventory.sausage.molotov");
+
+    /// <summary>I will not hit bread!</summary>
+    public static readonly TextKey BreadHitRefusal = new("inventory.bread.hit-refusal");
+
+    /// <summary>Grandfather will oversleep and forget to feed the pigs, hee-hee</summary>
+    public static readonly TextKey SleepingPillsOnBread = new("inventory.sleeping-pills.bread");
+
+    /// <summary>Right! Why take milk to the village?</summary>
+    public static readonly TextKey HammerOnMilk = new("inventory.milk.hammer");
+
+    /// <summary>Right! Why take moonshine to the village?</summary>
+    public static readonly TextKey HammerOnMoonshine = new("inventory.moonshine.hammer");
+
+    /// <summary>The bottle is glass!!!</summary>
+    public static readonly TextKey HammerOnCola = new("inventory.cola.hammer");
+
+    /// <summary>If I do that, the key might break</summary>
+    public static readonly TextKey HammerOnKey = new("inventory.key.hammer");
+
+    /// <summary>And what is this supposed to be?</summary>
+    public static readonly TextKey HammerOnSausage = new("inventory.sausage.hammer");
+
+    /// <summary>What are you going to buy?</summary>
+    public static readonly TextKey ShopGreeting = new("dialogue.shop.greeting");
+
+    /// <summary>Bread, 19 rubles</summary>
+    public static readonly TextKey ShopBreadOption = new("dialogue.shop.bread");
+
+    /// <summary>Baton, 27 rubles</summary>
+    public static readonly TextKey ShopBatonOption = new("dialogue.shop.baton");
+
+    /// <summary>Milk, 29 rubles</summary>
+    public static readonly TextKey ShopMilkOption = new("dialogue.shop.milk");
+
+    /// <summary>Cola, 34 rubles</summary>
+    public static readonly TextKey ShopColaOption = new("dialogue.shop.cola");
+
+    /// <summary>Moonshine, 30 rubles</summary>
+    public static readonly TextKey ShopMoonshineOption = new("dialogue.shop.moonshine");
+
+    /// <summary>Sausage, 45 rubles</summary>
+    public static readonly TextKey ShopSausageOption = new("dialogue.shop.sausage");
+
+    /// <summary>That is all</summary>
+    public static readonly TextKey ShopLeaveOption = new("dialogue.shop.leave");
+
+    /// <summary>Not enough money</summary>
+    public static readonly TextKey ShopNoMoney = new("dialogue.shop.no-money");
+
+    /// <summary>We do not sell moonshine to children, but if you have money I will sell you my personal moonshine for 30 rubles.</summary>
+    public static readonly TextKey ShopMoonshineOffer = new("dialogue.shop.moonshine-offer");
+
+    /// <summary>We do not sell moonshine to children</summary>
+    public static readonly TextKey ShopMoonshineDenied = new("dialogue.shop.moonshine-denied");
+
+    /// <summary>Thank you for your purchase</summary>
+    public static readonly TextKey ShopThanks = new("dialogue.shop.thanks");
+
+    /// <summary>Vitamins, 38 rubles</summary>
+    public static readonly TextKey PharmacyVitaminsOption = new("dialogue.pharmacy.vitamins");
+
+    /// <summary>Aspirin, 48 rubles</summary>
+    public static readonly TextKey PharmacyAspirinOption = new("dialogue.pharmacy.aspirin");
+
+    /// <summary>Sleeping pills, 59 rubles</summary>
+    public static readonly TextKey PharmacySleepingOption = new("dialogue.pharmacy.sleeping");
+
+    /// <summary>Prescription only</summary>
+    public static readonly TextKey PharmacyPrescription = new("dialogue.pharmacy.prescription");
+
+    /// <summary>       Where are we going?</summary>
+    public static readonly TextKey BusGreeting = new("dialogue.bus.greeting");
+
+    /// <summary>To Savichi, 56 rubles</summary>
+    public static readonly TextKey BusSavichiOption = new("dialogue.bus.savichi");
+
+    /// <summary>To Varoni, 54 rubles</summary>
+    public static readonly TextKey BusVaroniOption = new("dialogue.bus.varoni");
+
+    /// <summary>To Poci, 52 rubles</summary>
+    public static readonly TextKey BusPociOption = new("dialogue.bus.poci");
+
+    /// <summary>Nowhere</summary>
+    public static readonly TextKey BusLeaveOption = new("dialogue.bus.leave");
+
+    /// <summary>Vovachka arrived in some unknown village and wandered there until his death in 2064</summary>
+    public static readonly TextKey BusWrongVillage = new("bus.wrong-village");
 }

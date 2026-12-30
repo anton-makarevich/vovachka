@@ -1,6 +1,6 @@
 # Asset recovery and provenance
 
-The Act I and street-start runtime art and audio are recovered from the read-only
+The Act I, Act II and village-arrival runtime art and audio are recovered from the read-only
 1998 VB6 tree in `references/Old/Vovachka` into the versioned `assets/` content
 location. `references/` is only read when regenerating derived files; no source or
 build step depends on it, and nothing under `references/` is modified or built.
@@ -42,6 +42,12 @@ All scene backgrounds keep the original `550x400` source resolution (aspect `1.3
 | `scene.home.living.background` | `Textures/scene.home.living.background.jpg` | `GRAF/FORM3.JPG` | `FORM3.FRX:0000` |
 | `scene.home.corridor.background` | `Textures/scene.home.corridor.background.jpg` | `GRAF/FORM4.JPG` | `FORM4.FRX:0000` |
 | `scene.street.background` | `Textures/scene.street.background.jpg` | `GRAF/FORM5.JPG` | `FORM5.FRX:0000` |
+| `scene.shop.exterior.background` | `Textures/scene.shop.exterior.background.jpg` | `GRAF/FORM6.JPG` | `FORM6.FRX:0000` |
+| `scene.pharmacy.exterior.background` | `Textures/scene.pharmacy.exterior.background.jpg` | `GRAF/FORM7.JPG` | `FORM7.FRX:0000` |
+| `scene.shop.interior.background` | `Textures/scene.shop.interior.background.jpg` | `GRAF/FORM8.JPG` | `FORM8.FRX:0000` |
+| `scene.pharmacy.interior.background` | `Textures/scene.pharmacy.interior.background.jpg` | `GRAF/FORM9.JPG` | `FORM9.FRX:0000` |
+| `scene.bus-stop.background` | `Textures/scene.bus-stop.background.jpg` | `GRAF/FORM10.JPG` | `FORM10.FRX:0000` |
+| `scene.village.background` | `Textures/scene.village.background.jpg` | `GRAF/FORM11.JPG` | `FORM11.FRX:0000` |
 
 Each embedded `FRX` background payload is byte-identical to the matching `GRAF/*.JPG`
 source.
@@ -83,6 +89,15 @@ form-embedded `FRX` payloads. Every payload below is byte-identical to the match
 | `item.hammer.icon` | `GRAF/MOLAT.ICO` | `SUMK.FRX:41C9` (`Image2`), `FORM2.FRX:AA68` (bedroom pickup) | Hammer |
 | `item.wallet.icon` | `GRAF/KASAL.ICO` | `SUMK.FRX:3EBF` (`Image3`), `FORM3.FRX:EF05` (living-room pickup) | Wallet |
 | `item.key.icon` | `GRAF/KLUCH.ICO` | `SUMK.FRX:3BB5` (`Image4`), `FORM3.FRX:9249` (living-room door pickup) | `KLUCH.ICO` is the item/pickup key; `KLUC.ICO` matches `MAIN.FRX:0000` / `0614` (form/options art), not the inventory key |
+| `item.bread.icon` | `GRAF/HLEB.ICO` | `SUMK.FRX:38AB` (`Image5`), `FORM8.FRX:C69A` | Bread |
+| `item.baton.icon` | `GRAF/BATON.ICO` | `SUMK.FRX:35A1` (`Image6`), `FORM8.FRX:C390` | Baton |
+| `item.milk.icon` | `GRAF/MALAK.ICO` | `SUMK.FRX:3297` (`Image7`), `FORM8.FRX:BD7C` | Milk |
+| `item.cola.icon` | `GRAF/COCA.ICO` | `SUMK.FRX:2F8D` (`Image8`), `FORM8.FRX:C086` | Cola |
+| `item.sausage.icon` | `GRAF/KALB.ICO` | `SUMK.FRX:2C83` (`Image9`), `FORM8.FRX:7E21` | Sausage and its variants |
+| `item.moonshine.icon` | `GRAF/SAMAG.ICO` | `SUMK.FRX:2979` (`Image10`) | Moonshine |
+| `item.vitamins.icon` | `GRAF/VITAM.ICO` | `SUMK.FRX:266F` (`Image11`), `FORM9.FRX:10185` | Vitamins |
+| `item.aspirin.icon` | `GRAF/ASPER.ICO` | `SUMK.FRX:2365` (`Image12`), `FORM9.FRX:FE7B` | Aspirin |
+| `item.sleeping-pills.icon` | `GRAF/SON.ICO` | `SUMK.FRX:205B` (`Image13`), `FORM9.FRX:71E7` | Sleeping pills |
 
 The same icon files serve as the item icons and the in-scene pickup sprites because
 the legacy form `FRX` payloads match the `GRAF` files byte-for-byte.
@@ -129,6 +144,16 @@ PNG's alpha bounds and that each hotspot pixel is opaque.
 | `scene.home.bedroom.lamp-on` | `Textures/scene.home.bedroom.lamp-on.jpg` | `GRAF/LAMP.JPG` | `FORM2.FRX:92C1` (`Form2.Image2`) | `42x49` |
 | `scene.home.living.door-open` | `Textures/scene.home.living.door-open.jpg` | `GRAF/PORT.JPG` | `FORM3.FRX:6BF8` (`Form3.Picture1`) | `158x232` |
 | `scene.home.corridor.toilet-open` | `Textures/scene.home.corridor.toilet-open.jpg` | `GRAF/TUAL.JPG` | `FORM4.FRX:9378` (`FORM4.Image1`) | `127x234` |
+| `scene.street.window-left-broken` | `Textures/scene.street.window-left-broken.jpg` | `GRAF/RAZAK2.JPG` | `FORM5.FRX:1255A` (`Form5.Image1`) | `83x104` |
+| `scene.street.window-middle-broken` | `Textures/scene.street.window-middle-broken.jpg` | `GRAF/RAZAK1.JPG` | `FORM5.FRX:1009A` (`Form5.Image2`) | `83x104` |
+| `scene.street.window-right-broken` | `Textures/scene.street.window-right-broken.jpg` | `GRAF/RAZAK2.JPG` | `FORM5.FRX:DC42` (`Form5.Image4`) | `83x104` |
+| `scene.shop.exterior.window-broken` | `Textures/scene.shop.exterior.window-broken.jpg` | `GRAF/RAZAK2.JPG` | `FORM6.FRX:1122E` (`Form6.Image1`) | `83x104` |
+| `scene.shop.exterior.shop-window-broken` | `Textures/scene.shop.exterior.shop-window-broken.jpg` | `GRAF/VITR.JPG` | `FORM6.FRX:DF95` (`Form6.Image2`) | `254x157` |
+| `scene.pharmacy.exterior.window-broken` | `Textures/scene.pharmacy.exterior.window-broken.jpg` | `GRAF/VITR2.JPG` | `FORM7.FRX:DD9A` (`Form7.Image1`) | `254x158` |
+| `scene.shop.interior.window-broken` | `Textures/scene.shop.interior.window-broken.jpg` | `FORM8.FRX:A02B` (`frx-jpeg` extraction) | `FORM8.FRX:A02B` (`Form8.Image7`) | `44x130` |
+| `scene.pharmacy.interior.window-broken` | `Textures/scene.pharmacy.interior.window-broken.jpg` | `GRAF/VITR4.JPG` | `FORM9.FRX:B538` (`Form9.Image4`) | `44x130` |
+| `scene.pharmacy.interior.cabinet-broken` | `Textures/scene.pharmacy.interior.cabinet-broken.jpg` | `GRAF/APT.JPG` | `FORM9.FRX:74F1` (`Form9.Image6`) | `73x107` |
+| `scene.bus-stop.bus` | `Textures/scene.bus-stop.bus.jpg` | `GRAF/AUTO.JPG` | `FORM10.FRX:E05D` (`Form10.Image1`) | `495x231` |
 
 The logical scene-space placements of these overlays and of the in-room pickup sprites are mapped from the same legacy form controls and rendered at runtime as scene sprites through `SceneDefinition.Sprites`, with presentation-projected visibility tied to scene flags and hotspot visibility. Logical scene units use 2 units per recovered source pixel and are clamped to the `1100x800` logical extent; source overlay assets keep their original pixel dimensions (`294x149`, `42x49`, `158x232`, `127x234`) and are stretched/fitted into the logical rectangles. `Form1.Picture1` maps to logical `(384, 208, 594, 306)` at the hallway wardrobe, `Form2.Image2` to `(62, 188, 84, 98)` at the bedroom lamp, `Form3.Picture1` to `(746, 44, 316, 464)` at the living-room door, and `FORM4.Image1` to `(115, 141, 254, 468)` for the open corridor toilet. The in-room sprites use the converted pickup control rectangles: bag `Form1.Picture1.Image1` `(656, 448, 64, 64)`, letter `Form1.Image2` `(672, 576, 64, 64)`, hammer `Form2.Image1` `(320, 496, 64, 64)`, wallet `Form3.Image2` `(400, 592, 64, 64)` and key `Form3.Picture1.Image1` `(970, 444, 64, 64)`. They reuse the `item.*.icon` keys, so no additional texture keys are needed for the Act I slice. The hotspot/spawn/approach table lives in [`docs/architecture/vovachka-game-content-model.md`](../architecture/vovachka-game-content-model.md#scene-geometry-and-legacy-coordinate-mapping).
 
@@ -144,6 +169,12 @@ The logical scene-space placements of these overlays and of the in-room pickup s
 | `music.hall` | `Audio/music.hall.wav` | `MUSIC/1.MID` | MIDI to WAV (mono 16-bit PCM, 11025 Hz) | Yes |
 | `music.street` | `Audio/music.street.wav` | `MUSIC/2.MID` | MIDI to WAV (mono 16-bit PCM, 11025 Hz) | Yes |
 | `music.failure` | `Audio/music.failure.wav` | `MUSIC/5.MID` | MIDI to WAV (mono 16-bit PCM, 11025 Hz) | Yes |
+| `sfx.glass` | `Audio/sfx.glass.wav` | `GUKI/AKNO.WAV` | Copy (mono 16-bit PCM, 22050 Hz) | No |
+| `sfx.mentor` | `Audio/sfx.mentor.wav` | `GUKI/MENT.WAV` | WAV to PCM (mono 16-bit PCM, 22050 Hz) | No |
+| `sfx.mentor-step` | `Audio/sfx.mentor-step.wav` | `GUKI/MKROK.WAV` | Copy (mono 16-bit PCM, 22050 Hz) | No |
+| `sfx.alarm` | `Audio/sfx.alarm.wav` | `GUKI/ALARM.WAV` | Copy (mono 16-bit PCM, 22050 Hz) | No |
+| `sfx.bus-engine` | `Audio/sfx.bus-engine.wav` | `GUKI/AEDE.WAV` | Copy (mono 16-bit PCM, 32000 Hz) | No |
+| `sfx.bus-stop` | `Audio/sfx.bus-stop.wav` | `GUKI/ASTOP.WAV` | Copy (mono 16-bit PCM, 22050 Hz) | No |
 
 `KROK.WAV` is recovered and listed as `sfx.krok` for the walking footstep cue; `AudioCues.Step` maps to it and the presentation layer raises the step cue while the hero is walking. `MusicFailure` (`music.failure`) plays for failure endings before the game-over message resolves. `DVER.WAV`, `ITEM.WAV`, and `KROK.WAV` had legacy 8-bit PCM `fmt (18)` chunks with `fact` chunks that MonoGame's `SoundEffect.FromStream` cannot decode, so recovery normalizes them to standard 16-bit PCM.
 
@@ -215,8 +246,10 @@ invalid destination.
   writes standard 16-bit PCM with a 16-byte `fmt ` chunk and no `fact` chunk, so MonoGame
   can decode the legacy Act I sound effects.
 - **Copy**: JPEG and standard 16-bit WAV sources whose format MonoGame consumes directly
-  are copied byte-for-byte. Backgrounds, hero frames, overlays, and direct SFX copies were
+  are copied byte-for-byte. Backgrounds, hero/mentor frames, overlays, and direct SFX copies were
   verified byte-identical to their legacy sources.
+- **FRX JPEG extraction**: the unique shop-interior broken-window payload from `FORM8.FRX:A02B`
+  is extracted from its VB6 FRX chunk header and written as a `.jpg` (`frx-jpeg`).
 
 ## Validation
 
@@ -234,7 +267,7 @@ exception for tests that read repository files):
 - scene backgrounds are `550x400` with aspect `550/400` and are not upscaled;
 - hero frames cover idle plus four five-frame walk cycles (`VOV0..VOV20`);
 - item icons, verb cursors and hotspot cursors are converted `32x32` PNGs, their `CursorLayout` opaque bounds
-  match the PNG alpha bounds with opaque hotspot pixels, and the four Act I overlays resolve;
+  match the PNG alpha bounds with opaque hotspot pixels, all Act I/II scene overlays resolve, and mentor frames cover five `70x174` frames;
 - every audio file is structurally valid 16-bit mono PCM WAV with a standard 16-byte
   `fmt ` chunk, validated chunk boundaries, non-empty aligned data, and loopable
   `11025` Hz PCM music; negative tests cover truncated/negative/zero or missing chunks,
@@ -248,19 +281,14 @@ exception for tests that read repository files):
 
 ## Not yet recovered
 
-Only the Act I and street-start subset needed by the current slice is recovered.
+The Act I, Act II and Act III village-arrival subset needed by the current slices is recovered.
 Remaining legacy material stays under `references/Old/Vovachka` for later recovery:
 
-- **Backgrounds and scene art**: `FORM6.JPG` … `FORM13.JPG`, `ZAGR.JPG`, `EMBLEM1.JPG`,
-  street/shop/Act II overlays (`MENT*.JPG`, `RAZAK*.JPG`, `DYM*.JPG`, `AUTO.JPG`,
-  `VITR*.JPG`, etc.), and intro/menu/title art.
-- **Icons and items**: `ALOV.ICO`, `ASPER.ICO`, `BATON.ICO`, `COCA.ICO`, `HLEB.ICO`,
-  `KALB.ICO`, `MALAK.ICO`, `SAMAG.ICO`, `SON.ICO`, `VITAM.ICO`, `PALKA.JPG`,
-  `PALK1.ICO`, `PIPE.ICO`, `EXIT.ICO`, `GAD.ICO`, `KLUC.ICO`, and other Act II/III or
-  unused icons.
-- **Sprites**: dog/chase and mentor frames, bus animation, ending art, and other form
-  embedded images.
-- **Audio**: `MENT.WAV`, `AKNO.WAV`, `MKROK.WAV`, `ALARM.WAV`, `AEDE.WAV`, `ASTOP.WAV`,
-  `SUKA*.WAV`, `BOL1.WAV`, and music tracks `3.MID`, `4.MID`.
+- **Backgrounds and scene art**: `FORM12.JPG`, `FORM13.JPG`, `ZAGR.JPG`, `EMBLEM1.JPG`,
+  `DYM*.JPG`, `SUKA*.JPG`, dog/ending art, and intro/menu/title art.
+- **Icons and items**: `ALOV.ICO`, `PALKA.JPG`, `PALK1.ICO`, `EXIT.ICO`, `GAD.ICO`,
+  `KLUC.ICO`, and other Act III or unused icons.
+- **Sprites**: dog/chase frames, ending art, and other form embedded images.
+- **Audio**: `SUKA*.WAV`, `BOL1.WAV`, and music tracks `3.MID`, `4.MID`.
 - **`references/MG`**: checked only for naming/sprite conventions; no files were copied
   and it is not part of the build or runtime.

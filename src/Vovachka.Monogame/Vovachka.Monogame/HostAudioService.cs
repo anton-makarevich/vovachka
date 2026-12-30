@@ -10,8 +10,8 @@ internal sealed class HostAudioService : IDisposable
     private readonly HostSettings _settings;
     private readonly Dictionary<string, SoundEffect> _effects = [with(StringComparer.Ordinal)];
     private readonly HashSet<string> _missingCues = [with(StringComparer.Ordinal)];
+    private readonly Dictionary<string, SoundEffectInstance> _loopingSoundInstances = [with(StringComparer.Ordinal)];
     private SoundEffectInstance? _musicInstance;
-    private SoundEffectInstance? _loopingSoundInstance;
     private string? _musicCue;
     private bool _disposed;
 
@@ -40,11 +40,13 @@ internal sealed class HostAudioService : IDisposable
         {
             if (loop)
             {
-                StopLoopingSound();
-                _loopingSoundInstance = effect.CreateInstance();
-                _loopingSoundInstance.IsLooped = true;
-                _loopingSoundInstance.Volume = GetSfxVolume();
-                _loopingSoundInstance.Play();
+                var cueKey = cue.Value;
+                StopLoopingSound(cueKey);
+                var instance = effect.CreateInstance();
+                instance.IsLooped = true;
+                instance.Volume = GetSfxVolume();
+                instance.Play();
+                _loopingSoundInstances[cueKey] = instance;
             }
             else
             {
@@ -166,24 +168,42 @@ internal sealed class HostAudioService : IDisposable
         }
     }
 
-    private void StopLoopingSound()
+    public void StopLoopingSound(AudioCueId? cue = null)
     {
-        if (_loopingSoundInstance is null)
+        if (cue is { } activeCue)
         {
+            StopLoopingSound(activeCue.Value);
             return;
         }
 
+        foreach (var instance in _loopingSoundInstances.Values)
+        {
+            StopLoopingSound(instance);
+        }
+
+        _loopingSoundInstances.Clear();
+    }
+
+    private void StopLoopingSound(string cueKey)
+    {
+        if (_loopingSoundInstances.Remove(cueKey, out var instance))
+        {
+            StopLoopingSound(instance);
+        }
+    }
+
+    private static void StopLoopingSound(SoundEffectInstance instance)
+    {
         try
         {
-            _loopingSoundInstance.Stop();
+            instance.Stop();
         }
         catch (Exception)
         {
             // Ignore device failures while shutting down a looping cue.
         }
 
-        _loopingSoundInstance.Dispose();
-        _loopingSoundInstance = null;
+        instance.Dispose();
     }
 
     private float GetMusicVolume() => _settings.IsMuted ? 0f : Math.Clamp(_settings.MusicVolume, 0f, 1f);

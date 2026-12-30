@@ -324,6 +324,30 @@ public class StateAndInventoryTests
     }
 
     [Fact]
+    public void PresentationEffects_StopSound_EmitsStopSoundEvent()
+    {
+        var session = ToyWorld.CreateSessionWithEffects([new StopSound()]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<StopSoundEvent>().ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public void PresentationEffects_StopSoundWithCue_EmitsStopSoundEventWithCue()
+    {
+        var session = ToyWorld.CreateSessionWithEffects([new StopSound(ToyWorld.SoundChime)]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<StopSoundEvent>().ShouldHaveSingleItem().Cue.ShouldBe(ToyWorld.SoundChime);
+    }
+
+    [Fact]
     public void ConditionalEffect_EvaluatesConditionAndAppliesMatchingBranch()
     {
         var trueSession = ToyWorld.CreateSessionWithEffects(

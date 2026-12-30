@@ -151,6 +151,43 @@ public class SceneBinderTests
     }
 
     [Fact]
+    public void Attach_WithVisibleActor_ProjectsActorVisualState()
+    {
+        var game = TestUiFactory.CreateGame();
+        var mentor = game.Session.State.Actors[Actors.Mentor];
+        mentor.Scene = Scenes.HomeHall;
+        mentor.Position = new ScenePoint(600, 698);
+        mentor.Facing = Facing.Right;
+        mentor.Visible = true;
+        mentor.MovementTarget = new ScenePoint(800, 698);
+        game.Scene.RefreshFromSession();
+        var visual = Substitute.For<ISceneVisual>();
+        IReadOnlyList<SceneActorVisualState>? actors = null;
+        visual.When(target => target.SetActors(Arg.Any<IReadOnlyList<SceneActorVisualState>>()))
+            .Do(call => actors = call.Arg<IReadOnlyList<SceneActorVisualState>>());
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+
+        sut.Attach();
+
+        var actor = actors.ShouldNotBeNull().ShouldHaveSingleItem();
+        actor.ActorKey.ShouldBe(Actors.Mentor.Value);
+        actor.Position.ShouldBe(new SceneCoordinate(600, 698));
+        actor.AnimationKey.ShouldBe("actor.mentor.walk.right");
+        actor.FrameKeys.ShouldBe(
+        [
+            Assets.MentorFrame1,
+            Assets.MentorFrame2,
+            Assets.MentorFrame3,
+            Assets.MentorFrame4,
+            Assets.MentorFrame5
+        ]);
+        actor.FrameWidth.ShouldBe(140);
+        actor.FrameHeight.ShouldBe(348);
+        actor.FootAnchorRatio.ShouldBe(0.9);
+        actor.IsMoving.ShouldBeTrue();
+    }
+
+    [Fact]
     public void ProgrammaticHotspotClick_WithUseVerb_InvokesHotspotCommand()
     {
         var game = TestUiFactory.CreateGame();

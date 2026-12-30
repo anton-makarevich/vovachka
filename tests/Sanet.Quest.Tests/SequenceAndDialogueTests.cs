@@ -640,6 +640,249 @@ public class SequenceAndDialogueTests
         session.State.ActiveSequences.ShouldBeEmpty();
     }
 
+    [Fact]
+    public void Sequence_PursueActor_MovesTowardTargetThenCapturesAndAppliesEffects()
+    {
+        var sequenceId = new SequenceId("sequence.test.pursue");
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Global,
+            [
+                new ApplyEffectsStep(
+                [
+                    new PlaceActor(ToyWorld.Guide, ToyWorld.Yard, new ScenePoint(100, 100), Facing.Right),
+                    new SetActorVisible(ToyWorld.Guide, true),
+                    new PlaceActor(ToyWorld.Hero, ToyWorld.Yard, new ScenePoint(600, 100))
+                ]),
+                new PursueActorStep(ToyWorld.Guide, ToyWorld.Hero, 250, [new SetFlag(ToyWorld.Secret)]),
+                new ShowMessageStep(ToyWorld.TextSeqHello)
+            ]);
+        var session = CreateSessionWithEffects([sequence], new StartSequence(sequenceId));
+        StartEffects(session);
+
+        var startEvents = session.Update(TimeSpan.Zero);
+        session.State.ActiveSequences.ShouldContainKey(sequenceId);
+        session.State.Actors[ToyWorld.Guide].MovementTarget.ShouldBe(new ScenePoint(600, 100));
+        startEvents.OfType<MoveActorEvent>()
+            .ShouldContain(item => item.Actor == ToyWorld.Guide && item.Target == new ScenePoint(600, 100));
+
+        var chaseEvents = session.Update(TimeSpan.FromSeconds(1));
+        chaseEvents.OfType<MoveActorEvent>().ShouldBeEmpty();
+        session.State.Actors[ToyWorld.Guide].Position.ShouldBe(new ScenePoint(250, 100));
+        session.State.ActiveSequences.ShouldContainKey(sequenceId);
+
+        var captureEvents = session.Update(TimeSpan.FromSeconds(1));
+        session.State.Flags.ShouldContain(ToyWorld.Secret);
+        captureEvents.OfType<ShowMessageEvent>().Select(item => item.Text).ShouldContain(ToyWorld.TextSeqHello);
+        session.State.ActiveSequences.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("missing-pursuer")]
+    [InlineData("missing-target")]
+    [InlineData("invisible")]
+    [InlineData("invisible-target")]
+    [InlineData("different-scene")]
+    public void Sequence_PursueActor_WhenTargetUnavailable_DoesNotMoveAndKeepsWaiting(string scenario)
+    {
+        var sequenceId = new SequenceId($"sequence.test.pursue.{scenario}");
+        var missingActor = new ActorId("actor.toy.missing");
+        var step = scenario switch
+        {
+            "missing-pursuer" => new PursueActorStep(missingActor, ToyWorld.Hero, 100),
+            "missing-target" => new PursueActorStep(ToyWorld.Guide, missingActor, 100),
+            _ => new PursueActorStep(ToyWorld.Guide, ToyWorld.Hero, 100)
+        };
+        var sequence = new SequenceDefinition(sequenceId, SequenceScope.Global, [step]);
+        var session = CreateSessionWithEffects([sequence], new StartSequence(sequenceId));
+        StartEffects(session);
+        var guide = session.State.Actors[ToyWorld.Guide];
+        guide.Scene = ToyWorld.Yard;
+        guide.Position = new ScenePoint(100, 100);
+        guide.Visible = scenario != "invisible";
+        var hero = session.State.Actors[ToyWorld.Hero];
+        hero.Scene = scenario == "different-scene" ? ToyWorld.Hall : ToyWorld.Yard;
+        hero.Position = new ScenePoint(200, 100);
+        hero.Visible = scenario != "invisible-target";
+
+        var events = session.Update(TimeSpan.Zero);
+
+        events.OfType<MoveActorEvent>().ShouldBeEmpty();
+        session.State.ActiveSequences.ShouldContainKey(sequenceId);
+        session.State.Actors[ToyWorld.Guide].MovementTarget.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Sequence_PursueActor_WhenSceneIsMissingFromDefinition_DoesNotMoveAndKeepsWaiting()
+    {
+        var sequenceId = new SequenceId("sequence.test.pursue.missing-scene");
+        var missingScene = new SceneId("scene.toy.missing");
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Global,
+            [new PursueActorStep(ToyWorld.Guide, ToyWorld.Hero, 100, [new SetFlag(ToyWorld.Secret)])]);
+        var session = CreateSessionWithEffects([sequence], new StartSequence(sequenceId));
+        StartEffects(session);
+        var guide = session.State.Actors[ToyWorld.Guide];
+        guide.Scene = missingScene;
+        guide.Position = new ScenePoint(100, 100);
+        guide.Visible = true;
+        var hero = session.State.Actors[ToyWorld.Hero];
+        hero.Scene = missingScene;
+        hero.Position = new ScenePoint(500, 100);
+        hero.Visible = true;
+
+        var events = session.Update(TimeSpan.Zero);
+
+        events.OfType<MoveActorEvent>().ShouldBeEmpty();
+        session.State.ActiveSequences.ShouldContainKey(sequenceId);
+        session.State.ActiveSequences[sequenceId].StepIndex.ShouldBe(0);
+        guide.MovementTarget.ShouldBeNull();
+        guide.Position.ShouldBe(new ScenePoint(100, 100));
+        session.State.Flags.ShouldNotContain(ToyWorld.Secret);
+    }
+
+    [Fact]
+    public void Sequence_PursueActor_WhenTargetIsClippedByObstacle_DoesNotReissueMoveEvents()
+    {
+        var sequenceId = new SequenceId("sequence.test.pursue.clipped");
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Global,
+            [
+                new ApplyEffectsStep(
+                [
+                    new PlaceActor(ToyWorld.Guide, ToyWorld.Hall, new ScenePoint(200, 460), Facing.Right),
+                    new SetActorVisible(ToyWorld.Guide, true),
+                    new PlaceActor(ToyWorld.Hero, ToyWorld.Hall, new ScenePoint(500, 460))
+                ]),
+                new PursueActorStep(ToyWorld.Guide, ToyWorld.Hero, 20, [new SetFlag(ToyWorld.Secret)])
+            ]);
+        var session = CreateSessionWithEffects([sequence], new StartSequence(sequenceId));
+        StartEffects(session);
+
+        var startEvents = session.Update(TimeSpan.Zero);
+        startEvents.OfType<MoveActorEvent>()
+            .ShouldContain(item => item.Actor == ToyWorld.Guide && item.Target == new ScenePoint(300, 460));
+        session.State.Actors[ToyWorld.Guide].MovementTarget.ShouldBe(new ScenePoint(300, 460));
+
+        var chaseEvents = session.Update(TimeSpan.FromSeconds(0.1));
+
+        chaseEvents.OfType<MoveActorEvent>().ShouldBeEmpty();
+        session.State.Actors[ToyWorld.Guide].MovementTarget.ShouldBe(new ScenePoint(300, 460));
+
+        session.Update(TimeSpan.FromSeconds(1));
+        var stallEvents = session.Update(TimeSpan.Zero);
+
+        stallEvents.OfType<MoveActorEvent>().ShouldBeEmpty();
+        session.State.Actors[ToyWorld.Guide].MovementTarget.ShouldBeNull();
+        session.State.ActiveSequences.ShouldContainKey(sequenceId);
+    }
+
+    [Fact]
+    public void Sequence_PursueActor_WhenSharedSceneIsMissingFromDefinition_KeepsWaitingWithoutMovingOrCapturing()
+    {
+        var sequenceId = new SequenceId("sequence.test.pursue.missing-scene");
+        var missingScene = new SceneId("scene.toy.missing");
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Global,
+            [
+                new PlaceActorStep(ToyWorld.Guide, missingScene, new ScenePoint(100, 100), Facing.Right, true),
+                new PlaceActorStep(ToyWorld.Hero, missingScene, new ScenePoint(500, 100), Facing.Right, true),
+                new PursueActorStep(ToyWorld.Guide, ToyWorld.Hero, 20, [new SetFlag(ToyWorld.Secret)]),
+                new ShowMessageStep(ToyWorld.TextSeqHello)
+            ]);
+        var session = CreateSessionWithEffects([sequence], new StartSequence(sequenceId));
+        StartEffects(session);
+
+        var events = session.Update(TimeSpan.Zero);
+
+        events.OfType<MoveActorEvent>().ShouldBeEmpty();
+        events.OfType<ShowMessageEvent>().ShouldBeEmpty();
+        session.State.Actors[ToyWorld.Guide].Position.ShouldBe(new ScenePoint(100, 100));
+        session.State.Actors[ToyWorld.Guide].MovementTarget.ShouldBeNull();
+        session.State.Flags.ShouldNotContain(ToyWorld.Secret);
+        session.State.ActiveSequences.ShouldContainKey(sequenceId);
+        session.State.ActiveSequences[sequenceId].StepIndex.ShouldBe(2);
+    }
+
+    [Fact]
+    public void Sequence_PursueActor_WhenClippedTargetIsAtCurrentPosition_StopsCurrentMovementAndKeepsWaiting()
+    {
+        var sequenceId = new SequenceId("sequence.test.pursue.blocked-at-source");
+        var pursuerPosition = new ScenePoint(299.99995, 460);
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Global,
+            [
+                new PlaceActorStep(ToyWorld.Guide, ToyWorld.Hall, pursuerPosition, Facing.Right, true),
+                new PlaceActorStep(ToyWorld.Hero, ToyWorld.Hall, new ScenePoint(500, 460), Facing.Left, true),
+                new MoveActorStep(ToyWorld.Guide, new ScenePoint(200, 460)),
+                new PursueActorStep(ToyWorld.Guide, ToyWorld.Hero, 20, [new SetFlag(ToyWorld.Secret)]),
+                new ShowMessageStep(ToyWorld.TextSeqHello)
+            ]);
+        var session = CreateSessionWithEffects([sequence], new StartSequence(sequenceId));
+        StartEffects(session);
+
+        var events = session.Update(TimeSpan.Zero);
+
+        events.OfType<MoveActorEvent>().ShouldHaveSingleItem().Target.ShouldBe(new ScenePoint(200, 460));
+        events.OfType<ShowMessageEvent>().ShouldBeEmpty();
+        session.State.Actors[ToyWorld.Guide].Position.ShouldBe(pursuerPosition);
+        session.State.Actors[ToyWorld.Guide].MovementTarget.ShouldBeNull();
+        session.State.Flags.ShouldNotContain(ToyWorld.Secret);
+        session.State.ActiveSequences.ShouldContainKey(sequenceId);
+        session.State.ActiveSequences[sequenceId].StepIndex.ShouldBe(3);
+    }
+
+    [Fact]
+    public void Sequence_StopAllSequences_ClearsEveryActiveSequence()
+    {
+        var session = CreateSessionWithEffects(
+            [],
+            new StartSequence(ToyWorld.IntroSequence),
+            new StartSequence(ToyWorld.GlobalTravelSequence),
+            new StopAllSequences());
+        StartEffects(session);
+
+        session.State.ActiveSequences.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Sequence_StopAllSequences_EmitsStopSoundEvent()
+    {
+        var session = CreateSessionWithEffects(
+            [],
+            new StartSequence(ToyWorld.IntroSequence),
+            new StopAllSequences());
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<StopSoundEvent>().ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public void Sequence_StopAllSequences_WhenNoActiveSequences_StillEmitsStopSoundEvent()
+    {
+        var session = CreateSessionWithEffects([], new StopAllSequences());
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        outcome.Events.OfType<StopSoundEvent>().ShouldHaveSingleItem();
+        session.State.ActiveSequences.ShouldBeEmpty();
+    }
+
     private static QuestSession CreateCustomDialogueSession(
         DialogueId dialogueId,
         string entryNodeId,

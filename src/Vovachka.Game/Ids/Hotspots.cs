@@ -2,7 +2,7 @@ using Sanet.Quest.Core;
 
 namespace Sanet.Vovachka.Game.Ids;
 
-/// <summary>Stable hotspot identifiers for the Act I rooms.</summary>
+/// <summary>Stable hotspot identifiers for Vovachka scenes.</summary>
 public static class Hotspots
 {
     /// <summary>Hallway wardrobe front.</summary>
@@ -133,4 +133,250 @@ public static class Hotspots
 
     /// <summary>Corridor floor.</summary>
     public static readonly HotspotId CorridorFloor = new("hotspot.corridor.floor");
+
+    /// <summary>Street sidewalk.</summary>
+    public static readonly HotspotId StreetSidewalk = new("hotspot.street.sidewalk");
+
+    /// <summary>Street left neighbor window.</summary>
+    public static readonly HotspotId StreetWindowLeft = new("hotspot.street.window.left");
+
+    /// <summary>Street middle neighbor window.</summary>
+    public static readonly HotspotId StreetWindowMiddle = new("hotspot.street.window.middle");
+
+    /// <summary>Street right neighbor window.</summary>
+    public static readonly HotspotId StreetWindowRight = new("hotspot.street.window.right");
+
+    /// <summary>Broken street left window overlay.</summary>
+    public static readonly HotspotId StreetWindowLeftBroken = new("hotspot.street.window.left.broken");
+
+    /// <summary>Broken street middle window overlay.</summary>
+    public static readonly HotspotId StreetWindowMiddleBroken = new("hotspot.street.window.middle.broken");
+
+    /// <summary>Broken street right window overlay.</summary>
+    public static readonly HotspotId StreetWindowRightBroken = new("hotspot.street.window.right.broken");
+
+    /// <summary>Hero's apartment entrance.</summary>
+    public static readonly HotspotId StreetHomeEntrance = new("hotspot.street.home-entrance");
+
+    /// <summary>Street house wall.</summary>
+    public static readonly HotspotId StreetHouse = new("hotspot.street.house");
+
+    /// <summary>Street upper wall and roofline.</summary>
+    public static readonly HotspotId StreetHouseWall = new("hotspot.street.house-wall");
+
+    /// <summary>Street roof or wall detail.</summary>
+    public static readonly HotspotId StreetHouseDetail = new("hotspot.street.house-detail");
+
+    /// <summary>Street right sidewalk exit to the shop.</summary>
+    public static readonly HotspotId StreetExitShop = new("hotspot.street.exit.shop");
+
+    /// <summary>Street left sidewalk exit to the bus stop.</summary>
+    public static readonly HotspotId StreetExitBusStop = new("hotspot.street.exit.bus-stop");
+
+    /// <summary>Shop exterior sidewalk.</summary>
+    public static readonly HotspotId ShopExteriorSidewalk = new("hotspot.shop-exterior.sidewalk");
+
+    /// <summary>Shop exterior left exit to the street.</summary>
+    public static readonly HotspotId ShopExteriorExitStreet = new("hotspot.shop-exterior.exit.street");
+
+    /// <summary>Shop exterior right exit to the pharmacy.</summary>
+    public static readonly HotspotId ShopExteriorExitPharmacy = new("hotspot.shop-exterior.exit.pharmacy");
+
+    /// <summary>Shop entrance door.</summary>
+    public static readonly HotspotId ShopExteriorEntrance = new("hotspot.shop-exterior.entrance");
+
+    /// <summary>Shop opening hours notice.</summary>
+    public static readonly HotspotId ShopExteriorNotice = new("hotspot.shop-exterior.notice");
+
+    /// <summary>Shop exterior right neighbor window.</summary>
+    public static readonly HotspotId ShopExteriorWindow = new("hotspot.shop-exterior.window");
+
+    /// <summary>Shop exterior broken neighbor window overlay.</summary>
+    public static readonly HotspotId ShopExteriorWindowBroken = new("hotspot.shop-exterior.window.broken");
+
+    /// <summary>Shop facade window.</summary>
+    public static readonly HotspotId ShopExteriorShopWindow = new("hotspot.shop-exterior.shop-window");
+
+    /// <summary>Shop exterior broken facade window overlay.</summary>
+    public static readonly HotspotId ShopExteriorShopWindowBroken = new("hotspot.shop-exterior.shop-window.broken");
+
+    /// <summary>Shop exterior house wall.</summary>
+    public static readonly HotspotId ShopExteriorHouse = new("hotspot.shop-exterior.house");
+
+    /// <summary>Shop exterior upper wall.</summary>
+    public static readonly HotspotId ShopExteriorWall = new("hotspot.shop-exterior.wall");
+
+    /// <summary>Shop exterior left building face.</summary>
+    public static readonly HotspotId ShopExteriorSide = new("hotspot.shop-exterior.side");
+
+    /// <summary>Shop exterior goods sign.</summary>
+    public static readonly HotspotId ShopExteriorGoods = new("hotspot.shop-exterior.goods");
+
+    /// <summary>Pharmacy exterior sidewalk.</summary>
+    public static readonly HotspotId PharmacyExteriorSidewalk = new("hotspot.pharmacy-exterior.sidewalk");
+
+    /// <summary>Pharmacy exterior left exit to the shop.</summary>
+    public static readonly HotspotId PharmacyExteriorExitShop = new("hotspot.pharmacy-exterior.exit.shop");
+
+    /// <summary>Pharmacy entrance door.</summary>
+    public static readonly HotspotId PharmacyExteriorEntrance = new("hotspot.pharmacy-exterior.entrance");
+
+    /// <summary>Pharmacy facade window.</summary>
+    public static readonly HotspotId PharmacyExteriorWindow = new("hotspot.pharmacy-exterior.window");
+
+    /// <summary>Pharmacy exterior broken window overlay.</summary>
+    public static readonly HotspotId PharmacyExteriorWindowBroken = new("hotspot.pharmacy-exterior.window.broken");
+
+    /// <summary>Pharmacy sign.</summary>
+    public static readonly HotspotId PharmacyExteriorSign = new("hotspot.pharmacy-exterior.sign");
+
+    /// <summary>Pharmacy opening hours notice.</summary>
+    public static readonly HotspotId PharmacyExteriorNotice = new("hotspot.pharmacy-exterior.notice");
+
+    /// <summary>Pharmacy exterior large building face.</summary>
+    public static readonly HotspotId PharmacyExteriorBuilding = new("hotspot.pharmacy-exterior.building");
+
+    /// <summary>Pharmacy exterior middle building face.</summary>
+    public static readonly HotspotId PharmacyExteriorBuildingMiddle = new("hotspot.pharmacy-exterior.building-middle");
+
+    /// <summary>Pharmacy exterior narrow building face.</summary>
+    public static readonly HotspotId PharmacyExteriorBuildingSide = new("hotspot.pharmacy-exterior.building-side");
+
+    /// <summary>Shop interior bread pickup.</summary>
+    public static readonly HotspotId ShopInteriorBread = new("hotspot.shop-interior.bread");
+
+    /// <summary>Shop interior baton pickup.</summary>
+    public static readonly HotspotId ShopInteriorBaton = new("hotspot.shop-interior.baton");
+
+    /// <summary>Shop interior cola pickup.</summary>
+    public static readonly HotspotId ShopInteriorCola = new("hotspot.shop-interior.cola");
+
+    /// <summary>Shop interior milk pickup.</summary>
+    public static readonly HotspotId ShopInteriorMilk = new("hotspot.shop-interior.milk");
+
+    /// <summary>Shop interior sausage pickup.</summary>
+    public static readonly HotspotId ShopInteriorSausage = new("hotspot.shop-interior.sausage");
+
+    /// <summary>Shop interior broken window overlay.</summary>
+    public static readonly HotspotId ShopInteriorWindowBroken = new("hotspot.shop-interior.window.broken");
+
+    /// <summary>Shop interior sausage counter.</summary>
+    public static readonly HotspotId ShopInteriorSausageCounter = new("hotspot.shop-interior.sausage-counter");
+
+    /// <summary>Shop interior bread label.</summary>
+    public static readonly HotspotId ShopInteriorBreadLabel = new("hotspot.shop-interior.bread-label");
+
+    /// <summary>Shop interior drinks label.</summary>
+    public static readonly HotspotId ShopInteriorDrinksLabel = new("hotspot.shop-interior.drinks-label");
+
+    /// <summary>Shop interior sausage label.</summary>
+    public static readonly HotspotId ShopInteriorSausageLabel = new("hotspot.shop-interior.sausage-label");
+
+    /// <summary>Shop interior moonshine shelf.</summary>
+    public static readonly HotspotId ShopInteriorMoonshine = new("hotspot.shop-interior.moonshine");
+
+    /// <summary>Shop interior bread sign.</summary>
+    public static readonly HotspotId ShopInteriorBreadSign = new("hotspot.shop-interior.bread-sign");
+
+    /// <summary>Shop interior baton sign.</summary>
+    public static readonly HotspotId ShopInteriorBatonSign = new("hotspot.shop-interior.baton-sign");
+
+    /// <summary>Shop interior floor.</summary>
+    public static readonly HotspotId ShopInteriorFloor = new("hotspot.shop-interior.floor");
+
+    /// <summary>Shop interior exit to the street.</summary>
+    public static readonly HotspotId ShopInteriorExit = new("hotspot.shop-interior.exit");
+
+    /// <summary>Shop interior street window.</summary>
+    public static readonly HotspotId ShopInteriorWindow = new("hotspot.shop-interior.window");
+
+    /// <summary>Shop interior cash register.</summary>
+    public static readonly HotspotId ShopInteriorRegister = new("hotspot.shop-interior.register");
+
+    /// <summary>Shop keeper counter.</summary>
+    public static readonly HotspotId ShopInteriorCashier = new("hotspot.shop-interior.cashier");
+
+    /// <summary>Pharmacy interior vitamins pickup.</summary>
+    public static readonly HotspotId PharmacyInteriorVitamins = new("hotspot.pharmacy-interior.vitamins");
+
+    /// <summary>Pharmacy interior aspirin pickup.</summary>
+    public static readonly HotspotId PharmacyInteriorAspirin = new("hotspot.pharmacy-interior.aspirin");
+
+    /// <summary>Pharmacy interior sleeping pills pickup.</summary>
+    public static readonly HotspotId PharmacyInteriorPills = new("hotspot.pharmacy.pills");
+
+    /// <summary>Alias for the pharmacy sleeping pills pickup hotspot.</summary>
+    public static readonly HotspotId PharmacyPills = PharmacyInteriorPills;
+
+    /// <summary>Pharmacy interior broken glass cabinet overlay.</summary>
+    public static readonly HotspotId PharmacyInteriorCabinetBroken = new("hotspot.pharmacy-interior.cabinet.broken");
+
+    /// <summary>Pharmacy interior glass cabinet.</summary>
+    public static readonly HotspotId PharmacyInteriorCabinet = new("hotspot.pharmacy.glass");
+
+    /// <summary>Alias for the pharmacy glass cabinet hotspot.</summary>
+    public static readonly HotspotId PharmacyGlass = PharmacyInteriorCabinet;
+
+    /// <summary>Pharmacy interior exit to the street.</summary>
+    public static readonly HotspotId PharmacyInteriorExit = new("hotspot.pharmacy-interior.exit");
+
+    /// <summary>Pharmacy interior floor.</summary>
+    public static readonly HotspotId PharmacyInteriorFloor = new("hotspot.pharmacy-interior.floor");
+
+    /// <summary>Pharmacy interior cashier counter.</summary>
+    public static readonly HotspotId PharmacyInteriorCashier = new("hotspot.pharmacy-interior.cashier");
+
+    /// <summary>Pharmacy interior cabinet warning sign.</summary>
+    public static readonly HotspotId PharmacyInteriorCabinetSign = new("hotspot.pharmacy-interior.cabinet-sign");
+
+    /// <summary>Pharmacy interior aspirin sign.</summary>
+    public static readonly HotspotId PharmacyInteriorAspirinSign = new("hotspot.pharmacy-interior.aspirin-sign");
+
+    /// <summary>Pharmacy interior vitamins sign.</summary>
+    public static readonly HotspotId PharmacyInteriorVitaminsSign = new("hotspot.pharmacy-interior.vitamins-sign");
+
+    /// <summary>Pharmacy interior vitamins label.</summary>
+    public static readonly HotspotId PharmacyInteriorVitaminsLabel = new("hotspot.pharmacy-interior.vitamins-label");
+
+    /// <summary>Pharmacy interior medicine label.</summary>
+    public static readonly HotspotId PharmacyInteriorMedicineLabel = new("hotspot.pharmacy-interior.medicine-label");
+
+    /// <summary>Pharmacy interior cash register.</summary>
+    public static readonly HotspotId PharmacyInteriorRegister = new("hotspot.pharmacy-interior.register");
+
+    /// <summary>Bus stop sidewalk.</summary>
+    public static readonly HotspotId BusStopSidewalk = new("hotspot.bus-stop.sidewalk");
+
+    /// <summary>Bus stop exit to the street.</summary>
+    public static readonly HotspotId BusStopExitStreet = new("hotspot.bus-stop.exit.street");
+
+    /// <summary>Bus ticket window.</summary>
+    public static readonly HotspotId BusStopTicketWindow = new("hotspot.bus-stop.ticket-window");
+
+    /// <summary>Bus stop sign.</summary>
+    public static readonly HotspotId BusStopSign = new("hotspot.bus-stop.sign");
+
+    /// <summary>Bus stop schedule.</summary>
+    public static readonly HotspotId BusStopSchedule = new("hotspot.bus-stop.schedule");
+
+    /// <summary>Bus stop information board.</summary>
+    public static readonly HotspotId BusStopInformation = new("hotspot.bus-stop.information");
+
+    /// <summary>Bus stop suburban sign.</summary>
+    public static readonly HotspotId BusStopSuburbanLabel = new("hotspot.bus-stop.suburban-label");
+
+    /// <summary>Bus stop ticket booth label.</summary>
+    public static readonly HotspotId BusStopTicketLabel = new("hotspot.bus-stop.ticket-label");
+
+    /// <summary>Bus stop right fence inscription.</summary>
+    public static readonly HotspotId BusStopFenceInscription = new("hotspot.bus-stop.fence-inscription");
+
+    /// <summary>Bus stop left wooden fence.</summary>
+    public static readonly HotspotId BusStopFenceLeft = new("hotspot.bus-stop.fence-left");
+
+    /// <summary>Bus stop wooden fence panel.</summary>
+    public static readonly HotspotId BusStopFencePanel = new("hotspot.bus-stop.fence-panel");
+
+    /// <summary>Bus stop wooden fence section.</summary>
+    public static readonly HotspotId BusStopFenceSection = new("hotspot.bus-stop.fence-section");
 }

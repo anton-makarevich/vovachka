@@ -16,6 +16,7 @@ internal static class StreetTransitionSequence
             [
                 new ApplyEffectsStep(
                 [
+                    new SetFlag(Flags.StreetEntered),
                     new Conditional(
                         new FlagClear(Flags.ToiletDone),
                         [

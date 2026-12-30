@@ -15,6 +15,7 @@ namespace Sanet.Vovachka.UI.Tests.Fixtures;
 internal static class HeadlessGumForms
 {
     private static readonly ConcurrentDictionary<IRenderableIpso, int> AppliedAlphas = new();
+    private static readonly ConcurrentDictionary<IRenderableIpso, string?> AppliedSources = new();
 
     [ModuleInitializer]
     internal static void Initialize()
@@ -25,6 +26,7 @@ internal static class HeadlessGumForms
         service.CanvasWidth.Returns(1280);
         service.CanvasHeight.Returns(720);
         service.Renderer.Returns(Substitute.For<IRenderer>());
+        service.CreateSpriteRenderable().Returns(_ => new InvisibleRenderable());
         IGumService.Default = service;
         ISystemManagers.Default = Substitute.For<ISystemManagers>();
         GraphicalUiElement.SetPropertyOnRenderable = (ipso, _, propertyName, value) =>
@@ -38,6 +40,12 @@ internal static class HeadlessGumForms
             if (propertyName == "Alpha" && value is int alpha)
             {
                 AppliedAlphas[ipso] = alpha;
+                return true;
+            }
+
+            if (propertyName == "SourceFile" && value is string source)
+            {
+                AppliedSources[ipso] = source;
                 return true;
             }
 
@@ -64,6 +72,12 @@ internal static class HeadlessGumForms
         label.TextComponent?.RenderableComponent is IRenderableIpso renderable &&
         AppliedAlphas.TryGetValue(renderable, out var alpha)
             ? alpha
+            : null;
+
+    internal static string? GetAppliedSource(Image image) =>
+        image.Visual.RenderableComponent is IRenderableIpso renderable &&
+        AppliedSources.TryGetValue(renderable, out var source)
+            ? source
             : null;
 
     internal static void RegisterRectangleElement() =>

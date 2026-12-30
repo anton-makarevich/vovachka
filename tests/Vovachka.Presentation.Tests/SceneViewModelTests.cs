@@ -1,7 +1,10 @@
 using Sanet.Quest.Core;
+using Sanet.Quest.Definitions;
 using Sanet.Quest.Rules;
+using Sanet.Vovachka.Game;
 using Sanet.Vovachka.Game.Ids;
 using Sanet.Vovachka.Presentation.Tests.Fixtures;
+using Sanet.Vovachka.Presentation.ViewModels;
 
 namespace Sanet.Vovachka.Presentation.Tests;
 
@@ -819,5 +822,99 @@ public class SceneViewModelTests
         var target = game.Scene.HitTestTarget(point);
 
         target.ShouldBe(new InteractionTarget.Scene(point));
+    }
+
+    [Fact]
+    public void Actors_VisibleMentor_IsProjectedAndHitTestedBeforeHotspots()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        game.Execute(session => session.EnterScene(Scenes.ShopExterior, Spawns.ShopExteriorFromStreet));
+        var mentor = game.Session.State.Actors[Actors.Mentor];
+        mentor.Scene = Scenes.ShopExterior;
+        mentor.Position = new ScenePoint(400, 698);
+        mentor.Visible = true;
+        game.Update(TimeSpan.Zero);
+
+        var hidden = game.Session.State.Actors[Actors.Mentor];
+        hidden.IsActing = false;
+        var actor = game.Scene.Actors.ShouldHaveSingleItem();
+        actor.Id.ShouldBe(Actors.Mentor);
+        actor.FrameWidth.ShouldBe(140);
+        actor.FrameHeight.ShouldBe(348);
+        actor.FrameKeys.ShouldBe([Assets.MentorFrame1]);
+        game.Scene.HitTestTarget(new ScenePoint(400, 500))
+            .ShouldBe(new InteractionTarget.Actor(Actors.Mentor));
+
+        game.Toolbar.SelectVerb(Verbs.Look);
+        var outcome = game.Scene.ClickScenePoint(new ScenePoint(400, 500));
+        outcome.Accepted.ShouldBeTrue();
+        game.MessageLog.Entries.First().TextKey.ShouldBe(Texts.MentorLook);
+
+        mentor.Visible = false;
+        game.Update(TimeSpan.Zero);
+        game.Scene.Actors.ShouldBeEmpty();
+        game.Scene.HitTestTarget(new ScenePoint(400, 500))
+            .ShouldNotBe(new InteractionTarget.Actor(Actors.Mentor));
+    }
+
+    [Fact]
+    public void Actors_VisibleActorWithoutVisualAppearance_IsOmittedFromProjectionAndHitTesting()
+    {
+        var definition = PresentationTestWorld.CreateDefinition();
+        var unsupported = new ActorDefinition(
+            new ActorId("actor.test.unsupported"),
+            new TextKey("text.test.actor.unsupported"),
+            ActorScope.Scene,
+            PresentationTestWorld.Hall,
+            DefaultPosition: new ScenePoint(500, 400));
+        var quest = new VovachkaQuest(
+            definition with { Actors = [.. definition.Actors, unsupported] },
+            new InMemorySaveStore().Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        var game = new GameViewModel(quest, TestGameFactory.CreateLocalization());
+        var point = new ScenePoint(500, 400);
+
+        game.Scene.Actors.ShouldBeEmpty();
+        game.Scene.HitTestTarget(point).ShouldBe(new InteractionTarget.Scene(point));
+    }
+
+    [Theory]
+    [InlineData(Facing.Left, "actor.mentor.walk.left")]
+    [InlineData(Facing.Right, "actor.mentor.walk.right")]
+    [InlineData(Facing.Up, "actor.mentor.walk.up")]
+    [InlineData(Facing.Down, "actor.mentor.walk.down")]
+    public void Actors_MovingMentor_ProjectsDirectionFramesGeometryAndMovementState(
+        Facing facing,
+        string expectedAnimationKey)
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        game.Execute(session => session.EnterScene(Scenes.ShopExterior, Spawns.ShopExteriorFromStreet));
+        var mentor = game.Session.State.Actors[Actors.Mentor];
+        mentor.Scene = Scenes.ShopExterior;
+        mentor.Position = new ScenePoint(400, 698);
+        mentor.Visible = true;
+        mentor.Facing = facing;
+        mentor.MovementTarget = new ScenePoint(600, 698);
+
+        game.Scene.RefreshFromSession();
+
+        var actor = game.Scene.Actors.ShouldHaveSingleItem();
+        actor.Id.ShouldBe(Actors.Mentor);
+        actor.IdValue.ShouldBe(Actors.Mentor.Value);
+        actor.Position.ShouldBe(new SceneCoordinate(400, 698));
+        actor.AnimationKey.ShouldBe(expectedAnimationKey);
+        actor.FrameKeys.ShouldBe(
+        [
+            Assets.MentorFrame1,
+            Assets.MentorFrame2,
+            Assets.MentorFrame3,
+            Assets.MentorFrame4,
+            Assets.MentorFrame5
+        ]);
+        actor.FrameWidth.ShouldBe(140);
+        actor.FrameHeight.ShouldBe(348);
+        actor.FootAnchorRatio.ShouldBe(0.9);
+        actor.IsMoving.ShouldBeTrue();
     }
 }
