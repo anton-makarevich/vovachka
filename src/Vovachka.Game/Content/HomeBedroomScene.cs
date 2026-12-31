@@ -13,6 +13,7 @@ internal static class HomeBedroomScene
         SceneGeometry.DefaultExtent,
         [new SpawnPointDefinition(Spawns.HomeBedroomFromHall, new ScenePoint(1004, 726), Facing.Down)],
         [
+            SceneGeometry.NewHotspot(Hotspots.BedroomPencil, Scenes.HomeBedroom, 96, 496, 64, 64, 160, 576, priority: 1),
             SceneGeometry.NewHotspot(Hotspots.BedroomHammer, Scenes.HomeBedroom, 320, 496, 64, 64, 386, 576, priority: 1),
             new HotspotDefinition(
                 Hotspots.BedroomLamp,

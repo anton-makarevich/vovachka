@@ -23,6 +23,18 @@ internal static class Act1Sequences
                 ])
             ]),
         new SequenceDefinition(
+            Sequences.BedroomPencilTake,
+            SequenceScope.Scene,
+            [
+                new ApplyEffectsStep(
+                [
+                    new GiveItem(Items.Pencil),
+                    new HideHotspot(Hotspots.BedroomPencil),
+                    new PlaySound(AudioCues.Item),
+                    new ShowMessage(Texts.BedroomPencilTaken)
+                ])
+            ]),
+        new SequenceDefinition(
             Sequences.BedroomHammerTake,
             SequenceScope.Scene,
             [

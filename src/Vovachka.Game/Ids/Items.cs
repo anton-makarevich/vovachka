@@ -17,6 +17,9 @@ public static class Items
     /// <summary>Key to the street door.</summary>
     public static readonly ItemId Key = new("item.key");
 
+    /// <summary>Sashka's pencil.</summary>
+    public static readonly ItemId Pencil = new("item.pencil");
+
     /// <summary>Loaf of bread.</summary>
     public static readonly ItemId Bread = new("item.bread");
 

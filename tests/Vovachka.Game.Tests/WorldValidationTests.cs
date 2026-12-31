@@ -51,6 +51,7 @@ public class WorldValidationTests
                 Items.Hammer,
                 Items.Wallet,
                 Items.Key,
+                Items.Pencil,
                 Items.Bread,
                 Items.Baton,
                 Items.Milk,
@@ -177,6 +178,8 @@ public class WorldValidationTests
                      RuleIds.HallBagTake,
                      RuleIds.HallLetterTake,
                      RuleIds.BedroomHammerTake,
+                     RuleIds.BedroomPencilTake,
+                     RuleIds.BusStopFencePanelPencil,
                      RuleIds.BedroomLampSwitchUse,
                      RuleIds.LivingDoorOpen,
                      RuleIds.LivingDoorClose,
@@ -196,6 +199,9 @@ public class WorldValidationTests
                      RuleIds.HallWardrobeLook,
                      RuleIds.HallWardrobePanelUse,
                      RuleIds.HallExitBedroomWalk,
+                     RuleIds.BedroomBookDraw,
+                     RuleIds.BedroomBookDrawAlready,
+                     RuleIds.BusStopFencePanelPencilAlready,
                      RuleIds.LivingDoorAlreadyOpen,
                      RuleIds.SelfHammerHit1,
                      RuleIds.SelfHammerHit2,
@@ -214,6 +220,11 @@ public class WorldValidationTests
         AssertOneTimeScore(world.FindRule(RuleIds.HallWardrobeOpen)!, 1);
         AssertOneTimeScore(world.FindRule(RuleIds.HallBagTake)!, 10);
         AssertOneTimeScore(world.FindRule(RuleIds.HallLetterTake)!, 5);
+        AssertOneTimeScore(world.FindRule(RuleIds.BedroomPencilTake)!, 5);
+        AssertOneTimeScore(world.FindRule(RuleIds.BedroomBookDraw)!, 5);
+        AssertNoScore(world.FindRule(RuleIds.BedroomBookDrawAlready)!);
+        AssertNoScore(world.FindRule(RuleIds.BedroomPencilLook)!);
+        AssertNoScore(world.FindRule(RuleIds.BedroomPencilNeedBag)!);
         AssertOneTimeScore(world.FindRule(RuleIds.CorridorToiletSeatUse)!, 10);
         AssertNoScore(world.FindRule(RuleIds.HallWardrobeLook)!);
         AssertNoScore(world.FindRule(RuleIds.HallWardrobeDoorAlreadyClosed)!);
@@ -238,6 +249,8 @@ public class WorldValidationTests
         AssertNoScore(world.FindRule(RuleIds.InventorySausageDoctorsSleepingPills)!);
         AssertNoScore(world.FindRule(new RuleId("inventory.sausage-sleeping.sleeping-pills"))!);
         AssertOneTimeScore(world.FindRule(new RuleId("policeman.moonshine"))!, 10);
+        AssertOneTimeScore(world.FindRule(RuleIds.BusStopFencePanelPencil)!, 10);
+        AssertNoScore(world.FindRule(RuleIds.BusStopFencePanelPencilAlready)!);
         AssertNoScore(world.FindRule(new RuleId("street.exit.shop"))!);
         AssertNoScore(world.FindRule(new RuleId("shop-interior.bread.look"))!);
     }

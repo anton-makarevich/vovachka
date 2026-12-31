@@ -107,6 +107,15 @@ public static class RuleIds
     /// <summary>Bedroom hammer missing-bag fallback.</summary>
     public static readonly RuleId BedroomHammerNeedBag = new("bedroom.hammer.need-bag");
 
+    /// <summary>Bedroom pencil look rule.</summary>
+    public static readonly RuleId BedroomPencilLook = new("bedroom.pencil.look");
+
+    /// <summary>Bedroom pencil pickup rule.</summary>
+    public static readonly RuleId BedroomPencilTake = new("bedroom.pencil.take");
+
+    /// <summary>Bedroom pencil missing-bag fallback.</summary>
+    public static readonly RuleId BedroomPencilNeedBag = new("bedroom.pencil.need-bag");
+
     /// <summary>Bedroom lamp look rule.</summary>
     public static readonly RuleId BedroomLampLook = new("bedroom.lamp.look");
 
@@ -353,6 +362,12 @@ public static class RuleIds
     /// <summary>Bedroom book use rule.</summary>
     public static readonly RuleId BedroomBookUse = new("bedroom.book.use");
 
+    /// <summary>Pencil drawing in the bedroom book rule.</summary>
+    public static readonly RuleId BedroomBookDraw = new("bedroom.book.draw");
+
+    /// <summary>Repeated pencil drawing in the bedroom book fallback.</summary>
+    public static readonly RuleId BedroomBookDrawAlready = new("bedroom.book.draw-already");
+
     /// <summary>Bedroom floor look rule.</summary>
     public static readonly RuleId BedroomFloorLook = new("bedroom.floor.look");
 
@@ -496,6 +511,12 @@ public static class RuleIds
 
     /// <summary>Moonshine-used-on-policeman rule.</summary>
     public static readonly RuleId PolicemanMoonshine = new("policeman.moonshine");
+
+    /// <summary>Pencil drawing on the clean bus-stop fence panel rule.</summary>
+    public static readonly RuleId BusStopFencePanelPencil = new("bus-stop.fence-panel.pencil");
+
+    /// <summary>Repeated pencil drawing on the clean bus-stop fence panel fallback.</summary>
+    public static readonly RuleId BusStopFencePanelPencilAlready = new("bus-stop.fence-panel.pencil-already");
 
     /// <summary>Village stick-with-nails pickup rule.</summary>
     public static readonly RuleId VillageStickTake = new("village.stick.take");

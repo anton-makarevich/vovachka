@@ -32,6 +32,9 @@ public static class Hotspots
     /// <summary>Hammer in the bedroom.</summary>
     public static readonly HotspotId BedroomHammer = new("hotspot.bedroom.hammer");
 
+    /// <summary>Pencil that fell behind the bedroom table.</summary>
+    public static readonly HotspotId BedroomPencil = new("hotspot.bedroom.pencil");
+
     /// <summary>Bedroom lamp switch.</summary>
     public static readonly HotspotId BedroomLamp = new("hotspot.bedroom.lamp");
 

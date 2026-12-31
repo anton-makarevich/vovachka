@@ -6,6 +6,9 @@ namespace Sanet.Vovachka.Game.Rules;
 /// <summary>Per-action score values awarded by Vovachka gameplay rules and dialogues.</summary>
 internal static class ScoreValues
 {
+    internal const int BedroomPencilTake = 5;
+    internal const int BedroomBookDraw = 5;
+    internal const int BusStopFencePanelPencil = 10;
     internal const int VillageStickTake = 5;
     internal const int DogStickKill = 20;
     internal const int GrandfatherBread = 5;
@@ -17,6 +20,8 @@ internal static class ScoreValues
         [RuleIds.HallLetterTake] = 5,
         [RuleIds.HallExitStreetKey] = 10,
         [RuleIds.BedroomHammerTake] = 5,
+        [RuleIds.BedroomPencilTake] = BedroomPencilTake,
+        [RuleIds.BedroomBookDraw] = BedroomBookDraw,
         [RuleIds.BedroomLampSwitchUse] = 1,
         [RuleIds.LivingDoorOpen] = 1,
         [RuleIds.LivingKeyTake] = 5,
@@ -27,6 +32,7 @@ internal static class ScoreValues
         [RuleIds.PharmacyInteriorPillsUse] = 5,
         [RuleIds.InventorySausageSleepingPills] = 10,
         [RuleIds.PolicemanMoonshine] = 10,
+        [RuleIds.BusStopFencePanelPencil] = BusStopFencePanelPencil,
         [RuleIds.VillageStickTake] = VillageStickTake
     };
 

@@ -57,7 +57,14 @@ internal static class Act1Catalog
             Texts.ItemKeyDescription,
             Assets.KeyIcon,
             LookText: Texts.ItemKeyLook,
-            UseText: Texts.ItemKeyUse)
+            UseText: Texts.ItemKeyUse),
+        new ItemDefinition(
+            Items.Pencil,
+            Texts.ItemPencilName,
+            Texts.ItemPencilDescription,
+            Assets.PencilIcon,
+            LookText: Texts.ItemPencilLook,
+            UseText: Texts.ItemPencilUse)
     ];
 
     internal static IReadOnlyList<ActorDefinition> CreateActors() =>

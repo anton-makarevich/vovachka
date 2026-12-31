@@ -91,6 +91,7 @@ form-embedded `FRX` payloads. Every payload below is byte-identical to the match
 | `item.hammer.icon` | `GRAF/MOLAT.ICO` | `SUMK.FRX:41C9` (`Image2`), `FORM2.FRX:AA68` (bedroom pickup) | Hammer |
 | `item.wallet.icon` | `GRAF/KASAL.ICO` | `SUMK.FRX:3EBF` (`Image3`), `FORM3.FRX:EF05` (living-room pickup) | Wallet |
 | `item.key.icon` | `GRAF/KLUCH.ICO` | `SUMK.FRX:3BB5` (`Image4`), `FORM3.FRX:9249` (living-room door pickup) | `KLUCH.ICO` is the item/pickup key; `KLUC.ICO` matches `MAIN.FRX:0000` / `0614` (form/options art), not the inventory key |
+| `item.pencil.icon` | `GRAF/ALOV.ICO` | `ВОВАЧКА_old.EXE` (byte-identical; old-build `Sumk.Image14` / `Form2.Image4`) | Sashka's pencil (`Сашкаў аловак`) optional side quest |
 | `item.bread.icon` | `GRAF/HLEB.ICO` | `SUMK.FRX:38AB` (`Image5`), `FORM8.FRX:C69A` | Bread |
 | `item.baton.icon` | `GRAF/BATON.ICO` | `SUMK.FRX:35A1` (`Image6`), `FORM8.FRX:C390` | Baton |
 | `item.milk.icon` | `GRAF/MALAK.ICO` | `SUMK.FRX:3297` (`Image7`), `FORM8.FRX:BD7C` | Milk |
@@ -167,6 +168,7 @@ PNG's alpha bounds and that each hotspot pixel is opaque.
 | `scene.pharmacy.interior.window-broken` | `Textures/scene.pharmacy.interior.window-broken.jpg` | `GRAF/VITR4.JPG` | `FORM9.FRX:B538` (`Form9.Image4`) | `44x130` |
 | `scene.pharmacy.interior.cabinet-broken` | `Textures/scene.pharmacy.interior.cabinet-broken.jpg` | `GRAF/APT.JPG` | `FORM9.FRX:74F1` (`Form9.Image6`) | `73x107` |
 | `scene.bus-stop.bus` | `Textures/scene.bus-stop.bus.jpg` | `GRAF/AUTO.JPG` | `FORM10.FRX:E05D` (`Form10.Image1`) | `495x231` |
+| `scene.bus-stop.fence-drawing` | `Textures/scene.bus-stop.fence-drawing.png` | `GRAF/NADPIS.GIF` (`image-to-png`) | optional pencil drawing on clean bus-stop fence panel | `87x133` |
 | `scene.village.stick` | `Textures/scene.village.stick.jpg` | `GRAF/PALKA.JPG` | `FORM11.FRX:1145F` (`Form11.Image2`), `SUMK.FRX:091E` (`Sumk.Image15`) | `97x11` |
 | `scene.bekish.yard.smoke.1` | `Textures/scene.bekish.yard.smoke.1.jpg` | `GRAF/DYM1.JPG` | `FORM12.FRX:2828B` (`Form12.Image4`), `FORM12.FRX:2BE14` (`Form12.Image1`) | `44x38` |
 | `scene.bekish.yard.smoke.2` | `Textures/scene.bekish.yard.smoke.2.jpg` | `GRAF/DYM2.JPG` | `FORM12.FRX:265B8` (`Form12.Image5`) | `44x38` |
@@ -174,7 +176,7 @@ PNG's alpha bounds and that each hotspot pixel is opaque.
 | `scene.grandfather.yard.grandfather` | `Textures/scene.grandfather.yard.grandfather.png` | `FORM13.FRX:2FEF8` (`frx-image-to-png` extraction) | `FORM13.FRX:2FEF8` (`Form13.Image1`) | `150x150` |
 | `scene.grandfather.yard.grandmother` | `Textures/scene.grandfather.yard.grandmother.png` | `FORM13.FRX:28612` (`frx-image-to-png` extraction) | `FORM13.FRX:28612` (`Form13.Image2`) | `110x110` |
 
-The logical scene-space placements of these overlays and of the in-room pickup sprites are mapped from the same legacy form controls and rendered at runtime as scene sprites through `SceneDefinition.Sprites`, with presentation-projected visibility tied to scene flags and hotspot visibility. Logical scene units use 2 units per recovered source pixel and are clamped to the `1100x800` logical extent; source overlay assets keep their original pixel dimensions (`294x149`, `42x49`, `158x232`, `127x234`) and are stretched/fitted into the logical rectangles. `Form1.Picture1` maps to logical `(384, 208, 594, 306)` at the hallway wardrobe, `Form2.Image2` to `(62, 188, 84, 98)` at the bedroom lamp, `Form3.Picture1` to `(746, 44, 316, 464)` at the living-room door, and `FORM4.Image1` to `(115, 141, 254, 468)` for the open corridor toilet. The in-room sprites use the converted pickup control rectangles: bag `Form1.Picture1.Image1` `(656, 448, 64, 64)`, letter `Form1.Image2` `(672, 576, 64, 64)`, hammer `Form2.Image1` `(320, 496, 64, 64)`, wallet `Form3.Image2` `(400, 592, 64, 64)` and key `Form3.Picture1.Image1` `(970, 444, 64, 64)`. They reuse the `item.*.icon` keys, so no additional texture keys are needed for the Act I slice. The hotspot/spawn/approach table lives in [`docs/architecture/vovachka-game-content-model.md`](../architecture/vovachka-game-content-model.md#scene-geometry-and-legacy-coordinate-mapping).
+The logical scene-space placements of these overlays and of the in-room pickup sprites are mapped from the same legacy form controls and rendered at runtime as scene sprites through `SceneDefinition.Sprites`, with presentation-projected visibility tied to scene flags and hotspot visibility. Logical scene units use 2 units per recovered source pixel and are clamped to the `1100x800` logical extent; source overlay assets keep their original pixel dimensions (`294x149`, `42x49`, `158x232`, `127x234`) and are stretched/fitted into the logical rectangles. `Form1.Picture1` maps to logical `(384, 208, 594, 306)` at the hallway wardrobe, `Form2.Image2` to `(62, 188, 84, 98)` at the bedroom lamp, `Form3.Picture1` to `(746, 44, 316, 464)` at the living-room door, and `FORM4.Image1` to `(115, 141, 254, 468)` for the open corridor toilet. The in-room sprites use the converted pickup control rectangles: bag `Form1.Picture1.Image1` `(656, 448, 64, 64)`, letter `Form1.Image2` `(672, 576, 64, 64)`, pencil `(old-build Form2.Image4)` `(96, 496, 64, 64)`, hammer `Form2.Image1` `(320, 496, 64, 64)`, wallet `Form3.Image2` `(400, 592, 64, 64)` and key `Form3.Picture1.Image1` `(970, 444, 64, 64)`. They reuse the `item.*.icon` keys, so no additional texture keys are needed for the Act I pickups. The optional fence drawing overlay uses `GRAF/NADPIS.GIF` at logical `(794, 252, 174, 266)` over the clean bus-stop fence panel (`Form10.Image2`). The hotspot/spawn/approach table lives in [`docs/architecture/vovachka-game-content-model.md`](../architecture/vovachka-game-content-model.md#scene-geometry-and-legacy-coordinate-mapping).
 
 ### Audio
 
@@ -253,6 +255,9 @@ invalid destination.
   temporary PNG, then the icon is validated and replaced into place. The 32x32 icon
   pixels are preserved exactly (the converted RGBA images compare equal to the source
   icon pixels); transparency is preserved.
+- **Image to PNG**: Pillow opens the legacy GIF (`GRAF/NADPIS.GIF`), converts it to
+  RGBA, writes a temporary PNG, then validates dimensions and replaces it into place;
+  the GIF transparency index is preserved as alpha.
 - **MIDI to WAV**: the script's built-in deterministic synthesizer reads Standard MIDI
   File format 0/1 tracks, tempo maps, program changes, note on/off events, velocities,
   and each track's End-of-Track tick. Loop duration uses the End-of-Track time (so the
@@ -311,8 +316,8 @@ exception for tests that read repository files):
 All runtime art and audio needed by the three-act slice is recovered.
 Remaining legacy material stays under `references/Old/Vovachka` for later recovery:
 
-- **Backgrounds and scene art**: `ZAGR.JPG`, `EMBLEM1.JPG`, `NADPIS.GIF`, and intro/menu/title art.
-- **Icons and items**: `ALOV.ICO`, `EXIT.ICO`, `GAD.ICO`, `KLUC.ICO`, and other unused icons.
+- **Backgrounds and scene art**: `ZAGR.JPG`, `EMBLEM1.JPG`, and intro/menu/title art.
+- **Icons and items**: `EXIT.ICO`, `GAD.ICO`, `KLUC.ICO`, and other unused icons.
 - **Audio**: `BOL1.WAV` and the unused music track `4.MID`.
 - **`references/MG`**: checked only for naming/sprite conventions; no files were copied
   and it is not part of the build or runtime.

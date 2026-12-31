@@ -17,6 +17,9 @@ public static class Flags
     /// <summary>Whether the bedroom lamp is on.</summary>
     public static readonly FlagId BedroomLampOn = new("flag.bedroom.lamp.on");
 
+    /// <summary>Whether the hero has drawn in Sashka's book with the pencil.</summary>
+    public static readonly FlagId BedroomBookDrawn = new("flag.bedroom.book.drawn");
+
     /// <summary>Whether the living-room door is open.</summary>
     public static readonly FlagId LivingDoorOpen = new("flag.living.door.open");
 
@@ -79,6 +82,9 @@ public static class Flags
 
     /// <summary>Whether the animated bus overlay is currently visible.</summary>
     public static readonly FlagId BusVisible = new("flag.bus.visible");
+
+    /// <summary>Whether the hero has drawn Sashka's slogan on the clean bus-stop fence.</summary>
+    public static readonly FlagId BusStopFenceDrawn = new("flag.bus-stop.fence.drawn");
 
     /// <summary>Whether Bekish's dog is dead.</summary>
     public static readonly FlagId DogDead = new("flag.dog.dead");

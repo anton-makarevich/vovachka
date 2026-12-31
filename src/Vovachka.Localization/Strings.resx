@@ -74,6 +74,14 @@
   <data name="item.key.look" xml:space="preserve"><value>Ключ ад дзвярэй на вуліцу</value></data>
   <!-- Source: new -->
   <data name="item.key.use" xml:space="preserve"><value>Трэба выкарыстаць яго на дзвярах.</value></data>
+  <!-- Source: references/Old/Vovachka/GRAF/ALOV.ICO / old build Item14 -->
+  <data name="item.pencil.name" xml:space="preserve"><value>Сашкаў аловак</value></data>
+  <!-- Source: new -->
+  <data name="item.pencil.description" xml:space="preserve"><value>Сашкаў аловак.</value></data>
+  <!-- Source: references/Old/Vovachka/GRAF/ALOV.ICO / old build Item14 -->
+  <data name="item.pencil.look" xml:space="preserve"><value>Сашкаў аловак</value></data>
+  <!-- Source: new -->
+  <data name="item.pencil.use" xml:space="preserve"><value>Трэба нешта ім намаляваць.</value></data>
   <!-- Source: references/Old/Vovachka/DATA/DEDLIST.FRX:0000 -->
   <data name="document.grandfather-letter" xml:space="preserve"><value>&#x9;Дарагі Вовачка.&#xD;&#xA;&#x9;Напісаць табе нас вымусіла вялікая бяда, &#xD;&#xA;што здарылася з намі. Ты, напэўна, памятаеш &#xD;&#xA;бекішаву сучку, дык вось гэта нахабная скаціна &#xD;&#xA;саўсім здурэла: бегае па двары, разрывае на &#xD;&#xA;кавалкі курэй ды іншую жывёліну. Мы не выходзім &#xD;&#xA;з хаты: баімся, што з'есць.&#xD;&#xA;&#x9;Тэрмінова прыязджай ў Вароні і ЗАБІ &#xD;&#xA;ГЭТУЮ СУКУ.&#xD;&#xA;&#x9;Дзед і баба.&#xD;&#xA;</value></data>
   <!-- Source: references/Old/Vovachka/DATA/DEDLIST.FRM:18 -->
@@ -114,6 +122,12 @@
   <data name="bedroom.hammer.taken" xml:space="preserve"><value>Малаток. Можа і спатрэбіцца.</value></data>
   <!-- Source: references/Old/Vovachka/DATA/Form2.frm:172 -->
   <data name="bedroom.hammer.need-bag" xml:space="preserve"><value>Можа і спатрэбіцца, але ў руках я яго насіць не буду</value></data>
+  <!-- Source: references/Old/Vovachka/ВОВАЧКА_old.EXE Form2.Image4_Click (look) -->
+  <data name="bedroom.pencil.look" xml:space="preserve"><value>Аловак заваліўся за стол</value></data>
+  <!-- Source: new -->
+  <data name="bedroom.pencil.taken" xml:space="preserve"><value>Я ўзяў Сашкаў аловак.</value></data>
+  <!-- Source: references/Old/Vovachka/ВОВАЧКА_old.EXE Form2.Image4_Click (missing bag) -->
+  <data name="bedroom.pencil.need-bag" xml:space="preserve"><value>Можа і спатрэбіцца, але ў руках я яго насіць не буду</value></data>
   <!-- Source: references/Old/Vovachka/DATA/Form2.frm:190 -->
   <data name="bedroom.lamp.look" xml:space="preserve"><value>Лямпа</value></data>
   <!-- Source: references/Old/Vovachka/DATA/Form2.frm:491 -->
@@ -218,6 +232,10 @@
   <data name="bedroom.book.look" xml:space="preserve"><value>Сашка любіць кніжкі</value></data>
   <!-- Source: references/Old/Vovachka/DATA/Form2.frm:323 -->
   <data name="bedroom.book.use" xml:space="preserve"><value>Што, што а чытаць я не буду, асабліва гэта</value></data>
+  <!-- Source: references/Old/Vovachka/DATA/Form2.frm:327 -->
+  <data name="bedroom.book.drawn" xml:space="preserve"><value>Я намаляваў Сашку у яго ж кніжцы, гы-гы-гы</value></data>
+  <!-- Source: references/Old/Vovachka/DATA/Form2.frm:330 -->
+  <data name="bedroom.book.draw-already" xml:space="preserve"><value>Хопіць займацца ерундой</value></data>
   <!-- Source: references/Old/Vovachka/DATA/FORM3.FRM:379 -->
   <data name="living.portrait.look" xml:space="preserve"><value>Мой бацька</value></data>
   <!-- Source: references/Old/Vovachka/DATA/FORM3.FRM:382 -->
@@ -578,6 +596,10 @@
   <data name="bus-stop.fence-inscription.look" xml:space="preserve"><value>Напісаў мой сябар Вася (а можа накакаў)</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="bus-stop.fence-inscription.use" xml:space="preserve"><value>Не тут я не пералезу</value></data>
+  <!-- Source: new -->
+  <data name="bus-stop.fence.drawn" xml:space="preserve"><value>Я напісаў на плоце: «САШКА ПАВІННА ЗДОХНУТЬ!»</value></data>
+  <!-- Source: new -->
+  <data name="bus-stop.fence.draw-already" xml:space="preserve"><value>Тут я ўжо ўсё напісаў</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="policeman.look" xml:space="preserve"><value>Мент!!! Трэба уцікаць</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->

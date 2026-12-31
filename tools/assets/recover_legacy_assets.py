@@ -508,7 +508,7 @@ def extract_frx_payload(frx_path: Path, offset_value: str) -> bytes:
 
 def convert_texture(entry: dict, source: Path | None, destination: Path) -> None:
     conversion = entry["conversion"]
-    if conversion not in ("copy", "ico-to-png", "generated-png", "frx-jpeg", "frx-image-to-png"):
+    if conversion not in ("copy", "ico-to-png", "image-to-png", "generated-png", "frx-jpeg", "frx-image-to-png"):
         raise ValueError(f"Unsupported texture conversion '{conversion}' for '{entry['key']}'")
     with staged_destination(destination) as temporary_path:
         if conversion == "generated-png":
@@ -616,7 +616,7 @@ def main() -> int:
         conversion = entry["conversion"]
         if conversion == "generated-png":
             source = None
-        elif conversion in ("copy", "ico-to-png", "frx-jpeg", "frx-image-to-png"):
+        elif conversion in ("copy", "ico-to-png", "image-to-png", "frx-jpeg", "frx-image-to-png"):
             source = resolve_legacy_source(source_root, entry["source"])
         else:
             raise ValueError(f"Unsupported texture conversion '{conversion}' for '{entry['key']}'")
