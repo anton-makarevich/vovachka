@@ -342,8 +342,9 @@
 
             const keys = Array.from(reportedKeys).sort((a, b) => a - b).join(",");
             const touches = state.touches.map(t => `${t.id},${t.x},${t.y},${t.phase}`).join(";");
+            const reportedHasPointer = state.hasPointer || reportedButtons !== 0;
             const result = [
-                `${state.hasPointer ? 1 : 0},${state.x},${state.y},${reportedButtons},${state.wheelX},${state.wheelY}`,
+                `${reportedHasPointer ? 1 : 0},${state.x},${state.y},${reportedButtons},${state.wheelX},${state.wheelY}`,
                 keys,
                 touches
             ].join("|");

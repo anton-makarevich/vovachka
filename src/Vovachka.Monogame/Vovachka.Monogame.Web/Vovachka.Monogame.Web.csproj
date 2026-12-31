@@ -36,7 +36,7 @@
       SkipUnchangedFiles="true" />
     <ItemGroup>
       <Content Remove="wwwroot\Content\**" />
-      <Content Include="wwwroot\Content\**\*" />
+      <Content Include="@(VovachkaRuntimeContent->'wwwroot\Content\%(ContentPath)')" />
     </ItemGroup>
   </Target>
 

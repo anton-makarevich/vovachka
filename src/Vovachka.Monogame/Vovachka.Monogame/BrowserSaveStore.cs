@@ -13,7 +13,6 @@ public sealed class BrowserSaveStore : ISaveStore, IDisposable
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly object _lifecycleLock = new();
     private StorageDevice? _device;
-    private StorageContainer? _container;
     private int _activeOperations;
     private bool _disposeRequested;
     private bool _gateDisposed;
@@ -29,7 +28,7 @@ public sealed class BrowserSaveStore : ISaveStore, IDisposable
             await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
-                var container = GetContainer();
+                using var container = OpenContainer();
                 var metadata = new List<SaveSlotMetadata>();
                 foreach (var fileName in container.GetFileNames("*" + StoredSaveFormat.FileExtension))
                 {
@@ -70,7 +69,7 @@ public sealed class BrowserSaveStore : ISaveStore, IDisposable
             try
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var container = GetContainer();
+                using var container = OpenContainer();
                 if (!container.FileExists(fileName))
                 {
                     return null;
@@ -109,9 +108,13 @@ public sealed class BrowserSaveStore : ISaveStore, IDisposable
             try
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var container = GetContainer();
                 var bytes = StoredSaveFormat.SerializeEnvelope(metadata, snapshot);
-                WriteFile(container, fileName, bytes);
+                using (var container = OpenContainer())
+                {
+                    WriteFile(container, fileName, bytes);
+                }
+
+                VerifyWrittenFile(fileName, bytes);
             }
             finally
             {
@@ -141,14 +144,18 @@ public sealed class BrowserSaveStore : ISaveStore, IDisposable
             try
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var container = GetContainer();
-                if (container.FileExists(fileName))
+                var bytes = StoredSaveFormat.SerializeEnvelope(metadata, snapshot);
+                using (var container = OpenContainer())
                 {
-                    return false;
+                    if (container.FileExists(fileName))
+                    {
+                        return false;
+                    }
+
+                    WriteFile(container, fileName, bytes);
                 }
 
-                var bytes = StoredSaveFormat.SerializeEnvelope(metadata, snapshot);
-                WriteFile(container, fileName, bytes);
+                VerifyWrittenFile(fileName, bytes);
                 return true;
             }
             finally
@@ -180,21 +187,25 @@ public sealed class BrowserSaveStore : ISaveStore, IDisposable
             try
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var container = GetContainer();
-                if (!container.FileExists(fileName))
+                using (var container = OpenContainer())
                 {
-                    return false;
+                    if (!container.FileExists(fileName))
+                    {
+                        return false;
+                    }
+
+                    var envelope = await ReadEnvelopeAsync(container, fileName, cancellationToken).ConfigureAwait(false);
+                    if (!string.Equals(envelope.Metadata.SlotId, slotId, StringComparison.Ordinal) ||
+                        !string.Equals(envelope.Metadata.SaveId, expectedSaveId, StringComparison.Ordinal))
+                    {
+                        return false;
+                    }
+
+                    container.DeleteFile(fileName);
+                    container.Commit();
                 }
 
-                var envelope = await ReadEnvelopeAsync(container, fileName, cancellationToken).ConfigureAwait(false);
-                if (!string.Equals(envelope.Metadata.SlotId, slotId, StringComparison.Ordinal) ||
-                    !string.Equals(envelope.Metadata.SaveId, expectedSaveId, StringComparison.Ordinal))
-                {
-                    return false;
-                }
-
-                container.DeleteFile(fileName);
-                container.Commit();
+                VerifyDeletedFile(fileName);
                 return true;
             }
             finally
@@ -300,24 +311,47 @@ public sealed class BrowserSaveStore : ISaveStore, IDisposable
         container.Commit();
     }
 
-    private StorageContainer GetContainer()
+    private void VerifyWrittenFile(string fileName, byte[] bytes)
     {
-        if (_container is not null)
+        using var container = OpenContainer();
+        if (!container.FileExists(fileName))
         {
-            return _container;
+            throw new IOException($"Save slot '{fileName}' was not stored.");
         }
 
+        using var stream = container.OpenFile(fileName, FileMode.Open);
+        if (stream is null)
+        {
+            throw new IOException($"Save slot '{fileName}' was not stored.");
+        }
+
+        using var persisted = new MemoryStream();
+        stream.CopyTo(persisted);
+        if (!persisted.ToArray().AsSpan().SequenceEqual(bytes))
+        {
+            throw new IOException($"Save slot '{fileName}' was not stored.");
+        }
+    }
+
+    private void VerifyDeletedFile(string fileName)
+    {
+        using var container = OpenContainer();
+        if (container.FileExists(fileName))
+        {
+            throw new IOException($"Save slot '{fileName}' could not be deleted.");
+        }
+    }
+
+    private StorageContainer OpenContainer()
+    {
         _device ??= new StorageDevice(StorageTitle, null);
         // MonoGame's browser native storage rejects a zero byte requirement; one byte still creates/opens the container.
-        _container = _device.OpenContainer(ContainerName, 1)
+        return _device.OpenContainer(ContainerName, 1)
             ?? throw new InvalidOperationException("Browser save storage could not open its save container.");
-        return _container;
     }
 
     private void DisposeStorage()
     {
-        _container?.Dispose();
-        _container = null;
         _device?.Dispose();
         _device = null;
     }
