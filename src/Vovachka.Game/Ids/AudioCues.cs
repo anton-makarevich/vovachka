@@ -46,4 +46,19 @@ public static class AudioCues
 
     /// <summary>Failure ending music theme.</summary>
     public static readonly AudioCueId MusicFailure = new("music.failure");
+
+    /// <summary>Village music theme.</summary>
+    public static readonly AudioCueId MusicVillage = new("music.village");
+
+    /// <summary>Dog bark sound effect.</summary>
+    public static readonly AudioCueId Dog = new("sfx.dog");
+
+    /// <summary>Dog running sound effect.</summary>
+    public static readonly AudioCueId DogRun = new("sfx.dog-run");
+
+    /// <summary>Dog growl sound effect.</summary>
+    public static readonly AudioCueId DogGrowl = new("sfx.dog-growl");
+
+    /// <summary>Dog hit sound effect.</summary>
+    public static readonly AudioCueId DogHit = new("sfx.dog-hit");
 }

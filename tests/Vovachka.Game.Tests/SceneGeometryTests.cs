@@ -306,6 +306,60 @@ public class SceneGeometryTests
         cabinet.Height.ShouldBe(214);
     }
 
+    [Fact]
+    public void World_Act3Scenes_MapLegacyControlsSpawnsWalkAreasAndSprites()
+    {
+        var world = VovachkaWorld.Create();
+
+        AssertRect(world, Hotspots.VillageStick, 208, 528, 194, 22);
+        AssertApproach(world, Hotspots.VillageStick, 200, 576);
+        AssertRect(world, Hotspots.VillageExitBekish, 1056, 512, 44, 288);
+        AssertRect(world, Hotspots.VillageExitGrandfather, 0, 512, 50, 288);
+        AssertApproach(world, Hotspots.VillageExitBekish, 1067, 667);
+        AssertApproach(world, Hotspots.VillageExitGrandfather, 31, 667);
+        AssertRect(world, Hotspots.BekishHouse, 784, 80, 316, 210);
+        AssertRect(world, Hotspots.BekishHouseDoor, 896, 288, 204, 50);
+        AssertRect(world, Hotspots.GrandfatherHouse, 112, 0, 450, 322);
+        AssertRect(world, Hotspots.GrandfatherHouseRight, 608, 0, 274, 322);
+        AssertRect(world, Hotspots.GrandfatherYardExitVillage, 1040, 512, 60, 288);
+
+        AssertSpawn(world, Scenes.Village, Spawns.VillageFromBus, 603, 725);
+        AssertSpawn(world, Scenes.Village, Spawns.VillageFromBekishYard, 1067, 667);
+        AssertSpawn(world, Scenes.Village, Spawns.VillageFromGrandfatherYard, 31, 667);
+        AssertSpawn(world, Scenes.BekishYard, Spawns.BekishYardFromVillage, 43, 693);
+        AssertSpawn(world, Scenes.GrandfatherYard, Spawns.GrandfatherYardFromVillage, 1067, 677);
+
+        AssertWalkable(world, Scenes.Village, true,
+            new ScenePoint(200, 576),
+            new ScenePoint(603, 725),
+            new ScenePoint(1067, 667));
+        AssertWalkable(world, Scenes.Village, false,
+            new ScenePoint(200, 300),
+            new ScenePoint(600, 400));
+        AssertWalkable(world, Scenes.BekishYard, true,
+            new ScenePoint(43, 693),
+            new ScenePoint(961, 600));
+        AssertWalkable(world, Scenes.BekishYard, false,
+            new ScenePoint(500, 300),
+            new ScenePoint(100, 400));
+        AssertWalkable(world, Scenes.GrandfatherYard, true,
+            new ScenePoint(60, 560),
+            new ScenePoint(750, 650),
+            new ScenePoint(1067, 677));
+        AssertWalkable(world, Scenes.GrandfatherYard, false,
+            new ScenePoint(100, 400),
+            new ScenePoint(750, 480));
+
+        var village = world.FindScene(Scenes.Village).ShouldNotBeNull();
+        AssertSprite(village, Assets.VillageStick, 208, 528, 194, 22);
+        AssertSprite(village, Assets.BusStopBus, 66, 352, 990, 462);
+        var bekish = world.FindScene(Scenes.BekishYard).ShouldNotBeNull();
+        AssertSprite(bekish, Assets.BekishYardSmoke2, 525, 23, 88, 76);
+        var grandfather = world.FindScene(Scenes.GrandfatherYard).ShouldNotBeNull();
+        AssertSprite(grandfather, Assets.GrandfatherYardGrandfather, 16, 432, 300, 300);
+        AssertSprite(grandfather, Assets.GrandfatherYardGrandmother, 256, 512, 220, 220);
+    }
+
     private static bool IsWalkable(SceneDefinition scene, ScenePoint point)
     {
         foreach (var area in scene.WalkAreas)

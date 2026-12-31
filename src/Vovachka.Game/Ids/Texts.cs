@@ -826,4 +826,209 @@ public static class Texts
 
     /// <summary>Vovachka arrived in some unknown village and wandered there until his death in 2064</summary>
     public static readonly TextKey BusWrongVillage = new("bus.wrong-village");
+
+
+    /// <summary>Bekish's dog.</summary>
+    public static readonly TextKey ActorDogName = new("actor.dog.name");
+
+    /// <summary>Grandfather speaker name.</summary>
+    public static readonly TextKey SpeakerGrandfather = new("speaker.grandfather");
+
+    /// <summary>Grandmother speaker name.</summary>
+    public static readonly TextKey SpeakerGrandmother = new("speaker.grandmother");
+
+    /// <summary>Near Bekish's yard.</summary>
+    public static readonly TextKey SceneBekishYardName = new("scene.bekish.yard.name");
+
+    /// <summary>At grandfather's yard.</summary>
+    public static readonly TextKey SceneGrandfatherYardName = new("scene.grandfather.yard.name");
+
+    /// <summary>Village sign label for grandfather.</summary>
+    public static readonly TextKey VillageLabelGrandfather = new("village.label.grandfather");
+
+    /// <summary>Village sign label for Bekish.</summary>
+    public static readonly TextKey VillageLabelBekish = new("village.label.bekish");
+
+    /// <summary>Village sign label for Varoni.</summary>
+    public static readonly TextKey VillageLabelVaroni = new("village.label.varoni");
+
+    /// <summary>Stick with nails item name.</summary>
+    public static readonly TextKey ItemStickNailsName = new("item.stick-nails.name");
+
+    /// <summary>Stick with nails item description.</summary>
+    public static readonly TextKey ItemStickNailsDescription = new("item.stick-nails.description");
+
+    /// <summary>Stick with nails item look text.</summary>
+    public static readonly TextKey ItemStickNailsLook = new("item.stick-nails.look");
+
+    /// <summary>Village stick pickup look text.</summary>
+    public static readonly TextKey VillageStickLook = new("village.stick.look");
+
+    /// <summary>Village stick pickup message.</summary>
+    public static readonly TextKey VillageStickTaken = new("village.stick.taken");
+
+    /// <summary>Act III path look text.</summary>
+    public static readonly TextKey VillagePathLook = new("village.path.look");
+
+    /// <summary>Act III path use text.</summary>
+    public static readonly TextKey VillagePathUse = new("village.path.use");
+
+    /// <summary>Village road use text.</summary>
+    public static readonly TextKey VillageRoadUse = new("village.road.use");
+
+    /// <summary>Act III fence look text.</summary>
+    public static readonly TextKey VillageFenceLook = new("village.fence.look");
+
+    /// <summary>Act III fence use text.</summary>
+    public static readonly TextKey VillageFenceUse = new("village.fence.use");
+
+    /// <summary>Act III field look text.</summary>
+    public static readonly TextKey VillageFieldLook = new("village.field.look");
+
+    /// <summary>Act III field walk text.</summary>
+    public static readonly TextKey VillageFieldWalk = new("village.field.walk");
+
+    /// <summary>Act III bushes look text.</summary>
+    public static readonly TextKey VillageBushesLook = new("village.bushes.look");
+
+    /// <summary>Act III bushes walk text.</summary>
+    public static readonly TextKey VillageBushesWalk = new("village.bushes.walk");
+
+    /// <summary>Act III tower look text.</summary>
+    public static readonly TextKey VillageTowerLook = new("village.tower.look");
+
+    /// <summary>Village tower use text.</summary>
+    public static readonly TextKey VillageTowerUse = new("village.tower.use");
+
+    /// <summary>Village forest look text.</summary>
+    public static readonly TextKey VillageForestLook = new("village.forest.look");
+
+    /// <summary>Village forest walk text.</summary>
+    public static readonly TextKey VillageForestWalk = new("village.forest.walk");
+
+    /// <summary>Act III pear tree look text.</summary>
+    public static readonly TextKey VillagePearLook = new("village.pear.look");
+
+    /// <summary>Act III pear tree use text.</summary>
+    public static readonly TextKey VillagePearUse = new("village.pear.use");
+
+    /// <summary>Village pole look text.</summary>
+    public static readonly TextKey VillagePoleLook = new("village.pole.look");
+
+    /// <summary>Village pole use text.</summary>
+    public static readonly TextKey VillagePoleUse = new("village.pole.use");
+
+    /// <summary>Village Varoni sign look text.</summary>
+    public static readonly TextKey VillageSignVaroniLook = new("village.sign.varoni.look");
+
+    /// <summary>Village Bekish sign look text.</summary>
+    public static readonly TextKey VillageSignBekishLook = new("village.sign.bekish.look");
+
+    /// <summary>Village grandfather sign look text.</summary>
+    public static readonly TextKey VillageSignGrandfatherLook = new("village.sign.grandfather.look");
+
+    /// <summary>Bekish gate look text.</summary>
+    public static readonly TextKey BekishGateLook = new("bekish.gate.look");
+
+    /// <summary>Bekish gate use text.</summary>
+    public static readonly TextKey BekishGateUse = new("bekish.gate.use");
+
+    /// <summary>Bekish cellar look text.</summary>
+    public static readonly TextKey BekishCellarLook = new("bekish.cellar.look");
+
+    /// <summary>Bekish cellar use text.</summary>
+    public static readonly TextKey BekishCellarUse = new("bekish.cellar.use");
+
+    /// <summary>Bekish Yas house look text.</summary>
+    public static readonly TextKey BekishYasHouseLook = new("bekish.yas-house.look");
+
+    /// <summary>Bekish Yas house walk text.</summary>
+    public static readonly TextKey BekishYasHouseWalk = new("bekish.yas-house.walk");
+
+    /// <summary>Bekish house look text.</summary>
+    public static readonly TextKey BekishHouseLook = new("bekish.house.look");
+
+    /// <summary>Bekish house use text.</summary>
+    public static readonly TextKey BekishHouseUse = new("bekish.house.use");
+
+    /// <summary>Grandfather yard look text.</summary>
+    public static readonly TextKey GrandfatherYardLook = new("grandfather.yard.look");
+
+    /// <summary>Grandfather yard use text.</summary>
+    public static readonly TextKey GrandfatherYardUse = new("grandfather.yard.use");
+
+    /// <summary>Grandfather house entrance look text.</summary>
+    public static readonly TextKey GrandfatherHouseEntranceLook = new("grandfather.house.entrance.look");
+
+    /// <summary>Grandfather house entrance use text.</summary>
+    public static readonly TextKey GrandfatherHouseEntranceUse = new("grandfather.house.entrance.use");
+
+    /// <summary>Grandfather house look text.</summary>
+    public static readonly TextKey GrandfatherHouseLook = new("grandfather.house.look");
+
+    /// <summary>Grandfather house use text.</summary>
+    public static readonly TextKey GrandfatherHouseUse = new("grandfather.house.use");
+
+    /// <summary>Grandfather roof use text.</summary>
+    public static readonly TextKey GrandfatherRoofUse = new("grandfather.roof.use");
+
+    /// <summary>Grandfather antenna look text.</summary>
+    public static readonly TextKey GrandfatherAntennaLook = new("grandfather.antenna.look");
+
+    /// <summary>Grandfather antenna use text.</summary>
+    public static readonly TextKey GrandfatherAntennaUse = new("grandfather.antenna.use");
+
+    /// <summary>Grandfather tower use text.</summary>
+    public static readonly TextKey GrandfatherTowerUse = new("grandfather.tower.use");
+
+    /// <summary>Grandfather flowers look text.</summary>
+    public static readonly TextKey GrandfatherFlowersLook = new("grandfather.flowers.look");
+
+    /// <summary>Dog look text before the chase starts.</summary>
+    public static readonly TextKey DogLookFar = new("dog.look.far");
+
+    /// <summary>Dog look text while chasing or asleep.</summary>
+    public static readonly TextKey DogLook = new("dog.look");
+
+    /// <summary>Dog hand-use text.</summary>
+    public static readonly TextKey DogUse = new("dog.use");
+
+    /// <summary>Dog walk text in the village.</summary>
+    public static readonly TextKey DogWalkVillage = new("dog.walk.village");
+
+    /// <summary>Dog walk text in Bekish yard.</summary>
+    public static readonly TextKey DogWalkBekish = new("dog.walk.bekish");
+
+    /// <summary>Dog interaction text when too far.</summary>
+    public static readonly TextKey DogTooFar = new("dog.too-far");
+
+    /// <summary>Dog sleeping sausage message.</summary>
+    public static readonly TextKey DogSleepingSausage = new("dog.sausage.sleeping");
+
+    /// <summary>Dog regular sausage message.</summary>
+    public static readonly TextKey DogAteSausage = new("dog.sausage");
+
+    /// <summary>Dog wake message.</summary>
+    public static readonly TextKey DogWakes = new("dog.wake");
+
+    /// <summary>Dog hammer scare message.</summary>
+    public static readonly TextKey DogHammer = new("dog.hammer");
+
+    /// <summary>Dog stick miss message.</summary>
+    public static readonly TextKey DogStickTooFast = new("dog.stick.too-fast");
+
+    /// <summary>Dog killed message.</summary>
+    public static readonly TextKey DogDead = new("dog.dead");
+
+    /// <summary>Dog catches the hero message.</summary>
+    public static readonly TextKey DogCatch = new("dog.catch");
+
+    /// <summary>Grandfather win message.</summary>
+    public static readonly TextKey WinGrandfatherThanks = new("grandfather.win.thanks");
+
+    /// <summary>Grandmother bread bonus win message.</summary>
+    public static readonly TextKey WinBreadLine = new("grandfather.win.bread");
+
+    /// <summary>Win ending message.</summary>
+    public static readonly TextKey WinCongratulations = new("win.congratulations");
 }

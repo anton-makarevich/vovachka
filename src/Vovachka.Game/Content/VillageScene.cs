@@ -4,23 +4,29 @@ using Sanet.Vovachka.Game.Ids;
 
 namespace Sanet.Vovachka.Game.Content;
 
-/// <summary>Builds the minimal village arrival scene for Act III.</summary>
+/// <summary>Builds the Act III village scene.</summary>
 internal static class VillageScene
 {
     internal static SceneDefinition Create() => new(
         Scenes.Village,
         Texts.SceneVillageName,
         SceneGeometry.DefaultExtent,
-        [new SpawnPointDefinition(Spawns.VillageFromBus, new ScenePoint(550, 650), Facing.Down)],
-        [],
+        [
+            new SpawnPointDefinition(Spawns.VillageFromBus, new ScenePoint(603, 725), Facing.Down),
+            new SpawnPointDefinition(Spawns.VillageFromBekishYard, new ScenePoint(1067, 667), Facing.Left),
+            new SpawnPointDefinition(Spawns.VillageFromGrandfatherYard, new ScenePoint(31, 667), Facing.Right)
+        ],
+        VillageHotspots.Create(),
         [
             SceneGeometry.WalkArea(
-                (0, 544),
-                (1100, 544),
+                (0, 512),
+                (1100, 512),
                 (1100, 800),
                 (0, 800))
         ],
-        [],
-        [],
-        BackgroundKey: Assets.VillageBackground);
+        VillageConnections.Create(),
+        VillageEvents.Create(),
+        BackgroundKey: Assets.VillageBackground,
+        Sprites: Act3SceneSprites.CreateVillage(),
+        Labels: Act3SceneLabels.CreateVillage());
 }

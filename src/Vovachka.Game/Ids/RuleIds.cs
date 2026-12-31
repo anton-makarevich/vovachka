@@ -248,6 +248,15 @@ public static class RuleIds
     /// <summary>Third self-hammer hit rule.</summary>
     public static readonly RuleId SelfHammerHit3 = new("self.hammer.hit3");
 
+    /// <summary>First self-stick hit rule.</summary>
+    public static readonly RuleId SelfStickHit1 = new("self.stick.hit1");
+
+    /// <summary>Second self-stick hit rule.</summary>
+    public static readonly RuleId SelfStickHit2 = new("self.stick.hit2");
+
+    /// <summary>Third self-stick hit rule.</summary>
+    public static readonly RuleId SelfStickHit3 = new("self.stick.hit3");
+
     /// <summary>Key-used-on-self joke rule.</summary>
     public static readonly RuleId SelfKeyJoke = new("self.key-joke");
 

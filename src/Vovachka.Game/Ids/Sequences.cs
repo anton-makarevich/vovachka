@@ -55,4 +55,25 @@ public static class Sequences
 
     /// <summary>Bus departure sequence and destination resolution.</summary>
     public static readonly SequenceId BusRide = new("sequence.bus.ride");
+
+    /// <summary>Act III village arrival bus sequence.</summary>
+    public static readonly SequenceId Act3Arrival = new("sequence.act3.arrival");
+
+    /// <summary>Delayed dog chase start on entering Bekish yard.</summary>
+    public static readonly SequenceId DogChaseBekishYard = new("sequence.dog.chase.bekish-yard");
+
+    /// <summary>Active dog pursuit across Act III scenes.</summary>
+    public static readonly SequenceId DogPursuit = new("sequence.dog.chase.pursuit");
+
+    /// <summary>Sleeping dog wake timer in the village.</summary>
+    public static readonly SequenceId DogSleepVillage = new("sequence.dog.sleep.village");
+
+    /// <summary>Sleeping dog wake timer in Bekish yard.</summary>
+    public static readonly SequenceId DogSleepBekishYard = new("sequence.dog.sleep.bekish-yard");
+
+    /// <summary>Dog retreat after a hammer hit.</summary>
+    public static readonly SequenceId DogRetreat = new("sequence.dog.retreat");
+
+    /// <summary>Grandfather yard winning sequence.</summary>
+    public static readonly SequenceId GrandfatherEnding = new("sequence.ending.win");
 }

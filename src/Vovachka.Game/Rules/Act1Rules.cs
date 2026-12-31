@@ -21,6 +21,7 @@ internal static class Act1Rules
             .. LivingRules.Create(),
             .. CorridorRules.Create(),
             .. Act2Rules.Create(),
+            .. Act3Rules.Create(),
             .. InventoryRules.Create(),
             .. SelfRules.Create()
         ]);

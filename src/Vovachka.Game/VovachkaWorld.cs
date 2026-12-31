@@ -20,14 +20,14 @@ public static class VovachkaWorld
         WorldId = WorldId,
         FormatVersion = WorldVersion,
         Chapters = Act1Chapters.Create(),
-        Scenes = [.. Act1Scenes.Create(), .. Act2Scenes.Create()],
+        Scenes = [.. Act1Scenes.Create(), .. Act2Scenes.Create(), .. Act3Scenes.Create()],
         Verbs = Act1Catalog.CreateVerbs(),
-        Items = [.. Act1Catalog.CreateItems(), .. Act2Catalog.CreateItems()],
-        Actors = [.. Act1Catalog.CreateActors(), .. Act2Catalog.CreateActors()],
+        Items = [.. Act1Catalog.CreateItems(), .. Act2Catalog.CreateItems(), .. Act3Catalog.CreateItems()],
+        Actors = [.. Act1Catalog.CreateActors(), .. Act2Catalog.CreateActors(), .. Act3Catalog.CreateActors()],
         Rules = Act1Rules.Create(),
         Dialogues = [.. Act1Dialogues.Create(), .. Act2Dialogues.Create()],
-        Sequences = [.. Act1Sequences.Create(), .. Act2Sequences.Create()],
-        Endings = [.. Act1Catalog.CreateEndings(), .. Act2Catalog.CreateEndings()]
+        Sequences = [.. Act1Sequences.Create(), .. Act2Sequences.Create(), .. Act3Sequences.Create()],
+        Endings = [.. Act1Catalog.CreateEndings(), .. Act2Catalog.CreateEndings(), .. Act3Catalog.CreateEndings()]
     };
 
     /// <summary>Builds and validates the world, throwing when content is invalid.</summary>

@@ -73,6 +73,23 @@
     <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/scene.pharmacy.interior.cabinet-broken.jpg" ContentPath="Textures/scene.pharmacy.interior.cabinet-broken.jpg" />
     <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/scene.bus-stop.bus.jpg" ContentPath="Textures/scene.bus-stop.bus.jpg" />
     <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/scene.shop.interior.window-broken.jpg" ContentPath="Textures/scene.shop.interior.window-broken.jpg" />
+    <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/scene.bekish.yard.background.jpg" ContentPath="Textures/scene.bekish.yard.background.jpg" />
+    <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/scene.grandfather.yard.background.jpg" ContentPath="Textures/scene.grandfather.yard.background.jpg" />
+    <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/item.stick-nails.icon.png" ContentPath="Textures/item.stick-nails.icon.png" />
+    <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/scene.village.stick.jpg" ContentPath="Textures/scene.village.stick.jpg" />
+    <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/actor.dog.idle.jpg" ContentPath="Textures/actor.dog.idle.jpg" />
+    <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/actor.dog.bark.jpg" ContentPath="Textures/actor.dog.bark.jpg" />
+    <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/actor.dog.approach.1.jpg" ContentPath="Textures/actor.dog.approach.1.jpg" />
+    <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/actor.dog.approach.2.jpg" ContentPath="Textures/actor.dog.approach.2.jpg" />
+    <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/actor.dog.approach.3.jpg" ContentPath="Textures/actor.dog.approach.3.jpg" />
+    <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/actor.dog.run.1.jpg" ContentPath="Textures/actor.dog.run.1.jpg" />
+    <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/actor.dog.run.2.jpg" ContentPath="Textures/actor.dog.run.2.jpg" />
+    <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/actor.dog.run.3.jpg" ContentPath="Textures/actor.dog.run.3.jpg" />
+    <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/scene.bekish.yard.smoke.1.jpg" ContentPath="Textures/scene.bekish.yard.smoke.1.jpg" />
+    <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/scene.bekish.yard.smoke.2.jpg" ContentPath="Textures/scene.bekish.yard.smoke.2.jpg" />
+    <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/scene.bekish.yard.smoke.3.jpg" ContentPath="Textures/scene.bekish.yard.smoke.3.jpg" />
+    <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/scene.grandfather.yard.grandfather.png" ContentPath="Textures/scene.grandfather.yard.grandfather.png" />
+    <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/scene.grandfather.yard.grandmother.png" ContentPath="Textures/scene.grandfather.yard.grandmother.png" />
     <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Audio/sfx.door.wav" ContentPath="Audio/sfx.door.wav" />
     <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Audio/sfx.item.wav" ContentPath="Audio/sfx.item.wav" />
     <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Audio/sfx.bol.wav" ContentPath="Audio/sfx.bol.wav" />
@@ -87,6 +104,11 @@
     <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Audio/sfx.alarm.wav" ContentPath="Audio/sfx.alarm.wav" />
     <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Audio/sfx.bus-engine.wav" ContentPath="Audio/sfx.bus-engine.wav" />
     <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Audio/sfx.bus-stop.wav" ContentPath="Audio/sfx.bus-stop.wav" />
+    <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Audio/sfx.dog.wav" ContentPath="Audio/sfx.dog.wav" />
+    <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Audio/sfx.dog-run.wav" ContentPath="Audio/sfx.dog-run.wav" />
+    <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Audio/sfx.dog-growl.wav" ContentPath="Audio/sfx.dog-growl.wav" />
+    <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Audio/sfx.dog-hit.wav" ContentPath="Audio/sfx.dog-hit.wav" />
+    <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Audio/music.village.wav" ContentPath="Audio/music.village.wav" />
     <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/manifest.json" ContentPath="manifest.json" />
   </ItemGroup>
 </Project>

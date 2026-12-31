@@ -387,7 +387,7 @@ A readable document dialogue with one text page and a single close button labell
   - Buy a ticket to Varoni.
 - Exit condition: board the correct bus. Wrong destination -> `ending.wrong-village`; policeman catch -> `ending.arrested`.
 - The legacy toilet gate on street entry belongs here as an Act I/II boundary rule.
-- Implementation status: Act II is rebuilt with the street, shop exterior/interior, pharmacy exterior/interior and bus stop scenes, shop/pharmacy/bus dialogues, hammer-breakable windows, alarm and policeman pursuit with moonshine disarm, the pharmacy glass/pills pickup, inventory variants (sleeping/doctor's/Molotov sausage), the bus departure sequence and the Act III village arrival stub. The shared renderer also draws the chapter-scoped non-hero actor (policeman) with recovered `actor.policeman.walk.*` frames and actor hit-testing.
+- Implementation status: Act II is rebuilt with the street, shop exterior/interior, pharmacy exterior/interior and bus stop scenes, shop/pharmacy/bus dialogues, hammer-breakable windows, alarm and policeman pursuit with moonshine disarm, the pharmacy glass/pills pickup, inventory variants (sleeping/doctor's/Molotov sausage) and the bus departure sequence. The shared renderer also draws the chapter-scoped non-hero actor (policeman) with recovered `actor.policeman.walk.*` frames and actor hit-testing.
 
 ### Act III — "Смярцельная бітва" (Deadly battle)
 
@@ -398,6 +398,7 @@ A readable document dialogue with one text page and a single close button labell
   - Manage the dog: sleep it with `item.sausage.sleeping` or scare it with the hammer, then kill it with `item.stick-nails` when close.
   - Enter `scene.grandfather.yard` with `flag.dog.dead = true`.
 - Exit condition: win ending. If the dog catches the hero, `RestartChapter(act3)` reloads Act III; it is not an ending.
+- Implementation status: Act III is rebuilt with the village, Bekish yard and grandfather yard scenes, the village bus arrival sequence (the hero stays hidden while the bus arrives and stops, appears on the road, then watches the bus leave), stick pickup, chapter-scoped dog visible in Bekish yard and pursuing across village/Bekish scenes after a 10-second delay, dog catch restarting Act III with the arrival replay, sleeping-sausage and hammer dog responses with village 10-second / Bekish 20-second wake timers, stick kill while asleep, shared dog rules across both scenes, and the grandfather win sequence with the optional bread line. The shared renderer draws the chapter-scoped dog with recovered `actor.dog.idle`, `actor.dog.approach.*` and `actor.dog.run.*` frames and actor hit-testing.
 
 ## 8. Rule catalogue
 

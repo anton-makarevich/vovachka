@@ -490,4 +490,140 @@
   <data name="dialogue.bus.leave" xml:space="preserve"><value>Nowhere</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="bus.wrong-village" xml:space="preserve"><value>Vovachka arrived in some unknown village and wandered there until his death in 2064</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="actor.dog.name" xml:space="preserve"><value>Bitch</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="speaker.grandfather" xml:space="preserve"><value>Grandfather</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="speaker.grandmother" xml:space="preserve"><value>Grandmother</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="scene.bekish.yard.name" xml:space="preserve"><value>Near Bekish's. </value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="scene.grandfather.yard.name" xml:space="preserve"><value>At grandfather's. </value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.label.grandfather" xml:space="preserve"><value>Grandfather</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.label.bekish" xml:space="preserve"><value>Bekish</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.label.varoni" xml:space="preserve"><value>Varoni</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="item.stick-nails.name" xml:space="preserve"><value>Stick with sharp nails</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="item.stick-nails.description" xml:space="preserve"><value>A stick with sharp nails driven into it.</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="item.stick-nails.look" xml:space="preserve"><value>A stick with sharp nails.</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.stick.look" xml:space="preserve"><value>A broken-off stick</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.stick.taken" xml:space="preserve"><value>I picked up the stick with nails</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.path.look" xml:space="preserve"><value>A path</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.path.use" xml:space="preserve"><value>I do not need sand</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.road.use" xml:space="preserve"><value>I would rather not crawl along the path on all fours...</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.fence.look" xml:space="preserve"><value>The village fence</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.fence.use" xml:space="preserve"><value>I do not think I could tear this plank off</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.field.look" xml:space="preserve"><value>Fields, fields...</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.field.walk" xml:space="preserve"><value>I will not go wander in the field</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.bushes.look" xml:space="preserve"><value>Antek-Gura!!!</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.bushes.walk" xml:space="preserve"><value>Anton is sitting in the bushes with a rifle, shooting everyone...</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.tower.look" xml:space="preserve"><value>The black tower of Antek-Gur</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.tower.use" xml:space="preserve"><value>If I fall...</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.forest.look" xml:space="preserve"><value>There may be not only bitches there, but also wolves</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.forest.walk" xml:space="preserve"><value>I might kill the bitch, but a wolf...</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.pear.look" xml:space="preserve"><value>Bekish's pear tree</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.pear.use" xml:space="preserve"><value>I am VOVACHKA, not a monkey</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.pole.look" xml:space="preserve"><value>Vandals tore out the pole</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.pole.use" xml:space="preserve"><value>I will not climb the pole</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.sign.varoni.look" xml:space="preserve"><value>Well, here I am. And I came HERE BY MYSELF!!!</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.sign.bekish.look" xml:space="preserve"><value>The road to Bekish's</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.sign.grandfather.look" xml:space="preserve"><value>The road to grandfather's</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="bekish.gate.look" xml:space="preserve"><value>The gate is open</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="bekish.gate.use" xml:space="preserve"><value>I will not go that way</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="bekish.cellar.look" xml:space="preserve"><value>Bekish's cellar</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="bekish.cellar.use" xml:space="preserve"><value>There is nothing in there</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="bekish.yas-house.look" xml:space="preserve"><value>Yas's house</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="bekish.yas-house.walk" xml:space="preserve"><value>To hell with this Yas, he would not even pour a drink</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="bekish.house.look" xml:space="preserve"><value>Bekish's house</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="bekish.house.use" xml:space="preserve"><value>I would punch them for their bitch, but what if they punch back</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.yard.look" xml:space="preserve"><value>Grandfather's yard</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.yard.use" xml:space="preserve"><value>The grass is already mown</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.house.entrance.look" xml:space="preserve"><value>The entrance to the house</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.house.entrance.use" xml:space="preserve"><value>I cannot go in to grandfather and grandmother without the bitch's scalp</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.house.look" xml:space="preserve"><value>Grandfather's house</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.house.use" xml:space="preserve"><value>To rummage through the house is an interesting offer</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.roof.use" xml:space="preserve"><value>Only a chimpanzee, an orangutan and maybe Anton could climb onto this roof, but not me</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.antenna.look" xml:space="preserve"><value>A homemade TV antenna that rotted away in 1971</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.antenna.use" xml:space="preserve"><value>It rotted back in 1971!!! I wonder how old I was then?</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.tower.use" xml:space="preserve"><value>If I fall...</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.flowers.look" xml:space="preserve"><value>After eating the chickens, the bitch ate the flowers</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.look.far" xml:space="preserve"><value>There she is, the bitch, hungry and angry</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.look" xml:space="preserve"><value>She is running right at ME</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.use" xml:space="preserve"><value>I will get bitten for this</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.walk.village" xml:space="preserve"><value>I do not think I can kill her with my foot; more likely I will lose something important</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.walk.bekish" xml:space="preserve"><value>I do not think I can kill her with my foot; more likely I will lose my... thing</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.too-far" xml:space="preserve"><value>Too far...</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.sausage.sleeping" xml:space="preserve"><value>After eating the sleeping sausage, the bitch fell asleep on the spot, but probably not for long</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.sausage" xml:space="preserve"><value>She ate the sausage and she will eat me too</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.wake" xml:space="preserve"><value>The bitch suddenly woke up - now I am in deep trouble</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.hammer" xml:space="preserve"><value>The bitch backed away from my hammer</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.stick.too-fast" xml:space="preserve"><value>I will not hit her, she runs so fast</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.dead" xml:space="preserve"><value>The bitch's brains are smeared across the sand, and I can go to grandfather and grandmother, they will be pleased</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.catch" xml:space="preserve"><value>gatou</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.win.thanks" xml:space="preserve"><value>Thank you, Volodya, I knew you could do it</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.win.bread" xml:space="preserve"><value>What a fine fellow: he even brought bread</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="win.congratulations" xml:space="preserve"><value>Congratulations, you have completed Vovachka!</value></data>
 </root>

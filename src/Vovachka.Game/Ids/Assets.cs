@@ -36,6 +36,12 @@ public static class Assets
     /// <summary>Village background id.</summary>
     public const string VillageBackground = "scene.village.background";
 
+    /// <summary>Bekish yard background id.</summary>
+    public const string BekishYardBackground = "scene.bekish.yard.background";
+
+    /// <summary>Grandfather yard background id.</summary>
+    public const string GrandfatherYardBackground = "scene.grandfather.yard.background";
+
     /// <summary>Hallway open-wardrobe overlay id.</summary>
     public const string HallWardrobeOpenOverlay = "scene.home.hall.wardrobe-open";
 
@@ -77,6 +83,48 @@ public static class Assets
 
     /// <summary>Bus at stop sprite id.</summary>
     public const string BusStopBus = "scene.bus-stop.bus";
+
+    /// <summary>Village stick pickup overlay id.</summary>
+    public const string VillageStick = "scene.village.stick";
+
+    /// <summary>Bekish yard smoke frame 1 id.</summary>
+    public const string BekishYardSmoke1 = "scene.bekish.yard.smoke.1";
+
+    /// <summary>Bekish yard smoke frame 2 id.</summary>
+    public const string BekishYardSmoke2 = "scene.bekish.yard.smoke.2";
+
+    /// <summary>Bekish yard smoke frame 3 id.</summary>
+    public const string BekishYardSmoke3 = "scene.bekish.yard.smoke.3";
+
+    /// <summary>Grandfather yard grandfather sprite id.</summary>
+    public const string GrandfatherYardGrandfather = "scene.grandfather.yard.grandfather";
+
+    /// <summary>Grandfather yard grandmother sprite id.</summary>
+    public const string GrandfatherYardGrandmother = "scene.grandfather.yard.grandmother";
+
+    /// <summary>Dog idle frame id.</summary>
+    public const string DogIdleFrame = "actor.dog.idle";
+
+    /// <summary>Dog bark frame id.</summary>
+    public const string DogBarkFrame = "actor.dog.bark";
+
+    /// <summary>Dog approach frame 1 id.</summary>
+    public const string DogApproachFrame1 = "actor.dog.approach.1";
+
+    /// <summary>Dog approach frame 2 id.</summary>
+    public const string DogApproachFrame2 = "actor.dog.approach.2";
+
+    /// <summary>Dog approach frame 3 id.</summary>
+    public const string DogApproachFrame3 = "actor.dog.approach.3";
+
+    /// <summary>Dog run frame 1 id.</summary>
+    public const string DogRunFrame1 = "actor.dog.run.1";
+
+    /// <summary>Dog run frame 2 id.</summary>
+    public const string DogRunFrame2 = "actor.dog.run.2";
+
+    /// <summary>Dog run frame 3 id.</summary>
+    public const string DogRunFrame3 = "actor.dog.run.3";
 
     /// <summary>Idle hero frame id.</summary>
     public const string HeroIdleFrame = "actor.hero.idle";
@@ -197,6 +245,9 @@ public static class Assets
 
     /// <summary>Sleeping pills item icon id.</summary>
     public const string SleepingPillsIcon = "item.sleeping-pills.icon";
+
+    /// <summary>Stick with nails item icon id.</summary>
+    public const string StickNailsIcon = "item.stick-nails.icon";
 
     /// <summary>Walk cursor id.</summary>
     public const string WalkCursor = "verb.walk.cursor";

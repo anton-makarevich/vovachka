@@ -25,6 +25,8 @@ internal static class Act1Chapters
         new ChapterDefinition(
             Chapters.Act3,
             Scenes.Village,
-            StartSpawn: Spawns.VillageFromBus)
+            StartEffects: [new StartSequence(Sequences.Act3Arrival)],
+            StartSpawn: Spawns.VillageFromBus,
+            AmbienceCue: AudioCues.MusicVillage)
     ];
 }

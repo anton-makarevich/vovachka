@@ -16,4 +16,7 @@ public static class Endings
 
     /// <summary>Bus reaches the wrong village.</summary>
     public static readonly EndingId WrongVillage = new("ending.wrong-village");
+
+    /// <summary>Hero kills the dog and reaches grandfather's house.</summary>
+    public static readonly EndingId Win = new("ending.win");
 }

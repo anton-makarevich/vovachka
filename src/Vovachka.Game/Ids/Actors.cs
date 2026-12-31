@@ -10,4 +10,7 @@ public static class Actors
 
     /// <summary>Pursuing policeman in Act II.</summary>
     public static readonly ActorId Policeman = new("actor.policeman");
+
+    /// <summary>Bekish's dog in Act III.</summary>
+    public static readonly ActorId Dog = new("actor.dog");
 }

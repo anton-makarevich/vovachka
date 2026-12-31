@@ -52,4 +52,7 @@ public static class Items
 
     /// <summary>Sausage with both sleeping pills and vitamins or aspirin.</summary>
     public static readonly ItemId SausageSleepingDoctors = new("item.sausage.sleeping-doctors");
+
+    /// <summary>Stick with sharp nails from the village.</summary>
+    public static readonly ItemId StickNails = new("item.stick-nails");
 }

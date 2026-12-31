@@ -658,4 +658,140 @@
   <data name="dialogue.bus.leave" xml:space="preserve"><value>Нікуды</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="bus.wrong-village" xml:space="preserve"><value>Вовачка прыехаў у незнаёмую яму вёску і прабадзяўся там да смерці ў 2064 годзе</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="actor.dog.name" xml:space="preserve"><value>Сука</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="speaker.grandfather" xml:space="preserve"><value>Дзед</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="speaker.grandmother" xml:space="preserve"><value>Баба</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="scene.bekish.yard.name" xml:space="preserve"><value>Каля Бекішаў. </value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="scene.grandfather.yard.name" xml:space="preserve"><value>У дзеда. </value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.label.grandfather" xml:space="preserve"><value>Дзед</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.label.bekish" xml:space="preserve"><value>Бекiш</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.label.varoni" xml:space="preserve"><value>Варонi</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="item.stick-nails.name" xml:space="preserve"><value>Палка з вострымi цвякамi</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="item.stick-nails.description" xml:space="preserve"><value>Палка з вострымi цвякамi</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="item.stick-nails.look" xml:space="preserve"><value>Палка з вострымi цвякамi</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.stick.look" xml:space="preserve"><value>Выламаная палка</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.stick.taken" xml:space="preserve"><value>Я ўзяў палку з цвякамі</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.path.look" xml:space="preserve"><value>Дарожка</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.path.use" xml:space="preserve"><value>Мне не трэба пясок</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.road.use" xml:space="preserve"><value>Па карощему гащну руками ляп...</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.fence.look" xml:space="preserve"><value>Вясковы плот</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.fence.use" xml:space="preserve"><value>Не думаю, што адарву гэту штанкецiну</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.field.look" xml:space="preserve"><value>Палi, палi...</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.field.walk" xml:space="preserve"><value>Не пайду гуляць на поле</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.bushes.look" xml:space="preserve"><value>Антэк-Гура!!!</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.bushes.walk" xml:space="preserve"><value>У кустах сядзiць Антон са стрэльбай и страляе усiх...</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.tower.look" xml:space="preserve"><value>Чорная вежа Антэк-Гурская</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.tower.use" xml:space="preserve"><value>Калi звалюся - </value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.forest.look" xml:space="preserve"><value>Там могуць быць не толькi сукi, але i ваучыцы</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.forest.walk" xml:space="preserve"><value>Суку я можа i заб'ю, а вось ваука...</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.pear.look" xml:space="preserve"><value>Бекiшава Груша</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.pear.use" xml:space="preserve"><value>Я - ВОВАЧКА, а не малпа</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.pole.look" xml:space="preserve"><value>Вандалы вырвалi штанкет</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.pole.use" xml:space="preserve"><value>Не палезу я на поле</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.sign.varoni.look" xml:space="preserve"><value>Ну вось я i прыехау. Прытым САМ!!!</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.sign.bekish.look" xml:space="preserve"><value>Дарога да Бекiша</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="village.sign.grandfather.look" xml:space="preserve"><value>Дарога да дзеда</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="bekish.gate.look" xml:space="preserve"><value>Брамка адчынена</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="bekish.gate.use" xml:space="preserve"><value>Не туды я не пайду</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="bekish.cellar.look" xml:space="preserve"><value>Бекiшаў склеп</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="bekish.cellar.use" xml:space="preserve"><value>У iх там пуста</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="bekish.yas-house.look" xml:space="preserve"><value>Ясева хата</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="bekish.yas-house.walk" xml:space="preserve"><value>Да ну гэтага Яся, нават не налье</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="bekish.house.look" xml:space="preserve"><value>Бекiшава хата</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="bekish.house.use" xml:space="preserve"><value>Набiу бы я iм морду за iх суку, ды як бы мне не набiлi</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.yard.look" xml:space="preserve"><value>Дзедау падворак</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.yard.use" xml:space="preserve"><value>Трава ужо скошана</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.house.entrance.look" xml:space="preserve"><value>Уваход у хату</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.house.entrance.use" xml:space="preserve"><value>Не магу iсцi да дзеда з бабай без скальпа сукi</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.house.look" xml:space="preserve"><value>Дзедава хата</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.house.use" xml:space="preserve"><value>Палапаць хату - цiкавая прапанова</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.roof.use" xml:space="preserve"><value>На гэту страху могуць залезцi: шампанзе, арангутанг i, мабыць, Антон, але не я</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.antenna.look" xml:space="preserve"><value>Самаробная тэлевiзiйная антэна, згнiушая у 1971 годзе</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.antenna.use" xml:space="preserve"><value>Згнiла яшчэ у 1971!!! Цiкава, колькi мне тады было?</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.tower.use" xml:space="preserve"><value>Калi звалюся - !@#$%</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.flowers.look" xml:space="preserve"><value>Паеушы курэй, сука з'ела кветкi</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.look.far" xml:space="preserve"><value>Вось i cука, галодная i злая</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.look" xml:space="preserve"><value>Яна бяжыць на МЯНЕ</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.use" xml:space="preserve"><value>Адкусiць з локцем</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.walk.village" xml:space="preserve"><value>Не думаю, што заб'ю яе, нагой, хутчэй застануся без @#$</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.walk.bekish" xml:space="preserve"><value>Не думаю, што заб'ю яе, нагой, хутчэй застануся без пiпеткi</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.too-far" xml:space="preserve"><value>За надта далека...</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.sausage.sleeping" xml:space="preserve"><value>Зхоршы палку "усыпляючай" калбасы сука заснула на месцы, але, магчыма, не надоуга</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.sausage" xml:space="preserve"><value>Зжорла палку калбасы, а яшчэ i мяне зжарэ</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.wake" xml:space="preserve"><value>Cука нечвкана праснулася - цяпер мне поуны п@#$%ц</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.hammer" xml:space="preserve"><value>Сука увярнулася ад майго малатка</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.stick.too-fast" xml:space="preserve"><value>Я не патраплю - яна бяжаць так хутка</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.dead" xml:space="preserve"><value>Сучыны мазгi размазаны па пяску, а я магу iсцi да дзеда з бабай, яны будуць задаволены</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="dog.catch" xml:space="preserve"><value>gatou</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.win.thanks" xml:space="preserve"><value>Ну дзякуй, Валодзя, я ведаў, ты гэта зможаш</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="grandfather.win.bread" xml:space="preserve"><value>Але ж які маладзец: і глебца прывёз</value></data>
+  <!-- Source: references/Old/Vovachka Act III / new English translation -->
+  <data name="win.congratulations" xml:space="preserve"><value>Віншую, вы прайшлі вовачку!</value></data>
 </root>

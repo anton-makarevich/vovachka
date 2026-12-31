@@ -374,4 +374,124 @@ public static class Hotspots
 
     /// <summary>Bus stop wooden fence section.</summary>
     public static readonly HotspotId BusStopFenceSection = new("hotspot.bus-stop.fence-section");
+
+    /// <summary>Stick with nails pickup in the village.</summary>
+    public static readonly HotspotId VillageStick = new("hotspot.village.stick");
+
+    /// <summary>Village road and floor.</summary>
+    public static readonly HotspotId VillageRoad = new("hotspot.village.road");
+
+    /// <summary>Village exit to Bekish yard.</summary>
+    public static readonly HotspotId VillageExitBekish = new("hotspot.village.exit.bekish");
+
+    /// <summary>Village exit to grandfather yard.</summary>
+    public static readonly HotspotId VillageExitGrandfather = new("hotspot.village.exit.grandfather");
+
+    /// <summary>Village fence.</summary>
+    public static readonly HotspotId VillageFence = new("hotspot.village.fence");
+
+    /// <summary>Village field strip.</summary>
+    public static readonly HotspotId VillageField = new("hotspot.village.field");
+
+    /// <summary>Village field left edge.</summary>
+    public static readonly HotspotId VillageFieldEdge = new("hotspot.village.field-edge");
+
+    /// <summary>Village bushes.</summary>
+    public static readonly HotspotId VillageBushes = new("hotspot.village.bushes");
+
+    /// <summary>Black tower in the village.</summary>
+    public static readonly HotspotId VillageTower = new("hotspot.village.tower");
+
+    /// <summary>Village forest edge.</summary>
+    public static readonly HotspotId VillageForest = new("hotspot.village.forest");
+
+    /// <summary>Bekish's pear tree in the village.</summary>
+    public static readonly HotspotId VillagePear = new("hotspot.village.pear");
+
+    /// <summary>Village power pole.</summary>
+    public static readonly HotspotId VillagePole = new("hotspot.village.pole");
+
+    /// <summary>Varoni sign in the village.</summary>
+    public static readonly HotspotId VillageSignVaroni = new("hotspot.village.sign.varoni");
+
+    /// <summary>Bekish sign in the village.</summary>
+    public static readonly HotspotId VillageSignBekish = new("hotspot.village.sign.bekish");
+
+    /// <summary>Grandfather sign in the village.</summary>
+    public static readonly HotspotId VillageSignGrandfather = new("hotspot.village.sign.grandfather");
+
+    /// <summary>Bekish yard floor.</summary>
+    public static readonly HotspotId BekishYardFloor = new("hotspot.bekish-yard.floor");
+
+    /// <summary>Bekish yard exit to village.</summary>
+    public static readonly HotspotId BekishYardExitVillage = new("hotspot.bekish-yard.exit.village");
+
+    /// <summary>Bekish yard gate.</summary>
+    public static readonly HotspotId BekishGate = new("hotspot.bekish-yard.gate");
+
+    /// <summary>Bekish cellar.</summary>
+    public static readonly HotspotId BekishCellar = new("hotspot.bekish-yard.cellar");
+
+    /// <summary>Bekish yard fence.</summary>
+    public static readonly HotspotId BekishFence = new("hotspot.bekish-yard.fence");
+
+    /// <summary>Bekish pear tree.</summary>
+    public static readonly HotspotId BekishPear = new("hotspot.bekish-yard.pear");
+
+    /// <summary>Yas house.</summary>
+    public static readonly HotspotId BekishYasHouse = new("hotspot.bekish-yard.yas-house");
+
+    /// <summary>Bekish house.</summary>
+    public static readonly HotspotId BekishHouse = new("hotspot.bekish-yard.house");
+
+    /// <summary>Bekish house door.</summary>
+    public static readonly HotspotId BekishHouseDoor = new("hotspot.bekish-yard.house-door");
+
+    /// <summary>Grandfather yard path.</summary>
+    public static readonly HotspotId GrandfatherYardPath = new("hotspot.grandfather-yard.path");
+
+    /// <summary>Grandfather yard exit to village.</summary>
+    public static readonly HotspotId GrandfatherYardExitVillage = new("hotspot.grandfather-yard.exit.village");
+
+    /// <summary>Grandfather house entrance.</summary>
+    public static readonly HotspotId GrandfatherHouseEntrance = new("hotspot.grandfather-yard.house-entrance");
+
+    /// <summary>Grandfather house front.</summary>
+    public static readonly HotspotId GrandfatherHouse = new("hotspot.grandfather-yard.house");
+
+    /// <summary>Grandfather house right side.</summary>
+    public static readonly HotspotId GrandfatherHouseRight = new("hotspot.grandfather-yard.house-right");
+
+    /// <summary>Grandfather house roof.</summary>
+    public static readonly HotspotId GrandfatherHouseRoof = new("hotspot.grandfather-yard.house-roof");
+
+    /// <summary>Grandfather house antenna.</summary>
+    public static readonly HotspotId GrandfatherAntenna = new("hotspot.grandfather-yard.antenna");
+
+    /// <summary>Grandfather yard bushes.</summary>
+    public static readonly HotspotId GrandfatherBushes = new("hotspot.grandfather-yard.bushes");
+
+    /// <summary>Grandfather yard field.</summary>
+    public static readonly HotspotId GrandfatherField = new("hotspot.grandfather-yard.field");
+
+    /// <summary>Grandfather yard tower.</summary>
+    public static readonly HotspotId GrandfatherTower = new("hotspot.grandfather-yard.tower");
+
+    /// <summary>Grandfather yard fence.</summary>
+    public static readonly HotspotId GrandfatherFence = new("hotspot.grandfather-yard.fence");
+
+    /// <summary>Grandfather yard left area.</summary>
+    public static readonly HotspotId GrandfatherYardLeft = new("hotspot.grandfather-yard.yard-left");
+
+    /// <summary>Grandfather yard middle area.</summary>
+    public static readonly HotspotId GrandfatherYardMiddle = new("hotspot.grandfather-yard.yard-middle");
+
+    /// <summary>Grandfather yard middle road.</summary>
+    public static readonly HotspotId GrandfatherRoadMiddle = new("hotspot.grandfather-yard.road-middle");
+
+    /// <summary>Grandfather yard road connector.</summary>
+    public static readonly HotspotId GrandfatherRoadConnector = new("hotspot.grandfather-yard.road-connector");
+
+    /// <summary>Grandfather yard flowers.</summary>
+    public static readonly HotspotId GrandfatherFlowers = new("hotspot.grandfather-yard.flowers");
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recover the Act I and street-start runtime assets from the legacy VB6 tree.
+"""Recover the Act I–III runtime assets from the legacy VB6 tree.
 
 The manifest in ``assets/manifest.json`` is the source of truth for asset keys,
 deterministic output paths, legacy sources, and conversion kinds. The legacy
@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import bisect
+import io
 import json
 import math
 import os
@@ -507,7 +508,7 @@ def extract_frx_payload(frx_path: Path, offset_value: str) -> bytes:
 
 def convert_texture(entry: dict, source: Path | None, destination: Path) -> None:
     conversion = entry["conversion"]
-    if conversion not in ("copy", "ico-to-png", "generated-png", "frx-jpeg"):
+    if conversion not in ("copy", "ico-to-png", "generated-png", "frx-jpeg", "frx-image-to-png"):
         raise ValueError(f"Unsupported texture conversion '{conversion}' for '{entry['key']}'")
     with staged_destination(destination) as temporary_path:
         if conversion == "generated-png":
@@ -516,6 +517,11 @@ def convert_texture(entry: dict, source: Path | None, destination: Path) -> None
             shutil.copyfile(source, temporary_path)
         elif conversion == "frx-jpeg":
             temporary_path.write_bytes(extract_frx_payload(source, entry["frxOffset"]))
+        elif conversion == "frx-image-to-png":
+            payload = extract_frx_payload(source, entry["frxOffset"])
+            with Image.open(io.BytesIO(payload)) as image:
+                converted = image.convert("RGBA")
+                converted.save(temporary_path, format="PNG")
         else:
             with Image.open(source) as image:
                 converted = image.convert("RGBA")
@@ -610,7 +616,7 @@ def main() -> int:
         conversion = entry["conversion"]
         if conversion == "generated-png":
             source = None
-        elif conversion in ("copy", "ico-to-png", "frx-jpeg"):
+        elif conversion in ("copy", "ico-to-png", "frx-jpeg", "frx-image-to-png"):
             source = resolve_legacy_source(source_root, entry["source"])
         else:
             raise ValueError(f"Unsupported texture conversion '{conversion}' for '{entry['key']}'")
