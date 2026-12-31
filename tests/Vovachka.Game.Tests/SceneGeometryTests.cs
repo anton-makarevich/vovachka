@@ -355,7 +355,15 @@ public class SceneGeometryTests
         AssertSprite(village, Assets.VillageStick, 208, 528, 194, 22);
         AssertSprite(village, Assets.BusStopBus, 66, 352, 990, 462);
         var bekish = world.FindScene(Scenes.BekishYard).ShouldNotBeNull();
-        AssertSprite(bekish, Assets.BekishYardSmoke2, 525, 23, 88, 76);
+        var smoke = AssertSprite(bekish, Assets.BekishYardSmoke1, 525, 23, 88, 76);
+        smoke.FrameKeys.ShouldBe(
+        [
+            null,
+            Assets.BekishYardSmoke1,
+            Assets.BekishYardSmoke2,
+            Assets.BekishYardSmoke3
+        ]);
+        smoke.FrameDuration.ShouldBe(TimeSpan.FromMilliseconds(250));
         var grandfather = world.FindScene(Scenes.GrandfatherYard).ShouldNotBeNull();
         AssertSprite(grandfather, Assets.GrandfatherYardGrandfather, 16, 432, 300, 300);
         AssertSprite(grandfather, Assets.GrandfatherYardGrandmother, 256, 512, 220, 220);

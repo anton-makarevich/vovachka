@@ -8,4 +8,6 @@ public sealed record SceneSpriteVisualState(
     SceneCoordinate Position,
     double Width,
     double Height,
-    bool AboveActors = false);
+    bool AboveActors = false,
+    IReadOnlyList<string?>? FrameKeys = null,
+    TimeSpan? FrameDuration = null);

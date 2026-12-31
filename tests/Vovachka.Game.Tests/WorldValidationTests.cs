@@ -68,7 +68,7 @@ public class WorldValidationTests
         world.Verbs.Select(verb => verb.Id).ShouldBe([Verbs.Walk, Verbs.Use, Verbs.Look]);
         world.Actors.Select(actor => actor.Id).ShouldBe([Actors.Hero, Actors.Policeman, Actors.Dog]);
         world.Endings.Select(ending => ending.Id).ShouldBe(
-            [Endings.Suicide, Endings.ToiletAccident, Endings.Arrested, Endings.WrongVillage, Endings.Win]);
+            [Endings.Suicide, Endings.ToiletAccident, Endings.Arrested, Endings.WrongVillage, Endings.DogCatch, Endings.Win]);
     }
 
     [Fact]
@@ -240,6 +240,22 @@ public class WorldValidationTests
         AssertOneTimeScore(world.FindRule(new RuleId("policeman.moonshine"))!, 10);
         AssertNoScore(world.FindRule(new RuleId("street.exit.shop"))!);
         AssertNoScore(world.FindRule(new RuleId("shop-interior.bread.look"))!);
+    }
+
+    [Fact]
+    public void World_Act3ActionRules_AwardExpectedScores()
+    {
+        var world = VovachkaWorld.Create();
+
+        AssertOneTimeScore(world.FindRule(RuleIds.VillageStickTake)!, 5);
+        var dogKill = world.FindRule(RuleIds.DogStickKill)!;
+        var asleep = dogKill.Effects!.OfType<Conditional>().ShouldHaveSingleItem();
+        var scoreGuard = asleep.ThenEffects.OfType<Conditional>().ShouldHaveSingleItem();
+        var setFlag = scoreGuard.ThenEffects.OfType<SetFlag>().ShouldHaveSingleItem();
+        var addScore = scoreGuard.ThenEffects.OfType<AddScore>().ShouldHaveSingleItem();
+        scoreGuard.Condition.ShouldBeOfType<FlagClear>().Flag.ShouldBe(setFlag.Flag);
+        addScore.Amount.ShouldBe(20);
+        AssertNoScore(world.FindRule(new RuleId("dog.stick.miss"))!);
     }
 
     [Fact]

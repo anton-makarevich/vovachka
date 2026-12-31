@@ -16,6 +16,8 @@ public sealed class SceneSpriteViewModel
         Width = definition.Width;
         Height = definition.Height;
         AboveActors = definition.AboveActors;
+        FrameKeys = definition.FrameKeys;
+        FrameDuration = definition.FrameDuration;
     }
 
     /// <summary>Renderer-neutral asset key for the sprite image.</summary>
@@ -32,4 +34,45 @@ public sealed class SceneSpriteViewModel
 
     /// <summary>Whether the sprite renders above actors and the hero.</summary>
     public bool AboveActors { get; }
+
+    /// <summary>Optional animation frame asset keys; <see langword="null"/> entries hide the sprite.</summary>
+    public IReadOnlyList<string?>? FrameKeys { get; }
+
+    /// <summary>Duration of each animation frame when <see cref="FrameKeys"/> is set.</summary>
+    public TimeSpan? FrameDuration { get; }
+
+    internal bool Matches(SceneSpriteViewModel other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        return AssetKey == other.AssetKey &&
+               Position == other.Position &&
+               Width == other.Width &&
+               Height == other.Height &&
+               AboveActors == other.AboveActors &&
+               FrameDuration == other.FrameDuration &&
+               FrameKeysMatch(FrameKeys, other.FrameKeys);
+    }
+
+    private static bool FrameKeysMatch(IReadOnlyList<string?>? left, IReadOnlyList<string?>? right)
+    {
+        if (ReferenceEquals(left, right))
+        {
+            return true;
+        }
+
+        if (left is null || right is null || left.Count != right.Count)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < left.Count; index++)
+        {
+            if (!string.Equals(left[index], right[index], StringComparison.Ordinal))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 }

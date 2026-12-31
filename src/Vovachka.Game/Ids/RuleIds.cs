@@ -496,4 +496,10 @@ public static class RuleIds
 
     /// <summary>Moonshine-used-on-policeman rule.</summary>
     public static readonly RuleId PolicemanMoonshine = new("policeman.moonshine");
+
+    /// <summary>Village stick-with-nails pickup rule.</summary>
+    public static readonly RuleId VillageStickTake = new("village.stick.take");
+
+    /// <summary>Bekish's dog stick-kill rule.</summary>
+    public static readonly RuleId DogStickKill = new("dog.stick.kill");
 }

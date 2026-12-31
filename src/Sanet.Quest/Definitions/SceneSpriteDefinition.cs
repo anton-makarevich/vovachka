@@ -12,6 +12,11 @@ namespace Sanet.Quest.Definitions;
 /// <param name="LinkedHotspot">
 /// Optional hotspot whose evaluated visibility also controls whether the sprite is drawn.
 /// </param>
+/// <param name="FrameKeys">
+/// Optional animation frame asset keys played in order. A <see langword="null"/> entry hides
+/// the sprite for that frame; when omitted the sprite renders <paramref name="AssetKey"/> statically.
+/// </param>
+/// <param name="FrameDuration">Duration of each animation frame when <paramref name="FrameKeys"/> is set.</param>
 public sealed record SceneSpriteDefinition(
     string AssetKey,
     ScenePoint Position,
@@ -19,4 +24,6 @@ public sealed record SceneSpriteDefinition(
     double Height,
     IReadOnlyList<IQuestCondition>? VisibleWhen = null,
     HotspotId? LinkedHotspot = null,
-    bool AboveActors = false);
+    bool AboveActors = false,
+    IReadOnlyList<string?>? FrameKeys = null,
+    TimeSpan? FrameDuration = null);

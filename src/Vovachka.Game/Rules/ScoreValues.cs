@@ -6,6 +6,10 @@ namespace Sanet.Vovachka.Game.Rules;
 /// <summary>Per-action score values awarded by Vovachka gameplay rules and dialogues.</summary>
 internal static class ScoreValues
 {
+    internal const int VillageStickTake = 5;
+    internal const int DogStickKill = 20;
+    internal const int GrandfatherBread = 5;
+
     internal static readonly IReadOnlyDictionary<RuleId, int> ActionScores = new Dictionary<RuleId, int>
     {
         [RuleIds.HallWardrobeOpen] = 1,
@@ -22,7 +26,8 @@ internal static class ScoreValues
         [RuleIds.PharmacyInteriorCabinetHammer] = 10,
         [RuleIds.PharmacyInteriorPillsUse] = 5,
         [RuleIds.InventorySausageSleepingPills] = 10,
-        [RuleIds.PolicemanMoonshine] = 10
+        [RuleIds.PolicemanMoonshine] = 10,
+        [RuleIds.VillageStickTake] = VillageStickTake
     };
 
     internal static readonly IReadOnlyDictionary<string, int> DialogueScores = new Dictionary<string, int>

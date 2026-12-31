@@ -169,7 +169,9 @@ public sealed class SceneBinder : IDisposable
                 sprite.Position,
                 sprite.Width,
                 sprite.Height,
-                sprite.AboveActors));
+                sprite.AboveActors,
+                sprite.FrameKeys,
+                sprite.FrameDuration));
         }
 
         _visual.SetSceneSprites(sprites);

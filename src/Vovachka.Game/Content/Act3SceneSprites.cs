@@ -35,10 +35,18 @@ internal static class Act3SceneSprites
     internal static IReadOnlyList<SceneSpriteDefinition> CreateBekishYard() =>
     [
         new(
-            Assets.BekishYardSmoke2,
+            Assets.BekishYardSmoke1,
             SmokePosition,
             SmokeWidth,
-            SmokeHeight)
+            SmokeHeight,
+            FrameKeys:
+            [
+                null,
+                Assets.BekishYardSmoke1,
+                Assets.BekishYardSmoke2,
+                Assets.BekishYardSmoke3
+            ],
+            FrameDuration: TimeSpan.FromMilliseconds(250))
     ];
 
     internal static IReadOnlyList<SceneSpriteDefinition> CreateGrandfatherYard() =>

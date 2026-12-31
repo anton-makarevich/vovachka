@@ -3,6 +3,7 @@ using Sanet.Quest.Definitions;
 using Sanet.Quest.Rules.Conditions;
 using Sanet.Quest.Rules.Effects;
 using Sanet.Vovachka.Game.Ids;
+using Sanet.Vovachka.Game.Rules;
 
 namespace Sanet.Vovachka.Game.Content;
 
@@ -20,7 +21,10 @@ internal static class Act3EndingSequence
                 [
                     new Conditional(
                         new HasItem(Items.Bread),
-                        [new ShowMessage(Texts.WinBreadLine, Texts.SpeakerGrandmother)])
+                        [
+                            new ShowMessage(Texts.WinBreadLine, Texts.SpeakerGrandmother),
+                            RuleScoring.OneTimeScore("grandfather.bread", ScoreValues.GrandfatherBread)
+                        ])
                 ]),
                 new EndGameStep(Endings.Win)
             ]);

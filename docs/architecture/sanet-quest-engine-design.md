@@ -526,7 +526,7 @@ DialogueDefinition
 - A chapter has a start scene, entry effects and a completion condition.
 - `EndChapter`/`StartChapter` are effects, not graph edges. A chapter gate is a scene connection (or scripted `NavigateTo`) whose arrival effects start the next chapter. The scene graph validator counts the connection, not the chapter effect.
 - `StartChapter` captures a `ChapterCheckpoint` after entry effects; `RestartChapter` restores it and cancels active sequences. This is the legacy Act III reload model and avoids trying to infer chapter-scoped fields.
-- Endings are effects: `EndGame(EndingId)`. The outcome includes the ending id and an optional message/sequence. A dog catch is `RestartChapter`, not an ending.
+- Endings are effects: `EndGame(EndingId)`. The outcome includes the ending id and an optional message/sequence. A dog catch is the game-level `ending.dog-catch` failure ending.
 - The engine exposes `QuestStatus` (`Running`, `Ended`, `Restarting`) to the host.
 
 Vovachka's three acts map to three chapters. The bus destination, dog kill and toilet gate are game rules/conditions, not engine concepts.

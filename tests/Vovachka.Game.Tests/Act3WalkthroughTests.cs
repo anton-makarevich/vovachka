@@ -58,6 +58,7 @@ public class Act3WalkthroughTests
     {
         var session = PrepareAct3();
         var events = new List<QuestEvent>();
+        var scoreBefore = session.State.Score;
 
         Act(
             session,
@@ -65,6 +66,7 @@ public class Act3WalkthroughTests
             new InteractionTarget.Hotspot(Hotspots.VillageStick),
             events: events);
 
+        session.State.Score.ShouldBe(scoreBefore + 5);
         session.State.Inventory.Contains(Items.StickNails).ShouldBeTrue();
         session.State.Scenes[Scenes.Village].Hotspots[Hotspots.VillageStick]
             .VisibleOverride.ShouldBe(false);
@@ -163,6 +165,7 @@ public class Act3WalkthroughTests
             Items.SausageSleeping,
             new InteractionTarget.Actor(Actors.Dog),
             Approach: InteractionApproach.Immediate));
+        var scoreBeforeKill = session.State.Score;
         var killOutcome = session.Interact(new InteractionRequest(
             null,
             Items.StickNails,
@@ -172,6 +175,7 @@ public class Act3WalkthroughTests
         session.State.PendingInteraction.ShouldNotBeNull();
         events.AddRange(Drive(session));
 
+        session.State.Score.ShouldBe(scoreBeforeKill + 20);
         session.State.Flags.ShouldContain(Flags.DogDead);
         session.State.Flags.ShouldNotContain(Flags.DogAsleep);
         session.State.Flags.ShouldNotContain(Flags.DogChasing);
@@ -347,6 +351,7 @@ public class Act3WalkthroughTests
             Items.SausageSleeping,
             new InteractionTarget.Actor(Actors.Dog),
             Approach: InteractionApproach.Immediate));
+        var scoreBeforeKill = session.State.Score;
         var kill = session.Interact(new InteractionRequest(
             null,
             Items.StickNails,
@@ -357,6 +362,7 @@ public class Act3WalkthroughTests
         session.State.Flags.Remove(Flags.DogAsleep);
         var events = Drive(session);
 
+        session.State.Score.ShouldBe(scoreBeforeKill);
         events.OfType<ShowMessageEvent>()
             .ShouldContain(message => message.Text == Texts.DogStickTooFast);
         events.OfType<PlaySoundEvent>()
@@ -366,29 +372,28 @@ public class Act3WalkthroughTests
     }
 
     [Fact]
-    public void Dog_CatchingHeroRestartsAct3AndReplaysBusArrival()
+    public void Dog_CatchingHero_EndsWithDogCatchFailureAndGameOverReason()
     {
         var session = PrepareAct3();
         session.State.Inventory.Add(Items.StickNails);
         session.EnterScene(Scenes.BekishYard, Spawns.BekishYardFromVillage);
         session.Update(TimeSpan.FromSeconds(10));
         var events = new List<QuestEvent>();
-        for (var index = 0; index < 10 && session.State.CurrentScene == Scenes.BekishYard; index++)
+        for (var index = 0; index < 10 && session.Status == QuestStatus.Running; index++)
         {
             events.AddRange(session.Update(TimeSpan.FromSeconds(1)));
         }
 
-        events.OfType<ShowMessageEvent>().ShouldContain(message => message.Text == Texts.DogCatch);
+        session.State.Ending.ShouldBe(Endings.DogCatch);
+        session.Status.ShouldBe(QuestStatus.Ended);
         session.State.Chapter.ShouldBe(Chapters.Act3);
-        session.State.CurrentScene.ShouldBe(Scenes.Village);
-        session.State.CurrentSpawn.ShouldBe(Spawns.VillageFromBus);
-        session.State.Flags.ShouldNotContain(Flags.DogDead);
-        session.State.Flags.ShouldNotContain(Flags.DogChasing);
-        session.State.Flags.ShouldNotContain(Flags.DogAsleep);
-        session.State.Inventory.Contains(Items.StickNails).ShouldBeFalse();
-        session.State.ActiveSequences.ShouldContainKey(Sequences.Act3Arrival);
-        session.State.HeroState.Visible.ShouldBeFalse();
-        session.InputLocked.ShouldBeTrue();
+        session.State.CurrentScene.ShouldBe(Scenes.BekishYard);
+        session.State.ActiveSequences.ShouldBeEmpty();
+        session.State.Inventory.Contains(Items.StickNails).ShouldBeTrue();
+        events.OfType<ShowMessageEvent>().ShouldContain(message => message.Text == Texts.DogCatch);
+        events.OfType<PlayMusicEvent>().ShouldContain(item => item.Cue == AudioCues.MusicFailure);
+        events.OfType<EndGameEvent>().ShouldContain(end =>
+            end.Ending == Endings.DogCatch && end.Kind == EndingKind.Failure);
     }
 
     [Fact]
@@ -434,11 +439,13 @@ public class Act3WalkthroughTests
         session.State.Flags.Add(Flags.DogDead);
         session.State.Inventory.Add(Items.Bread);
         var events = new List<QuestEvent>();
+        var scoreBefore = session.State.Score;
 
         var enter = session.EnterScene(Scenes.GrandfatherYard, Spawns.GrandfatherYardFromVillage);
         events.AddRange(enter.Events);
         events.AddRange(session.Update(TimeSpan.Zero));
 
+        session.State.Score.ShouldBe(scoreBefore + 5);
         session.State.Flags.ShouldContain(Flags.EndingWin);
         session.State.Ending.ShouldBe(Endings.Win);
         session.Status.ShouldBe(QuestStatus.Ended);
@@ -457,11 +464,13 @@ public class Act3WalkthroughTests
         var session = PrepareAct3();
         session.State.Flags.Add(Flags.DogDead);
         var events = new List<QuestEvent>();
+        var scoreBefore = session.State.Score;
 
         var enter = session.EnterScene(Scenes.GrandfatherYard, Spawns.GrandfatherYardFromVillage);
         events.AddRange(enter.Events);
         events.AddRange(session.Update(TimeSpan.Zero));
 
+        session.State.Score.ShouldBe(scoreBefore);
         session.State.Ending.ShouldBe(Endings.Win);
         events.OfType<ShowMessageEvent>().ShouldNotContain(message => message.Text == Texts.WinBreadLine);
     }

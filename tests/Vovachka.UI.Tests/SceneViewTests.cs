@@ -249,6 +249,171 @@ public class SceneViewTests : IDisposable
     }
 
     [Fact]
+    public void Advance_WhenSpriteHasAnimationFrames_CyclesVisibleAndHiddenFrames()
+    {
+        _sut.SetSceneSprites([
+            new SceneSpriteVisualState(
+                "sprite.smoke.1",
+                new SceneCoordinate(10, 20),
+                88,
+                76,
+                FrameKeys: [null, "sprite.smoke.1", "sprite.smoke.2", "sprite.smoke.3"],
+                FrameDuration: TimeSpan.FromMilliseconds(250))
+        ]);
+        var image = SpriteImages().ShouldHaveSingleItem();
+        image.IsVisible.ShouldBeFalse();
+
+        _sut.Advance(TimeSpan.FromMilliseconds(250));
+        image.IsVisible.ShouldBeTrue();
+        HeadlessGumForms.GetAppliedSource(image).ShouldBe("sprite.smoke.1");
+
+        _sut.Advance(TimeSpan.FromMilliseconds(250));
+        HeadlessGumForms.GetAppliedSource(image).ShouldBe("sprite.smoke.2");
+
+        _sut.Advance(TimeSpan.FromMilliseconds(250));
+        HeadlessGumForms.GetAppliedSource(image).ShouldBe("sprite.smoke.3");
+
+        _sut.Advance(TimeSpan.FromMilliseconds(250));
+        image.IsVisible.ShouldBeFalse();
+
+        _sut.Advance(TimeSpan.FromMilliseconds(500));
+        image.IsVisible.ShouldBeTrue();
+        HeadlessGumForms.GetAppliedSource(image).ShouldBe("sprite.smoke.2");
+    }
+
+    [Fact]
+    public void Advance_WhenSpriteFrameElapsedBelowDuration_KeepsCurrentFrame()
+    {
+        _sut.SetSceneSprites([
+            new SceneSpriteVisualState(
+                "sprite.smoke.1",
+                new SceneCoordinate(10, 20),
+                88,
+                76,
+                FrameKeys: ["sprite.smoke.1", "sprite.smoke.2"],
+                FrameDuration: TimeSpan.FromMilliseconds(250))
+        ]);
+        var image = SpriteImages().ShouldHaveSingleItem();
+
+        _sut.Advance(TimeSpan.FromMilliseconds(100));
+
+        HeadlessGumForms.GetAppliedSource(image).ShouldBe("sprite.smoke.1");
+        _sut.Advance(TimeSpan.FromMilliseconds(150));
+
+        HeadlessGumForms.GetAppliedSource(image).ShouldBe("sprite.smoke.2");
+    }
+
+    [Fact]
+    public void SetSceneSprites_WhenFrameKeysAdded_RebuildsSpriteImage()
+    {
+        _sut.SetSceneSprites([
+            new SceneSpriteVisualState("sprite.test", new SceneCoordinate(0, 0), 10, 10)
+        ]);
+        var original = SpriteImages().ShouldHaveSingleItem();
+
+        _sut.SetSceneSprites([
+            new SceneSpriteVisualState(
+                "sprite.test",
+                new SceneCoordinate(0, 0),
+                10,
+                10,
+                FrameKeys: ["sprite.frame.1", "sprite.frame.2"],
+                FrameDuration: TimeSpan.FromMilliseconds(250))
+        ]);
+
+        var updated = SpriteImages().ShouldHaveSingleItem();
+        updated.ShouldNotBeSameAs(original);
+        HeadlessGumForms.GetAppliedSource(updated).ShouldBe("sprite.frame.1");
+    }
+
+    [Fact]
+    public void SetSceneSprites_WhenFrameKeyCountChanges_RebuildsSpriteImage()
+    {
+        _sut.SetSceneSprites([
+            new SceneSpriteVisualState(
+                "sprite.test",
+                new SceneCoordinate(0, 0),
+                10,
+                10,
+                FrameKeys: ["sprite.frame.1", "sprite.frame.2"],
+                FrameDuration: TimeSpan.FromMilliseconds(250))
+        ]);
+        var original = SpriteImages().ShouldHaveSingleItem();
+
+        _sut.SetSceneSprites([
+            new SceneSpriteVisualState(
+                "sprite.test",
+                new SceneCoordinate(0, 0),
+                10,
+                10,
+                FrameKeys: ["sprite.frame.1"],
+                FrameDuration: TimeSpan.FromMilliseconds(250))
+        ]);
+
+        var updated = SpriteImages().ShouldHaveSingleItem();
+        updated.ShouldNotBeSameAs(original);
+        HeadlessGumForms.GetAppliedSource(updated).ShouldBe("sprite.frame.1");
+    }
+
+    [Fact]
+    public void SetSceneSprites_WhenFrameKeyContentsChange_RebuildsSpriteImage()
+    {
+        _sut.SetSceneSprites([
+            new SceneSpriteVisualState(
+                "sprite.test",
+                new SceneCoordinate(0, 0),
+                10,
+                10,
+                FrameKeys: ["sprite.frame.1", "sprite.frame.2"],
+                FrameDuration: TimeSpan.FromMilliseconds(250))
+        ]);
+        var original = SpriteImages().ShouldHaveSingleItem();
+
+        _sut.SetSceneSprites([
+            new SceneSpriteVisualState(
+                "sprite.test",
+                new SceneCoordinate(0, 0),
+                10,
+                10,
+                FrameKeys: ["sprite.frame.1", "sprite.frame.3"],
+                FrameDuration: TimeSpan.FromMilliseconds(250))
+        ]);
+
+        var updated = SpriteImages().ShouldHaveSingleItem();
+        updated.ShouldNotBeSameAs(original);
+        HeadlessGumForms.GetAppliedSource(updated).ShouldBe("sprite.frame.1");
+    }
+
+    [Fact]
+    public void SetSceneSprites_WhenFrameKeysHaveEqualContents_ReusesSpriteImage()
+    {
+        _sut.SetSceneSprites([
+            new SceneSpriteVisualState(
+                "sprite.test",
+                new SceneCoordinate(0, 0),
+                10,
+                10,
+                FrameKeys: ["sprite.frame.1", "sprite.frame.2"],
+                FrameDuration: TimeSpan.FromMilliseconds(250))
+        ]);
+        var original = SpriteImages().ShouldHaveSingleItem();
+
+        _sut.SetSceneSprites([
+            new SceneSpriteVisualState(
+                "sprite.test",
+                new SceneCoordinate(0, 0),
+                10,
+                10,
+                FrameKeys: ["sprite.frame.1", "sprite.frame.2"],
+                FrameDuration: TimeSpan.FromMilliseconds(250))
+        ]);
+
+        var updated = SpriteImages().ShouldHaveSingleItem();
+        updated.ShouldBeSameAs(original);
+        HeadlessGumForms.GetAppliedSource(updated).ShouldBe("sprite.frame.1");
+    }
+
+    [Fact]
     public void SetHotspots_WithEmptyShapePoints_PlacesRegionAtOrigin()
     {
         var root = _sut.Root.ShouldBeOfType<Panel>();
@@ -600,6 +765,18 @@ public class SceneViewTests : IDisposable
         var actorIndex = images.IndexOf(images.Single(image => image.Name != "Hero"));
 
         heroIndex.ShouldBeGreaterThan(actorIndex);
+    }
+
+    private List<Image> SpriteImages()
+    {
+        var root = _sut.Root.ShouldBeOfType<Panel>();
+        var sceneCanvas = root.Visual.Children[0];
+        var spriteLayer = sceneCanvas.Children.OfType<InteractiveGue>().ElementAt(1);
+        return spriteLayer.Children
+            .OfType<InteractiveGue>()
+            .Select(child => child.FormsControlAsObject)
+            .OfType<Image>()
+            .ToList();
     }
 
     private List<Image> ActorImages() =>

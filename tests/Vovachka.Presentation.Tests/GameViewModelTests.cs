@@ -1351,6 +1351,73 @@ public class GameViewModelTests
     }
 
     [Fact]
+    public void Update_WhenSceneSpriteMovedEventArrives_PreservesUnchangedAnimatedSpriteMetadata()
+    {
+        var definition = PresentationTestWorld.CreateDefinition();
+        var hall = definition.FindScene(PresentationTestWorld.Hall)!;
+        const string animatedKey = "sprite.test.animated";
+        const string movingKey = "sprite.test.moving";
+        string?[] animatedFrames = [null, "sprite.test.animated.frame"];
+        var animatedDuration = TimeSpan.FromMilliseconds(250);
+        var hallWithSprites = hall with
+        {
+            Sprites =
+            [
+                new SceneSpriteDefinition(
+                    animatedKey,
+                    new ScenePoint(10, 20),
+                    88,
+                    76,
+                    FrameKeys: animatedFrames,
+                    FrameDuration: animatedDuration),
+                new SceneSpriteDefinition(movingKey, new ScenePoint(0, 10), 100, 50)
+            ]
+        };
+        var sequenceId = new SequenceId("sequence.test.sprite-move.multi");
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Scene,
+            [
+                new MoveSceneSpriteStep(
+                    movingKey,
+                    new ScenePoint(0, 10),
+                    new ScenePoint(100, 10),
+                    TimeSpan.FromSeconds(1))
+            ]);
+        var rule = new QuestRule(
+            new RuleId("rule.test.sprite-move.multi"),
+            RuleMatch.ForHotspot(PresentationTestWorld.TimedChest, PresentationTestWorld.Use),
+            Effects: [new StartSequence(sequenceId)],
+            Priority: 100,
+            Approach: InteractionApproach.Immediate);
+        var quest = new VovachkaQuest(
+            definition with
+            {
+                Scenes = definition.Scenes
+                    .Select(scene => scene.Id == hall.Id ? hallWithSprites : scene)
+                    .ToList(),
+                Rules = [.. definition.Rules, rule],
+                Sequences = [.. definition.Sequences, sequence]
+            },
+            new InMemorySaveStore().Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        var game = new GameViewModel(quest, TestGameFactory.CreateLocalization());
+        game.Toolbar.SelectVerb(PresentationTestWorld.Use);
+        game.Scene.ClickHotspot(PresentationTestWorld.TimedChest);
+
+        game.Update(TimeSpan.FromMilliseconds(500));
+
+        var sprites = game.Scene.Sprites;
+        sprites.Count.ShouldBe(2);
+        var animated = sprites.Single(sprite => sprite.AssetKey == animatedKey);
+        animated.FrameKeys.ShouldBeSameAs(animatedFrames);
+        animated.FrameDuration.ShouldBe(animatedDuration);
+        sprites.Single(sprite => sprite.AssetKey == movingKey)
+            .Position.ShouldBe(new SceneCoordinate(50, 10));
+    }
+
+    [Fact]
     public void Execute_WhenNonHeroMoveActorEventArrives_RefreshesActorProjection()
     {
         var game = CreateGameWithPolicemanInHall();

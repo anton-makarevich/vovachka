@@ -5,7 +5,7 @@ using Sanet.Vovachka.Game.Ids;
 
 namespace Sanet.Vovachka.Game.Content;
 
-/// <summary>Builds Act III items, the dog and the winning ending.</summary>
+/// <summary>Builds Act III items, the dog and the endings.</summary>
 internal static class Act3Catalog
 {
     internal static IReadOnlyList<ItemDefinition> CreateItems() =>
@@ -35,6 +35,7 @@ internal static class Act3Catalog
 
     internal static IReadOnlyList<EndingDefinition> CreateEndings() =>
     [
+        new EndingDefinition(Endings.DogCatch, EndingKind.Failure, [Texts.DogCatch]),
         new EndingDefinition(Endings.Win, EndingKind.Success, [Texts.WinCongratulations])
     ];
 }

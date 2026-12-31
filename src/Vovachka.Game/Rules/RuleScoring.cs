@@ -2,6 +2,7 @@ using Sanet.Quest.Core;
 using Sanet.Quest.Rules;
 using Sanet.Quest.Rules.Conditions;
 using Sanet.Quest.Rules.Effects;
+using Sanet.Vovachka.Game.Ids;
 
 namespace Sanet.Vovachka.Game.Rules;
 
@@ -46,7 +47,10 @@ internal static class RuleScoring
         effects.Add(OneTimeScore($"dialogue.{dialogueId}", amount));
     }
 
-    private static Conditional OneTimeScore(string scoreKey, int amount)
+    internal static Conditional DogStickKillScore() =>
+        OneTimeScore(RuleIds.DogStickKill.Value, ScoreValues.DogStickKill);
+
+    internal static Conditional OneTimeScore(string scoreKey, int amount)
     {
         var scoredFlag = new FlagId($"flag.score.{scoreKey}");
         return new Conditional(

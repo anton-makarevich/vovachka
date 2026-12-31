@@ -478,6 +478,71 @@ public class ValidationTests
         result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.InvalidDefinition);
     }
 
+    [Fact]
+    public void Validate_SceneSpriteWithInvalidAnimation_ReturnsInvalidDefinition()
+    {
+        var world = ToyWorld.Create();
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var sprite = new SceneSpriteDefinition(
+            "sprite.toy.invalid-animation",
+            new ScenePoint(0, 0),
+            10,
+            10,
+            FrameKeys: ["frame.one", " "],
+            FrameDuration: TimeSpan.Zero);
+        var invalid = ToyWorld.ReplaceScene(world, hall with { Sprites = [sprite] });
+
+        var result = invalid.Validate();
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidDefinition &&
+            error.Message.Contains("empty animation frame asset key", StringComparison.Ordinal));
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidDefinition &&
+            error.Message.Contains("positive animation frame duration", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Validate_SceneSpriteWithFrameDurationButNoFrameKeys_ReturnsInvalidDefinition()
+    {
+        var world = ToyWorld.Create();
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var sprite = new SceneSpriteDefinition(
+            "sprite.toy.duration-without-frames",
+            new ScenePoint(0, 0),
+            10,
+            10,
+            FrameDuration: TimeSpan.FromSeconds(1));
+        var invalid = ToyWorld.ReplaceScene(world, hall with { Sprites = [sprite] });
+
+        var result = invalid.Validate();
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidDefinition &&
+            error.Message.Contains("animation duration without frame keys", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Validate_SceneSpriteWithEmptyFrameKeys_ReturnsInvalidDefinition()
+    {
+        var world = ToyWorld.Create();
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var sprite = new SceneSpriteDefinition(
+            "sprite.toy.empty-animation",
+            new ScenePoint(0, 0),
+            10,
+            10,
+            FrameKeys: [],
+            FrameDuration: TimeSpan.FromSeconds(1));
+        var invalid = ToyWorld.ReplaceScene(world, hall with { Sprites = [sprite] });
+
+        var result = invalid.Validate();
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidDefinition &&
+            error.Message.Contains("has no animation frames", StringComparison.Ordinal));
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
