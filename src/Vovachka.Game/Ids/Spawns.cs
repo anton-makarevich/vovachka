@@ -61,4 +61,16 @@ public static class Spawns
 
     /// <summary>Village arrival from the bus.</summary>
     public static readonly SpawnId VillageFromBus = new("spawn.village.from-bus");
+
+    /// <summary>Village arrival from Bekish yard.</summary>
+    public static readonly SpawnId VillageFromBekishYard = new("spawn.village.from-bekish-yard");
+
+    /// <summary>Village arrival from grandfather yard.</summary>
+    public static readonly SpawnId VillageFromGrandfatherYard = new("spawn.village.from-grandfather-yard");
+
+    /// <summary>Bekish yard arrival from the village.</summary>
+    public static readonly SpawnId BekishYardFromVillage = new("spawn.bekish.yard.from-village");
+
+    /// <summary>Grandfather yard arrival from the village.</summary>
+    public static readonly SpawnId GrandfatherYardFromVillage = new("spawn.grandfather.yard.from-village");
 }

@@ -945,4 +945,82 @@ public class SceneViewModelTests
         actor.FootAnchorRatio.ShouldBe(0.95);
         actor.IsMoving.ShouldBeTrue();
     }
+
+    [Fact]
+    public void Actors_Dog_ProjectsIdleApproachAndRunFrames()
+    {
+        var game = TestGameFactory.CreateAct1Game();
+        game.Execute(session => session.EnterScene(Scenes.BekishYard, Spawns.BekishYardFromVillage));
+        var dog = game.Session.State.Actors[Actors.Dog];
+        dog.Scene = Scenes.BekishYard;
+        dog.Position = new ScenePoint(961, 600);
+        dog.Facing = Facing.Left;
+        dog.Visible = true;
+        dog.MovementTarget = null;
+
+        game.Scene.RefreshFromSession();
+        var idle = game.Scene.Actors.ShouldHaveSingleItem();
+        idle.AnimationKey.ShouldBe("actor.dog.idle");
+        idle.FrameKeys.ShouldBe([Assets.DogIdleFrame]);
+        idle.FrameWidth.ShouldBe(66);
+        idle.FrameHeight.ShouldBe(106);
+
+        dog.Facing = Facing.Left;
+        dog.MovementTarget = new ScenePoint(500, 600);
+        game.Scene.RefreshFromSession();
+        var run = game.Scene.Actors.ShouldHaveSingleItem();
+        run.AnimationKey.ShouldBe("actor.dog.run.left");
+        run.FrameKeys.ShouldBe(
+        [
+            Assets.DogRunFrame1,
+            Assets.DogRunFrame2,
+            Assets.DogRunFrame3
+        ]);
+        run.FrameWidth.ShouldBe(218);
+        run.FrameHeight.ShouldBe(92);
+
+        dog.Facing = Facing.Down;
+        dog.MovementTarget = new ScenePoint(961, 700);
+        game.Scene.RefreshFromSession();
+        var approach = game.Scene.Actors.ShouldHaveSingleItem();
+        approach.AnimationKey.ShouldBe("actor.dog.approach.down");
+        approach.FrameKeys.ShouldBe(
+        [
+            Assets.DogApproachFrame1,
+            Assets.DogApproachFrame2,
+            Assets.DogApproachFrame3
+        ]);
+        approach.FrameWidth.ShouldBe(66);
+        approach.FrameHeight.ShouldBe(106);
+    }
+
+    [Fact]
+    public void EnteringBekishYardFromVillage_ProjectsVisibleDogForHitTesting()
+    {
+        var quest = new VovachkaQuest(
+            new InMemorySaveStore().Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        var session = quest.Session;
+        session.ContinueDialogue();
+        session.State.Chapter = Chapters.Act3;
+        session.State.CurrentScene = Scenes.Village;
+        session.State.CurrentSpawn = Spawns.VillageFromBekishYard;
+        var hero = session.State.HeroState;
+        hero.Scene = Scenes.Village;
+        hero.Position = new ScenePoint(1067, 667);
+        hero.Facing = Facing.Left;
+        hero.Visible = true;
+        var game = new GameViewModel(quest, TestGameFactory.CreateLocalization());
+        game.Toolbar.SelectVerb(Verbs.Walk);
+
+        game.Scene.ClickHotspot(Hotspots.VillageExitBekish);
+
+        game.Scene.CurrentSceneId.ShouldBe(Scenes.BekishYard);
+        var dog = game.Scene.Actors.ShouldHaveSingleItem();
+        dog.Id.ShouldBe(Actors.Dog);
+        dog.AnimationKey.ShouldBe("actor.dog.idle");
+        game.Scene.HitTestTarget(new ScenePoint(961, 600))
+            .ShouldBe(new InteractionTarget.Actor(Actors.Dog));
+    }
 }

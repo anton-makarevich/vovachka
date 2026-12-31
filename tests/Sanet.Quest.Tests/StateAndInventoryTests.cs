@@ -527,6 +527,43 @@ public class StateAndInventoryTests
     }
 
     [Fact]
+    public void RestartChapter_WhenCheckpointOmitsActorDefinition_RehydratesMissingActorFromDefinitionPlacement()
+    {
+        var session = ToyWorld.CreateSessionWithEffects([new RestartChapter()]);
+        var save = session.CreateSave();
+        var checkpoint = save.ChapterCheckpoint!;
+        var actorsWithoutCat = save.Actors
+            .Where(entry => entry.Key != ToyWorld.Cat)
+            .ToDictionary(entry => entry.Key, entry => entry.Value);
+        var checkpointActorsWithoutCat = checkpoint.Actors
+            .Where(entry => entry.Key != ToyWorld.Cat)
+            .ToDictionary(entry => entry.Key, entry => entry.Value);
+        var saveWithoutCat = save with
+        {
+            Actors = actorsWithoutCat,
+            ChapterCheckpoint = checkpoint with { Actors = checkpointActorsWithoutCat }
+        };
+        var restored = ToyWorld.CreateSessionWithEffects([new RestartChapter()]);
+        restored.Restore(saveWithoutCat);
+        restored.State.Actors.ShouldContainKey(ToyWorld.Cat);
+        restored.State.ChapterStart!.Actors.ShouldNotContainKey(ToyWorld.Cat);
+        restored.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = restored.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        restored.State.Actors.ShouldContainKey(ToyWorld.Cat);
+        var cat = restored.State.Actors[ToyWorld.Cat];
+        cat.Scene.ShouldBe(ToyWorld.Hall);
+        cat.Position.ShouldBe(new ScenePoint(610, 510));
+        cat.Facing.ShouldBe(Facing.Left);
+        cat.Visible.ShouldBeTrue();
+    }
+
+    [Fact]
     public void DisableHotspot_WhenSceneRuntimeMissing_CreatesRuntimeAndAppliesOverride()
     {
         var session = ToyWorld.CreateSessionWithEffects([new DisableHotspot(ToyWorld.Box)]);

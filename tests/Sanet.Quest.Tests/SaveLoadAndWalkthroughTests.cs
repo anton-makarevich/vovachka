@@ -204,6 +204,27 @@ public class SaveLoadAndWalkthroughTests
     }
 
     [Fact]
+    public void Restore_WhenSnapshotOmitsActorDefinition_RehydratesMissingActorFromDefinitionPlacement()
+    {
+        var session = ToyWorld.CreateSession();
+        var save = session.CreateSave();
+        save.Actors.ShouldContainKey(ToyWorld.Cat);
+        var actorsWithoutCat = save.Actors
+            .Where(entry => entry.Key != ToyWorld.Cat)
+            .ToDictionary(entry => entry.Key, entry => entry.Value);
+
+        var restored = ToyWorld.CreateSession();
+        restored.Restore(save with { Actors = actorsWithoutCat });
+
+        restored.State.Actors.ShouldContainKey(ToyWorld.Cat);
+        var cat = restored.State.Actors[ToyWorld.Cat];
+        cat.Scene.ShouldBe(ToyWorld.Hall);
+        cat.Position.ShouldBe(new ScenePoint(610, 510));
+        cat.Facing.ShouldBe(Facing.Left);
+        cat.Visible.ShouldBeTrue();
+    }
+
+    [Fact]
     public void Restore_ActiveChoiceNodeWithNoAvailableOptions_EndsDialogue()
     {
         var world = ToyWorld.Create();

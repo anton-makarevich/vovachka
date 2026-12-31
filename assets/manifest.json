@@ -860,6 +860,216 @@
         "references/Old/Vovachka/DATA/FORM8.FRX:A02B"
       ],
       "frxOffset": "A02B"
+    },
+    {
+      "key": "scene.bekish.yard.background",
+      "file": "Textures/scene.bekish.yard.background.jpg",
+      "kind": "scene-background",
+      "width": 550,
+      "height": 400,
+      "source": "references/Old/Vovachka/GRAF/FORM12.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM12.FRX:0000"
+      ]
+    },
+    {
+      "key": "scene.grandfather.yard.background",
+      "file": "Textures/scene.grandfather.yard.background.jpg",
+      "kind": "scene-background",
+      "width": 550,
+      "height": 400,
+      "source": "references/Old/Vovachka/GRAF/FORM13.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM13.FRX:0000"
+      ]
+    },
+    {
+      "key": "item.stick-nails.icon",
+      "file": "Textures/item.stick-nails.icon.png",
+      "kind": "item-icon",
+      "width": 32,
+      "height": 32,
+      "source": "references/Old/Vovachka/GRAF/PALK1.ICO",
+      "conversion": "ico-to-png",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/SUMK.FRX:0614"
+      ]
+    },
+    {
+      "key": "scene.village.stick",
+      "file": "Textures/scene.village.stick.jpg",
+      "kind": "scene-overlay",
+      "width": 97,
+      "height": 11,
+      "source": "references/Old/Vovachka/GRAF/PALKA.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM11.FRX:1145F",
+        "references/Old/Vovachka/DATA/SUMK.FRX:091E"
+      ]
+    },
+    {
+      "key": "actor.dog.idle",
+      "file": "Textures/actor.dog.idle.jpg",
+      "kind": "actor-frame",
+      "width": 33,
+      "height": 53,
+      "source": "references/Old/Vovachka/GRAF/SUKA.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM12.FRX:29E13",
+        "references/Old/Vovachka/DATA/INTRO.FRX:437D"
+      ]
+    },
+    {
+      "key": "actor.dog.bark",
+      "file": "Textures/actor.dog.bark.jpg",
+      "kind": "actor-frame",
+      "width": 33,
+      "height": 53,
+      "source": "references/Old/Vovachka/GRAF/SUKAB.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:13D92"
+      ]
+    },
+    {
+      "key": "actor.dog.approach.1",
+      "file": "Textures/actor.dog.approach.1.jpg",
+      "kind": "actor-frame",
+      "width": 33,
+      "height": 53,
+      "source": "references/Old/Vovachka/GRAF/SUKA1.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:11DBA"
+      ]
+    },
+    {
+      "key": "actor.dog.approach.2",
+      "file": "Textures/actor.dog.approach.2.jpg",
+      "kind": "actor-frame",
+      "width": 33,
+      "height": 53,
+      "source": "references/Old/Vovachka/GRAF/SUKA2.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:DEB9"
+      ]
+    },
+    {
+      "key": "actor.dog.approach.3",
+      "file": "Textures/actor.dog.approach.3.jpg",
+      "kind": "actor-frame",
+      "width": 33,
+      "height": 53,
+      "source": "references/Old/Vovachka/GRAF/SUKA3.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:FDE7"
+      ]
+    },
+    {
+      "key": "actor.dog.run.1",
+      "file": "Textures/actor.dog.run.1.jpg",
+      "kind": "actor-frame",
+      "width": 109,
+      "height": 46,
+      "source": "references/Old/Vovachka/GRAF/SUKA4.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:B643"
+      ]
+    },
+    {
+      "key": "actor.dog.run.2",
+      "file": "Textures/actor.dog.run.2.jpg",
+      "kind": "actor-frame",
+      "width": 109,
+      "height": 46,
+      "source": "references/Old/Vovachka/GRAF/SUKA5.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:8CC7",
+        "references/Old/Vovachka/DATA/FORM11.FRX:BE0A"
+      ]
+    },
+    {
+      "key": "actor.dog.run.3",
+      "file": "Textures/actor.dog.run.3.jpg",
+      "kind": "actor-frame",
+      "width": 109,
+      "height": 46,
+      "source": "references/Old/Vovachka/GRAF/SUKA6.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/INTRO.FRX:637E"
+      ]
+    },
+    {
+      "key": "scene.bekish.yard.smoke.1",
+      "file": "Textures/scene.bekish.yard.smoke.1.jpg",
+      "kind": "scene-overlay",
+      "width": 44,
+      "height": 38,
+      "source": "references/Old/Vovachka/GRAF/DYM1.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM12.FRX:2828B",
+        "references/Old/Vovachka/DATA/FORM12.FRX:2BE14"
+      ]
+    },
+    {
+      "key": "scene.bekish.yard.smoke.2",
+      "file": "Textures/scene.bekish.yard.smoke.2.jpg",
+      "kind": "scene-overlay",
+      "width": 44,
+      "height": 38,
+      "source": "references/Old/Vovachka/GRAF/DYM2.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM12.FRX:265B8"
+      ]
+    },
+    {
+      "key": "scene.bekish.yard.smoke.3",
+      "file": "Textures/scene.bekish.yard.smoke.3.jpg",
+      "kind": "scene-overlay",
+      "width": 44,
+      "height": 38,
+      "source": "references/Old/Vovachka/GRAF/DYM3.JPG",
+      "conversion": "copy",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM12.FRX:24880"
+      ]
+    },
+    {
+      "key": "scene.grandfather.yard.grandfather",
+      "file": "Textures/scene.grandfather.yard.grandfather.png",
+      "kind": "scene-overlay",
+      "width": 150,
+      "height": 150,
+      "source": "references/Old/Vovachka/DATA/FORM13.FRX",
+      "conversion": "frx-image-to-png",
+      "frxOffset": "2FEF8",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM13.FRX:2FEF8"
+      ]
+    },
+    {
+      "key": "scene.grandfather.yard.grandmother",
+      "file": "Textures/scene.grandfather.yard.grandmother.png",
+      "kind": "scene-overlay",
+      "width": 110,
+      "height": 110,
+      "source": "references/Old/Vovachka/DATA/FORM13.FRX",
+      "conversion": "frx-image-to-png",
+      "frxOffset": "28612",
+      "legacyCopies": [
+        "references/Old/Vovachka/DATA/FORM13.FRX:28612"
+      ]
     }
   ],
   "audio": [
@@ -960,6 +1170,41 @@
       "source": "references/Old/Vovachka/GUKI/ASTOP.WAV",
       "conversion": "copy",
       "loopable": false
+    },
+    {
+      "cue": "sfx.dog",
+      "file": "Audio/sfx.dog.wav",
+      "source": "references/Old/Vovachka/GUKI/SUKA.WAV",
+      "conversion": "wav-to-pcm",
+      "loopable": false
+    },
+    {
+      "cue": "sfx.dog-run",
+      "file": "Audio/sfx.dog-run.wav",
+      "source": "references/Old/Vovachka/GUKI/SUKAA.WAV",
+      "conversion": "wav-to-pcm",
+      "loopable": false
+    },
+    {
+      "cue": "sfx.dog-growl",
+      "file": "Audio/sfx.dog-growl.wav",
+      "source": "references/Old/Vovachka/GUKI/SUKAR.WAV",
+      "conversion": "wav-to-pcm",
+      "loopable": false
+    },
+    {
+      "cue": "sfx.dog-hit",
+      "file": "Audio/sfx.dog-hit.wav",
+      "source": "references/Old/Vovachka/GUKI/SUKAZ.WAV",
+      "conversion": "wav-to-pcm",
+      "loopable": false
+    },
+    {
+      "cue": "music.village",
+      "file": "Audio/music.village.wav",
+      "source": "references/Old/Vovachka/MUSIC/3.MID",
+      "conversion": "mid-to-wav",
+      "loopable": true
     }
   ]
 }

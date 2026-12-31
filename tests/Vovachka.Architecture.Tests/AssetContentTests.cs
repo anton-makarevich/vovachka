@@ -52,7 +52,7 @@ public class AssetContentTests
             Path.IsPathRooted(asset.File).ShouldBeFalse();
             asset.Width.ShouldBeGreaterThan(0);
             asset.Height.ShouldBeGreaterThan(0);
-            AssertProvenance(asset.Source, asset.Conversion, asset.LegacyCopies, ["copy", "ico-to-png", "generated-png", "frx-jpeg"]);
+            AssertProvenance(asset.Source, asset.Conversion, asset.LegacyCopies, ["copy", "ico-to-png", "generated-png", "frx-jpeg", "frx-image-to-png"]);
         }
 
         foreach (var asset in Manifest.Audio)
@@ -193,7 +193,7 @@ public class AssetContentTests
             .Where(asset => asset.Kind == "scene-background")
             .ToList();
 
-        backgrounds.Count.ShouldBe(11);
+        backgrounds.Count.ShouldBe(13);
         backgrounds.Select(asset => asset.Key).ShouldBe(
             [
                 "scene.home.hall.background",
@@ -206,7 +206,9 @@ public class AssetContentTests
                 "scene.shop.interior.background",
                 "scene.pharmacy.interior.background",
                 "scene.bus-stop.background",
-                "scene.village.background"
+                "scene.village.background",
+                "scene.bekish.yard.background",
+                "scene.grandfather.yard.background"
             ],
             ignoreOrder: true);
         foreach (var background in backgrounds)
@@ -244,6 +246,34 @@ public class AssetContentTests
     }
 
     [Fact]
+    public void DogFrames_CoverIdleBarkApproachAndRunCycles()
+    {
+        var frames = Manifest.Textures
+            .Where(asset => asset.Kind == "actor-frame" && asset.Key.StartsWith("actor.dog.", StringComparison.Ordinal))
+            .ToList();
+
+        frames.Count.ShouldBe(8);
+        frames.Select(frame => frame.Key).ShouldBe(
+            [
+                "actor.dog.idle",
+                "actor.dog.bark",
+                "actor.dog.approach.1",
+                "actor.dog.approach.2",
+                "actor.dog.approach.3",
+                "actor.dog.run.1",
+                "actor.dog.run.2",
+                "actor.dog.run.3"
+            ],
+            ignoreOrder: true);
+        foreach (var frame in frames)
+        {
+            var isRun = frame.Key.StartsWith("actor.dog.run.", StringComparison.Ordinal);
+            frame.Width.ShouldBe(isRun ? 109 : 33);
+            frame.Height.ShouldBe(isRun ? 46 : 53);
+        }
+    }
+
+    [Fact]
     public void IconsAndCursors_Are32PixelsAndConvertedFromIcons()
     {
         var itemIcons = Manifest.Textures.Where(asset => asset.Kind == "item-icon").ToList();
@@ -262,7 +292,8 @@ public class AssetContentTests
                 "item.moonshine.icon",
                 "item.vitamins.icon",
                 "item.aspirin.icon",
-                "item.sleeping-pills.icon"
+                "item.sleeping-pills.icon",
+                "item.stick-nails.icon"
             ],
             ignoreOrder: true);
         var cursors = Manifest.Textures.Where(asset => asset.Kind == "verb-cursor").ToList();
@@ -344,12 +375,18 @@ public class AssetContentTests
                 "scene.shop.interior.window-broken",
                 "scene.pharmacy.interior.window-broken",
                 "scene.pharmacy.interior.cabinet-broken",
-                "scene.bus-stop.bus"
+                "scene.bus-stop.bus",
+                "scene.village.stick",
+                "scene.bekish.yard.smoke.1",
+                "scene.bekish.yard.smoke.2",
+                "scene.bekish.yard.smoke.3",
+                "scene.grandfather.yard.grandfather",
+                "scene.grandfather.yard.grandmother"
             ],
             ignoreOrder: true);
         foreach (var overlay in overlays)
         {
-            overlay.Conversion.ShouldBeOneOf("copy", "frx-jpeg");
+            overlay.Conversion.ShouldBeOneOf("copy", "frx-jpeg", "frx-image-to-png");
             File.Exists(ResolveAssetFile(overlay.File)).ShouldBeTrue();
         }
     }
@@ -366,7 +403,7 @@ public class AssetContentTests
         }
 
         var musicCues = Manifest.Audio.Where(asset => asset.Loopable).Select(asset => asset.Cue);
-        musicCues.ShouldBe(["music.hall", "music.street", "music.failure"], ignoreOrder: true);
+        musicCues.ShouldBe(["music.hall", "music.street", "music.failure", "music.village"], ignoreOrder: true);
     }
 
     [Fact]
@@ -543,7 +580,7 @@ public class AssetContentTests
     private static void ValidateTextureAsset(TextureAsset asset, string path)
     {
         var extension = Path.GetExtension(asset.File);
-        if (asset.Conversion is "ico-to-png" or "generated-png")
+        if (asset.Conversion is "ico-to-png" or "generated-png" or "frx-image-to-png")
         {
             extension.ShouldBe(".png");
         }

@@ -8,6 +8,10 @@ internal static class ActorVisualCatalog
 {
     internal const double PolicemanFrameWidth = 140;
     internal const double PolicemanFrameHeight = 348;
+    internal const double DogFrameWidth = 66;
+    internal const double DogFrameHeight = 106;
+    internal const double DogRunFrameWidth = 218;
+    internal const double DogRunFrameHeight = 92;
 
     private static readonly string[] PolicemanFrames =
     [
@@ -18,7 +22,23 @@ internal static class ActorVisualCatalog
         Assets.PolicemanFrame5
     ];
 
-    internal static ActorVisualAppearance? Resolve(ActorId actorId)
+    private static readonly string[] DogIdleFrames = [Assets.DogIdleFrame];
+
+    private static readonly string[] DogApproachFrames =
+    [
+        Assets.DogApproachFrame1,
+        Assets.DogApproachFrame2,
+        Assets.DogApproachFrame3
+    ];
+
+    private static readonly string[] DogRunFrames =
+    [
+        Assets.DogRunFrame1,
+        Assets.DogRunFrame2,
+        Assets.DogRunFrame3
+    ];
+
+    internal static ActorVisualAppearance? Resolve(ActorId actorId, Facing facing, bool moving)
     {
         if (actorId == Actors.Policeman)
         {
@@ -27,6 +47,36 @@ internal static class ActorVisualCatalog
                 PolicemanFrames,
                 PolicemanFrameWidth,
                 PolicemanFrameHeight,
+                HeroFrameGeometry.FootAnchorRatio);
+        }
+
+        if (actorId == Actors.Dog)
+        {
+            if (!moving)
+            {
+                return new ActorVisualAppearance(
+                    "actor.dog.idle",
+                    DogIdleFrames,
+                    DogFrameWidth,
+                    DogFrameHeight,
+                    HeroFrameGeometry.FootAnchorRatio);
+            }
+
+            if (facing is Facing.Left or Facing.Right)
+            {
+                return new ActorVisualAppearance(
+                    "actor.dog.run",
+                    DogRunFrames,
+                    DogRunFrameWidth,
+                    DogRunFrameHeight,
+                    HeroFrameGeometry.FootAnchorRatio);
+            }
+
+            return new ActorVisualAppearance(
+                "actor.dog.approach",
+                DogApproachFrames,
+                DogFrameWidth,
+                DogFrameHeight,
                 HeroFrameGeometry.FootAnchorRatio);
         }
 

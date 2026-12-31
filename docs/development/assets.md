@@ -1,6 +1,6 @@
 # Asset recovery and provenance
 
-The Act I, Act II and village-arrival runtime art and audio are recovered from the read-only
+The Act I, Act II and Act III runtime art and audio are recovered from the read-only
 1998 VB6 tree in `references/Old/Vovachka` into the versioned `assets/` content
 location. `references/` is only read when regenerating derived files; no source or
 build step depends on it, and nothing under `references/` is modified or built.
@@ -10,7 +10,7 @@ build step depends on it, and nothing under `references/` is modified or built.
 | Path | Purpose |
 | --- | --- |
 | `assets/manifest.json` | Version 1 manifest: stable asset key or audio cue, runtime file, kind/dimensions, legacy source, legacy FRX copies, and conversion kind |
-| `assets/Textures/` | Backgrounds, hero frames, scene overlays, item icons, and verb/cursor icons |
+| `assets/Textures/` | Backgrounds, hero/policeman/dog frames, scene overlays, ending sprites, item icons, and verb/cursor icons |
 | `assets/Audio/` | SFX WAV files and loopable music WAV files |
 | `assets/README.md` | Short content-location and regeneration guide |
 | `tools/assets/recover_legacy_assets.py` | Conversion-only script that rebuilds `assets/` from the manifest and legacy tree |
@@ -29,7 +29,7 @@ the same `assets/` tree later.
 Runtime file names match the stable keys in
 `src/Vovachka.Game/Ids/Assets.cs` and the audio cues in
 `src/Vovachka.Game/Ids/AudioCues.cs`. Texture files use `.jpg` for unchanged JPEG
-sources and `.png` for icons converted from `.ico`.
+sources and `.png` for icons converted from `.ico` and FRX-embedded ending images.
 
 ### Scene backgrounds
 
@@ -48,6 +48,8 @@ All scene backgrounds keep the original `550x400` source resolution (aspect `1.3
 | `scene.pharmacy.interior.background` | `Textures/scene.pharmacy.interior.background.jpg` | `GRAF/FORM9.JPG` | `FORM9.FRX:0000` |
 | `scene.bus-stop.background` | `Textures/scene.bus-stop.background.jpg` | `GRAF/FORM10.JPG` | `FORM10.FRX:0000` |
 | `scene.village.background` | `Textures/scene.village.background.jpg` | `GRAF/FORM11.JPG` | `FORM11.FRX:0000` |
+| `scene.bekish.yard.background` | `Textures/scene.bekish.yard.background.jpg` | `GRAF/FORM12.JPG` | `FORM12.FRX:0000` |
+| `scene.grandfather.yard.background` | `Textures/scene.grandfather.yard.background.jpg` | `GRAF/FORM13.JPG` | `FORM13.FRX:0000` |
 
 Each embedded `FRX` background payload is byte-identical to the matching `GRAF/*.JPG`
 source.
@@ -98,9 +100,20 @@ form-embedded `FRX` payloads. Every payload below is byte-identical to the match
 | `item.vitamins.icon` | `GRAF/VITAM.ICO` | `SUMK.FRX:266F` (`Image11`), `FORM9.FRX:10185` | Vitamins |
 | `item.aspirin.icon` | `GRAF/ASPER.ICO` | `SUMK.FRX:2365` (`Image12`), `FORM9.FRX:FE7B` | Aspirin |
 | `item.sleeping-pills.icon` | `GRAF/SON.ICO` | `SUMK.FRX:205B` (`Image13`), `FORM9.FRX:71E7` | Sleeping pills |
+| `item.stick-nails.icon` | `GRAF/PALK1.ICO` | `SUMK.FRX:0614` (`Image16`) | Stick with nails; `PALKA.JPG` is the wide in-room pickup sprite |
 
 The same icon files serve as the item icons and the in-scene pickup sprites because
 the legacy form `FRX` payloads match the `GRAF` files byte-for-byte.
+
+### Dog frames
+
+The eight Act III dog animation frames are recovered from `GRAF/SUKA*.JPG` and match the embedded `INTRO.FRX`/`FORM11.FRX`/`FORM12.FRX` payloads byte-for-byte. Source dimensions stay `33x53` for idle/approach frames and `109x46` for horizontal run frames; the renderer maps them to logical `66x106` and `218x92` frames.
+
+| Asset keys | Legacy files | Legacy frame roles |
+| --- | --- | --- |
+| `actor.dog.idle`, `actor.dog.bark` | `GRAF/SUKA.JPG`, `GRAF/SUKAB.JPG` | Idle and bark (Form12 default and intro frame swaps) |
+| `actor.dog.approach.1` … `actor.dog.approach.3` | `GRAF/SUKA1.JPG` … `GRAF/SUKA3.JPG` | Vertical approach cycle (`intro.Image28`, `Image30`, `Image29`) |
+| `actor.dog.run.1` … `actor.dog.run.3` | `GRAF/SUKA4.JPG` … `GRAF/SUKA6.JPG` | Horizontal chase cycle (`intro.Image31` … `Image33`; `SUKA5.JPG` is also `FORM11.FRX:BE0A` `Form11.Image4`) |
 
 ### Verb and cursor icons
 
@@ -127,7 +140,7 @@ third-party licensing.
 The recovered verb cursors, the pipe hotspot cursor, and item icons keep their original `32x32`
 pixels and transparent padding. Their opaque artwork bounds and pointer hotspots live in
 `Vovachka.UI.Binding.CursorLayout` / `CursorAssetLayout`: one entry for each recovered cursor
-key (the three verb cursors, the pipe hotspot cursor, and all five item icons that can appear as the active tool). Each
+key (the three verb cursors, the pipe hotspot cursor, and all recovered item icons). Each
 opaque bounds entry is the alpha bounding box of the recovered PNG, and the hotspot is the
 center of that opaque region in source `32x32` pixel coordinates, so the pointer lands on a
 visible pixel instead of the transparent top-left corner. The renderer scales the logical
@@ -154,6 +167,12 @@ PNG's alpha bounds and that each hotspot pixel is opaque.
 | `scene.pharmacy.interior.window-broken` | `Textures/scene.pharmacy.interior.window-broken.jpg` | `GRAF/VITR4.JPG` | `FORM9.FRX:B538` (`Form9.Image4`) | `44x130` |
 | `scene.pharmacy.interior.cabinet-broken` | `Textures/scene.pharmacy.interior.cabinet-broken.jpg` | `GRAF/APT.JPG` | `FORM9.FRX:74F1` (`Form9.Image6`) | `73x107` |
 | `scene.bus-stop.bus` | `Textures/scene.bus-stop.bus.jpg` | `GRAF/AUTO.JPG` | `FORM10.FRX:E05D` (`Form10.Image1`) | `495x231` |
+| `scene.village.stick` | `Textures/scene.village.stick.jpg` | `GRAF/PALKA.JPG` | `FORM11.FRX:1145F` (`Form11.Image2`), `SUMK.FRX:091E` (`Sumk.Image15`) | `97x11` |
+| `scene.bekish.yard.smoke.1` | `Textures/scene.bekish.yard.smoke.1.jpg` | `GRAF/DYM1.JPG` | `FORM12.FRX:2828B` (`Form12.Image4`), `FORM12.FRX:2BE14` (`Form12.Image1`) | `44x38` |
+| `scene.bekish.yard.smoke.2` | `Textures/scene.bekish.yard.smoke.2.jpg` | `GRAF/DYM2.JPG` | `FORM12.FRX:265B8` (`Form12.Image5`) | `44x38` |
+| `scene.bekish.yard.smoke.3` | `Textures/scene.bekish.yard.smoke.3.jpg` | `GRAF/DYM3.JPG` | `FORM12.FRX:24880` (`Form12.Image6`) | `44x38` |
+| `scene.grandfather.yard.grandfather` | `Textures/scene.grandfather.yard.grandfather.png` | `FORM13.FRX:2FEF8` (`frx-image-to-png` extraction) | `FORM13.FRX:2FEF8` (`Form13.Image1`) | `150x150` |
+| `scene.grandfather.yard.grandmother` | `Textures/scene.grandfather.yard.grandmother.png` | `FORM13.FRX:28612` (`frx-image-to-png` extraction) | `FORM13.FRX:28612` (`Form13.Image2`) | `110x110` |
 
 The logical scene-space placements of these overlays and of the in-room pickup sprites are mapped from the same legacy form controls and rendered at runtime as scene sprites through `SceneDefinition.Sprites`, with presentation-projected visibility tied to scene flags and hotspot visibility. Logical scene units use 2 units per recovered source pixel and are clamped to the `1100x800` logical extent; source overlay assets keep their original pixel dimensions (`294x149`, `42x49`, `158x232`, `127x234`) and are stretched/fitted into the logical rectangles. `Form1.Picture1` maps to logical `(384, 208, 594, 306)` at the hallway wardrobe, `Form2.Image2` to `(62, 188, 84, 98)` at the bedroom lamp, `Form3.Picture1` to `(746, 44, 316, 464)` at the living-room door, and `FORM4.Image1` to `(115, 141, 254, 468)` for the open corridor toilet. The in-room sprites use the converted pickup control rectangles: bag `Form1.Picture1.Image1` `(656, 448, 64, 64)`, letter `Form1.Image2` `(672, 576, 64, 64)`, hammer `Form2.Image1` `(320, 496, 64, 64)`, wallet `Form3.Image2` `(400, 592, 64, 64)` and key `Form3.Picture1.Image1` `(970, 444, 64, 64)`. They reuse the `item.*.icon` keys, so no additional texture keys are needed for the Act I slice. The hotspot/spawn/approach table lives in [`docs/architecture/vovachka-game-content-model.md`](../architecture/vovachka-game-content-model.md#scene-geometry-and-legacy-coordinate-mapping).
 
@@ -175,8 +194,13 @@ The logical scene-space placements of these overlays and of the in-room pickup s
 | `sfx.alarm` | `Audio/sfx.alarm.wav` | `GUKI/ALARM.WAV` | Copy (mono 16-bit PCM, 22050 Hz) | No |
 | `sfx.bus-engine` | `Audio/sfx.bus-engine.wav` | `GUKI/AEDE.WAV` | Copy (mono 16-bit PCM, 32000 Hz) | No |
 | `sfx.bus-stop` | `Audio/sfx.bus-stop.wav` | `GUKI/ASTOP.WAV` | Copy (mono 16-bit PCM, 22050 Hz) | No |
+| `music.village` | `Audio/music.village.wav` | `MUSIC/3.MID` | MIDI to WAV (mono 16-bit PCM, 11025 Hz) | Yes |
+| `sfx.dog` | `Audio/sfx.dog.wav` | `GUKI/SUKA.WAV` | WAV to PCM (mono 16-bit PCM, 11025 Hz) | No |
+| `sfx.dog-run` | `Audio/sfx.dog-run.wav` | `GUKI/SUKAA.WAV` | WAV to PCM (mono 16-bit PCM, 11025 Hz) | No |
+| `sfx.dog-growl` | `Audio/sfx.dog-growl.wav` | `GUKI/SUKAR.WAV` | WAV to PCM (mono 16-bit PCM, 11025 Hz) | No |
+| `sfx.dog-hit` | `Audio/sfx.dog-hit.wav` | `GUKI/SUKAZ.WAV` | WAV to PCM (mono 16-bit PCM, 11025 Hz) | No |
 
-`KROK.WAV` is recovered and listed as `sfx.krok` for the walking footstep cue; `AudioCues.Step` maps to it and the presentation layer raises the step cue while the hero is walking. `MusicFailure` (`music.failure`) plays for failure endings before the game-over message resolves. `DVER.WAV`, `ITEM.WAV`, and `KROK.WAV` had legacy 8-bit PCM `fmt (18)` chunks with `fact` chunks that MonoGame's `SoundEffect.FromStream` cannot decode, so recovery normalizes them to standard 16-bit PCM.
+`KROK.WAV` is recovered and listed as `sfx.krok` for the walking footstep cue; `AudioCues.Step` maps to it and the presentation layer raises the step cue while the hero is walking. `MusicFailure` (`music.failure`) plays for failure endings before the game-over message resolves. `DVER.WAV`, `ITEM.WAV`, `KROK.WAV`, and the four `SUKA*.WAV` dog cues had legacy 8-bit PCM `fmt (18)` chunks with `fact` chunks that MonoGame's `SoundEffect.FromStream` cannot decode, so recovery normalizes them to standard 16-bit PCM.
 
 ## Runtime consumption
 
@@ -250,6 +274,9 @@ invalid destination.
   verified byte-identical to their legacy sources.
 - **FRX JPEG extraction**: the unique shop-interior broken-window payload from `FORM8.FRX:A02B`
   is extracted from its VB6 FRX chunk header and written as a `.jpg` (`frx-jpeg`).
+- **FRX image to PNG**: the two GIF-encoded grandfather/grandmother payloads in
+  `FORM13.FRX` (`2FEF8`, `28612`) are extracted from their VB6 FRX chunks through Pillow
+  and written as RGBA `.png` sprites (`frx-image-to-png`).
 
 ## Validation
 
@@ -267,7 +294,7 @@ exception for tests that read repository files):
 - scene backgrounds are `550x400` with aspect `550/400` and are not upscaled;
 - hero frames cover idle plus four five-frame walk cycles (`VOV0..VOV20`);
 - item icons, verb cursors and hotspot cursors are converted `32x32` PNGs, their `CursorLayout` opaque bounds
-  match the PNG alpha bounds with opaque hotspot pixels, all Act I/II scene overlays resolve, and policeman frames cover five `70x174` frames;
+  match the PNG alpha bounds with opaque hotspot pixels, all Act I/II/III scene overlays resolve, policeman frames cover five `70x174` frames, and dog frames cover idle/bark, three `33x53` approach frames and three `109x46` run frames;
 - every audio file is structurally valid 16-bit mono PCM WAV with a standard 16-byte
   `fmt ` chunk, validated chunk boundaries, non-empty aligned data, and loopable
   `11025` Hz PCM music; negative tests cover truncated/negative/zero or missing chunks,
@@ -281,14 +308,11 @@ exception for tests that read repository files):
 
 ## Not yet recovered
 
-The Act I, Act II and Act III village-arrival subset needed by the current slices is recovered.
+All runtime art and audio needed by the three-act slice is recovered.
 Remaining legacy material stays under `references/Old/Vovachka` for later recovery:
 
-- **Backgrounds and scene art**: `FORM12.JPG`, `FORM13.JPG`, `ZAGR.JPG`, `EMBLEM1.JPG`,
-  `DYM*.JPG`, `SUKA*.JPG`, dog/ending art, and intro/menu/title art.
-- **Icons and items**: `ALOV.ICO`, `PALKA.JPG`, `PALK1.ICO`, `EXIT.ICO`, `GAD.ICO`,
-  `KLUC.ICO`, and other Act III or unused icons.
-- **Sprites**: dog/chase frames, ending art, and other form embedded images.
-- **Audio**: `SUKA*.WAV`, `BOL1.WAV`, and music tracks `3.MID`, `4.MID`.
+- **Backgrounds and scene art**: `ZAGR.JPG`, `EMBLEM1.JPG`, `NADPIS.GIF`, and intro/menu/title art.
+- **Icons and items**: `ALOV.ICO`, `EXIT.ICO`, `GAD.ICO`, `KLUC.ICO`, and other unused icons.
+- **Audio**: `BOL1.WAV` and the unused music track `4.MID`.
 - **`references/MG`**: checked only for naming/sprite conventions; no files were copied
   and it is not part of the build or runtime.

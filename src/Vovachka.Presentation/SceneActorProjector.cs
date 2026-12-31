@@ -24,7 +24,10 @@ internal static class SceneActorProjector
                 continue;
             }
 
-            var appearance = ActorVisualCatalog.Resolve(entry.Key);
+            var appearance = ActorVisualCatalog.Resolve(
+                entry.Key,
+                actor.Facing,
+                actor.MovementTarget is not null);
             if (appearance is null)
             {
                 continue;
@@ -62,13 +65,13 @@ internal static class SceneActorProjector
                 continue;
             }
 
-            var appearance = ActorVisualCatalog.Resolve(entry.Key);
+            var moving = actor.MovementTarget is not null;
+            var appearance = ActorVisualCatalog.Resolve(entry.Key, actor.Facing, moving);
             if (appearance is null)
             {
                 continue;
             }
 
-            var moving = actor.MovementTarget is not null;
             var frames = moving
                 ? appearance.Frames
                 : [appearance.Frames[0]];

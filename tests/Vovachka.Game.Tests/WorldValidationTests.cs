@@ -41,7 +41,9 @@ public class WorldValidationTests
                 Scenes.ShopInterior,
                 Scenes.PharmacyInterior,
                 Scenes.BusStop,
-                Scenes.Village
+                Scenes.Village,
+                Scenes.BekishYard,
+                Scenes.GrandfatherYard
             ]);
         world.Items.Select(item => item.Id).ShouldBe(
             [
@@ -60,12 +62,13 @@ public class WorldValidationTests
                 Items.SleepingPills,
                 Items.SausageSleeping,
                 Items.SausageDoctors,
-                Items.SausageSleepingDoctors
+                Items.SausageSleepingDoctors,
+                Items.StickNails
             ]);
         world.Verbs.Select(verb => verb.Id).ShouldBe([Verbs.Walk, Verbs.Use, Verbs.Look]);
-        world.Actors.Select(actor => actor.Id).ShouldBe([Actors.Hero, Actors.Policeman]);
+        world.Actors.Select(actor => actor.Id).ShouldBe([Actors.Hero, Actors.Policeman, Actors.Dog]);
         world.Endings.Select(ending => ending.Id).ShouldBe(
-            [Endings.Suicide, Endings.ToiletAccident, Endings.Arrested, Endings.WrongVillage]);
+            [Endings.Suicide, Endings.ToiletAccident, Endings.Arrested, Endings.WrongVillage, Endings.Win]);
     }
 
     [Fact]
@@ -95,7 +98,7 @@ public class WorldValidationTests
         var world = VovachkaWorld.Create();
         var connections = world.Scenes.SelectMany(scene => scene.Connections).ToList();
 
-        connections.Count.ShouldBe(18);
+        connections.Count.ShouldBe(22);
         foreach (var connection in connections)
         {
             connection.From.ShouldBe(world.Scenes.Single(scene => scene.Connections.Contains(connection)).Id);
@@ -128,6 +131,12 @@ public class WorldValidationTests
         street.Effects.ShouldNotBeNull();
         street.Effects!.OfType<RemoveItem>().ShouldContain(effect => effect.Item == Items.Key);
         street.Effects!.OfType<StartChapter>().ShouldContain(effect => effect.Chapter == Chapters.Act2);
+
+        AssertConnection(world, Connections.BusStopToVillage, Scenes.BusStop, Scenes.Village, Spawns.VillageFromBus, SceneTransitionStyle.Travel, SceneConnectionTrigger.TravelNode);
+        AssertConnection(world, Connections.VillageToBekishYard, Scenes.Village, Scenes.BekishYard, Spawns.BekishYardFromVillage, SceneTransitionStyle.WalkThrough);
+        AssertConnection(world, Connections.VillageToGrandfatherYard, Scenes.Village, Scenes.GrandfatherYard, Spawns.GrandfatherYardFromVillage, SceneTransitionStyle.WalkThrough);
+        AssertConnection(world, Connections.BekishYardToVillage, Scenes.BekishYard, Scenes.Village, Spawns.VillageFromBekishYard, SceneTransitionStyle.WalkThrough);
+        AssertConnection(world, Connections.GrandfatherYardToVillage, Scenes.GrandfatherYard, Scenes.Village, Spawns.VillageFromGrandfatherYard, SceneTransitionStyle.WalkThrough);
     }
 
     [Fact]
@@ -231,6 +240,32 @@ public class WorldValidationTests
         AssertOneTimeScore(world.FindRule(new RuleId("policeman.moonshine"))!, 10);
         AssertNoScore(world.FindRule(new RuleId("street.exit.shop"))!);
         AssertNoScore(world.FindRule(new RuleId("shop-interior.bread.look"))!);
+    }
+
+    [Fact]
+    public void World_Act3SequencesAndChapter_UseVillageAmbienceAndArrivalStart()
+    {
+        var world = VovachkaWorld.Create();
+
+        var act3 = world.FindChapter(Chapters.Act3).ShouldNotBeNull();
+        act3.StartScene.ShouldBe(Scenes.Village);
+        act3.StartSpawn.ShouldBe(Spawns.VillageFromBus);
+        act3.AmbienceCue.ShouldBe(AudioCues.MusicVillage);
+        act3.StartEffects.ShouldNotBeNull();
+        act3.StartEffects!.OfType<StartSequence>().ShouldContain(effect => effect.Sequence == Sequences.Act3Arrival);
+
+        var village = world.FindScene(Scenes.Village).ShouldNotBeNull();
+        village.Labels.ShouldNotBeNull().Select(label => label.Text).ShouldBe(
+        [
+            Texts.VillageLabelGrandfather,
+            Texts.VillageLabelBekish,
+            Texts.VillageLabelVaroni
+        ]);
+        var grandfatherLabel = village.Labels!.Single(label => label.Text == Texts.VillageLabelGrandfather);
+        grandfatherLabel.Width.ShouldBeGreaterThanOrEqualTo(110);
+        (grandfatherLabel.Position.X + (grandfatherLabel.Width / 2)).ShouldBe(57);
+        var bekish = world.FindScene(Scenes.BekishYard).ShouldNotBeNull();
+        bekish.Labels.ShouldNotBeNull().Single().Text.ShouldBe(Texts.VillageLabelBekish);
     }
 
     [Fact]
@@ -342,7 +377,8 @@ public class WorldValidationTests
         SceneId from,
         SceneId to,
         SpawnId targetSpawn,
-        SceneTransitionStyle style)
+        SceneTransitionStyle style,
+        SceneConnectionTrigger trigger = SceneConnectionTrigger.Hotspot)
     {
         var connection = world.FindConnection(id);
         connection.ShouldNotBeNull($"Connection '{id}' is missing.");
@@ -350,7 +386,7 @@ public class WorldValidationTests
         connection.To.ShouldBe(to);
         connection.TargetSpawn.ShouldBe(targetSpawn);
         connection.Style.ShouldBe(style);
-        connection.Trigger.ShouldBe(SceneConnectionTrigger.Hotspot);
+        connection.Trigger.ShouldBe(trigger);
     }
 
     private static void CollectItems(IReadOnlyList<IQuestEffect>? effects, HashSet<ItemId> sources)

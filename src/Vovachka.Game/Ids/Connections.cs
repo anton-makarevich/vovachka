@@ -58,4 +58,16 @@ public static class Connections
 
     /// <summary>Bus stop to village.</summary>
     public static readonly SceneConnectionId BusStopToVillage = new("connection.bus-stop.village");
+
+    /// <summary>Village to Bekish yard.</summary>
+    public static readonly SceneConnectionId VillageToBekishYard = new("connection.village.bekish-yard");
+
+    /// <summary>Village to grandfather yard.</summary>
+    public static readonly SceneConnectionId VillageToGrandfatherYard = new("connection.village.grandfather-yard");
+
+    /// <summary>Bekish yard to village.</summary>
+    public static readonly SceneConnectionId BekishYardToVillage = new("connection.bekish-yard.village");
+
+    /// <summary>Grandfather yard to village.</summary>
+    public static readonly SceneConnectionId GrandfatherYardToVillage = new("connection.grandfather-yard.village");
 }

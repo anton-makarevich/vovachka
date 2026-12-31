@@ -26,6 +26,7 @@ public static class CursorLayout
         new("item.vitamins.icon", new CursorPixelBounds(0, 4, 30, 29)),
         new("item.aspirin.icon", new CursorPixelBounds(0, 4, 30, 29)),
         new("item.sleeping-pills.icon", new CursorPixelBounds(0, 4, 30, 29)),
+        new("item.stick-nails.icon", new CursorPixelBounds(0, 0, 32, 32)),
         new("verb.walk.cursor", new CursorPixelBounds(1, 0, 32, 30)),
         new("verb.use.cursor", new CursorPixelBounds(0, 3, 32, 32)),
         new("verb.look.cursor", new CursorPixelBounds(0, 4, 32, 27)),

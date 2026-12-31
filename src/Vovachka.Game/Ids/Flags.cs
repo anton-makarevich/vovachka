@@ -77,6 +77,18 @@ public static class Flags
     /// <summary>Whether a bus ticket to the correct destination has been bought.</summary>
     public static readonly FlagId BusCorrectDestination = new("flag.bus.correct-destination");
 
-    /// <summary>Whether the animated bus overlay is currently visible at the stop.</summary>
+    /// <summary>Whether the animated bus overlay is currently visible.</summary>
     public static readonly FlagId BusVisible = new("flag.bus.visible");
+
+    /// <summary>Whether Bekish's dog is dead.</summary>
+    public static readonly FlagId DogDead = new("flag.dog.dead");
+
+    /// <summary>Whether Bekish's dog is asleep from sleeping sausage.</summary>
+    public static readonly FlagId DogAsleep = new("flag.dog.asleep");
+
+    /// <summary>Whether Bekish's dog is actively chasing the hero.</summary>
+    public static readonly FlagId DogChasing = new("flag.dog.chasing");
+
+    /// <summary>Whether the winning grandparents scene is visible.</summary>
+    public static readonly FlagId EndingWin = new("flag.ending.win");
 }

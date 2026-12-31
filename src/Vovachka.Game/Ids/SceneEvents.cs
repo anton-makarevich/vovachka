@@ -25,4 +25,16 @@ public static class SceneEvents
 
     /// <summary>Starts the pursuit when entering the bus stop with an active alarm.</summary>
     public static readonly SceneEventId BusStopAlarm = new("event.bus-stop.alarm");
+
+    /// <summary>Transfers an active dog chase when entering the village.</summary>
+    public static readonly SceneEventId VillageDogChase = new("event.village.dog-chase");
+
+    /// <summary>Starts the dog encounter when entering Bekish yard.</summary>
+    public static readonly SceneEventId BekishYardDogEnter = new("event.bekish-yard.dog-enter");
+
+    /// <summary>Transfers an active dog chase when entering Bekish yard.</summary>
+    public static readonly SceneEventId BekishYardDogChase = new("event.bekish-yard.dog-chase");
+
+    /// <summary>Starts the win sequence when entering grandfather yard with the dog dead.</summary>
+    public static readonly SceneEventId GrandfatherYardEnter = new("event.grandfather-yard.enter");
 }

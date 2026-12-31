@@ -23,6 +23,7 @@ public class CursorLayoutTests
         (GameAssetKeys.VitaminsIcon, new CursorPixelBounds(0, 4, 30, 29), new CursorHotspot(15, 16.5)),
         (GameAssetKeys.AspirinIcon, new CursorPixelBounds(0, 4, 30, 29), new CursorHotspot(15, 16.5)),
         (GameAssetKeys.SleepingPillsIcon, new CursorPixelBounds(0, 4, 30, 29), new CursorHotspot(15, 16.5)),
+        (GameAssetKeys.StickNailsIcon, new CursorPixelBounds(0, 0, 32, 32), new CursorHotspot(16, 16)),
         (GameAssetKeys.WalkCursor, new CursorPixelBounds(1, 0, 32, 30), new CursorHotspot(16.5, 15)),
         (GameAssetKeys.UseCursor, new CursorPixelBounds(0, 3, 32, 32), new CursorHotspot(16, 17.5)),
         (GameAssetKeys.LookCursor, new CursorPixelBounds(0, 4, 32, 27), new CursorHotspot(16, 15.5)),

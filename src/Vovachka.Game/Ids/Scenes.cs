@@ -35,6 +35,12 @@ public static class Scenes
     /// <summary>Bus stop.</summary>
     public static readonly SceneId BusStop = new("scene.bus-stop");
 
-    /// <summary>Village arrival scene for Act III.</summary>
+    /// <summary>Village scene in Act III.</summary>
     public static readonly SceneId Village = new("scene.village");
+
+    /// <summary>Bekish yard dog-chase scene in Act III.</summary>
+    public static readonly SceneId BekishYard = new("scene.bekish.yard");
+
+    /// <summary>Grandfather yard ending scene in Act III.</summary>
+    public static readonly SceneId GrandfatherYard = new("scene.grandfather.yard");
 }
