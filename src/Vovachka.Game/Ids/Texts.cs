@@ -95,6 +95,18 @@ public static class Texts
     /// <summary>Key item use text.</summary>
     public static readonly TextKey ItemKeyUse = new("item.key.use");
 
+    /// <summary>Pencil item name.</summary>
+    public static readonly TextKey ItemPencilName = new("item.pencil.name");
+
+    /// <summary>Pencil item description.</summary>
+    public static readonly TextKey ItemPencilDescription = new("item.pencil.description");
+
+    /// <summary>Pencil item look text.</summary>
+    public static readonly TextKey ItemPencilLook = new("item.pencil.look");
+
+    /// <summary>Pencil item use text.</summary>
+    public static readonly TextKey ItemPencilUse = new("item.pencil.use");
+
     /// <summary>Grandfather's letter document text.</summary>
     public static readonly TextKey DocumentGrandfatherLetter = new("document.grandfather-letter");
 
@@ -154,6 +166,15 @@ public static class Texts
 
     /// <summary>Bedroom hammer refusal without the bag.</summary>
     public static readonly TextKey BedroomHammerNeedBag = new("bedroom.hammer.need-bag");
+
+    /// <summary>Bedroom pencil look text.</summary>
+    public static readonly TextKey BedroomPencilLook = new("bedroom.pencil.look");
+
+    /// <summary>Bedroom pencil pickup message.</summary>
+    public static readonly TextKey BedroomPencilTaken = new("bedroom.pencil.taken");
+
+    /// <summary>Bedroom pencil refusal without the bag.</summary>
+    public static readonly TextKey BedroomPencilNeedBag = new("bedroom.pencil.need-bag");
 
     /// <summary>Bedroom lamp look text.</summary>
     public static readonly TextKey BedroomLampLook = new("bedroom.lamp.look");
@@ -310,6 +331,12 @@ public static class Texts
 
     /// <summary>Bedroom book use text.</summary>
     public static readonly TextKey BedroomBookUse = new("bedroom.book.use");
+
+    /// <summary>Bedroom book pencil-drawing text.</summary>
+    public static readonly TextKey BedroomBookDrawn = new("bedroom.book.drawn");
+
+    /// <summary>Bedroom book repeated pencil-drawing fallback text.</summary>
+    public static readonly TextKey BedroomBookDrawAlready = new("bedroom.book.draw-already");
 
     /// <summary>Living-room portrait look text.</summary>
     public static readonly TextKey LivingPortraitLook = new("living.portrait.look");
@@ -706,6 +733,12 @@ public static class Texts
 
     /// <summary>I will not climb over here</summary>
     public static readonly TextKey BusStopFenceInscriptionUse = new("bus-stop.fence-inscription.use");
+
+    /// <summary>Pencil drawing on the clean bus-stop fence message</summary>
+    public static readonly TextKey BusStopFenceDrawn = new("bus-stop.fence.drawn");
+
+    /// <summary>Repeated pencil drawing on the clean bus-stop fence fallback message</summary>
+    public static readonly TextKey BusStopFenceDrawAlready = new("bus-stop.fence.draw-already");
 
     /// <summary>A cop!!! I need to run</summary>
     public static readonly TextKey PolicemanLook = new("policeman.look");

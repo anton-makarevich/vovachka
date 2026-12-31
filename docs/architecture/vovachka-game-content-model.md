@@ -46,6 +46,8 @@ The rebuild restores the legacy player score as gameplay state. Selected progres
 | `hall.letter.take` | Take grandfather's letter | 5 |
 | `hall.exit.street` | Unlock the street door with the key | 10 |
 | `bedroom.hammer.take` | Take the hammer | 5 |
+| `bedroom.pencil.take` | Take Sashka's pencil | 5 |
+| `bedroom.book.draw` | Draw Sashka in his book with the pencil | 5 |
 | `bedroom.lamp-switch.use` | Turn off the bedroom lamp | 1 |
 | `living.door.open` | Open the living-room door | 1 |
 | `living.key.take` | Take the key | 5 |
@@ -56,6 +58,7 @@ The rebuild restores the legacy player score as gameplay state. Selected progres
 | `pharmacy-interior.pills.use` | Take the sleeping pills | 5 |
 | `inventory.sausage.sleeping-pills` | Craft sausage with sleeping pills | 10 |
 | `policeman.moonshine` | Disarm the policeman with moonshine | 10 |
+| `bus-stop.fence-panel.pencil` | Draw Sashka's slogan on the clean bus-stop fence | 10 |
 | `village.stick.take` | Pick up the stick with nails | 5 |
 | `dog.stick.kill` | Kill Bekish's dog with the stick while it sleeps | 20 |
 | `grandfather.bread` | Bring bread to the grandfather's winning ending | 5 |
@@ -74,6 +77,8 @@ The old `zdar` hammer counter, `scau` toilet flag and `osumk` bag flag become na
 | `Form1.dver` | `flag.hall.wardrobe.open` |
 | `Form2.mal` | `flag.bedroom.book.drawn` |
 | `Form2.Image2.Visible` | `flag.bedroom.lamp.on` |
+| `Form2.Image4` (old build) | `hotspot.bedroom.pencil` / `item.pencil` |
+| Fence drawing (new optional side quest) | `flag.bus-stop.fence.drawn` |
 | `Form3.Picture1.Visible` | `flag.living.door.open` |
 | `Form10.Kuded` | `flag.bus.correct-destination` or two flags `bus.destination.varoni` / `bus.destination.wrong` |
 | `Form12.zdoh` | `flag.dog.dead` |
@@ -180,13 +185,13 @@ Navigation notes:
 ### Scene entry/exit notes
 
 - `scene.home.hall`: the wardrobe must be closed before some exits and before taking the letter. This is a game condition on those hotspots/exits, not a global movement block.
-- `scene.home.bedroom`: the lamp switch is a one-way legacy switch with a timed joke message; looking at the lamp and hammering it are separate responses. The hammer is inside the scene and requires the bag.
+- `scene.home.bedroom`: the lamp switch is a one-way legacy switch with a timed joke message; looking at the lamp and hammering it are separate responses. The hammer and the old-build pencil behind the table are inside the scene and require the bag; using the pencil on the book restores the optional book-drawing branch.
 - `scene.home.living`: key and wallet are found here. `scene.home.living` has a door overlay; model it as a hotspot/door state, not a nested form. The foreground floor strips are non-walkable look/use controls that answer the walk verb with a joke.
 - `scene.home.corridor`: the toilet is a two-stage state (`flag.corridor.toilet.open`): opening the closed door shows the recovered overlay and enables the door/seat controls; using the seat walks inside, faces up toward the toilet and holds the recovered up-facing still frame (`intro.Image13` / `actor.hero.walk.up.3`) while waiting 5 seconds, walks back out, plays the door sound, sets `flag.toilet.done` and clears the open flag. The kitchen/bath are mostly flavour.
 - `scene.street`: entering without `flag.toilet.done` triggers the accident ending (in the legacy game via a 500 ms timer). Model this as an explicit street-entry rule/sequence, not a hidden timer.
 - `scene.shop.exterior` / `scene.pharmacy.exterior`: breakable windows set the alarm state and spawn the policeman.
 - `scene.shop.interior` / `scene.pharmacy.interior`: shop stock and cashier dialogues.
-- `scene.bus-stop`: bus ticket choice and departure sequence.
+- `scene.bus-stop`: bus ticket choice and departure sequence. Using the optional pencil on the clean fence panel (`hotspot.bus-stop.fence-panel`) draws `scene.bus-stop.fence-drawing` (`GRAF/NADPIS.GIF`) once, sets `flag.bus-stop.fence.drawn` and awards optional points; this is the recovered fence location because the street's narrow fence is already inscribed in the background.
 - `scene.village` / `scene.bekish.yard`: dog hazard; `scene.grandfather.yard` ends the game when the dog is dead.
 
 ### Scene geometry and legacy coordinate mapping
@@ -205,6 +210,7 @@ Hotspot polygons come from the clickable form controls in logical units; approac
 | `scene.home.hall` | `hotspot.hall.exit.living` | `Form1.Label6` | `(0, 768, 290, 32)` | `(174, 768)` from `VovX=1300, VovY=5760` |
 | `scene.home.hall` | `hotspot.hall.exit.corridor` | `Form1.Label5` | `(176, 208, 338, 306)` | `(334, 512)` from `VovX=2500, VovY=3840` |
 | `scene.home.hall` | `hotspot.hall.exit.street` | `Form1.Label4` | `(992, 160, 98, 386)` | `(978, 666)` from `VovX=7340, VovY=5000` |
+| `scene.home.bedroom` | `hotspot.bedroom.pencil` | old-build `Form2.Image4` | `(96, 496, 64, 64)` | `(160, 576)` from `VovX=1200, VovY=4320` |
 | `scene.home.bedroom` | `hotspot.bedroom.hammer` | `Form2.Image1` | `(320, 496, 64, 64)` | `(386, 576)` from `VovX=2900, VovY=4320` |
 | `scene.home.bedroom` | `hotspot.bedroom.lamp` | `Form2.Label3` (lamp); mapped overlay key `scene.home.bedroom.lamp-on` | `(64, 192, 66, 98)` | `(146, 576)` from `VovX=1100, VovY=4320` |
 | `scene.home.bedroom` | `hotspot.bedroom.lamp.switch` | `Form2.Label6` (lamp switch) | `(128, 288, 34, 34)` | `(146, 576)` from `VovX=1100, VovY=4320` |
@@ -267,11 +273,13 @@ The recovered overlay and in-room pickup asset keys from the asset recovery pass
 | `scene.home.hall` | `item.bag.icon` | `(656, 448, 64, 64)` | wardrobe open and `flag.bag.acquired` clear |
 | `scene.home.hall` | `item.letter.icon` | `(672, 576, 64, 64)` | linked to `hotspot.hall.letter` visibility (hidden after take) |
 | `scene.home.bedroom` | `scene.home.bedroom.lamp-on` | `(62, 188, 84, 98)` | `flag.bedroom.lamp.on` |
+| `scene.home.bedroom` | `item.pencil.icon` | `(96, 496, 64, 64)` | linked to `hotspot.bedroom.pencil` visibility |
 | `scene.home.bedroom` | `item.hammer.icon` | `(320, 496, 64, 64)` | linked to `hotspot.bedroom.hammer` visibility |
 | `scene.home.living` | `scene.home.living.door-open` | `(746, 44, 316, 464)` | `flag.living.door.open` |
 | `scene.home.living` | `item.wallet.icon` | `(400, 592, 64, 64)` | linked to `hotspot.living.wallet` visibility |
 | `scene.home.living` | `item.key.icon` | `(970, 444, 64, 64)` | linked to `hotspot.living.key` visibility |
 | `scene.home.corridor` | `scene.home.corridor.toilet-open` | `(115, 141, 254, 468)` | `flag.corridor.toilet.open` |
+| `scene.bus-stop` | `scene.bus-stop.fence-drawing` | `(794, 252, 174, 266)` | `flag.bus-stop.fence.drawn` |
 
 Presentation projects only currently visible sprites, semantic hero animation state (`actor.hero.idle`, `actor.hero.walk.{left,right,up,down}`, or `actor.hero.idle.up` while an active sequence holds the hero idle facing up, rendered with the recovered back-to-viewer up frame `actor.hero.walk.up.3`) together with the ordered recovered frame keys (`actor.hero.idle` / `actor.hero.walk.<direction>.1..5`), Act/chapter ambience (`AudioCues.MusicHall` for Act I, `AudioCues.MusicStreet` for Act II), optional scene-level ambience overrides, the `AudioCues.MusicFailure` failure-ending cue, and the `AudioCues.Step` (`sfx.krok`) walking footstep cue. Chapter definitions own the Act soundtrack (`ChapterDefinition.AmbienceCue`); Act I home rooms inherit `music.hall` so walking between hall, bedroom, living room and corridor keeps the same track playing, and entering the street switches to Act II's `music.street`. `Vovachka.UI` remains renderer-neutral: it renders generic sprite rectangles at logical scene-space coordinates mapped 1:1 into the `1100x800` scene viewport on the base shell, cycles provided hero frames, lays out the logical `86x170` hero through `HeroSpriteLayout`, shows recovered icons on inventory items and toolbar verbs, and renders no debug hotspot labels. `ShellLayoutProjection` computes the letterboxed `1280x800` shell, `1100x800` scene viewport, `180x800` side rail, scene fit scale (1 on the base shell), and pointer mapping for non-base windows. Its transparent hotspot regions remain non-interactive/input-blocked so all scene clicks route through the background hit region to `SceneBinder.ClickViewport` and `SceneViewModel.ClickScenePoint` hit-testing, which resolves the visible hero actor before polygon-aware `FindHotspotAt` selection for target verbs/tools, while pure-walk selections fall through to hotspots and scene points (preserving the wardrobe U-shaped cutout and overlapping hotspot priority; hovering the hero with a target verb/tool suppresses the underlying hotspot cursor and refreshes when the hero moves or becomes hidden). The MonoGame host owns texture/audio file loading, renders the active cursor texture from the toolbar cursor key (overridden by a hovered hotspot's `CursorKey`, such as `cursor.pipe` on the open toilet seat) with a logical `64x64` footprint scaled by scene/shell scale and letterbox mapping, shows the standard system arrow when a blocking overlay/menu is open or the pointer is outside the scene viewport, loops music, and treats audio-device failures gracefully. Missing recovered textures are surfaced instead of falling back to generated placeholder art.
 
@@ -285,6 +293,7 @@ Legacy inventory images map to stable item ids.
 | `Image2` | `item.hammer` | `item.hammer.name` | Bedroom; break windows, scare dog, self-harm |
 | `Image3` | `item.wallet` | `item.wallet.name` | Living room; wallet starts with 150 money |
 | `Image4` | `item.key` | `item.key.name` | Living room door; opens street door |
+| `Image14` (old build) | `item.pencil` | `item.pencil.name` | Bedroom behind table; optional book and fence drawing |
 | `Image5` | `item.bread` | `item.bread.name` | Shop, 19 |
 | `Image6` | `item.baton` | `item.baton.name` | Shop, 27 |
 | `Image7` | `item.milk` | `item.milk.name` | Shop, 29; red herring |
@@ -662,7 +671,7 @@ These are gameplay/quality decisions, not accidental deviations:
 - Decide the aspirin price once: 48, matching the visible price and charge.
 - Decide the moonshine price once: 30, matching the shopkeeper's personal-bottle offer and label.
 - Act II hazard sequences (alarm delay and pursuit) are non-blocking sequences (`LocksInput = false`) so the hero can keep moving and use moonshine while they run; all other sequences remain input-blocking. Pursuit uses straight-line movement clipped to walkable geometry (no pathfinding), so a pursuer blocked by geometry waits in place while the sequence stays active until capture, cancellation, or alarm disarm.
-- Keep the dead `Form2.Label7` book-drawing branch out unless a pencil item is added.
+- Restore the `Form2.Label7` `klm = 14` book-drawing branch with the recovered old-build pencil item (`item.pencil`); it is optional side content and does not gate Act I progression, and the fence drawing uses the clean bus-stop fence panel with `GRAF/NADPIS.GIF`.
 - Keep the 2015 prototype's localization intent, not its architecture.
 
 ## 12. Tests

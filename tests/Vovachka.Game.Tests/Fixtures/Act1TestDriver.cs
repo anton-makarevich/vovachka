@@ -71,6 +71,28 @@ internal static class Act1TestDriver
         Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallWardrobeDoor));
     }
 
+    internal static void AcquirePencil(QuestSession session)
+    {
+        AcquireBagAndCloseWardrobe(session);
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallExitBedroom));
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.BedroomPencil));
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.BedroomExitHall));
+    }
+
+    internal static void CompleteAct1ToStreet(QuestSession session)
+    {
+        Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.HallExitLiving));
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingDoor));
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingKey));
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.LivingDoorClose));
+        Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.LivingExitHall));
+        Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.HallExitCorridor));
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.CorridorToilet));
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.CorridorToiletSeat));
+        Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.CorridorExitHall));
+        Act(session, Verbs.Use, new InteractionTarget.Hotspot(Hotspots.HallExitStreet), tool: Items.Key);
+    }
+
     internal static void AcquireHammer(QuestSession session)
     {
         AcquireBagAndCloseWardrobe(session);

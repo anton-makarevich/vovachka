@@ -39,6 +39,12 @@ internal static class Act1SceneSprites
             98,
             VisibleWhen: [new FlagSet(Flags.BedroomLampOn)]),
         new SceneSpriteDefinition(
+            Assets.PencilIcon,
+            new ScenePoint(96, 496),
+            64,
+            64,
+            LinkedHotspot: Hotspots.BedroomPencil),
+        new SceneSpriteDefinition(
             Assets.HammerIcon,
             new ScenePoint(320, 496),
             64,

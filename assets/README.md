@@ -8,8 +8,9 @@ under `references/Old/Vovachka` and consumed by the MonoGame host at runtime.
   conversion kinds.
 - `Textures/` contains the recovered backgrounds, hero, policeman and dog frames, overlays,
   ending sprites, item icons, verb/cursor icons, and original UI action icons (Menu/Save).
-  Original JPEGs are copied as-is; `.ico` icons and FRX-embedded ending images are converted
-  to RGBA `.png`; authored UI icons are generated as RGBA `.png` by the recovery script.
+  Original JPEGs are copied as-is; `.ico` icons, the legacy `NADPIS.GIF` fence drawing, and
+  FRX-embedded ending images are converted to RGBA `.png`; authored UI icons are generated
+  as RGBA `.png` by the recovery script.
 - `Audio/` contains the recovered WAV sound effects (copied when already standard
   16-bit PCM, otherwise normalized by the recovery script) and loopable WAV music
   rendered from the legacy MIDI tracks.

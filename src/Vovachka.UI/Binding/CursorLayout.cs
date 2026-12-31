@@ -17,6 +17,7 @@ public static class CursorLayout
         new("item.hammer.icon", new CursorPixelBounds(0, 0, 31, 31)),
         new("item.wallet.icon", new CursorPixelBounds(4, 4, 29, 29)),
         new("item.key.icon", new CursorPixelBounds(7, 1, 31, 24)),
+        new("item.pencil.icon", new CursorPixelBounds(0, 0, 32, 32)),
         new("item.bread.icon", new CursorPixelBounds(4, 13, 27, 25)),
         new("item.baton.icon", new CursorPixelBounds(4, 10, 28, 25)),
         new("item.milk.icon", new CursorPixelBounds(7, 0, 26, 32)),

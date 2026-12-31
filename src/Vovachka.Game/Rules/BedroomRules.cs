@@ -14,6 +14,9 @@ internal static class BedroomRules
         HammerLookRule(),
         HammerTakeRule(),
         HammerNeedBagRule(),
+        PencilLookRule(),
+        PencilTakeRule(),
+        PencilNeedBagRule(),
         LampLookRule(),
         LampUseRule(),
         LampHammerRule(),
@@ -28,6 +31,8 @@ internal static class BedroomRules
         TableHammerRule(),
         BookLookRule(),
         BookUseRule(),
+        BookDrawRule(),
+        BookDrawAlreadyRule(),
         FloorLookRule(),
         FloorUseRule(),
         ExitLookRule(),
@@ -52,6 +57,25 @@ internal static class BedroomRules
             RuleMatch.ForHotspot(Hotspots.BedroomHammer, Verbs.Use),
             Conditions: [new FlagClear(Flags.BagAcquired)],
             Effects: [new ShowMessage(Texts.BedroomHammerNeedBag)],
+            Approach: InteractionApproach.Immediate);
+
+    private static QuestRule PencilLookRule() =>
+        HotspotRuleHelpers.MessageRule(RuleIds.BedroomPencilLook, Hotspots.BedroomPencil, Verbs.Look, Texts.BedroomPencilLook);
+
+    private static QuestRule PencilTakeRule() =>
+        new(
+            RuleIds.BedroomPencilTake,
+            RuleMatch.ForHotspot(Hotspots.BedroomPencil, Verbs.Use),
+            Conditions: [new FlagSet(Flags.BagAcquired)],
+            Effects: [new StartSequence(Sequences.BedroomPencilTake)],
+            Approach: InteractionApproach.WalkThenApply);
+
+    private static QuestRule PencilNeedBagRule() =>
+        new(
+            RuleIds.BedroomPencilNeedBag,
+            RuleMatch.ForHotspot(Hotspots.BedroomPencil, Verbs.Use),
+            Conditions: [new FlagClear(Flags.BagAcquired)],
+            Effects: [new ShowMessage(Texts.BedroomPencilNeedBag)],
             Approach: InteractionApproach.Immediate);
 
     private static QuestRule LampLookRule() =>
@@ -105,6 +129,26 @@ internal static class BedroomRules
 
     private static QuestRule BookUseRule() =>
         HotspotRuleHelpers.MessageRule(RuleIds.BedroomBookUse, Hotspots.BedroomBook, Verbs.Use, Texts.BedroomBookUse);
+
+    private static QuestRule BookDrawRule() =>
+        new(
+            RuleIds.BedroomBookDraw,
+            RuleMatch.ForHotspot(Hotspots.BedroomBook, tool: Items.Pencil),
+            Conditions: [new FlagClear(Flags.BedroomBookDrawn)],
+            Effects:
+            [
+                new SetFlag(Flags.BedroomBookDrawn),
+                new ShowMessage(Texts.BedroomBookDrawn)
+            ],
+            Approach: InteractionApproach.Immediate);
+
+    private static QuestRule BookDrawAlreadyRule() =>
+        new(
+            RuleIds.BedroomBookDrawAlready,
+            RuleMatch.ForHotspot(Hotspots.BedroomBook, tool: Items.Pencil),
+            Conditions: [new FlagSet(Flags.BedroomBookDrawn)],
+            Effects: [new ShowMessage(Texts.BedroomBookDrawAlready)],
+            Approach: InteractionApproach.Immediate);
 
     private static QuestRule FloorLookRule() =>
         HotspotRuleHelpers.MessageRule(RuleIds.BedroomFloorLook, Hotspots.BedroomFloor, Verbs.Look, Texts.FloorLook);

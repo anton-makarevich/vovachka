@@ -117,6 +117,7 @@ public class SceneGeometryTests
         AssertRect(world, Hotspots.HallExitCorridor, 176, 208, 338, 306);
         AssertRect(world, Hotspots.HallExitStreet, 992, 160, 98, 386);
 
+        AssertRect(world, Hotspots.BedroomPencil, 96, 496, 64, 64);
         AssertRect(world, Hotspots.BedroomHammer, 320, 496, 64, 64);
         AssertRect(world, Hotspots.BedroomLamp, 64, 192, 66, 98);
         AssertRect(world, Hotspots.BedroomLampSwitch, 128, 288, 34, 34);
@@ -170,6 +171,7 @@ public class SceneGeometryTests
         AssertApproach(world, Hotspots.HallExitCorridor, 334, 512);
         AssertApproach(world, Hotspots.HallExitStreet, 978, 666);
 
+        AssertApproach(world, Hotspots.BedroomPencil, 160, 576);
         AssertApproach(world, Hotspots.BedroomHammer, 386, 576);
         AssertApproach(world, Hotspots.BedroomLamp, 146, 576);
         AssertApproach(world, Hotspots.BedroomLampSwitch, 146, 576);
@@ -233,6 +235,8 @@ public class SceneGeometryTests
 
         var bedroom = world.FindScene(Scenes.HomeBedroom).ShouldNotBeNull();
         AssertSprite(bedroom, Assets.BedroomLampOverlay, 62, 188, 84, 98);
+        var pencil = AssertSprite(bedroom, Assets.PencilIcon, 96, 496, 64, 64);
+        pencil.LinkedHotspot.ShouldBe(Hotspots.BedroomPencil);
         AssertSprite(bedroom, Assets.HammerIcon, 320, 496, 64, 64);
 
         var living = world.FindScene(Scenes.HomeLiving).ShouldNotBeNull();
@@ -298,6 +302,10 @@ public class SceneGeometryTests
 
         var busStop = world.FindScene(Scenes.BusStop).ShouldNotBeNull();
         AssertSprite(busStop, Assets.BusStopBus, 66, 352, 990, 462);
+        var fenceDrawing = AssertSprite(busStop, Assets.BusStopFenceDrawingOverlay, 794, 252, 174, 266);
+        fenceDrawing.VisibleWhen.ShouldNotBeNull()
+            .OfType<Sanet.Quest.Rules.Conditions.FlagSet>()
+            .ShouldContain(condition => condition.Flag == Flags.BusStopFenceDrawn);
 
         var pharmacyInterior = world.FindScene(Scenes.PharmacyInterior).ShouldNotBeNull();
         var cabinet = pharmacyInterior.Sprites!.Single(sprite => sprite.AssetKey == Assets.PharmacyInteriorCabinetBrokenOverlay);

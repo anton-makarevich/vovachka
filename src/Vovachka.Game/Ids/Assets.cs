@@ -84,6 +84,9 @@ public static class Assets
     /// <summary>Bus at stop sprite id.</summary>
     public const string BusStopBus = "scene.bus-stop.bus";
 
+    /// <summary>Pencil drawing overlay on the bus-stop fence.</summary>
+    public const string BusStopFenceDrawingOverlay = "scene.bus-stop.fence-drawing";
+
     /// <summary>Village stick pickup overlay id.</summary>
     public const string VillageStick = "scene.village.stick";
 
@@ -218,6 +221,9 @@ public static class Assets
 
     /// <summary>Key item icon id.</summary>
     public const string KeyIcon = "item.key.icon";
+
+    /// <summary>Pencil item icon id.</summary>
+    public const string PencilIcon = "item.pencil.icon";
 
     /// <summary>Bread item icon id.</summary>
     public const string BreadIcon = "item.bread.icon";

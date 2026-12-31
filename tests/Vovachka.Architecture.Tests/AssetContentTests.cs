@@ -52,7 +52,7 @@ public class AssetContentTests
             Path.IsPathRooted(asset.File).ShouldBeFalse();
             asset.Width.ShouldBeGreaterThan(0);
             asset.Height.ShouldBeGreaterThan(0);
-            AssertProvenance(asset.Source, asset.Conversion, asset.LegacyCopies, ["copy", "ico-to-png", "generated-png", "frx-jpeg", "frx-image-to-png"]);
+            AssertProvenance(asset.Source, asset.Conversion, asset.LegacyCopies, ["copy", "ico-to-png", "image-to-png", "generated-png", "frx-jpeg", "frx-image-to-png"]);
         }
 
         foreach (var asset in Manifest.Audio)
@@ -284,6 +284,7 @@ public class AssetContentTests
                 "item.hammer.icon",
                 "item.wallet.icon",
                 "item.key.icon",
+                "item.pencil.icon",
                 "item.bread.icon",
                 "item.baton.icon",
                 "item.milk.icon",
@@ -376,6 +377,7 @@ public class AssetContentTests
                 "scene.pharmacy.interior.window-broken",
                 "scene.pharmacy.interior.cabinet-broken",
                 "scene.bus-stop.bus",
+                "scene.bus-stop.fence-drawing",
                 "scene.village.stick",
                 "scene.bekish.yard.smoke.1",
                 "scene.bekish.yard.smoke.2",
@@ -386,7 +388,7 @@ public class AssetContentTests
             ignoreOrder: true);
         foreach (var overlay in overlays)
         {
-            overlay.Conversion.ShouldBeOneOf("copy", "frx-jpeg", "frx-image-to-png");
+            overlay.Conversion.ShouldBeOneOf("copy", "frx-jpeg", "frx-image-to-png", "image-to-png");
             File.Exists(ResolveAssetFile(overlay.File)).ShouldBeTrue();
         }
     }
@@ -580,7 +582,7 @@ public class AssetContentTests
     private static void ValidateTextureAsset(TextureAsset asset, string path)
     {
         var extension = Path.GetExtension(asset.File);
-        if (asset.Conversion is "ico-to-png" or "generated-png" or "frx-image-to-png")
+        if (asset.Conversion is "ico-to-png" or "image-to-png" or "generated-png" or "frx-image-to-png")
         {
             extension.ShouldBe(".png");
         }

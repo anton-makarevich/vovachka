@@ -66,6 +66,11 @@ public class VovachkaLocalizationResourcesProviderTests
         strings["self.look"].ShouldBe("Гэта ж Я!");
         strings["hall.close-wardrobe-first"].ShouldBe("Трэба спачатку зачыніць шафу");
         strings["item.hammer.name"].ShouldBe("Mалаток");
+        strings["item.pencil.name"].ShouldBe("Сашкаў аловак");
+        strings["bedroom.pencil.look"].ShouldBe("Аловак заваліўся за стол");
+        strings["bedroom.pencil.need-bag"].ShouldBe("Можа і спатрэбіцца, але ў руках я яго насіць не буду");
+        strings["bedroom.book.drawn"].ShouldBe("Я намаляваў Сашку у яго ж кніжцы, гы-гы-гы");
+        strings["bedroom.book.draw-already"].ShouldBe("Хопіць займацца ерундой");
         strings["ui.mainmenu.new-game"].ShouldBe("Новая Гульня");
     }
 

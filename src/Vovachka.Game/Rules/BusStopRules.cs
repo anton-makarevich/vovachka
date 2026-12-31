@@ -1,5 +1,6 @@
 using Sanet.Quest.Core;
 using Sanet.Quest.Rules;
+using Sanet.Quest.Rules.Conditions;
 using Sanet.Quest.Rules.Effects;
 using Sanet.Vovachka.Game.Ids;
 
@@ -38,6 +39,22 @@ internal static class BusStopRules
         Act2Rules.Message("bus-stop.fence-left.use", Hotspots.BusStopFenceLeft, Verbs.Use, Texts.BusStopFenceUse),
         Act2Rules.Message("bus-stop.fence-panel.look", Hotspots.BusStopFencePanel, Verbs.Look, Texts.BusStopFenceLook),
         Act2Rules.Message("bus-stop.fence-panel.use", Hotspots.BusStopFencePanel, Verbs.Use, Texts.BusStopFenceUse),
+        new(
+            RuleIds.BusStopFencePanelPencil,
+            RuleMatch.ForHotspot(Hotspots.BusStopFencePanel, tool: Items.Pencil),
+            Conditions: [new FlagClear(Flags.BusStopFenceDrawn)],
+            Effects:
+            [
+                new SetFlag(Flags.BusStopFenceDrawn),
+                new ShowMessage(Texts.BusStopFenceDrawn)
+            ],
+            Approach: InteractionApproach.WalkThenApply),
+        new(
+            RuleIds.BusStopFencePanelPencilAlready,
+            RuleMatch.ForHotspot(Hotspots.BusStopFencePanel, tool: Items.Pencil),
+            Conditions: [new FlagSet(Flags.BusStopFenceDrawn)],
+            Effects: [new ShowMessage(Texts.BusStopFenceDrawAlready)],
+            Approach: InteractionApproach.Immediate),
         Act2Rules.Message("bus-stop.fence-section.look", Hotspots.BusStopFenceSection, Verbs.Look, Texts.BusStopFenceLook),
         Act2Rules.Message("bus-stop.fence-section.use", Hotspots.BusStopFenceSection, Verbs.Use, Texts.BusStopFenceSectionUse)
     ];

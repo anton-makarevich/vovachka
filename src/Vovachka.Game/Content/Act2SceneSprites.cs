@@ -97,6 +97,12 @@ internal static class Act2SceneSprites
     internal static IReadOnlyList<SceneSpriteDefinition> CreateBusStop() =>
     [
         new(
+            Assets.BusStopFenceDrawingOverlay,
+            new ScenePoint(794, 252),
+            174,
+            266,
+            VisibleWhen: [new FlagSet(Flags.BusStopFenceDrawn)]),
+        new(
             Assets.BusStopBus,
             BusStopPosition,
             BusWidth,

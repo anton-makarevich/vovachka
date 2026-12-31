@@ -43,6 +43,10 @@
   <data name="item.key.description" xml:space="preserve"><value>The key to the street door.</value></data>
   <data name="item.key.look" xml:space="preserve"><value>The key to the street door.</value></data>
   <data name="item.key.use" xml:space="preserve"><value>I should use it on a door.</value></data>
+  <data name="item.pencil.name" xml:space="preserve"><value>Sashka's pencil</value></data>
+  <data name="item.pencil.description" xml:space="preserve"><value>Sashka's pencil.</value></data>
+  <data name="item.pencil.look" xml:space="preserve"><value>Sashka's pencil.</value></data>
+  <data name="item.pencil.use" xml:space="preserve"><value>I should draw something with it.</value></data>
   <data name="document.grandfather-letter" xml:space="preserve"><value>Dear Vovachka.&#xA;It was a great misfortune that befell us that made us write to you. You probably remember Bekish's bitch: well, this insolent beast has gone completely mad, running around the yard and tearing chickens and other livestock to pieces. We do not leave the house: we are afraid it will eat us.&#xA;Come urgently to Varoni and KILL THIS BITCH.&#xA;Grandfather and grandmother.</value></data>
   <data name="document.grandfather-letter.close" xml:space="preserve"><value>Close</value></data>
   <data name="hall.wardrobe.look" xml:space="preserve"><value>The wardrobe doors.</value></data>
@@ -63,6 +67,9 @@
   <data name="bedroom.hammer.look" xml:space="preserve"><value>A hammer.</value></data>
   <data name="bedroom.hammer.taken" xml:space="preserve"><value>A hammer. It might come in handy.</value></data>
   <data name="bedroom.hammer.need-bag" xml:space="preserve"><value>It might come in handy, but I will not carry it in my hands.</value></data>
+  <data name="bedroom.pencil.look" xml:space="preserve"><value>The pencil fell behind the table.</value></data>
+  <data name="bedroom.pencil.taken" xml:space="preserve"><value>I picked up Sashka's pencil.</value></data>
+  <data name="bedroom.pencil.need-bag" xml:space="preserve"><value>It might come in handy, but I will not carry it in my hands.</value></data>
   <data name="bedroom.lamp.look" xml:space="preserve"><value>A lamp.</value></data>
   <data name="bedroom.lamp.on" xml:space="preserve"><value>Patsa-Vatsa said to save electricity!</value></data>
   <data name="bedroom.lamp.off" xml:space="preserve"><value>I turned the lamp off.</value></data>
@@ -115,6 +122,8 @@
   <data name="bedroom.lamp.already-on" xml:space="preserve"><value>Why turn on the lamp when going to the village?</value></data>
   <data name="bedroom.book.look" xml:space="preserve"><value>Sashka likes books.</value></data>
   <data name="bedroom.book.use" xml:space="preserve"><value>What, what, I am not going to read, especially this one.</value></data>
+  <data name="bedroom.book.drawn" xml:space="preserve"><value>I drew Sashka in his own little book, hee-hee-hee.</value></data>
+  <data name="bedroom.book.draw-already" xml:space="preserve"><value>Enough fooling around.</value></data>
   <data name="living.portrait.look" xml:space="preserve"><value>My father.</value></data>
   <data name="living.portrait.use" xml:space="preserve"><value>I will not drag him around.</value></data>
   <data name="living.portrait.hammer" xml:space="preserve"><value>A hammer is not for hitting my father.</value></data>
@@ -410,6 +419,8 @@
   <data name="bus-stop.fence-inscription.look" xml:space="preserve"><value>My friend Vasya wrote it (or maybe pooped it)</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="bus-stop.fence-inscription.use" xml:space="preserve"><value>I will not climb over here</value></data>
+  <data name="bus-stop.fence.drawn" xml:space="preserve"><value>I wrote on the fence: 'SASHKA MUST DIE!'</value></data>
+  <data name="bus-stop.fence.draw-already" xml:space="preserve"><value>I have already written everything here.</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="policeman.look" xml:space="preserve"><value>A cop!!! I need to run</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->

@@ -33,6 +33,7 @@
     <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/item.hammer.icon.png" ContentPath="Textures/item.hammer.icon.png" />
     <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/item.wallet.icon.png" ContentPath="Textures/item.wallet.icon.png" />
     <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/item.key.icon.png" ContentPath="Textures/item.key.icon.png" />
+    <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/item.pencil.icon.png" ContentPath="Textures/item.pencil.icon.png" />
     <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/verb.walk.cursor.png" ContentPath="Textures/verb.walk.cursor.png" />
     <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/verb.use.cursor.png" ContentPath="Textures/verb.use.cursor.png" />
     <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/verb.look.cursor.png" ContentPath="Textures/verb.look.cursor.png" />
@@ -72,6 +73,7 @@
     <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/scene.pharmacy.interior.window-broken.jpg" ContentPath="Textures/scene.pharmacy.interior.window-broken.jpg" />
     <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/scene.pharmacy.interior.cabinet-broken.jpg" ContentPath="Textures/scene.pharmacy.interior.cabinet-broken.jpg" />
     <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/scene.bus-stop.bus.jpg" ContentPath="Textures/scene.bus-stop.bus.jpg" />
+    <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/scene.bus-stop.fence-drawing.png" ContentPath="Textures/scene.bus-stop.fence-drawing.png" />
     <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/scene.shop.interior.window-broken.jpg" ContentPath="Textures/scene.shop.interior.window-broken.jpg" />
     <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/scene.bekish.yard.background.jpg" ContentPath="Textures/scene.bekish.yard.background.jpg" />
     <VovachkaRuntimeContent Include="$(MSBuildThisFileDirectory)../../../assets/Textures/scene.grandfather.yard.background.jpg" ContentPath="Textures/scene.grandfather.yard.background.jpg" />

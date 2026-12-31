@@ -11,6 +11,9 @@ public static class Sequences
     /// <summary>Walk-then-take sequence for the bedroom hammer.</summary>
     public static readonly SequenceId BedroomHammerTake = new("sequence.bedroom.hammer.take");
 
+    /// <summary>Walk-then-take sequence for Sashka's pencil behind the bedroom table.</summary>
+    public static readonly SequenceId BedroomPencilTake = new("sequence.bedroom.pencil.take");
+
     /// <summary>Walk-then-take sequence for the living-room key.</summary>
     public static readonly SequenceId LivingKeyTake = new("sequence.living.key.take");
 

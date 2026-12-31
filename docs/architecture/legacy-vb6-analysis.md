@@ -61,7 +61,7 @@ The active verb is the integer global `intro.klm`. The selected inventory item i
 | `11` | Use vitamins | `Sumk.Image11` |
 | `12` | Use aspirin | `Sumk.Image12` |
 | `13` | Use sleeping pills | `Sumk.Image13` |
-| `14` | Unused | Dead branch in `Form2.Label7` |
+| `14` | Use pencil (`Сашкаў аловак`) | Old-build `Sumk.Image14`; draws in Sashka's book via `Form2.Label7` |
 | `15` | Use stick with nails | `Sumk.Image15` |
 | `20` | Input locked while walking or during a cutscene | Any walking sequence |
 
@@ -148,7 +148,7 @@ There is no item ownership abstraction: an item is "owned" if its inventory imag
 | Room | State |
 | --- | --- |
 | `Form1` | `dver` (wardrobe open), `VovX`/`VovY`, item images |
-| `Form2` | `mal` (drew in a book), lamp image |
+| `Form2` | `mal` (drew in a book), lamp image; old build also has `Image4` pencil pickup and `Timer6` |
 | `Form3` | Door overlay and item images |
 | `Form4` | Toilet sequence, `scau` |
 | `Form5`–`Form10` | Alarm/policeman timers and images, window images, shop goods, bus animation |
@@ -229,9 +229,10 @@ The forms connect as follows. Every transition is triggered by a click/walk hots
 | Leave for the street | Hallway street door needs the key (`klm = 5`); entering the street starts Act II |
 | Read the letter | `Dedlist` text window |
 | Hit yourself with the hammer | Self hotspot with hammer: first two hits increment `zdar`, third triggers the suicide ending |
-| Draw in the book | `Form2.Label7` checks `klm = 14`, an item that does not exist; effectively dead/incomplete content |
+| Pencil side quest (old build) | `ВОВАЧКА_old.EXE` still contains `Form2.Image4` (look: "Аловак заваліўся за стол", missing-bag refusal, walk to `VovX=1200, VovY=4320` then `Timer6` adds `Sumk.Image14`), `Sumk.Image14` ("Сашкаў аловак") and the `Form2.Label7` `klm = 14` book-drawing branch. The final source removed the controls and commented out `Timer6`. |
+| Draw in the book | Old-build pencil (`klm = 14`) on `Form2.Label7`: first use prints "Я намаляваў Сашку у яго ж кніжцы, гы-гы-гы" and sets `mal = 1`; repeated use prints "Хопіць займацца ерундой". Restored in the rebuild as optional side content (`flag.bedroom.book.drawn`). |
 
-The bag check (`intro.osumk`) is present in the key, wallet, hammer and letter handlers; the bag itself is taken immediately. This is easy to miss because the key and wallet handlers look like ordinary pickups.
+The bag check (`intro.osumk`) is present in the key, wallet, hammer, letter and old-build pencil handlers; the bag itself is taken immediately. This is easy to miss because the key and wallet handlers look like ordinary pickups.
 
 ### Act II
 
@@ -243,6 +244,7 @@ The bag check (`intro.osumk`) is present in the key, wallet, hammer and letter h
 | Sleeping pills | Break the pharmacy glass with the hammer; alarm starts, pharmacist shouts, policeman arrives; after walking away, `Timer7` adds the pills |
 | Break a window | Hammer on street/shop/pharmacy windows; alarm, policeman spawn, chase; some windows set room-specific images |
 | Deal with the policeman | Use moonshine on the policeman -> he leaves; if he reaches the player -> 15-day arrest ending |
+| Pencil on the clean bus-stop fence | The old build's pencil item can be carried to Act II; the rebuild maps its optional fence-drawing behaviour to the clean bus-stop fence panel (`Form10.Image2`), showing `GRAF/NADPIS.GIF` as the fence drawing overlay (`flag.bus-stop.fence.drawn`) and awarding one-time optional points. The street's narrow fence already carries Vasya's baked-in inscription, so it is not the drawing target. |
 | Milk/cola red herrings | Using milk or cola on yourself on the street destroys the item with a joke |
 | Buy a bus ticket | `Pryp` offers Savichi (56), Varoni (54), Poci (52); only Varoni reaches Act III |
 | Wrong destination | `Kuded = 2` triggers the "unknown village until 2064" death after the bus ride |

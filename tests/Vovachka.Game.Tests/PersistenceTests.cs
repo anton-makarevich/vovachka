@@ -193,6 +193,40 @@ public class PersistenceTests
     }
 
     [Fact]
+    public async Task Facade_SaveLoad_RoundTripsPencilFenceDrawingFlagAndScore()
+    {
+        var store = new InMemorySaveStore();
+        var time = new ManualTimeProvider(WrittenNow);
+        var quest = new VovachkaQuest(store, Act1TestDriver.FixedNow, time);
+        Act1TestDriver.DismissIntro(quest.Session);
+        Act1TestDriver.AcquirePencil(quest.Session);
+        Act1TestDriver.CompleteAct1ToStreet(quest.Session);
+        Act1TestDriver.Act(quest.Session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.StreetExitBusStop));
+        Act1TestDriver.Act(
+            quest.Session,
+            Verbs.Use,
+            new InteractionTarget.Hotspot(Hotspots.BusStopFencePanel),
+            tool: Items.Pencil);
+        quest.Session.State.Flags.ShouldContain(Flags.BusStopFenceDrawn);
+        var score = quest.Session.State.Score;
+        score.ShouldBeGreaterThan(0);
+
+        await quest.SaveAsync("slot-1");
+        quest.NewGame();
+        (await quest.LoadAsync("slot-1")).ShouldBeTrue();
+
+        quest.Session.State.Flags.ShouldContain(Flags.BusStopFenceDrawn);
+        quest.Session.State.Score.ShouldBe(score);
+        quest.Session.State.Inventory.Contains(Items.Pencil).ShouldBeTrue();
+        Act1TestDriver.Act(
+            quest.Session,
+            Verbs.Use,
+            new InteractionTarget.Hotspot(Hotspots.BusStopFencePanel),
+            tool: Items.Pencil);
+        quest.Session.State.Score.ShouldBe(score);
+    }
+
+    [Fact]
     public async Task Facade_SaveLoad_RoundTripsWalletMoney()
     {
         var store = new InMemorySaveStore();

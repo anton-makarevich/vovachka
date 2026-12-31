@@ -377,6 +377,18 @@
       ]
     },
     {
+      "key": "item.pencil.icon",
+      "file": "Textures/item.pencil.icon.png",
+      "kind": "item-icon",
+      "width": 32,
+      "height": 32,
+      "source": "references/Old/Vovachka/GRAF/ALOV.ICO",
+      "conversion": "ico-to-png",
+      "legacyCopies": [
+        "references/Old/Vovachka/ВОВАЧКА_old.EXE"
+      ]
+    },
+    {
       "key": "verb.walk.cursor",
       "file": "Textures/verb.walk.cursor.png",
       "kind": "verb-cursor",
@@ -847,6 +859,15 @@
       "legacyCopies": [
         "references/Old/Vovachka/DATA/FORM10.FRX:E05D"
       ]
+    },
+    {
+      "key": "scene.bus-stop.fence-drawing",
+      "file": "Textures/scene.bus-stop.fence-drawing.png",
+      "kind": "scene-overlay",
+      "width": 87,
+      "height": 133,
+      "source": "references/Old/Vovachka/GRAF/NADPIS.GIF",
+      "conversion": "image-to-png"
     },
     {
       "key": "scene.shop.interior.window-broken",
