@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Gum;
 using Gum.Forms;
 using Gum.Wireframe;
+using KernSmith;
 using KernSmith.Gum;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Xna.Framework;
@@ -23,6 +24,7 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
 {
     private const int DesignWidth = (int)UiStyles.DesignWidth;
     private const int DesignHeight = (int)UiStyles.DesignHeight;
+    private const string ContentDirectoryName = "Content";
     private const string CyrillicFontRange = "1024-1279";
     private const int DefaultGumFontSize = 18;
     private const int DefaultGumFontAtlasSize = 512;
@@ -36,6 +38,7 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
     private GameViewModel? _cueViewModel;
     private HostCueHandler? _cueHandler;
     private MonogameInputAdapter? _inputAdapter;
+    private BrowserInputAdapter? _browserInput;
     private Task? _startupNavigationTask;
     private SpriteBatch? _spriteBatch;
     private Texture2D? _pixel;
@@ -66,9 +69,9 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
         InactiveSleepTime = TimeSpan.FromMilliseconds(50);
         IsMouseVisible = true;
         Window.Title = _settings.WindowTitle;
-        Window.AllowUserResizing = true;
+        Window.AllowUserResizing = !OperatingSystem.IsBrowser();
         Window.ClientSizeChanged += OnClientSizeChanged;
-        Content.RootDirectory = "Content";
+        Content.RootDirectory = ContentDirectoryName;
     }
 
     /// <inheritdoc />
@@ -89,7 +92,15 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
         BmfcSave.AddFontRange(CyrillicFontRange);
         GumService.Default.Initialize(this, DefaultVisualsVersion.V3);
         _gumInitialized = true;
-        GumService.Default.UseKernSmith();
+        if (OperatingSystem.IsBrowser())
+        {
+            RegisterBundledBrowserFont();
+            GumService.Default.UseKernSmith(RasterizerBackend.StbTrueType);
+        }
+        else
+        {
+            GumService.Default.UseKernSmith();
+        }
         ReplaceEmbeddedDefaultFonts();
         var previousSynchronizationContext = SynchronizationContext.Current;
         GumService.Default.UseSingleThreadedAsync();
@@ -108,7 +119,9 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
         _navigationHost = new MonogameGumNavigationHost(DesignWidth, DesignHeight);
         var loaderManager = LoaderManager.Self;
         var fallbackContentLoader = loaderManager.ContentLoader;
-        var contentRoot = Path.Combine(AppContext.BaseDirectory, "Content");
+        var contentRoot = OperatingSystem.IsBrowser()
+            ? "/" + ContentDirectoryName
+            : Path.Combine(AppContext.BaseDirectory, ContentDirectoryName);
         _services = MonogameCompositionRoot.Build(
             GraphicsDevice,
             contentRoot,
@@ -122,6 +135,11 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
         var navigation = _services.GetRequiredService<INavigationService>();
         _startupNavigationTask = navigation.NavigateToViewModelAsync<MainMenuViewModel>();
         _inputAdapter = new MonogameInputAdapter();
+        if (OperatingSystem.IsBrowser())
+        {
+            _browserInput = new BrowserInputAdapter(Window);
+        }
+
         _contentLoaded = true;
     }
 
@@ -154,6 +172,7 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
         }
 
         var scaledDelta = TimeSpan.FromTicks((long)(delta.Ticks * speed));
+        _browserInput?.Sync();
         _navigationHost.ProcessPendingActions();
         ObserveStartupNavigation();
         var activeGameScreen = _navigationHost.CurrentScreen as GameScreen;
@@ -249,6 +268,24 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
         base.Dispose(disposing);
     }
 
+    private static void RegisterBundledBrowserFont()
+    {
+        using var stream = typeof(GumFontGenerator).Assembly.GetManifestResourceStream(
+            "KernSmith.Gum.Fonts.LiberationSans-Regular.ttf");
+        if (stream is null)
+        {
+            return;
+        }
+
+        using var memory = new MemoryStream();
+        stream.CopyTo(memory);
+        var bytes = memory.ToArray();
+        foreach (var family in DefaultGumFontFamilies)
+        {
+            KernSmithFontCreator.RegisterFont(family, bytes);
+        }
+    }
+
     // Gum's embedded Latin-1 default fonts take precedence over KernSmith at size 18; replace them,
     // along with their Arial and Liberation Sans style variants, with Cyrillic-capable fonts.
     private static void ReplaceEmbeddedDefaultFonts()
@@ -299,8 +336,9 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
 
     private void OnClientSizeChanged(object? sender, EventArgs e)
     {
-        if (_disposed)
+        if (_disposed || OperatingSystem.IsBrowser())
         {
+            // The browser Adaptive canvas resize policy already updates the back buffer and raises this event.
             return;
         }
 
@@ -447,6 +485,8 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
 
         _cueHandler = null;
         _inputAdapter = null;
+        _browserInput?.Dispose();
+        _browserInput = null;
         _isCustomCursorVisible = false;
         IsMouseVisible = true;
         _cursorTexture = null;

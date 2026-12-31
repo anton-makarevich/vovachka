@@ -33,7 +33,9 @@ internal static class MonogameCompositionRoot
             LocalizationResourcesAnchor.ResourceBaseName));
         services.AddSingleton<HostSettings>();
         services.AddSingleton(applicationExit);
-        services.AddSingleton<ISaveStore>(_ => new DesktopSaveStore());
+        services.AddSingleton<ISaveStore>(_ => OperatingSystem.IsBrowser()
+            ? new BrowserSaveStore()
+            : new DesktopSaveStore());
         services.AddSingleton<QuestDefinition>(_ => VovachkaWorld.CreateValidated());
         services.AddSingleton<VovachkaQuest>(provider => new VovachkaQuest(
             provider.GetRequiredService<QuestDefinition>(),

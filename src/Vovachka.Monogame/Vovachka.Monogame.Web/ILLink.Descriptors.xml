@@ -1,0 +1,24 @@
+<linker>
+  <!-- Navigation creates registered Gum screen views through Activator.CreateInstance and resolves view models through DI. -->
+  <assembly fullname="Vovachka.UI">
+    <type fullname="Sanet.Vovachka.UI.Screens.MainMenuScreen" preserve="all" />
+    <type fullname="Sanet.Vovachka.UI.Screens.GameScreen" preserve="all" />
+  </assembly>
+  <assembly fullname="Vovachka.Presentation">
+    <type fullname="Sanet.Vovachka.Presentation.ViewModels.MainMenuViewModel" preserve="all" />
+    <type fullname="Sanet.Vovachka.Presentation.ViewModels.GameViewModel" preserve="all" />
+  </assembly>
+  <!-- BrowserInputAdapter bridges DOM input into MonoGame's managed input state. -->
+  <assembly fullname="MonoGame.Framework">
+    <type fullname="Microsoft.Xna.Framework.GameWindow">
+      <field name="MouseState" preserve="all" />
+      <field name="TouchPanelState" preserve="all" />
+    </type>
+    <type fullname="Microsoft.Xna.Framework.Input.Keyboard">
+      <field name="Keys" preserve="all" />
+    </type>
+    <type fullname="Microsoft.Xna.Framework.Input.Touch.TouchPanelState">
+      <method name="AddEvent" preserve="all" />
+    </type>
+  </assembly>
+</linker>

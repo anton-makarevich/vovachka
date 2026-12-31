@@ -6,7 +6,17 @@
     <OutputType>WinExe</OutputType>
     <IsPackable>false</IsPackable>
     <Description>MonoGame desktop executable head.</Description>
+    <MonoGamePlatform>DesktopGL</MonoGamePlatform>
+    <RollForward>Major</RollForward>
+    <PublishReadyToRun>false</PublishReadyToRun>
+    <TieredCompilation>false</TieredCompilation>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MonoGame.Runtime.Windows.DesktopGL4" Version="$(MonoGameVersion)" />
+    <PackageReference Include="MonoGame.Runtime.Mac.DesktopGL4" Version="$(MonoGameVersion)" />
+    <PackageReference Include="MonoGame.Runtime.Linux.DesktopGL4" Version="$(MonoGameVersion)" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Vovachka.Monogame\Vovachka.Monogame.csproj" />

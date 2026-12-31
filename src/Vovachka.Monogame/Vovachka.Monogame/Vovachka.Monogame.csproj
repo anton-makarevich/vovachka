@@ -2,17 +2,20 @@
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>Sanet.Vovachka.Monogame</RootNamespace>
     <IsPackable>false</IsPackable>
     <Description>Shared MonoGame renderer, game bootstrap, and host adapters.</Description>
   </PropertyGroup>
 
+  <Import Project="Vovachka.Monogame.Content.props" />
+
   <ItemGroup>
-    <!-- Desktop-first shared bootstrap. Android/iOS heads stay as compiling stubs until
-         their platform MonoGame runtime packages replace the DesktopGL package. -->
-    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="$(MonoGameVersion)" />
+    <!-- Shared framework API; each platform head selects its MonoGame runtime package. -->
+    <PackageReference Include="MonoGame.Framework.Native" Version="$(MonoGameVersion)" />
     <PackageReference Include="Gum.MonoGame" Version="$(GumVersion)" />
     <PackageReference Include="KernSmith.MonoGameGum" Version="$(GumVersion)" />
+    <PackageReference Include="KernSmith.Rasterizers.StbTrueType" Version="0.28.0" />
     <PackageReference Include="Sanet.MVVM.Navigation.Gum" Version="$(SanetMvvmGumVersion)" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="$(MicrosoftExtensionsDependencyInjectionVersion)" />
   </ItemGroup>
@@ -26,93 +29,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Manifest-declared runtime content only: avoid globbing stray files that could ship or shadow an asset key. -->
-    <Content Include="..\..\..\assets\Textures\scene.home.hall.background.jpg" Link="Content\Textures\scene.home.hall.background.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\scene.home.bedroom.background.jpg" Link="Content\Textures\scene.home.bedroom.background.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\scene.home.living.background.jpg" Link="Content\Textures\scene.home.living.background.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\scene.home.corridor.background.jpg" Link="Content\Textures\scene.home.corridor.background.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\scene.street.background.jpg" Link="Content\Textures\scene.street.background.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.hero.idle.jpg" Link="Content\Textures\actor.hero.idle.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.hero.walk.left.1.jpg" Link="Content\Textures\actor.hero.walk.left.1.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.hero.walk.left.2.jpg" Link="Content\Textures\actor.hero.walk.left.2.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.hero.walk.left.3.jpg" Link="Content\Textures\actor.hero.walk.left.3.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.hero.walk.left.4.jpg" Link="Content\Textures\actor.hero.walk.left.4.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.hero.walk.left.5.jpg" Link="Content\Textures\actor.hero.walk.left.5.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.hero.walk.right.1.jpg" Link="Content\Textures\actor.hero.walk.right.1.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.hero.walk.right.2.jpg" Link="Content\Textures\actor.hero.walk.right.2.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.hero.walk.right.3.jpg" Link="Content\Textures\actor.hero.walk.right.3.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.hero.walk.right.4.jpg" Link="Content\Textures\actor.hero.walk.right.4.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.hero.walk.right.5.jpg" Link="Content\Textures\actor.hero.walk.right.5.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.hero.walk.up.1.jpg" Link="Content\Textures\actor.hero.walk.up.1.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.hero.walk.up.2.jpg" Link="Content\Textures\actor.hero.walk.up.2.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.hero.walk.up.3.jpg" Link="Content\Textures\actor.hero.walk.up.3.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.hero.walk.up.4.jpg" Link="Content\Textures\actor.hero.walk.up.4.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.hero.walk.up.5.jpg" Link="Content\Textures\actor.hero.walk.up.5.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.hero.walk.down.1.jpg" Link="Content\Textures\actor.hero.walk.down.1.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.hero.walk.down.2.jpg" Link="Content\Textures\actor.hero.walk.down.2.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.hero.walk.down.3.jpg" Link="Content\Textures\actor.hero.walk.down.3.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.hero.walk.down.4.jpg" Link="Content\Textures\actor.hero.walk.down.4.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.hero.walk.down.5.jpg" Link="Content\Textures\actor.hero.walk.down.5.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\item.bag.icon.png" Link="Content\Textures\item.bag.icon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\item.letter.icon.png" Link="Content\Textures\item.letter.icon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\item.hammer.icon.png" Link="Content\Textures\item.hammer.icon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\item.wallet.icon.png" Link="Content\Textures\item.wallet.icon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\item.key.icon.png" Link="Content\Textures\item.key.icon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\verb.walk.cursor.png" Link="Content\Textures\verb.walk.cursor.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\verb.use.cursor.png" Link="Content\Textures\verb.use.cursor.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\verb.look.cursor.png" Link="Content\Textures\verb.look.cursor.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\cursor.pipe.png" Link="Content\Textures\cursor.pipe.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\ui.menu.icon.png" Link="Content\Textures\ui.menu.icon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\ui.save.icon.png" Link="Content\Textures\ui.save.icon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\scene.home.hall.wardrobe-open.jpg" Link="Content\Textures\scene.home.hall.wardrobe-open.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\scene.home.bedroom.lamp-on.jpg" Link="Content\Textures\scene.home.bedroom.lamp-on.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\scene.home.living.door-open.jpg" Link="Content\Textures\scene.home.living.door-open.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\scene.home.corridor.toilet-open.jpg" Link="Content\Textures\scene.home.corridor.toilet-open.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\scene.shop.exterior.background.jpg" Link="Content\Textures\scene.shop.exterior.background.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\scene.pharmacy.exterior.background.jpg" Link="Content\Textures\scene.pharmacy.exterior.background.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\scene.shop.interior.background.jpg" Link="Content\Textures\scene.shop.interior.background.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\scene.pharmacy.interior.background.jpg" Link="Content\Textures\scene.pharmacy.interior.background.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\scene.bus-stop.background.jpg" Link="Content\Textures\scene.bus-stop.background.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\scene.village.background.jpg" Link="Content\Textures\scene.village.background.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\item.bread.icon.png" Link="Content\Textures\item.bread.icon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\item.baton.icon.png" Link="Content\Textures\item.baton.icon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\item.milk.icon.png" Link="Content\Textures\item.milk.icon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\item.cola.icon.png" Link="Content\Textures\item.cola.icon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\item.sausage.icon.png" Link="Content\Textures\item.sausage.icon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\item.moonshine.icon.png" Link="Content\Textures\item.moonshine.icon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\item.vitamins.icon.png" Link="Content\Textures\item.vitamins.icon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\item.aspirin.icon.png" Link="Content\Textures\item.aspirin.icon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\item.sleeping-pills.icon.png" Link="Content\Textures\item.sleeping-pills.icon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.policeman.walk.1.jpg" Link="Content\Textures\actor.policeman.walk.1.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.policeman.walk.2.jpg" Link="Content\Textures\actor.policeman.walk.2.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.policeman.walk.3.jpg" Link="Content\Textures\actor.policeman.walk.3.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.policeman.walk.4.jpg" Link="Content\Textures\actor.policeman.walk.4.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\actor.policeman.walk.5.jpg" Link="Content\Textures\actor.policeman.walk.5.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\scene.street.window-left-broken.jpg" Link="Content\Textures\scene.street.window-left-broken.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\scene.street.window-middle-broken.jpg" Link="Content\Textures\scene.street.window-middle-broken.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\scene.street.window-right-broken.jpg" Link="Content\Textures\scene.street.window-right-broken.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\scene.shop.exterior.window-broken.jpg" Link="Content\Textures\scene.shop.exterior.window-broken.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\scene.shop.exterior.shop-window-broken.jpg" Link="Content\Textures\scene.shop.exterior.shop-window-broken.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\scene.pharmacy.exterior.window-broken.jpg" Link="Content\Textures\scene.pharmacy.exterior.window-broken.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\scene.pharmacy.interior.window-broken.jpg" Link="Content\Textures\scene.pharmacy.interior.window-broken.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\scene.pharmacy.interior.cabinet-broken.jpg" Link="Content\Textures\scene.pharmacy.interior.cabinet-broken.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\scene.bus-stop.bus.jpg" Link="Content\Textures\scene.bus-stop.bus.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Textures\scene.shop.interior.window-broken.jpg" Link="Content\Textures\scene.shop.interior.window-broken.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Audio\sfx.door.wav" Link="Content\Audio\sfx.door.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Audio\sfx.item.wav" Link="Content\Audio\sfx.item.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Audio\sfx.bol.wav" Link="Content\Audio\sfx.bol.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Audio\sfx.tual.wav" Link="Content\Audio\sfx.tual.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Audio\sfx.krok.wav" Link="Content\Audio\sfx.krok.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Audio\music.hall.wav" Link="Content\Audio\music.hall.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Audio\music.street.wav" Link="Content\Audio\music.street.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Audio\music.failure.wav" Link="Content\Audio\music.failure.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Audio\sfx.glass.wav" Link="Content\Audio\sfx.glass.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Audio\sfx.policeman.wav" Link="Content\Audio\sfx.policeman.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Audio\sfx.policeman-step.wav" Link="Content\Audio\sfx.policeman-step.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Audio\sfx.alarm.wav" Link="Content\Audio\sfx.alarm.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Audio\sfx.bus-engine.wav" Link="Content\Audio\sfx.bus-engine.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\Audio\sfx.bus-stop.wav" Link="Content\Audio\sfx.bus-stop.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\..\..\assets\manifest.json" Link="Content\manifest.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="@(VovachkaRuntimeContent)">
+      <Link>Content\%(ContentPath)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
   </ItemGroup>
 
 </Project>
