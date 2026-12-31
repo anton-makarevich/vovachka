@@ -262,12 +262,12 @@ public class Act3WalkthroughTests
         session.State.Flags.ShouldNotContain(Flags.DogAsleep);
         session.State.Flags.ShouldContain(Flags.DogChasing);
         session.State.Actors[Actors.Dog].Visible.ShouldBeTrue();
-        session.State.Actors[Actors.Dog].Position.ShouldBe(new ScenePoint(1040, 700));
+        session.State.Actors[Actors.Dog].Position.ShouldBe(new ScenePoint(550, 690));
         session.State.ActiveSequences.ShouldContainKey(Sequences.DogPursuit);
     }
 
     [Fact]
-    public void Dog_WakeOutsideAct3DogScene_DoesNotStartChase()
+    public void Dog_WakeOutsideAct3DogScene_PendsChaseUntilReturningToSupportedScene()
     {
         var session = PrepareAct3();
         session.State.Inventory.Add(Items.SausageSleeping);
@@ -291,9 +291,78 @@ public class Act3WalkthroughTests
 
         wakeEvents.OfType<ShowMessageEvent>().ShouldContain(message => message.Text == Texts.DogWakes);
         session.State.Flags.ShouldNotContain(Flags.DogAsleep);
-        session.State.Flags.ShouldNotContain(Flags.DogChasing);
+        session.State.Flags.ShouldContain(Flags.DogChasing);
         session.State.ActiveSequences.ShouldNotContainKey(Sequences.DogPursuit);
+        session.State.Actors[Actors.Dog].Scene.ShouldNotBe(Scenes.GrandfatherYard);
         session.State.Ending.ShouldBeNull();
+
+        session.EnterScene(Scenes.Village, Spawns.VillageFromGrandfatherYard);
+        session.State.CurrentScene.ShouldBe(Scenes.Village);
+        session.State.Actors[Actors.Dog].Visible.ShouldBeTrue();
+        session.State.Actors[Actors.Dog].Position.ShouldBe(new ScenePoint(550, 690));
+        session.State.ActiveSequences.ShouldContainKey(Sequences.DogPursuit);
+    }
+
+    [Fact]
+    public void Dog_CrossingToVillageDuringChase_PlacesDogAwayFromSpawnAndContinuesPursuit()
+    {
+        var session = PrepareAct3();
+        session.EnterScene(Scenes.BekishYard, Spawns.BekishYardFromVillage);
+        session.Update(TimeSpan.FromSeconds(10));
+
+        Act(
+            session,
+            Verbs.Walk,
+            new InteractionTarget.Hotspot(Hotspots.BekishYardExitVillage));
+
+        session.State.CurrentScene.ShouldBe(Scenes.Village);
+        session.State.CurrentSpawn.ShouldBe(Spawns.VillageFromBekishYard);
+        session.State.Chapter.ShouldBe(Chapters.Act3);
+        session.State.Flags.ShouldContain(Flags.DogChasing);
+        session.State.ActiveSequences.ShouldContainKey(Sequences.DogPursuit);
+        session.State.ActiveSequences.ShouldNotContainKey(Sequences.Act3Arrival);
+        session.State.Actors[Actors.Dog].Visible.ShouldBeTrue();
+        session.State.Actors[Actors.Dog].Position.ShouldBe(new ScenePoint(550, 690));
+
+        session.Update(TimeSpan.Zero);
+        session.Update(TimeSpan.FromSeconds(1));
+
+        session.State.CurrentScene.ShouldBe(Scenes.Village);
+        session.State.ActiveSequences.ShouldContainKey(Sequences.DogPursuit);
+        session.State.ActiveSequences.ShouldNotContainKey(Sequences.Act3Arrival);
+        session.State.Actors[Actors.Dog].Position.X.ShouldBeGreaterThan(550);
+    }
+
+    [Fact]
+    public void Dog_StickMissesIfDogWakesBeforeApproachCompletes()
+    {
+        var session = PrepareAct3();
+        session.State.Inventory.Add(Items.SausageSleeping);
+        session.State.Inventory.Add(Items.StickNails);
+        session.EnterScene(Scenes.BekishYard, Spawns.BekishYardFromVillage);
+        session.Update(TimeSpan.FromSeconds(10));
+
+        session.Interact(new InteractionRequest(
+            null,
+            Items.SausageSleeping,
+            new InteractionTarget.Actor(Actors.Dog),
+            Approach: InteractionApproach.Immediate));
+        var kill = session.Interact(new InteractionRequest(
+            null,
+            Items.StickNails,
+            new InteractionTarget.Actor(Actors.Dog)));
+        kill.Accepted.ShouldBeTrue();
+        session.State.PendingInteraction.ShouldNotBeNull();
+
+        session.State.Flags.Remove(Flags.DogAsleep);
+        var events = Drive(session);
+
+        events.OfType<ShowMessageEvent>()
+            .ShouldContain(message => message.Text == Texts.DogStickTooFast);
+        events.OfType<PlaySoundEvent>()
+            .ShouldNotContain(sound => sound.Cue == AudioCues.DogHit);
+        session.State.Flags.ShouldNotContain(Flags.DogDead);
+        session.State.Actors[Actors.Dog].Visible.ShouldBeTrue();
     }
 
     [Fact]

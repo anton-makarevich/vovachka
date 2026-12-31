@@ -787,7 +787,7 @@
   <!-- Source: references/Old/Vovachka Act III / new English translation -->
   <data name="dog.dead" xml:space="preserve"><value>Сучыны мазгi размазаны па пяску, а я магу iсцi да дзеда з бабай, яны будуць задаволены</value></data>
   <!-- Source: references/Old/Vovachka Act III / new English translation -->
-  <data name="dog.catch" xml:space="preserve"><value>gatou</value></data>
+  <data name="dog.catch" xml:space="preserve"><value>Гатоў! Сабака цябе злавіў.</value></data>
   <!-- Source: references/Old/Vovachka Act III / new English translation -->
   <data name="grandfather.win.thanks" xml:space="preserve"><value>Ну дзякуй, Валодзя, я ведаў, ты гэта зможаш</value></data>
   <!-- Source: references/Old/Vovachka Act III / new English translation -->

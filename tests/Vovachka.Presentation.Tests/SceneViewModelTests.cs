@@ -993,4 +993,34 @@ public class SceneViewModelTests
         approach.FrameWidth.ShouldBe(66);
         approach.FrameHeight.ShouldBe(106);
     }
+
+    [Fact]
+    public void EnteringBekishYardFromVillage_ProjectsVisibleDogForHitTesting()
+    {
+        var quest = new VovachkaQuest(
+            new InMemorySaveStore().Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        var session = quest.Session;
+        session.ContinueDialogue();
+        session.State.Chapter = Chapters.Act3;
+        session.State.CurrentScene = Scenes.Village;
+        session.State.CurrentSpawn = Spawns.VillageFromBekishYard;
+        var hero = session.State.HeroState;
+        hero.Scene = Scenes.Village;
+        hero.Position = new ScenePoint(1067, 667);
+        hero.Facing = Facing.Left;
+        hero.Visible = true;
+        var game = new GameViewModel(quest, TestGameFactory.CreateLocalization());
+        game.Toolbar.SelectVerb(Verbs.Walk);
+
+        game.Scene.ClickHotspot(Hotspots.VillageExitBekish);
+
+        game.Scene.CurrentSceneId.ShouldBe(Scenes.BekishYard);
+        var dog = game.Scene.Actors.ShouldHaveSingleItem();
+        dog.Id.ShouldBe(Actors.Dog);
+        dog.AnimationKey.ShouldBe("actor.dog.idle");
+        game.Scene.HitTestTarget(new ScenePoint(961, 600))
+            .ShouldBe(new InteractionTarget.Actor(Actors.Dog));
+    }
 }

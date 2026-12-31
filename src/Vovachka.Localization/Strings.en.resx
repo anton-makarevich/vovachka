@@ -619,7 +619,7 @@
   <!-- Source: references/Old/Vovachka Act III / new English translation -->
   <data name="dog.dead" xml:space="preserve"><value>The bitch's brains are smeared across the sand, and I can go to grandfather and grandmother, they will be pleased</value></data>
   <!-- Source: references/Old/Vovachka Act III / new English translation -->
-  <data name="dog.catch" xml:space="preserve"><value>gatou</value></data>
+  <data name="dog.catch" xml:space="preserve"><value>Gotcha! The dog caught you.</value></data>
   <!-- Source: references/Old/Vovachka Act III / new English translation -->
   <data name="grandfather.win.thanks" xml:space="preserve"><value>Thank you, Volodya, I knew you could do it</value></data>
   <!-- Source: references/Old/Vovachka Act III / new English translation -->

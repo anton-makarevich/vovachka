@@ -77,13 +77,18 @@ internal static class DogRules
             Conditions: [new FlagSet(Flags.DogAsleep)],
             Effects:
             [
-                new StopAllSequences(),
-                new SetFlag(Flags.DogDead),
-                new ClearFlag(Flags.DogAsleep),
-                new ClearFlag(Flags.DogChasing),
-                new SetActorVisible(Actors.Dog, false),
-                new PlaySound(AudioCues.DogHit),
-                new ShowMessage(Texts.DogDead)
+                new Conditional(
+                    new FlagSet(Flags.DogAsleep),
+                    [
+                        new StopAllSequences(),
+                        new SetFlag(Flags.DogDead),
+                        new ClearFlag(Flags.DogAsleep),
+                        new ClearFlag(Flags.DogChasing),
+                        new SetActorVisible(Actors.Dog, false),
+                        new PlaySound(AudioCues.DogHit),
+                        new ShowMessage(Texts.DogDead)
+                    ],
+                    [new ShowMessage(Texts.DogStickTooFast)])
             ],
             Approach: InteractionApproach.WalkThenApply),
         new(

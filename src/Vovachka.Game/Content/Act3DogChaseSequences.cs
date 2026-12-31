@@ -11,7 +11,7 @@ namespace Sanet.Vovachka.Game.Content;
 internal static class Act3DogChaseSequences
 {
     internal const double CaptureDistance = 50;
-    internal static readonly ScenePoint VillageStart = new(1040, 700);
+    internal static readonly ScenePoint VillageStart = new(550, 690);
     internal static readonly ScenePoint BekishStart = new(961, 600);
     internal static readonly TimeSpan BekishDelay = TimeSpan.FromSeconds(10);
     internal static readonly TimeSpan VillageSleepDuration = TimeSpan.FromSeconds(10);

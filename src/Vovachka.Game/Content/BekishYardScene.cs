@@ -22,6 +22,13 @@ internal static class BekishYardScene
         ],
         BekishYardConnections.Create(),
         BekishYardEvents.Create(),
+        InitialActors:
+        [
+            new ActorPlacementDefinition(
+                Actors.Dog,
+                Position: Act3DogChaseSequences.BekishStart,
+                Facing: Facing.Left)
+        ],
         BackgroundKey: Assets.BekishYardBackground,
         Sprites: Act3SceneSprites.CreateBekishYard(),
         Labels: Act3SceneLabels.CreateBekishYard());

@@ -25,13 +25,6 @@ internal static class Act3Rules
             Effects: [new ShowMessage(text)],
             Approach: InteractionApproach.Immediate);
 
-    internal static QuestRule ToolMessage(string id, HotspotId hotspot, ItemId tool, TextKey text) =>
-        new(
-            Id(id),
-            RuleMatch.ForHotspot(hotspot, tool: tool),
-            Effects: [new ShowMessage(text)],
-            Approach: InteractionApproach.Immediate);
-
     internal static QuestRule NoOp(string id, HotspotId hotspot, VerbId verb) =>
         new(
             Id(id),

@@ -12,6 +12,8 @@ internal sealed record BeginDogChase : IQuestEffect
     public void Apply(QuestEffectContext context)
     {
         var state = context.State;
+        context.Apply(new SetFlag(Flags.DogChasing));
+
         var sceneId = state.CurrentScene;
         ScenePoint start;
         if (sceneId == Scenes.Village)
@@ -27,7 +29,6 @@ internal sealed record BeginDogChase : IQuestEffect
             return;
         }
 
-        context.Apply(new SetFlag(Flags.DogChasing));
         context.Apply(new PlaceActor(Actors.Dog, sceneId, start, Facing.Left));
         context.Apply(new SetActorVisible(Actors.Dog, true));
         context.Apply(new StartSequence(Sequences.DogPursuit));

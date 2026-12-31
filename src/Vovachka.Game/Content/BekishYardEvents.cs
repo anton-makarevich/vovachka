@@ -18,7 +18,8 @@ internal static class BekishYardEvents
             Effects:
             [
                 new PlaceActor(Actors.Dog, Scenes.BekishYard, Act3DogChaseSequences.BekishStart, Facing.Left),
-                new SetActorVisible(Actors.Dog, true)
+                new SetActorVisible(Actors.Dog, true),
+                new StartSequence(Sequences.DogPursuit)
             ]),
         new SceneEventDefinition(
             SceneEvents.BekishYardDogEnter,

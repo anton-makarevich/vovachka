@@ -9,8 +9,8 @@ internal static class Act3SceneLabels
 {
     internal static readonly SceneLabelDefinition VillageGrandfather = new(
         Texts.VillageLabelGrandfather,
-        new ScenePoint(24, 336),
-        66,
+        new ScenePoint(-3, 336),
+        120,
         34);
 
     internal static readonly SceneLabelDefinition VillageBekish = new(

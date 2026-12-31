@@ -261,6 +261,9 @@ public class WorldValidationTests
             Texts.VillageLabelBekish,
             Texts.VillageLabelVaroni
         ]);
+        var grandfatherLabel = village.Labels!.Single(label => label.Text == Texts.VillageLabelGrandfather);
+        grandfatherLabel.Width.ShouldBeGreaterThanOrEqualTo(110);
+        (grandfatherLabel.Position.X + (grandfatherLabel.Width / 2)).ShouldBe(57);
         var bekish = world.FindScene(Scenes.BekishYard).ShouldNotBeNull();
         bekish.Labels.ShouldNotBeNull().Single().Text.ShouldBe(Texts.VillageLabelBekish);
     }

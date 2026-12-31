@@ -332,7 +332,8 @@ public class SceneGeometryTests
         AssertWalkable(world, Scenes.Village, true,
             new ScenePoint(200, 576),
             new ScenePoint(603, 725),
-            new ScenePoint(1067, 667));
+            new ScenePoint(1067, 667),
+            new ScenePoint(550, 690));
         AssertWalkable(world, Scenes.Village, false,
             new ScenePoint(200, 300),
             new ScenePoint(600, 400));

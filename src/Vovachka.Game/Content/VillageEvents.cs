@@ -18,7 +18,8 @@ internal static class VillageEvents
             Effects:
             [
                 new PlaceActor(Actors.Dog, Scenes.Village, Act3DogChaseSequences.VillageStart, Facing.Left),
-                new SetActorVisible(Actors.Dog, true)
+                new SetActorVisible(Actors.Dog, true),
+                new StartSequence(Sequences.DogPursuit)
             ])
     ];
 }
