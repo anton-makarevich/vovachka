@@ -44,14 +44,6 @@ internal static class StoredSaveFormat
         return ValidateEnvelope(envelope, description);
     }
 
-    public static StoredSaveEnvelope DeserializeEnvelope(byte[] bytes, string description)
-    {
-        var envelope = JsonSerializer.Deserialize(
-            bytes,
-            StoredSaveJsonContext.Default.StoredSaveEnvelope);
-        return ValidateEnvelope(envelope, description);
-    }
-
     private static StoredSaveEnvelope ValidateEnvelope(StoredSaveEnvelope? envelope, string description)
     {
         if (envelope is null ||
