@@ -198,6 +198,7 @@ public sealed class QuestSession
         }
 
         _state = restoredState!;
+        QuestStateInitializer.AddMissingActors(_definition, _state);
         StartupEvents = [];
         _pauseReasons.Clear();
         Flow.ResetAfterRestore(_state);

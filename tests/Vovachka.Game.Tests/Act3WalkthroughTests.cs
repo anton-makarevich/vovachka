@@ -392,6 +392,42 @@ public class Act3WalkthroughTests
     }
 
     [Fact]
+    public void Restore_SaveWithoutDogActor_PlacesDogWhenEnteringBekishYardAndStartsChase()
+    {
+        var source = PrepareAct3();
+        var save = source.CreateSave();
+        var checkpoint = save.ChapterCheckpoint!;
+        var actorsWithoutDog = save.Actors
+            .Where(entry => entry.Key != Actors.Dog)
+            .ToDictionary(entry => entry.Key, entry => entry.Value);
+        var checkpointActorsWithoutDog = checkpoint.Actors
+            .Where(entry => entry.Key != Actors.Dog)
+            .ToDictionary(entry => entry.Key, entry => entry.Value);
+        var legacySave = save with
+        {
+            Actors = actorsWithoutDog,
+            ChapterCheckpoint = checkpoint with { Actors = checkpointActorsWithoutDog }
+        };
+        var restored = Act1TestDriver.NewSession();
+
+        restored.Restore(legacySave);
+        restored.EnterScene(Scenes.BekishYard, Spawns.BekishYardFromVillage);
+
+        restored.State.Actors.ShouldContainKey(Actors.Dog);
+        var dog = restored.State.Actors[Actors.Dog];
+        dog.Visible.ShouldBeTrue();
+        dog.Scene.ShouldBe(Scenes.BekishYard);
+        dog.Position.ShouldBe(new ScenePoint(961, 600));
+        restored.State.ActiveSequences.ShouldContainKey(Sequences.DogChaseBekishYard);
+
+        restored.Update(TimeSpan.FromSeconds(10));
+        restored.Update(TimeSpan.Zero);
+
+        restored.State.Flags.ShouldContain(Flags.DogChasing);
+        restored.State.ActiveSequences.ShouldContainKey(Sequences.DogPursuit);
+    }
+
+    [Fact]
     public void GrandfatherYard_WithDogDeadAndBread_ShowsWinEndingMessages()
     {
         var session = PrepareAct3();

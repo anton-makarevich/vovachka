@@ -81,21 +81,69 @@ internal static class QuestStateInitializer
         return definition.Actors[0];
     }
 
+    internal static void AddMissingActors(QuestDefinition definition, QuestState state)
+    {
+        var fallbackScene = definition.FindScene(state.CurrentScene)
+            ?? definition.FindScene(definition.Chapters[0].StartScene)
+            ?? throw new InvalidOperationException("Quest definition has no valid fallback scene.");
+        var added = new HashSet<ActorId>();
+        foreach (var actor in definition.Actors)
+        {
+            if (state.Actors.ContainsKey(actor.Id))
+            {
+                continue;
+            }
+
+            AddActor(definition, state, actor, fallbackScene);
+            added.Add(actor.Id);
+        }
+
+        if (added.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var scene in definition.Scenes)
+        {
+            if (scene.InitialActors is null)
+            {
+                continue;
+            }
+
+            foreach (var placement in scene.InitialActors)
+            {
+                if (added.Contains(placement.Actor))
+                {
+                    ApplyPlacement(definition, state, scene, placement);
+                }
+            }
+        }
+    }
+
     private static void AddActors(QuestDefinition definition, QuestState state, SceneDefinition startScene)
     {
         foreach (var actor in definition.Actors)
         {
-            var scene = actor.DefaultScene is null
-                ? startScene
-                : definition.FindScene(actor.DefaultScene.Value) ?? startScene;
-            state.Actors[actor.Id] = new ActorState
-            {
-                Scene = scene.Id,
-                Position = ResolveActorPosition(definition, actor, scene),
-                Facing = actor.DefaultFacing,
-                Visible = actor.IsHero || (actor.DefaultScene is not null && EvaluateVisible(definition, state, actor.VisibleWhen))
-            };
+            AddActor(definition, state, actor, startScene);
         }
+    }
+
+    private static void AddActor(
+        QuestDefinition definition,
+        QuestState state,
+        ActorDefinition actor,
+        SceneDefinition fallbackScene)
+    {
+        var scene = actor.DefaultScene is null
+            ? fallbackScene
+            : definition.FindScene(actor.DefaultScene.Value) ?? fallbackScene;
+        state.Actors[actor.Id] = new ActorState
+        {
+            Scene = scene.Id,
+            Position = ResolveActorPosition(definition, actor, scene),
+            Facing = actor.DefaultFacing,
+            Visible = actor.IsHero || (actor.DefaultScene is not null && EvaluateVisible(definition, state, actor.VisibleWhen))
+        };
     }
 
     private static ScenePoint ResolveActorPosition(

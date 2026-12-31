@@ -105,6 +105,7 @@ internal sealed class QuestChapterController
         var previousScene = _session.State.CurrentScene;
         var previousSpawn = _session.State.CurrentSpawn;
         ChapterCheckpointStore.Restore(_session.State, checkpoint);
+        QuestStateInitializer.AddMissingActors(_session.Definition, _session.State);
         _session.Actors.ClearPending();
         _session.State.ActiveSequences.Clear();
         _session.State.ActiveDialogue = null;
