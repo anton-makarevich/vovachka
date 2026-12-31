@@ -37,8 +37,8 @@ internal static class Act3DogChaseSequences
                     Actors.Hero,
                     CaptureDistance,
                     [
-                        new ShowMessage(Texts.DogCatch),
-                        new DogEffects.RestartAct3()
+                        new PlayMusic(AudioCues.MusicFailure),
+                        new EndGame(Endings.DogCatch)
                     ])
             ],
             LocksInput: false),

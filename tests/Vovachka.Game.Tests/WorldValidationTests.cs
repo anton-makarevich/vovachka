@@ -68,7 +68,7 @@ public class WorldValidationTests
         world.Verbs.Select(verb => verb.Id).ShouldBe([Verbs.Walk, Verbs.Use, Verbs.Look]);
         world.Actors.Select(actor => actor.Id).ShouldBe([Actors.Hero, Actors.Policeman, Actors.Dog]);
         world.Endings.Select(ending => ending.Id).ShouldBe(
-            [Endings.Suicide, Endings.ToiletAccident, Endings.Arrested, Endings.WrongVillage, Endings.Win]);
+            [Endings.Suicide, Endings.ToiletAccident, Endings.Arrested, Endings.WrongVillage, Endings.DogCatch, Endings.Win]);
     }
 
     [Fact]

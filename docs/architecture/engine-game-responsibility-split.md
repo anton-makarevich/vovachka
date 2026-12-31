@@ -219,7 +219,7 @@ Legacy act gates to map:
 | Street door with key -> `Zagr2` | Game rule -> `EndChapter`/`StartChapter(act2)` |
 | Bus with `Kuded = 1` -> `Zagr3` | Game rule/dialogue -> `StartChapter(act3)` |
 | `Opt.Unall*` | Engine session end + presentation menu |
-| Dog catch -> `Zagr3` | Game `RestartChapter(act3)` |
+| Dog catch -> `Zagr3` | Game `EndGame(ending.dog-catch)` failure ending |
 
 ## 11. Scene navigation split
 

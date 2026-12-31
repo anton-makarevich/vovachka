@@ -372,29 +372,28 @@ public class Act3WalkthroughTests
     }
 
     [Fact]
-    public void Dog_CatchingHeroRestartsAct3AndReplaysBusArrival()
+    public void Dog_CatchingHero_EndsWithDogCatchFailureAndGameOverReason()
     {
         var session = PrepareAct3();
         session.State.Inventory.Add(Items.StickNails);
         session.EnterScene(Scenes.BekishYard, Spawns.BekishYardFromVillage);
         session.Update(TimeSpan.FromSeconds(10));
         var events = new List<QuestEvent>();
-        for (var index = 0; index < 10 && session.State.CurrentScene == Scenes.BekishYard; index++)
+        for (var index = 0; index < 10 && session.Status == QuestStatus.Running; index++)
         {
             events.AddRange(session.Update(TimeSpan.FromSeconds(1)));
         }
 
-        events.OfType<ShowMessageEvent>().ShouldContain(message => message.Text == Texts.DogCatch);
+        session.State.Ending.ShouldBe(Endings.DogCatch);
+        session.Status.ShouldBe(QuestStatus.Ended);
         session.State.Chapter.ShouldBe(Chapters.Act3);
-        session.State.CurrentScene.ShouldBe(Scenes.Village);
-        session.State.CurrentSpawn.ShouldBe(Spawns.VillageFromBus);
-        session.State.Flags.ShouldNotContain(Flags.DogDead);
-        session.State.Flags.ShouldNotContain(Flags.DogChasing);
-        session.State.Flags.ShouldNotContain(Flags.DogAsleep);
-        session.State.Inventory.Contains(Items.StickNails).ShouldBeFalse();
-        session.State.ActiveSequences.ShouldContainKey(Sequences.Act3Arrival);
-        session.State.HeroState.Visible.ShouldBeFalse();
-        session.InputLocked.ShouldBeTrue();
+        session.State.CurrentScene.ShouldBe(Scenes.BekishYard);
+        session.State.ActiveSequences.ShouldBeEmpty();
+        session.State.Inventory.Contains(Items.StickNails).ShouldBeTrue();
+        events.OfType<ShowMessageEvent>().ShouldContain(message => message.Text == Texts.DogCatch);
+        events.OfType<PlayMusicEvent>().ShouldContain(item => item.Cue == AudioCues.MusicFailure);
+        events.OfType<EndGameEvent>().ShouldContain(end =>
+            end.Ending == Endings.DogCatch && end.Kind == EndingKind.Failure);
     }
 
     [Fact]

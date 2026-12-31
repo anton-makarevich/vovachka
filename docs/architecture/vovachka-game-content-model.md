@@ -400,8 +400,8 @@ A readable document dialogue with one text page and a single close button labell
   - Pick up `item.stick-nails`.
   - Manage the dog: sleep it with `item.sausage.sleeping` or scare it with the hammer, then kill it with `item.stick-nails` when close.
   - Enter `scene.grandfather.yard` with `flag.dog.dead = true`.
-- Exit condition: win ending. If the dog catches the hero, `RestartChapter(act3)` reloads Act III; it is not an ending.
-- Implementation status: Act III is rebuilt with the village, Bekish yard and grandfather yard scenes, the village bus arrival sequence (the hero stays hidden while the bus arrives and stops, appears on the road, then watches the bus leave), stick pickup, chapter-scoped dog visible in Bekish yard and pursuing across village/Bekish scenes after a 10-second delay, dog catch restarting Act III with the arrival replay, sleeping-sausage and hammer dog responses with village 10-second / Bekish 20-second wake timers, stick kill while asleep, shared dog rules across both scenes, and the grandfather win sequence with the optional bread line. The Bekish yard chimney smoke cycles through the recovered `scene.bekish.yard.smoke.1..3` frames with the legacy blank frame on a 250 ms interval. The shared renderer draws the chapter-scoped dog with recovered `actor.dog.idle`, `actor.dog.approach.*` and `actor.dog.run.*` frames and actor hit-testing.
+- Exit condition: win ending. If the dog catches the hero, the game ends with the `ending.dog-catch` failure ending and Game Over reason.
+- Implementation status: Act III is rebuilt with the village, Bekish yard and grandfather yard scenes, the village bus arrival sequence (the hero stays hidden while the bus arrives and stops, appears on the road, then watches the bus leave), stick pickup, chapter-scoped dog visible in Bekish yard and pursuing across village/Bekish scenes after a 10-second delay, dog catch ending in the `ending.dog-catch` failure Game Over, sleeping-sausage and hammer dog responses with village 10-second / Bekish 20-second wake timers, stick kill while asleep, shared dog rules across both scenes, and the grandfather win sequence with the optional bread line. The Bekish yard chimney smoke cycles through the recovered `scene.bekish.yard.smoke.1..3` frames with the legacy blank frame on a 250 ms interval. The shared renderer draws the chapter-scoped dog with recovered `actor.dog.idle`, `actor.dog.approach.*` and `actor.dog.run.*` frames and actor hit-testing.
 
 ## 8. Rule catalogue
 
@@ -562,7 +562,7 @@ Rule dog.hammer
     StartSequence("sequence.dog-retreat")
 ```
 
-The dog is a chapter-scoped actor, so the same rules cover `scene.village` (`Form11.Timer14`) and `scene.bekish.yard` (`Form12.Timer8`). "Dog is close" is a game-specific condition driven by the dog approach sequence, or the sequence can enable a temporary rule/hotspot. Do not put dog timers in the engine. If the dog catches the hero, the game calls `RestartChapter(act3)`, not `EndGame`.
+The dog is a chapter-scoped actor, so the same rules cover `scene.village` (`Form11.Timer14`) and `scene.bekish.yard` (`Form12.Timer8`). "Dog is close" is a game-specific condition driven by the dog approach sequence, or the sequence can enable a temporary rule/hotspot. Do not put dog timers in the engine. If the dog catches the hero, the game calls `EndGame(ending.dog-catch)`, like the other failure endings.
 
 ### Grandfather ending
 
@@ -655,7 +655,7 @@ These are gameplay/quality decisions, not accidental deviations:
 - Replace the global `zdar` counter with `variable.hammer.hits` and three ordered self-hammer rules with distinct lines.
 - Replace `Kuded` with a named destination flag and a chapter transition.
 - Replace `Sumk.time1..9` timer freezing with a paused game clock while inventory/dialogue is open.
-- Restart Act III on a dog catch with `RestartChapter(act3)`, not a fake ending.
+- End the game with the `ending.dog-catch` failure ending on a dog catch, matching the other Game Over reasons instead of reloading Act III.
 - Save active sequence id/step so mid-sequence saves work; do not disable saving during the policeman/dog hazards.
 - Treat the old speed slider as a host-side `delta` multiplier; the engine remains deterministic.
 - Fix the swapped save-slot labels and the wrong wardrobe control reference.
