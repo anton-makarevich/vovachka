@@ -18,7 +18,7 @@
     <RunAOTCompilation>true</RunAOTCompilation>
   </PropertyGroup>
 
-  <Import Project="..\Vovachka.Monogame\Vovachka.Monogame.Content.props" />
+  <Import Project="../Vovachka.Monogame/Vovachka.Monogame.Content.props" />
 
   <ItemGroup>
     <PackageReference Include="MonoGame.Runtime.Browser.WebGL2" Version="$(MonoGameVersion)" />
@@ -29,14 +29,28 @@
     <ProjectReference Include="..\Vovachka.Monogame\Vovachka.Monogame.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The shared manifest-declared content becomes static web assets published under wwwroot/Content. -->
+    <Content Include="@(VovachkaRuntimeContent)" Link="wwwroot/Content/%(ContentPath)" />
+    <!-- Ignore the staged copy if it already exists when the default wwwroot/** Content glob is evaluated. -->
+    <Content Remove="wwwroot/Content/**" />
+  </ItemGroup>
+
+  <!-- Static web assets in development are served from the project wwwroot, so stage the shared content there.
+       The staging directory is gitignored and only the manifest-declared destinations are included as Content. -->
   <Target Name="StageMonoGameWebContent" BeforeTargets="ResolveProjectStaticWebAssets;AssignTargetPaths">
     <Copy
       SourceFiles="@(VovachkaRuntimeContent)"
-      DestinationFiles="@(VovachkaRuntimeContent->'$(MSBuildProjectDirectory)\wwwroot\Content\%(ContentPath)')"
+      DestinationFiles="@(VovachkaRuntimeContent->'$(MSBuildProjectDirectory)/wwwroot/Content/%(ContentPath)')"
       SkipUnchangedFiles="true" />
+  </Target>
+
+  <!-- The referenced renderer also marks its Content as publish output for desktop/mobile heads; web content
+       ships under wwwroot/Content through static web assets, so drop the duplicate top-level publish copy. -->
+  <Target Name="RemoveDuplicateMonoGameWebContentFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
     <ItemGroup>
-      <Content Remove="wwwroot\Content\**" />
-      <Content Include="@(VovachkaRuntimeContent->'wwwroot\Content\%(ContentPath)')" />
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+        Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Replace('\','/').StartsWith('Content/'))" />
     </ItemGroup>
   </Target>
 
