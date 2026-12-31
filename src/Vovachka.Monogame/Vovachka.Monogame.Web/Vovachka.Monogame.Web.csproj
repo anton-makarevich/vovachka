@@ -18,7 +18,7 @@
     <RunAOTCompilation>true</RunAOTCompilation>
   </PropertyGroup>
 
-  <Import Project="..\Vovachka.Monogame\Vovachka.Monogame.Content.props" />
+  <Import Project="../Vovachka.Monogame/Vovachka.Monogame.Content.props" />
 
   <ItemGroup>
     <PackageReference Include="MonoGame.Runtime.Browser.WebGL2" Version="$(MonoGameVersion)" />
@@ -29,14 +29,17 @@
     <ProjectReference Include="..\Vovachka.Monogame\Vovachka.Monogame.csproj" />
   </ItemGroup>
 
-  <Target Name="StageMonoGameWebContent" BeforeTargets="ResolveProjectStaticWebAssets;AssignTargetPaths">
-    <Copy
-      SourceFiles="@(VovachkaRuntimeContent)"
-      DestinationFiles="@(VovachkaRuntimeContent->'$(MSBuildProjectDirectory)\wwwroot\Content\%(ContentPath)')"
-      SkipUnchangedFiles="true" />
+  <ItemGroup>
+    <!-- The shared manifest-declared content becomes static web assets directly (no generated wwwroot copy). -->
+    <Content Include="@(VovachkaRuntimeContent)" Link="wwwroot/Content/%(ContentPath)" />
+  </ItemGroup>
+
+  <!-- The referenced renderer also marks its Content as publish output for desktop/mobile heads; web content
+       ships under wwwroot/Content through static web assets, so drop the duplicate top-level publish copy. -->
+  <Target Name="RemoveDuplicateMonoGameWebContentFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
     <ItemGroup>
-      <Content Remove="wwwroot\Content\**" />
-      <Content Include="@(VovachkaRuntimeContent->'wwwroot\Content\%(ContentPath)')" />
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+        Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Replace('\','/').StartsWith('Content/'))" />
     </ItemGroup>
   </Target>
 

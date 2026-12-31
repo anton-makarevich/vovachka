@@ -30,7 +30,7 @@
 
   <ItemGroup>
     <Content Include="@(VovachkaRuntimeContent)">
-      <Link>Content\%(ContentPath)</Link>
+      <Link>Content/%(ContentPath)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </Content>
