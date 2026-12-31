@@ -67,3 +67,6 @@ skills-lock.json
 
 # Project-specific legacy output
 /gfx/
+
+# Generated MonoGame web runtime content staging (copied from assets/)
+src/Vovachka.Monogame/Vovachka.Monogame.Web/wwwroot/Content/
