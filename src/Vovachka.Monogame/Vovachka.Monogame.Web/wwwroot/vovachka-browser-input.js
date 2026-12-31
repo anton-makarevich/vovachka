@@ -80,6 +80,7 @@
             wheelX: 0,
             wheelY: 0,
             keys: new Set(),
+            heldKeys: new Set(),
             latchedKeys: new Set(),
             latchedButtons: 0,
             touches: [],
@@ -143,6 +144,7 @@
         }
 
         function resetInput() {
+            state.heldKeys.clear();
             state.keys.clear();
             state.latchedKeys.clear();
             state.latchedButtons = 0;
@@ -281,15 +283,27 @@
             }
 
             if (isDown) {
-                if (!state.keys.has(code)) {
-                    state.keys.add(code);
-                    state.latchedKeys.add(code);
-                    markDirty();
+                if (!state.heldKeys.has(e.code)) {
+                    state.heldKeys.add(e.code);
+                    if (!state.keys.has(code)) {
+                        state.keys.add(code);
+                        state.latchedKeys.add(code);
+                        markDirty();
+                    }
                 }
                 activateAudio();
             }
-            else if (state.keys.delete(code)) {
-                markDirty();
+            else if (state.heldKeys.delete(e.code)) {
+                let stillHeld = false;
+                for (const heldCode of state.heldKeys) {
+                    if (KeyCodes[heldCode] === code) {
+                        stillHeld = true;
+                        break;
+                    }
+                }
+                if (!stillHeld && state.keys.delete(code)) {
+                    markDirty();
+                }
             }
         }
 

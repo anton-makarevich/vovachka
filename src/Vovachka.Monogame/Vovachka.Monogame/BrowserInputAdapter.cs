@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -20,6 +21,7 @@ internal sealed class BrowserInputAdapter : IDisposable
     private readonly GameWindow _window;
     private string? _lastKeys;
     private bool _disposed;
+    private bool _failed;
 
     public BrowserInputAdapter(GameWindow window)
     {
@@ -29,12 +31,23 @@ internal sealed class BrowserInputAdapter : IDisposable
 
     public void Sync()
     {
-        if (_disposed)
+        if (_disposed || _failed)
         {
             return;
         }
 
-        var snapshot = BrowserInputInterop.Consume();
+        string snapshot;
+        try
+        {
+            snapshot = BrowserInputInterop.Consume();
+        }
+        catch (JSException exception)
+        {
+            _failed = true;
+            Debug.WriteLine($"Browser input disabled after JS interop failure: {exception.Message}");
+            return;
+        }
+
         if (string.IsNullOrEmpty(snapshot))
         {
             return;
@@ -94,21 +107,25 @@ internal sealed class BrowserInputAdapter : IDisposable
             return;
         }
 
-        _lastKeys = section;
         var keys = (List<Keys>?)KeyboardKeysField.GetValue(null);
-        keys?.Clear();
-        if (section.Length == 0 || keys is null)
+        if (keys is null)
         {
             return;
         }
 
-        foreach (var token in section.Split(','))
+        keys.Clear();
+        if (section.Length > 0)
         {
-            if (int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out var keyCode))
+            foreach (var token in section.Split(','))
             {
-                keys.Add((Keys)keyCode);
+                if (int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out var keyCode))
+                {
+                    keys.Add((Keys)keyCode);
+                }
             }
         }
+
+        _lastKeys = section;
     }
 
     private void ApplyTouches(string section)
