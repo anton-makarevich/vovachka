@@ -478,6 +478,30 @@ public class ValidationTests
         result.Errors.ShouldContain(error => error.Code == QuestValidationErrorCode.InvalidDefinition);
     }
 
+    [Fact]
+    public void Validate_SceneSpriteWithInvalidAnimation_ReturnsInvalidDefinition()
+    {
+        var world = ToyWorld.Create();
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var sprite = new SceneSpriteDefinition(
+            "sprite.toy.invalid-animation",
+            new ScenePoint(0, 0),
+            10,
+            10,
+            FrameKeys: ["frame.one", " "],
+            FrameDuration: TimeSpan.Zero);
+        var invalid = ToyWorld.ReplaceScene(world, hall with { Sprites = [sprite] });
+
+        var result = invalid.Validate();
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidDefinition &&
+            error.Message.Contains("empty animation frame asset key", StringComparison.Ordinal));
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidDefinition &&
+            error.Message.Contains("positive animation frame duration", StringComparison.Ordinal));
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]

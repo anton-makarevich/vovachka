@@ -192,6 +192,33 @@ public class SceneBinderTests
     }
 
     [Fact]
+    public void Attach_WithAnimatedSprite_ProjectsFrameKeysAndDuration()
+    {
+        var game = TestUiFactory.CreateGame();
+        game.Session.State.Chapter = Chapters.Act3;
+        game.Session.State.CurrentScene = Scenes.BekishYard;
+        game.Scene.RefreshFromSession();
+        var visual = Substitute.For<ISceneVisual>();
+        IReadOnlyList<SceneSpriteVisualState>? sprites = null;
+        visual.When(target => target.SetSceneSprites(Arg.Any<IReadOnlyList<SceneSpriteVisualState>>()))
+            .Do(call => sprites = call.Arg<IReadOnlyList<SceneSpriteVisualState>>());
+        using var sut = new SceneBinder(game, new SceneUiCommands(game.Scene), visual);
+
+        sut.Attach();
+
+        var smoke = sprites.ShouldNotBeNull().ShouldHaveSingleItem();
+        smoke.AssetKey.ShouldBe(Assets.BekishYardSmoke1);
+        smoke.FrameKeys.ShouldBe(
+        [
+            null,
+            Assets.BekishYardSmoke1,
+            Assets.BekishYardSmoke2,
+            Assets.BekishYardSmoke3
+        ]);
+        smoke.FrameDuration.ShouldBe(TimeSpan.FromMilliseconds(250));
+    }
+
+    [Fact]
     public void ProgrammaticHotspotClick_WithUseVerb_InvokesHotspotCommand()
     {
         var game = TestUiFactory.CreateGame();

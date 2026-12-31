@@ -24,6 +24,8 @@ public sealed class SceneView : ISceneVisual
     private readonly Label _cursorLabel;
     private readonly List<Panel> _hotspotRegions = [];
     private readonly List<(Image Image, Panel Layer)> _spriteImages = [];
+    private readonly List<int> _spriteFrameIndexes = [];
+    private readonly List<double> _spriteFrameElapsed = [];
     private readonly List<Label> _labelViews = [];
     private readonly List<ActorImage> _actorImages = [];
     private readonly List<Image> _characterOrder = [];
@@ -327,6 +329,7 @@ public sealed class SceneView : ISceneVisual
     public void Advance(TimeSpan delta)
     {
         AdvanceActors(delta);
+        AdvanceSprites(delta);
         if (_heroState is not { IsVisible: true, IsMoving: true } ||
             _heroFrameKeys.Count < 2 ||
             delta <= TimeSpan.Zero)
@@ -379,6 +382,41 @@ public sealed class SceneView : ISceneVisual
             }
 
             ApplyActorFrame(actor);
+        }
+    }
+
+    private void AdvanceSprites(TimeSpan delta)
+    {
+        if (delta <= TimeSpan.Zero)
+        {
+            return;
+        }
+
+        for (var index = 0; index < _sprites.Count && index < _spriteImages.Count; index++)
+        {
+            var state = _sprites[index];
+            if (state.FrameKeys is not { Count: > 1 } frames ||
+                state.FrameDuration is not { } duration ||
+                duration <= TimeSpan.Zero)
+            {
+                _spriteFrameElapsed[index] = 0;
+                continue;
+            }
+
+            var interval = duration.TotalSeconds;
+            _spriteFrameElapsed[index] += delta.TotalSeconds;
+            if (_spriteFrameElapsed[index] < interval)
+            {
+                continue;
+            }
+
+            while (_spriteFrameElapsed[index] >= interval)
+            {
+                _spriteFrameElapsed[index] -= interval;
+                _spriteFrameIndexes[index] = (_spriteFrameIndexes[index] + 1) % frames.Count;
+            }
+
+            ApplySpriteFrame(index);
         }
     }
 
@@ -507,7 +545,32 @@ public sealed class SceneView : ISceneVisual
                 existing.Width != sprite.Width ||
                 existing.Height != sprite.Height ||
                 existing.AboveActors != sprite.AboveActors ||
+                existing.FrameDuration != sprite.FrameDuration ||
+                !FrameKeysMatch(existing.FrameKeys, sprite.FrameKeys) ||
                 !ReferenceEquals(layer, _spriteImages[index].Layer))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool FrameKeysMatch(IReadOnlyList<string?>? left, IReadOnlyList<string?>? right)
+    {
+        if (ReferenceEquals(left, right))
+        {
+            return true;
+        }
+
+        if (left is null || right is null || left.Count != right.Count)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < left.Count; index++)
+        {
+            if (!string.Equals(left[index], right[index], StringComparison.Ordinal))
             {
                 return false;
             }
@@ -535,6 +598,8 @@ public sealed class SceneView : ISceneVisual
         }
 
         _spriteImages.Clear();
+        _spriteFrameIndexes.Clear();
+        _spriteFrameElapsed.Clear();
         foreach (var sprite in _sprites)
         {
             var image = new Image
@@ -544,14 +609,38 @@ public sealed class SceneView : ISceneVisual
                 WidthUnits = DimensionUnitType.Absolute,
                 Width = Math.Max(1f, (float)(sprite.Width * _sceneScale)),
                 HeightUnits = DimensionUnitType.Absolute,
-                Height = Math.Max(1f, (float)(sprite.Height * _sceneScale)),
-                Source = sprite.AssetKey
+                Height = Math.Max(1f, (float)(sprite.Height * _sceneScale))
             };
             image.Visual.HasEvents = false;
             var layer = sprite.AboveActors ? _foregroundSpriteLayer : _spriteLayer;
             _spriteImages.Add((image, layer));
+            _spriteFrameIndexes.Add(0);
+            _spriteFrameElapsed.Add(0);
             layer.AddChild(image);
+            ApplySpriteFrame(_spriteImages.Count - 1);
         }
+    }
+
+    private void ApplySpriteFrame(int index)
+    {
+        var state = _sprites[index];
+        var image = _spriteImages[index].Image;
+        if (state.FrameKeys is not { Count: > 0 } frames)
+        {
+            image.IsVisible = true;
+            image.Source = state.AssetKey;
+            return;
+        }
+
+        var frameKey = frames[_spriteFrameIndexes[index] % frames.Count];
+        if (string.IsNullOrEmpty(frameKey))
+        {
+            image.IsVisible = false;
+            return;
+        }
+
+        image.IsVisible = true;
+        image.Source = frameKey;
     }
 
     private void RebuildLabels()
@@ -693,6 +782,7 @@ public sealed class SceneView : ISceneVisual
 
         internal double FrameElapsed { get; set; }
     }
+
 
     private static (double X, double Y, double Width, double Height) GetBounds(
         IReadOnlyList<SceneCoordinate> points)

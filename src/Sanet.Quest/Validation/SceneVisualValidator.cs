@@ -31,6 +31,7 @@ internal static class SceneVisualValidator
             }
 
             QuestConditionValidator.ValidateList(sprite.VisibleWhen, definition, errors, owner);
+            ValidateAnimation(sprite, owner, errors);
             if (sprite.LinkedHotspot is { } hotspotId)
             {
                 var hotspot = definition.FindHotspot(hotspotId);
@@ -39,6 +40,56 @@ internal static class SceneVisualValidator
                     ValidationHelpers.Add(errors, QuestValidationErrorCode.UnknownReference, $"Scene '{owner}' sprite '{sprite.AssetKey}' references unknown hotspot '{hotspotId}'.", owner);
                 }
             }
+        }
+    }
+
+    private static void ValidateAnimation(
+        SceneSpriteDefinition sprite,
+        string owner,
+        List<QuestValidationError> errors)
+    {
+        if (sprite.FrameKeys is null)
+        {
+            if (sprite.FrameDuration is not null)
+            {
+                ValidationHelpers.Add(
+                    errors,
+                    QuestValidationErrorCode.InvalidDefinition,
+                    $"Scene '{owner}' sprite '{sprite.AssetKey}' has an animation duration without frame keys.",
+                    owner);
+            }
+
+            return;
+        }
+
+        if (sprite.FrameKeys.Count == 0)
+        {
+            ValidationHelpers.Add(
+                errors,
+                QuestValidationErrorCode.InvalidDefinition,
+                $"Scene '{owner}' sprite '{sprite.AssetKey}' has no animation frames.",
+                owner);
+        }
+
+        foreach (var frameKey in sprite.FrameKeys)
+        {
+            if (frameKey is not null && string.IsNullOrWhiteSpace(frameKey))
+            {
+                ValidationHelpers.Add(
+                    errors,
+                    QuestValidationErrorCode.InvalidDefinition,
+                    $"Scene '{owner}' sprite '{sprite.AssetKey}' has an empty animation frame asset key.",
+                    owner);
+            }
+        }
+
+        if (sprite.FrameDuration is null || sprite.FrameDuration <= TimeSpan.Zero)
+        {
+            ValidationHelpers.Add(
+                errors,
+                QuestValidationErrorCode.InvalidDefinition,
+                $"Scene '{owner}' sprite '{sprite.AssetKey}' must have a positive animation frame duration.",
+                owner);
         }
     }
 

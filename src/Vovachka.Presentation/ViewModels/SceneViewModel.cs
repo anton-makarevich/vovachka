@@ -366,13 +366,7 @@ public sealed class SceneViewModel : BaseViewModel
 
         for (var index = 0; index < current.Count; index++)
         {
-            var left = current[index];
-            var right = updated[index];
-            if (left.AssetKey != right.AssetKey ||
-                left.Position != right.Position ||
-                left.Width != right.Width ||
-                left.Height != right.Height ||
-                left.AboveActors != right.AboveActors)
+            if (!current[index].Matches(updated[index]))
             {
                 return false;
             }

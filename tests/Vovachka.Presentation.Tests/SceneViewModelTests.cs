@@ -1023,4 +1023,29 @@ public class SceneViewModelTests
         game.Scene.HitTestTarget(new ScenePoint(961, 600))
             .ShouldBe(new InteractionTarget.Actor(Actors.Dog));
     }
+
+    [Fact]
+    public void EnteringBekishYard_ProjectsAnimatedChimneySmokeFrames()
+    {
+        var quest = new VovachkaQuest(
+            new InMemorySaveStore().Store,
+            TestGameFactory.FixedNow,
+            new ManualTimeProvider(TestGameFactory.FixedNow));
+        var session = quest.Session;
+        session.ContinueDialogue();
+        session.State.Chapter = Chapters.Act3;
+        session.State.CurrentScene = Scenes.BekishYard;
+        var game = new GameViewModel(quest, TestGameFactory.CreateLocalization());
+
+        var smoke = game.Scene.Sprites.ShouldHaveSingleItem();
+        smoke.AssetKey.ShouldBe(Assets.BekishYardSmoke1);
+        smoke.FrameKeys.ShouldBe(
+        [
+            null,
+            Assets.BekishYardSmoke1,
+            Assets.BekishYardSmoke2,
+            Assets.BekishYardSmoke3
+        ]);
+        smoke.FrameDuration.ShouldBe(TimeSpan.FromMilliseconds(250));
+    }
 }

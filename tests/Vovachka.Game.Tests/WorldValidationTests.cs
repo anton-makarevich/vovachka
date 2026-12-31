@@ -243,6 +243,22 @@ public class WorldValidationTests
     }
 
     [Fact]
+    public void World_Act3ActionRules_AwardExpectedScores()
+    {
+        var world = VovachkaWorld.Create();
+
+        AssertOneTimeScore(world.FindRule(RuleIds.VillageStickTake)!, 5);
+        var dogKill = world.FindRule(RuleIds.DogStickKill)!;
+        var asleep = dogKill.Effects!.OfType<Conditional>().ShouldHaveSingleItem();
+        var scoreGuard = asleep.ThenEffects.OfType<Conditional>().ShouldHaveSingleItem();
+        var setFlag = scoreGuard.ThenEffects.OfType<SetFlag>().ShouldHaveSingleItem();
+        var addScore = scoreGuard.ThenEffects.OfType<AddScore>().ShouldHaveSingleItem();
+        scoreGuard.Condition.ShouldBeOfType<FlagClear>().Flag.ShouldBe(setFlag.Flag);
+        addScore.Amount.ShouldBe(20);
+        AssertNoScore(world.FindRule(new RuleId("dog.stick.miss"))!);
+    }
+
+    [Fact]
     public void World_Act3SequencesAndChapter_UseVillageAmbienceAndArrivalStart()
     {
         var world = VovachkaWorld.Create();

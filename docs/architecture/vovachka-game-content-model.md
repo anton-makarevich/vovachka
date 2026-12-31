@@ -56,8 +56,11 @@ The rebuild restores the legacy player score as gameplay state. Selected progres
 | `pharmacy-interior.pills.use` | Take the sleeping pills | 5 |
 | `inventory.sausage.sleeping-pills` | Craft sausage with sleeping pills | 10 |
 | `policeman.moonshine` | Disarm the policeman with moonshine | 10 |
+| `village.stick.take` | Pick up the stick with nails | 5 |
+| `dog.stick.kill` | Kill Bekish's dog with the stick while it sleeps | 20 |
+| `grandfather.bread` | Bring bread to the grandfather's winning ending | 5 |
 
-Dialogue purchase choices also award one-time scores through the same `flag.score.<action>` guard: bread scores 1, moonshine and sausage score 5, and the correct Varoni bus ticket scores 10. Other shop and pharmacy purchases, wrong bus destinations and exterior window hammer actions do not score.
+Dialogue purchase choices also award one-time scores through the same `flag.score.<action>` guard: bread scores 1, moonshine and sausage score 5, and the correct Varoni bus ticket scores 10. Other shop and pharmacy purchases, wrong bus destinations and exterior window hammer actions do not score. The bread ending bonus is only awarded when the optional bread line plays during the winning sequence.
 
 Each scoring rule is wrapped with a persisted `flag.score.<rule id>` guard and `AddScore`, so repeating the same action never awards score again.
 
@@ -398,7 +401,7 @@ A readable document dialogue with one text page and a single close button labell
   - Manage the dog: sleep it with `item.sausage.sleeping` or scare it with the hammer, then kill it with `item.stick-nails` when close.
   - Enter `scene.grandfather.yard` with `flag.dog.dead = true`.
 - Exit condition: win ending. If the dog catches the hero, `RestartChapter(act3)` reloads Act III; it is not an ending.
-- Implementation status: Act III is rebuilt with the village, Bekish yard and grandfather yard scenes, the village bus arrival sequence (the hero stays hidden while the bus arrives and stops, appears on the road, then watches the bus leave), stick pickup, chapter-scoped dog visible in Bekish yard and pursuing across village/Bekish scenes after a 10-second delay, dog catch restarting Act III with the arrival replay, sleeping-sausage and hammer dog responses with village 10-second / Bekish 20-second wake timers, stick kill while asleep, shared dog rules across both scenes, and the grandfather win sequence with the optional bread line. The shared renderer draws the chapter-scoped dog with recovered `actor.dog.idle`, `actor.dog.approach.*` and `actor.dog.run.*` frames and actor hit-testing.
+- Implementation status: Act III is rebuilt with the village, Bekish yard and grandfather yard scenes, the village bus arrival sequence (the hero stays hidden while the bus arrives and stops, appears on the road, then watches the bus leave), stick pickup, chapter-scoped dog visible in Bekish yard and pursuing across village/Bekish scenes after a 10-second delay, dog catch restarting Act III with the arrival replay, sleeping-sausage and hammer dog responses with village 10-second / Bekish 20-second wake timers, stick kill while asleep, shared dog rules across both scenes, and the grandfather win sequence with the optional bread line. The Bekish yard chimney smoke cycles through the recovered `scene.bekish.yard.smoke.1..3` frames with the legacy blank frame on a 250 ms interval. The shared renderer draws the chapter-scoped dog with recovered `actor.dog.idle`, `actor.dog.approach.*` and `actor.dog.run.*` frames and actor hit-testing.
 
 ## 8. Rule catalogue
 

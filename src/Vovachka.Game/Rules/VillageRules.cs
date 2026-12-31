@@ -12,7 +12,7 @@ internal static class VillageRules
     [
         Act3Rules.Message("village.stick.look", Hotspots.VillageStick, Verbs.Look, Texts.VillageStickLook),
         new(
-            Act3Rules.Id("village.stick.take"),
+            RuleIds.VillageStickTake,
             RuleMatch.ForHotspot(Hotspots.VillageStick, Verbs.Use),
             Effects:
             [

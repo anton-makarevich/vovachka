@@ -86,7 +86,8 @@ internal static class DogRules
                         new ClearFlag(Flags.DogChasing),
                         new SetActorVisible(Actors.Dog, false),
                         new PlaySound(AudioCues.DogHit),
-                        new ShowMessage(Texts.DogDead)
+                        new ShowMessage(Texts.DogDead),
+                        RuleScoring.DogStickKillScore()
                     ],
                     [new ShowMessage(Texts.DogStickTooFast)])
             ],
