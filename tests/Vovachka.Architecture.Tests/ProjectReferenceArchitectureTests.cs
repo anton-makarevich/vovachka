@@ -25,6 +25,8 @@ public class ProjectReferenceArchitectureTests
             ["Vovachka.Monogame"],
         ["src/Vovachka.Monogame/Vovachka.Monogame.iOS/Vovachka.Monogame.iOS.csproj"] =
             ["Vovachka.Monogame"],
+        ["src/Vovachka.Monogame/Vovachka.Monogame.Web/Vovachka.Monogame.Web.csproj"] =
+            ["Vovachka.Monogame"],
         ["src/Vovachka.Avalonia/Vovachka.Avalonia/Vovachka.Avalonia.csproj"] =
             ["Sanet.Quest", "Vovachka.Game", "Vovachka.Localization", "Vovachka.Presentation", "Vovachka.UI"],
         ["src/Vovachka.Avalonia/Vovachka.Avalonia.Desktop/Vovachka.Avalonia.Desktop.csproj"] =

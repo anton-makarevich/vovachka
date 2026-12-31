@@ -18,6 +18,7 @@
     <Project Path="src/Vovachka.Monogame/Vovachka.Monogame.Desktop/Vovachka.Monogame.Desktop.csproj" />
     <Project Path="src/Vovachka.Monogame/Vovachka.Monogame.Android/Vovachka.Monogame.Android.csproj" />
     <Project Path="src/Vovachka.Monogame/Vovachka.Monogame.iOS/Vovachka.Monogame.iOS.csproj" />
+    <Project Path="src/Vovachka.Monogame/Vovachka.Monogame.Web/Vovachka.Monogame.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Sanet.Quest.Tests/Sanet.Quest.Tests.csproj" />

@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <RootNamespace>Sanet.Vovachka.Monogame.Web</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <Description>MonoGame WebGL2 browser executable head.</Description>
+    <WasmBuildNative>true</WasmBuildNative>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <MonoGamePlatform>WebGL2</MonoGamePlatform>
+    <MonoGameBrowserContentRoot>Content</MonoGameBrowserContentRoot>
+    <DefineConstants>$(DefineConstants);BROWSER</DefineConstants>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <RunAOTCompilation>true</RunAOTCompilation>
+  </PropertyGroup>
+
+  <Import Project="..\Vovachka.Monogame\Vovachka.Monogame.Content.props" />
+
+  <ItemGroup>
+    <PackageReference Include="MonoGame.Runtime.Browser.WebGL2" Version="$(MonoGameVersion)" />
+    <TrimmerRootDescriptor Include="ILLink.Descriptors.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Vovachka.Monogame\Vovachka.Monogame.csproj" />
+  </ItemGroup>
+
+  <Target Name="StageMonoGameWebContent" BeforeTargets="ResolveProjectStaticWebAssets;AssignTargetPaths">
+    <Copy
+      SourceFiles="@(VovachkaRuntimeContent)"
+      DestinationFiles="@(VovachkaRuntimeContent->'$(MSBuildProjectDirectory)\wwwroot\Content\%(ContentPath)')"
+      SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <Content Remove="wwwroot\Content\**" />
+      <Content Include="wwwroot\Content\**\*" />
+    </ItemGroup>
+  </Target>
+
+</Project>

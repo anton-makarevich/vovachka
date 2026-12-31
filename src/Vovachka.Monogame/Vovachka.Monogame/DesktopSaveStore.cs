@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using Sanet.Quest.Persistence;
 using Sanet.Vovachka.Game.Persistence;
@@ -9,10 +7,8 @@ namespace Sanet.Vovachka.Monogame;
 /// <summary>Desktop file-system save store rooted under a user application-data folder.</summary>
 public sealed class DesktopSaveStore : ISaveStore, IDisposable
 {
-    private const string SaveFileExtension = ".json";
     private const string LockFileName = ".save.lock";
     private static readonly TimeSpan LockAcquisitionTimeout = TimeSpan.FromSeconds(5);
-    private static readonly JsonSerializerOptions SerializerOptions = CreateSerializerOptions();
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly object _lifecycleLock = new();
     private int _activeOperations;
@@ -69,7 +65,7 @@ public sealed class DesktopSaveStore : ISaveStore, IDisposable
             try
             {
                 var metadata = new List<SaveSlotMetadata>();
-                foreach (var path in Directory.EnumerateFiles(SaveDirectory, "*" + SaveFileExtension))
+                foreach (var path in Directory.EnumerateFiles(SaveDirectory, "*" + StoredSaveFormat.FileExtension))
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     var envelope = await TryReadEnvelopeAsync(path, cancellationToken).ConfigureAwait(false);
@@ -148,7 +144,7 @@ public sealed class DesktopSaveStore : ISaveStore, IDisposable
         EnterOperation();
         try
         {
-            ValidateMetadataAndSnapshot(metadata, snapshot);
+            StoredSaveFormat.ValidateMetadataAndSnapshot(metadata, snapshot);
             cancellationToken.ThrowIfCancellationRequested();
             var path = GetSlotPath(metadata.SlotId);
 
@@ -157,7 +153,7 @@ public sealed class DesktopSaveStore : ISaveStore, IDisposable
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 Directory.CreateDirectory(SaveDirectory);
-                var bytes = SerializeEnvelope(metadata, snapshot);
+                var bytes = StoredSaveFormat.SerializeEnvelope(metadata, snapshot);
                 var temporaryPath = CreateTemporaryPath(path);
                 try
                 {
@@ -193,7 +189,7 @@ public sealed class DesktopSaveStore : ISaveStore, IDisposable
         EnterOperation();
         try
         {
-            ValidateMetadataAndSnapshot(metadata, snapshot);
+            StoredSaveFormat.ValidateMetadataAndSnapshot(metadata, snapshot);
             cancellationToken.ThrowIfCancellationRequested();
             var path = GetSlotPath(metadata.SlotId);
 
@@ -202,7 +198,7 @@ public sealed class DesktopSaveStore : ISaveStore, IDisposable
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 Directory.CreateDirectory(SaveDirectory);
-                var bytes = SerializeEnvelope(metadata, snapshot);
+                var bytes = StoredSaveFormat.SerializeEnvelope(metadata, snapshot);
                 var temporaryPath = CreateTemporaryPath(path);
                 try
                 {
@@ -324,11 +320,8 @@ public sealed class DesktopSaveStore : ISaveStore, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    private string GetSlotPath(string slotId)
-    {
-        var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(slotId)));
-        return Path.Combine(SaveDirectory, hash + SaveFileExtension);
-    }
+    private string GetSlotPath(string slotId) =>
+        Path.Combine(SaveDirectory, StoredSaveFormat.GetSlotFileName(slotId));
 
     private async Task<FileStream> AcquireFileLockAsync(CancellationToken cancellationToken)
     {
@@ -371,18 +364,9 @@ public sealed class DesktopSaveStore : ISaveStore, IDisposable
             FileShare.ReadWrite | FileShare.Delete,
             4096,
             FileOptions.Asynchronous | FileOptions.SequentialScan);
-        var envelope = await JsonSerializer
-            .DeserializeAsync<StoredSaveEnvelope>(stream, SerializerOptions, cancellationToken)
+        return await StoredSaveFormat
+            .ReadEnvelopeAsync(stream, path, cancellationToken)
             .ConfigureAwait(false);
-        if (envelope is null ||
-            envelope.Metadata is null ||
-            envelope.Snapshot is null ||
-            string.IsNullOrWhiteSpace(envelope.Metadata.SlotId))
-        {
-            throw new InvalidDataException($"Save slot '{path}' does not contain a valid save envelope.");
-        }
-
-        return envelope;
     }
 
     private static async Task<StoredSaveEnvelope?> TryReadEnvelopeAsync(
@@ -404,16 +388,6 @@ public sealed class DesktopSaveStore : ISaveStore, IDisposable
         }
     }
 
-    private static void ValidateMetadataAndSnapshot(SaveSlotMetadata metadata, SaveGame snapshot)
-    {
-        ArgumentNullException.ThrowIfNull(metadata);
-        ArgumentNullException.ThrowIfNull(snapshot);
-        ArgumentException.ThrowIfNullOrWhiteSpace(metadata.SlotId);
-    }
-
-    private static byte[] SerializeEnvelope(SaveSlotMetadata metadata, SaveGame snapshot) =>
-        JsonSerializer.SerializeToUtf8Bytes(new StoredSaveEnvelope(metadata, snapshot), SerializerOptions);
-
     private static string CreateTemporaryPath(string slotPath) =>
         Path.Combine(
             Path.GetDirectoryName(slotPath) ?? throw new InvalidOperationException("Save slot path has no directory."),
@@ -433,16 +407,6 @@ public sealed class DesktopSaveStore : ISaveStore, IDisposable
             FileOptions.Asynchronous | FileOptions.WriteThrough);
         await stream.WriteAsync(bytes, cancellationToken).ConfigureAwait(false);
         await stream.FlushAsync(cancellationToken).ConfigureAwait(false);
-    }
-
-    private static JsonSerializerOptions CreateSerializerOptions()
-    {
-        var options = new JsonSerializerOptions
-        {
-            WriteIndented = false
-        };
-        options.Converters.Add(new StringIdJsonConverterFactory());
-        return options;
     }
 
     private static void TryDelete(string path)

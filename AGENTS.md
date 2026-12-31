@@ -10,7 +10,7 @@ Read `README.md` first. Its architecture section is normative.
 
 ## Current state
 
-- `src/` contains the implemented engine (`Sanet.Quest`), game content and rules (`Vovachka.Game`), localization leaf (`Vovachka.Localization`), presentation view models/navigation (`Vovachka.Presentation`, `Sanet.MVVM.Core` 1.8.0), and Gum UI (`Vovachka.UI`, `FlatRedBall.GumCommon` 2026.12.2.1 + `Sanet.MVVM.Views.Gum` 1.8.12210). The `Vovachka.Monogame` shared renderer is implemented on MonoGame/Gum with `Sanet.MVVM.Navigation.Gum` 1.8.12210: `MonogameGumNavigationHost` implements `IGumNavigationHost`, the composition root composes `GumNavigationService` and registers `MainMenuScreen`/`GameScreen`, and the desktop head runs the Stage 1 slice starting at the main menu. The `Vovachka.Avalonia` shared renderer and its platform entries remain composition-root/bootstrap stubs. `tests/` contains one test project per testable project plus `Vovachka.Architecture.Tests` and the two desktop-head benchmark projects under `tests/Vovachka.Avalonia.Benchmarks` and `tests/Vovachka.Monogame.Benchmarks`. See [project layout](docs/development/project-layout.md).
+- `src/` contains the implemented engine (`Sanet.Quest`), game content and rules (`Vovachka.Game`), localization leaf (`Vovachka.Localization`), presentation view models/navigation (`Vovachka.Presentation`, `Sanet.MVVM.Core` 1.8.0), and Gum UI (`Vovachka.UI`, `FlatRedBall.GumCommon` 2026.12.2.1 + `Sanet.MVVM.Views.Gum` 1.8.12210). The `Vovachka.Monogame` shared renderer is implemented on MonoGame/Gum with `Sanet.MVVM.Navigation.Gum` 1.8.12210: `MonogameGumNavigationHost` implements `IGumNavigationHost`, the composition root composes `GumNavigationService` and registers `MainMenuScreen`/`GameScreen`, and the desktop head runs the Stage 1 slice starting at the main menu. A thin MonoGame WebGL2 head (`src/Vovachka.Monogame/Vovachka.Monogame.Web`) shares the same renderer, Gum UI, and manifest-backed content (`Vovachka.Monogame.Content.props`), with browser-specific input/storage/font behavior in shared renderer platform adapters. The `Vovachka.Avalonia` shared renderer and its platform entries remain composition-root/bootstrap stubs. `tests/` contains one test project per testable project plus `Vovachka.Architecture.Tests` and the two desktop-head benchmark projects under `tests/Vovachka.Avalonia.Benchmarks` and `tests/Vovachka.Monogame.Benchmarks`. See [project layout](docs/development/project-layout.md).
 - `references/` contains the old VB6 game and the 2015 XNA/MonoGame prototype. Treat it as read-only.
 - `mise run build` and `mise run test` cover the whole solution.
 
@@ -34,7 +34,7 @@ Read `README.md` first. Its architecture section is normative.
 - One public type per file, named after the type.
 - Keep comments rare; use XML documentation for public contracts.
 - Inject collaborators and wire the object graph in the host/composition root.
-- Each renderer has a shared `Vovachka.<Renderer>` project; executable heads target one platform and are named `Vovachka.<Renderer>.<Platform>` (`Vovachka.Monogame.Desktop`, `Vovachka.Avalonia.Browser`).
+- Each renderer has a shared `Vovachka.<Renderer>` project; executable heads target one platform and are named `Vovachka.<Renderer>.<Platform>` (`Vovachka.Monogame.Desktop`, `Vovachka.Monogame.Web`, `Vovachka.Avalonia.Browser`).
 - Gum screens derive from `Sanet.MVVM.Views.Gum` `BaseView<TViewModel>` with a public parameterless constructor, override `OnViewModelSet` for bindings, and implement/forward `IGumViewLifecycle` `Attach`/`Detach` when they coordinate binder subscriptions. Renderer navigation/host owns lifecycle calls; binders own only their own subscriptions and never call view-model `AttachHandlers`/`DetachHandlers`.
 - Screen navigation lives in presentation view models through `INavigationService` (`BaseViewModel.NavigationService` is lazily supplied by navigation). Shared renderers implement `IGumNavigationHost` and construct `GumNavigationService(serviceProvider, host)`; game overlays (inventory, message log, dialogue, save/load, pause menu, Game Over) are state-bound components, not navigation entries.
 - Tests use xUnit.net v3 + Shouldly + NSubstitute. The stack and conventions are enforced in [`tests/AGENTS.md`](tests/AGENTS.md) and `tests/Directory.Build.props`; do not add other frameworks.
@@ -64,6 +64,8 @@ Read `README.md` first. Its architecture section is normative.
 | Format | `mise run format` |
 | Analyzer gate | `mise run analyzer-gate` |
 | Run MonoGame host | `mise run run` |
+| Run MonoGame WebGL2 head | `mise run run-monogame-web` |
+| Publish MonoGame WebGL2 head | `mise run publish-monogame-web` |
 | Run Avalonia host | `mise run run-avalonia` |
 | Avalonia desktop-head benchmarks | `mise run benchmarks-avalonia` |
 | MonoGame desktop-head benchmarks | `mise run benchmarks-monogame` |

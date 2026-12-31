@@ -71,6 +71,14 @@ run = "dotnet run -c Release --project tests/Vovachka.Monogame.Benchmarks --"
 description = "Run the MonoGame desktop executable (Act I Stage 1 slice)"
 run = "dotnet run --project src/Vovachka.Monogame/Vovachka.Monogame.Desktop/Vovachka.Monogame.Desktop.csproj"
 
+[tasks.run-monogame-web]
+description = "Run the MonoGame WebGL2 head with the .NET WebAssembly development server"
+run = "dotnet run --project src/Vovachka.Monogame/Vovachka.Monogame.Web/Vovachka.Monogame.Web.csproj"
+
+[tasks.publish-monogame-web]
+description = "Publish the Release MonoGame WebGL2 head to publish/wwwroot"
+run = "dotnet publish src/Vovachka.Monogame/Vovachka.Monogame.Web/Vovachka.Monogame.Web.csproj -c Release -o publish"
+
 [tasks.run-avalonia]
 description = "Run the Avalonia desktop executable (once scaffolded)"
 run = "dotnet run --project src/Vovachka.Avalonia/Vovachka.Avalonia.Desktop/Vovachka.Avalonia.Desktop.csproj"
