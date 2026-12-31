@@ -227,6 +227,76 @@ public class Act3WalkthroughTests
     }
 
     [Fact]
+    public void Dog_SleepingSausageInVillage_WakesAfterTenSecondsAndResumesChase()
+    {
+        var session = PrepareAct3();
+        session.State.Inventory.Add(Items.SausageSleeping);
+
+        session.EnterScene(Scenes.BekishYard, Spawns.BekishYardFromVillage);
+        session.Update(TimeSpan.FromSeconds(10));
+        session.EnterScene(Scenes.Village, Spawns.VillageFromBekishYard);
+
+        session.State.CurrentScene.ShouldBe(Scenes.Village);
+        session.State.Flags.ShouldContain(Flags.DogChasing);
+        session.State.ActiveSequences.ShouldContainKey(Sequences.DogPursuit);
+        session.State.Actors[Actors.Dog].Visible.ShouldBeTrue();
+
+        var sleep = session.Interact(new InteractionRequest(
+            null,
+            Items.SausageSleeping,
+            new InteractionTarget.Actor(Actors.Dog),
+            Approach: InteractionApproach.Immediate));
+
+        sleep.Accepted.ShouldBeTrue();
+        sleep.Events.OfType<ShowMessageEvent>()
+            .ShouldContain(message => message.Text == Texts.DogSleepingSausage);
+        session.State.Flags.ShouldContain(Flags.DogAsleep);
+        session.State.ActiveSequences.ShouldContainKey(Sequences.DogSleepVillage);
+
+        session.Update(TimeSpan.FromSeconds(9));
+        session.State.Flags.ShouldContain(Flags.DogAsleep);
+
+        var wakeEvents = session.Update(TimeSpan.FromSeconds(1));
+
+        wakeEvents.OfType<ShowMessageEvent>().ShouldContain(message => message.Text == Texts.DogWakes);
+        session.State.Flags.ShouldNotContain(Flags.DogAsleep);
+        session.State.Flags.ShouldContain(Flags.DogChasing);
+        session.State.Actors[Actors.Dog].Visible.ShouldBeTrue();
+        session.State.Actors[Actors.Dog].Position.ShouldBe(new ScenePoint(1040, 700));
+        session.State.ActiveSequences.ShouldContainKey(Sequences.DogPursuit);
+    }
+
+    [Fact]
+    public void Dog_WakeOutsideAct3DogScene_DoesNotStartChase()
+    {
+        var session = PrepareAct3();
+        session.State.Inventory.Add(Items.SausageSleeping);
+
+        session.EnterScene(Scenes.BekishYard, Spawns.BekishYardFromVillage);
+        session.Update(TimeSpan.FromSeconds(10));
+        session.EnterScene(Scenes.Village, Spawns.VillageFromBekishYard);
+
+        session.Interact(new InteractionRequest(
+            null,
+            Items.SausageSleeping,
+            new InteractionTarget.Actor(Actors.Dog),
+            Approach: InteractionApproach.Immediate));
+
+        session.State.ActiveSequences.ShouldContainKey(Sequences.DogSleepVillage);
+
+        session.EnterScene(Scenes.GrandfatherYard, Spawns.GrandfatherYardFromVillage);
+        session.State.CurrentScene.ShouldBe(Scenes.GrandfatherYard);
+
+        var wakeEvents = session.Update(TimeSpan.FromSeconds(10));
+
+        wakeEvents.OfType<ShowMessageEvent>().ShouldContain(message => message.Text == Texts.DogWakes);
+        session.State.Flags.ShouldNotContain(Flags.DogAsleep);
+        session.State.Flags.ShouldNotContain(Flags.DogChasing);
+        session.State.ActiveSequences.ShouldNotContainKey(Sequences.DogPursuit);
+        session.State.Ending.ShouldBeNull();
+    }
+
+    [Fact]
     public void Dog_CatchingHeroRestartsAct3AndReplaysBusArrival()
     {
         var session = PrepareAct3();
