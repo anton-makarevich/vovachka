@@ -689,6 +689,29 @@ public class NavigationAndSceneEventsTests
     }
 
     [Fact]
+    public void Navigate_SpawnWithExplicitEntryEdge_SceneChangedEventExposesEntryEdge()
+    {
+        var world = ToyWorld.Create();
+        var cellar = world.FindScene(ToyWorld.Cellar)!;
+        var spawns = cellar.SpawnPoints
+            .Select(spawn => spawn.Id == ToyWorld.CellarEntry
+                ? spawn with { EntryEdge = SceneEdge.Bottom }
+                : spawn)
+            .ToList();
+        world = ToyWorld.ReplaceScene(world, cellar with { SpawnPoints = spawns });
+        var session = new QuestSession(
+            world,
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+        session.State.Flags.Add(ToyWorld.CellarUnlocked);
+
+        var outcome = session.Navigation.Navigate(ToyWorld.HallToCellar);
+
+        var sceneChanged = outcome.Events.OfType<SceneChangedEvent>().ShouldHaveSingleItem();
+        sceneChanged.EntryEdge.ShouldBe(SceneEdge.Bottom);
+        sceneChanged.Entry.Point.ShouldBe(new ScenePoint(100, 100));
+    }
+
+    [Fact]
     public void CreateSession_InitializesActorTransitionAndPursuitStateAsNull()
     {
         var session = ToyWorld.CreateSession();

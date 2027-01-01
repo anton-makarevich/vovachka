@@ -316,6 +316,46 @@ public class SaveValidationTests
     }
 
     [Fact]
+    public void TryRestore_NonHeroActorWithUnknownScene_ReturnsInvalidSnapshot()
+    {
+        var save = NewSave();
+        var unknownScene = new SceneId("scene.toy.missing");
+        var actors = new Dictionary<ActorId, SaveActor>(save.Actors)
+        {
+            [ToyWorld.Merchant] = save.Actors[ToyWorld.Merchant] with { Scene = unknownScene }
+        };
+        var session = ToyWorld.CreateSession();
+
+        var restored = session.TryRestore(save with { Actors = actors }, out var error);
+
+        restored.ShouldBeFalse();
+        error.ShouldNotBeNull();
+        error!.Code.ShouldBe(SaveGameErrorCode.InvalidSnapshot);
+        error.Message.ShouldContain($"references unknown scene '{unknownScene}'");
+    }
+
+    [Theory]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(double.NegativeInfinity)]
+    public void TryRestore_NonFiniteMovementTarget_ReturnsInvalidSnapshot(double coordinate)
+    {
+        var save = NewSave();
+        var candidate = save with
+        {
+            Hero = save.Hero! with { MovementTarget = new ScenePoint(coordinate, 10) }
+        };
+        var session = ToyWorld.CreateSession();
+
+        var restored = session.TryRestore(candidate, out var error);
+
+        restored.ShouldBeFalse();
+        error.ShouldNotBeNull();
+        error!.Code.ShouldBe(SaveGameErrorCode.InvalidSnapshot);
+        error.Message.ShouldContain("non-finite movement target");
+    }
+
+    [Fact]
     public void TryRestore_InvalidActorTransitionAndPursuitState_ReturnsInvalidSnapshot()
     {
         var save = NewSave();
