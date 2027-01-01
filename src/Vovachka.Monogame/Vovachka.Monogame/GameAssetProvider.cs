@@ -67,7 +67,7 @@ internal sealed class GameAssetProvider : IContentLoader, IDisposable
         {
             if (_textures.Remove(assetId, out var texture))
             {
-                texture.Dispose();
+                DisposeTexture(texture);
             }
         }
     }
@@ -82,7 +82,7 @@ internal sealed class GameAssetProvider : IContentLoader, IDisposable
         _disposed = true;
         foreach (var texture in _textures.Values)
         {
-            texture.Dispose();
+            DisposeTexture(texture);
         }
 
         _textures.Clear();
@@ -168,6 +168,12 @@ internal sealed class GameAssetProvider : IContentLoader, IDisposable
         }
 
         return trimmed;
+    }
+
+    private static void DisposeTexture(Texture2D texture)
+    {
+        LoaderManager.Self.RemoveWithoutDisposing(texture);
+        texture.Dispose();
     }
 
     private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_disposed, this);

@@ -12,10 +12,7 @@ internal static class Act1Rules
         RuleScoring.ApplyActionScores(
         [
             WorldDefaultRule(),
-            .. HallwayRules.Create(),
-            .. BedroomRules.Create(),
-            .. LivingRules.Create(),
-            .. CorridorRules.Create(),
+            .. CreateChapterRules(),
             .. Act2Rules.Create(),
             .. Act3Rules.Create(),
             .. InventoryRules.Create(),
@@ -31,13 +28,15 @@ internal static class Act1Rules
         ]);
 
     internal static IReadOnlyList<QuestRule> CreateAct1() =>
-        RuleScoring.ApplyActionScores(
-        [
-            .. HallwayRules.Create(),
-            .. BedroomRules.Create(),
-            .. LivingRules.Create(),
-            .. CorridorRules.Create()
-        ]);
+        RuleScoring.ApplyActionScores(CreateChapterRules());
+
+    private static IReadOnlyList<QuestRule> CreateChapterRules() =>
+    [
+        .. HallwayRules.Create(),
+        .. BedroomRules.Create(),
+        .. LivingRules.Create(),
+        .. CorridorRules.Create()
+    ];
 
     private static QuestRule WorldDefaultRule() =>
         new(
