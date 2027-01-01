@@ -8,4 +8,5 @@ public sealed record SpawnPointDefinition(
     SpawnId Id,
     ScenePoint Position,
     Facing Facing = Facing.Down,
-    IReadOnlyList<IQuestCondition>? Conditions = null);
+    IReadOnlyList<IQuestCondition>? Conditions = null,
+    SceneEdge? EntryEdge = null);

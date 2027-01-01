@@ -642,4 +642,62 @@ public class NavigationAndSceneEventsTests
         session.State.Inventory.Contains(ToyWorld.Coin).ShouldBeTrue();
         session.State.Inventory.GetVariable(ToyWorld.Coin, itemVariable).ShouldBe(42);
     }
+
+    [Fact]
+    public void Navigate_RecordsHeroTransitionWithExitPointAndEntry()
+    {
+        var session = ToyWorld.CreateSession();
+        session.State.Flags.Add(ToyWorld.CellarUnlocked);
+        var hero = session.State.HeroState;
+        hero.Position = new ScenePoint(300, 200);
+        var expectedEntry = new SceneEntry(SceneEdge.Left, new ScenePoint(100, 100));
+
+        var outcome = session.Navigation.Navigate(ToyWorld.HallToCellar);
+
+        var expectedTransition = new SceneTransition(
+            ToyWorld.Hall,
+            new ScenePoint(300, 200),
+            ToyWorld.Cellar,
+            expectedEntry);
+        hero.LastSceneTransition.ShouldBe(expectedTransition);
+        hero.Entry.ShouldBe(expectedEntry);
+        outcome.Events.OfType<SceneChangedEvent>().ShouldHaveSingleItem().Entry.ShouldBe(expectedEntry);
+    }
+
+    [Fact]
+    public void Navigate_SpawnWithExplicitEntryEdge_UsesExplicitEdge()
+    {
+        var world = ToyWorld.Create();
+        var cellar = world.FindScene(ToyWorld.Cellar)!;
+        var spawns = cellar.SpawnPoints
+            .Select(spawn => spawn.Id == ToyWorld.CellarEntry
+                ? spawn with { EntryEdge = SceneEdge.Right }
+                : spawn)
+            .ToList();
+        world = ToyWorld.ReplaceScene(world, cellar with { SpawnPoints = spawns });
+        var session = new QuestSession(
+            world,
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+        session.State.Flags.Add(ToyWorld.CellarUnlocked);
+
+        var outcome = session.Navigation.Navigate(ToyWorld.HallToCellar);
+
+        var expectedEntry = new SceneEntry(SceneEdge.Right, new ScenePoint(100, 100));
+        outcome.Events.OfType<SceneChangedEvent>().ShouldHaveSingleItem().Entry.ShouldBe(expectedEntry);
+        session.State.HeroState.Entry.ShouldBe(expectedEntry);
+        session.State.HeroState.LastSceneTransition!.Value.Entry.ShouldBe(expectedEntry);
+    }
+
+    [Fact]
+    public void CreateSession_InitializesActorTransitionAndPursuitStateAsNull()
+    {
+        var session = ToyWorld.CreateSession();
+
+        foreach (var actor in session.State.Actors.Values)
+        {
+            actor.Entry.ShouldBeNull();
+            actor.LastSceneTransition.ShouldBeNull();
+            actor.PursuitState.ShouldBeNull();
+        }
+    }
 }

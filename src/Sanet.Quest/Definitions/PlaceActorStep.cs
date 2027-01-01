@@ -8,4 +8,5 @@ public sealed record PlaceActorStep(
     SceneId Scene,
     ScenePoint Point,
     Facing? Facing = null,
-    bool? Visible = null) : SequenceStep;
+    bool? Visible = null,
+    SceneEdge? EntryEdge = null) : SequenceStep;

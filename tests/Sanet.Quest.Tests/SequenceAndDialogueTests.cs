@@ -683,6 +683,39 @@ public class SequenceAndDialogueTests
     }
 
     [Fact]
+    public void Sequence_PlaceActorStep_WhenSceneChanges_RecordsTransitionAndEntry()
+    {
+        var sequenceId = new SequenceId("sequence.test.place-transition");
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Global,
+            [
+                new PlaceActorStep(
+                    ToyWorld.Guide,
+                    ToyWorld.Hall,
+                    new ScenePoint(300, 100),
+                    Facing.Right,
+                    true,
+                    SceneEdge.Bottom)
+            ]);
+        var session = CreateSessionWithEffects([sequence], new StartSequence(sequenceId));
+        StartEffects(session);
+        var previousScene = session.State.Actors[ToyWorld.Guide].Scene;
+        var previousPosition = session.State.Actors[ToyWorld.Guide].Position;
+
+        session.Update(TimeSpan.Zero);
+
+        var guide = session.State.Actors[ToyWorld.Guide];
+        var expectedEntry = new SceneEntry(SceneEdge.Bottom, new ScenePoint(300, 100));
+        guide.LastSceneTransition.ShouldBe(new SceneTransition(
+            previousScene,
+            previousPosition,
+            ToyWorld.Hall,
+            expectedEntry));
+        guide.Entry.ShouldBe(expectedEntry);
+    }
+
+    [Fact]
     public void Sequence_PursueActor_MovesTowardTargetThenCapturesAndAppliesEffects()
     {
         var sequenceId = new SequenceId("sequence.test.pursue");

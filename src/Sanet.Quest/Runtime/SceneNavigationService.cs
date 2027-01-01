@@ -149,6 +149,46 @@ public sealed class SceneNavigationService : ISceneNavigationService
         return PerformTransition(null, sceneId, spawnId, style, cause, null, events);
     }
 
+    internal SceneChangedEvent CreateRestartSceneChangedEvent(
+        SceneId previousScene,
+        ScenePoint previousPosition)
+    {
+        var state = _session.State;
+        var entry = ResolveCurrentEntry(state.CurrentScene, state.CurrentSpawn);
+        if (previousScene != state.CurrentScene)
+        {
+            var hero = state.HeroState;
+            hero.LastSceneTransition = new SceneTransition(
+                previousScene,
+                previousPosition,
+                state.CurrentScene,
+                entry);
+            hero.Entry = entry;
+        }
+
+        return new SceneChangedEvent(
+            previousScene,
+            state.CurrentScene,
+            state.CurrentSpawn,
+            SceneTransitionStyle.Instant,
+            SceneNavigationCause.Restart,
+            entry);
+    }
+
+    private SceneEntry ResolveCurrentEntry(SceneId sceneId, SpawnId spawnId)
+    {
+        var scene = _session.Definition.FindScene(sceneId);
+        if (scene is null)
+        {
+            return new SceneEntry(SceneEdge.Left, _session.State.HeroState.Position);
+        }
+
+        var spawn = _session.Definition.FindSpawn(sceneId, spawnId);
+        return spawn is null
+            ? SceneEntryResolver.Resolve(scene, _session.State.HeroState.Position)
+            : SceneEntryResolver.Resolve(scene, spawn);
+    }
+
     private string? ValidateCommand()
     {
         if (_session.Status == QuestStatus.Ended)
@@ -202,6 +242,7 @@ public sealed class SceneNavigationService : ISceneNavigationService
         _session.Actors.ClearPending();
         if (toSceneId != fromSceneId)
         {
+            _session.Sequences.ClearPursuitMovementTowardTarget(state.Hero);
             _session.Sequences.CancelSceneScoped();
         }
 
@@ -261,12 +302,25 @@ public sealed class SceneNavigationService : ISceneNavigationService
 
         runtime.VisitCount++;
         var heroState = state.HeroState;
+        var exitPoint = heroState.Position;
+        var toScene = _session.Definition.FindScene(toSceneId);
+        var entry = toScene is null
+            ? new SceneEntry(spawn.EntryEdge ?? SceneEdge.Left, spawn.Position)
+            : SceneEntryResolver.Resolve(toScene, spawn);
         heroState.Scene = toSceneId;
         heroState.Position = spawn.Position;
         heroState.Facing = spawn.Facing;
         heroState.Visible = true;
         heroState.MovementTarget = null;
-        events.Add(new SceneChangedEvent(fromSceneId, toSceneId, toSpawnId, style, cause));
+        heroState.PursuitState = null;
+        if (toSceneId != fromSceneId)
+        {
+            heroState.LastSceneTransition = new SceneTransition(fromSceneId, exitPoint, toSceneId, entry);
+            heroState.Entry = entry;
+        }
+
+        events.Add(new SceneChangedEvent(fromSceneId, toSceneId, toSpawnId, style, cause, entry));
+        _session.Sequences.ClearPursuitMovementTowardTarget(state.Hero);
         _session.Flow.IncrementSceneChangeEpoch();
     }
 }

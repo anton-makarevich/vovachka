@@ -8,4 +8,9 @@ public sealed record SceneChangedEvent(
     SceneId To,
     SpawnId Spawn,
     SceneTransitionStyle Style,
-    SceneNavigationCause Cause) : QuestEvent;
+    SceneNavigationCause Cause,
+    SceneEntry Entry) : QuestEvent
+{
+    /// <summary>Edge through which the actor entered the destination scene.</summary>
+    public SceneEdge EntryEdge => Entry.Edge;
+}

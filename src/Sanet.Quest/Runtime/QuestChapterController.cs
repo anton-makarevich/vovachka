@@ -6,10 +6,12 @@ namespace Sanet.Quest.Runtime;
 internal sealed class QuestChapterController
 {
     private readonly QuestSession _session;
+    private readonly ChapterRestartRunner _restartRunner;
 
     internal QuestChapterController(QuestSession session)
     {
         _session = session;
+        _restartRunner = new ChapterRestartRunner(session);
     }
 
     internal void CaptureCheckpoint() =>
@@ -87,39 +89,12 @@ internal sealed class QuestChapterController
         _session.Actors.ClearPending();
         _session.State.ActiveDialogue = null;
         _session.State.ActiveSequences.Clear();
+        _session.Sequences.ClearAllPursuitStates();
         if (_session.State.Actors.TryGetValue(_session.State.Hero, out var hero))
         {
             hero.MovementTarget = null;
         }
     }
 
-    internal void RestartChapter(List<QuestEvent> events)
-    {
-        var checkpoint = _session.State.ChapterStart;
-        if (checkpoint is null)
-        {
-            return;
-        }
-
-        _session.SetStatus(QuestStatus.Restarting);
-        var previousScene = _session.State.CurrentScene;
-        var previousSpawn = _session.State.CurrentSpawn;
-        ChapterCheckpointStore.Restore(_session.State, checkpoint);
-        QuestStateInitializer.AddMissingActors(_session.Definition, _session.State);
-        _session.Actors.ClearPending();
-        _session.State.ActiveSequences.Clear();
-        _session.State.ActiveDialogue = null;
-        _session.State.Ending = null;
-        _session.SetStatus(QuestStatus.Running);
-        if (previousScene != _session.State.CurrentScene || previousSpawn != _session.State.CurrentSpawn)
-        {
-            events.Add(new SceneChangedEvent(
-                previousScene,
-                _session.State.CurrentScene,
-                _session.State.CurrentSpawn,
-                SceneTransitionStyle.Instant,
-                SceneNavigationCause.Restart));
-            _session.Flow.IncrementSceneChangeEpoch();
-        }
-    }
+    internal void RestartChapter(List<QuestEvent> events) => _restartRunner.Restart(events);
 }

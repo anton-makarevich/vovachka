@@ -2,6 +2,7 @@ using Sanet.Quest.Core;
 using Sanet.Quest.Definitions;
 using Sanet.Quest.Persistence;
 using Sanet.Quest.Runtime;
+using Sanet.Quest.State;
 using Sanet.Quest.Tests.Fixtures;
 
 namespace Sanet.Quest.Tests;
@@ -313,6 +314,175 @@ public class SaveValidationTests
             SceneRuntime = new Dictionary<SceneId, SaveSceneRuntime> { [ToyWorld.Hall] = null! }
         });
     }
+
+    [Fact]
+    public void TryRestore_InvalidActorTransitionAndPursuitState_ReturnsInvalidSnapshot()
+    {
+        var save = NewSave();
+        var hero = save.Hero!;
+        var missingScene = new SceneId("scene.toy.missing");
+        var missingActor = new ActorId("actor.toy.missing");
+        var missingSequence = new SequenceId("sequence.toy.missing");
+        var validEntry = new SceneEntry(SceneEdge.Left, new ScenePoint(50, 50));
+        SaveGame[] malformed =
+        [
+            save with { Hero = hero with { Position = new ScenePoint(double.NaN, 0) } },
+            save with { Hero = hero with { Entry = new SceneEntry((SceneEdge)99, new ScenePoint(50, 50)) } },
+            save with
+            {
+                Hero = hero with
+                {
+                    Entry = new SceneEntry(SceneEdge.Left, new ScenePoint(double.PositiveInfinity, 0))
+                }
+            },
+            save with
+            {
+                Hero = hero with
+                {
+                    LastSceneTransition = new SceneTransition(
+                        missingScene,
+                        new ScenePoint(50, 50),
+                        ToyWorld.Hall,
+                        validEntry)
+                }
+            },
+            save with
+            {
+                Hero = hero with
+                {
+                    LastSceneTransition = new SceneTransition(
+                        ToyWorld.Hall,
+                        new ScenePoint(50, 50),
+                        missingScene,
+                        validEntry)
+                }
+            },
+            save with
+            {
+                Hero = hero with
+                {
+                    LastSceneTransition = new SceneTransition(
+                        ToyWorld.Hall,
+                        new ScenePoint(double.NaN, 0),
+                        ToyWorld.Yard,
+                        validEntry)
+                }
+            },
+            save with
+            {
+                Hero = hero with
+                {
+                    LastSceneTransition = new SceneTransition(
+                        ToyWorld.Hall,
+                        new ScenePoint(50, 50),
+                        ToyWorld.Yard,
+                        new SceneEntry((SceneEdge)99, new ScenePoint(50, 50)))
+                }
+            },
+            save with { Hero = hero with { PursuitState = CreatePursuit(ownerSequence: missingSequence) } },
+            save with { Hero = hero with { PursuitState = CreatePursuit(target: missingActor) } },
+            save with { Hero = hero with { PursuitState = CreatePursuit(targetScene: missingScene) } },
+            save with { Hero = hero with { PursuitState = CreatePursuit(fromScene: missingScene) } },
+            save with { Hero = hero with { PursuitState = CreatePursuit(ownerStepIndex: -1) } },
+            save with
+            {
+                Hero = hero with
+                {
+                    PursuitState = CreatePursuit(
+                        targetEntry: new SceneEntry((SceneEdge)99, new ScenePoint(50, 50)))
+                }
+            },
+            save with
+            {
+                Hero = hero with
+                {
+                    PursuitState = CreatePursuit(exitPoint: new ScenePoint(double.NaN, 0))
+                }
+            },
+            save with { Hero = hero with { PursuitState = CreatePursuit(remainingDistance: double.NaN) } },
+            save with
+            {
+                Hero = hero with
+                {
+                    PursuitState = CreatePursuit(remainingDistance: double.PositiveInfinity)
+                }
+            },
+            save with { Hero = hero with { PursuitState = CreatePursuit(remainingDistance: -1) } }
+        ];
+
+        foreach (var candidate in malformed)
+        {
+            AssertRejected(candidate);
+        }
+    }
+
+    [Fact]
+    public void TryRestore_InvalidNonHeroActorEntry_ReturnsInvalidSnapshot()
+    {
+        var save = NewSave();
+        var actors = new Dictionary<ActorId, SaveActor>(save.Actors)
+        {
+            [ToyWorld.Merchant] = save.Actors[ToyWorld.Merchant] with
+            {
+                Entry = new SceneEntry((SceneEdge)99, new ScenePoint(50, 50))
+            }
+        };
+
+        AssertRejected(save with { Actors = actors });
+    }
+
+    [Fact]
+    public void TryRestore_ValidActorTransitionAndPursuitState_IsAccepted()
+    {
+        var save = NewSave();
+        var entry = new SceneEntry(SceneEdge.Left, new ScenePoint(50, 50));
+        var transition = new SceneTransition(
+            ToyWorld.Hall,
+            new ScenePoint(100, 100),
+            ToyWorld.Yard,
+            entry);
+        var pursuit = CreatePursuit();
+        var candidate = save with
+        {
+            Hero = save.Hero! with
+            {
+                Entry = entry,
+                LastSceneTransition = transition,
+                PursuitState = pursuit
+            }
+        };
+        var restored = ToyWorld.CreateSession();
+
+        var result = restored.TryRestore(candidate, out var error);
+
+        result.ShouldBeTrue();
+        error.ShouldBeNull();
+        restored.State.HeroState.Entry.ShouldBe(entry);
+        restored.State.HeroState.LastSceneTransition.ShouldBe(transition);
+        restored.State.HeroState.PursuitState.ShouldNotBeNull();
+        restored.State.HeroState.PursuitState!.Target.ShouldBe(ToyWorld.Merchant);
+        restored.State.HeroState.PursuitState.RemainingDistance.ShouldBe(10);
+    }
+
+    private static PursuitState CreatePursuit(
+        SequenceId? ownerSequence = null,
+        int ownerStepIndex = 0,
+        ActorId? target = null,
+        SceneId? targetScene = null,
+        SceneEntry? targetEntry = null,
+        SceneId? fromScene = null,
+        ScenePoint? exitPoint = null,
+        double remainingDistance = 10) => new()
+    {
+        OwnerSequence = ownerSequence ?? ToyWorld.IntroSequence,
+        OwnerStepIndex = ownerStepIndex,
+        Target = target ?? ToyWorld.Merchant,
+        TargetScene = targetScene ?? ToyWorld.Hall,
+        TargetEntry = targetEntry ?? new SceneEntry(SceneEdge.Left, new ScenePoint(50, 50)),
+        FromScene = fromScene ?? ToyWorld.Yard,
+        ExitPoint = exitPoint ?? new ScenePoint(50, 50),
+        RemainingDistance = remainingDistance
+    };
 
     private static SaveGame NewSave() =>
         ToyWorld.CreateSession(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)).CreateSave();

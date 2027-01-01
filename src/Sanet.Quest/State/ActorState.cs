@@ -23,6 +23,15 @@ public sealed class ActorState
     /// <summary>Whether the actor is in a scripted acting pose.</summary>
     public bool IsActing { get; set; }
 
+    /// <summary>Entry used by the actor's most recent cross-scene transition.</summary>
+    public SceneEntry? Entry { get; set; }
+
+    /// <summary>Most recent cross-scene transition of the actor, if any.</summary>
+    public SceneTransition? LastSceneTransition { get; set; }
+
+    /// <summary>Active cross-scene pursuit handoff, if any.</summary>
+    public PursuitState? PursuitState { get; set; }
+
     /// <summary>Creates an independent copy of this state.</summary>
     public ActorState Clone() => new()
     {
@@ -31,6 +40,9 @@ public sealed class ActorState
         Facing = Facing,
         Visible = Visible,
         MovementTarget = MovementTarget,
-        IsActing = IsActing
+        IsActing = IsActing,
+        Entry = Entry,
+        LastSceneTransition = LastSceneTransition,
+        PursuitState = PursuitState?.Clone()
     };
 }

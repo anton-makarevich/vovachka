@@ -193,6 +193,29 @@ public class StateAndInventoryTests
     }
 
     [Fact]
+    public void PlaceActor_WhenSceneChanges_RecordsTransitionAndEntry()
+    {
+        var session = ToyWorld.CreateSessionWithEffects(
+        [
+            new PlaceActor(ToyWorld.Cat, ToyWorld.Yard, new ScenePoint(850, 500), Facing.Left, SceneEdge.Top)
+        ]);
+        var cat = session.State.Actors[ToyWorld.Cat];
+        var previousScene = cat.Scene;
+        var previousPosition = cat.Position;
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        session.Interact(new InteractionRequest(ToyWorld.Talk, null, new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        var expectedEntry = new SceneEntry(SceneEdge.Top, new ScenePoint(850, 500));
+        cat.LastSceneTransition.ShouldBe(new SceneTransition(
+            previousScene,
+            previousPosition,
+            ToyWorld.Yard,
+            expectedEntry));
+        cat.Entry.ShouldBe(expectedEntry);
+    }
+
+    [Fact]
     public void PlaceActor_WhenActorMissing_DoesNotThrowOrEmitEvent()
     {
         var session = ToyWorld.CreateSessionWithEffects(

@@ -71,6 +71,16 @@ internal static class SaveGameValidator
             return Invalid($"Save snapshot hero references unknown scene '{save.Hero.Scene}'.");
         }
 
+        var heroStateError = SaveSnapshotValueValidator.ValidateActorState(
+            save.Hero,
+            save.Hero.Actor,
+            definition,
+            "save hero");
+        if (heroStateError is not null)
+        {
+            return heroStateError;
+        }
+
         if (definition.FindChapter(save.Chapter) is null)
         {
             return Invalid($"Save snapshot references unknown chapter '{save.Chapter}'.");

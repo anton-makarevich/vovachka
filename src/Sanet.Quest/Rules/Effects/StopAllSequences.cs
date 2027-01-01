@@ -22,6 +22,7 @@ public sealed record StopAllSequences : IQuestEffect
         foreach (var actor in context.State.Actors.Values)
         {
             actor.MovementTarget = null;
+            actor.PursuitState = null;
         }
 
         context.Emit(new StopSoundEvent());

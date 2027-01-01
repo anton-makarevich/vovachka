@@ -2337,6 +2337,58 @@ public class ValidationTests
         result.Errors.ShouldContain(error => error.Message.Contains("audio cue id is empty", StringComparison.Ordinal));
     }
 
+    [Fact]
+    public void Validate_SpawnWithUnknownEntryEdge_ReturnsInvalidDefinition()
+    {
+        var world = ToyWorld.Create();
+        var hall = world.FindScene(ToyWorld.Hall)!;
+        var spawns = hall.SpawnPoints
+            .Select((spawn, index) => index == 0
+                ? spawn with { EntryEdge = (SceneEdge)99 }
+                : spawn)
+            .ToList();
+        var invalid = ToyWorld.ReplaceScene(world, hall with { SpawnPoints = spawns });
+
+        var result = invalid.Validate();
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidDefinition &&
+            error.Message.Contains("unknown entry edge", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Validate_PlaceActorWithUnknownEntryEdge_ReturnsInvalidDefinition()
+    {
+        var result = ValidateWithSequence(
+            new PlaceActorStep(
+                ToyWorld.Hero,
+                ToyWorld.Hall,
+                new ScenePoint(300, 100),
+                EntryEdge: (SceneEdge)99),
+            new ApplyEffectsStep(
+            [
+                new PlaceActor(
+                    ToyWorld.Hero,
+                    ToyWorld.Hall,
+                    new ScenePoint(300, 100),
+                    EntryEdge: (SceneEdge)99)
+            ]));
+
+        result.Errors.Count(error =>
+            error.Code == QuestValidationErrorCode.InvalidDefinition &&
+            error.Message.Contains("unknown entry edge", StringComparison.Ordinal)).ShouldBe(2);
+    }
+
+    [Fact]
+    public void Validate_PursueActorStepPursuingSelf_ReturnsInvalidDefinition()
+    {
+        var result = ValidateWithSequence(new PursueActorStep(ToyWorld.Hero, ToyWorld.Hero, 10));
+
+        result.Errors.ShouldContain(error =>
+            error.Code == QuestValidationErrorCode.InvalidDefinition &&
+            error.Message.Contains("cannot pursue itself", StringComparison.Ordinal));
+    }
+
     private static QuestValidationResult ValidateWithSequence(params SequenceStep[] steps)
     {
         var world = ToyWorld.Create();
