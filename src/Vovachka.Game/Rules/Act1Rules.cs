@@ -11,11 +11,7 @@ internal static class Act1Rules
     internal static IReadOnlyList<QuestRule> Create() =>
         RuleScoring.ApplyActionScores(
         [
-            new QuestRule(
-                RuleIds.WorldDefault,
-                RuleMatch.WorldDefault(),
-                Effects: [new ShowMessage(Texts.WorldDefault)],
-                Approach: InteractionApproach.Immediate),
+            WorldDefaultRule(),
             .. HallwayRules.Create(),
             .. BedroomRules.Create(),
             .. LivingRules.Create(),
@@ -25,4 +21,28 @@ internal static class Act1Rules
             .. InventoryRules.Create(),
             .. SelfRules.Create()
         ]);
+
+    internal static IReadOnlyList<QuestRule> CreateGlobal() =>
+        RuleScoring.ApplyActionScores(
+        [
+            WorldDefaultRule(),
+            .. InventoryRules.Create(),
+            .. SelfRules.Create()
+        ]);
+
+    internal static IReadOnlyList<QuestRule> CreateAct1() =>
+        RuleScoring.ApplyActionScores(
+        [
+            .. HallwayRules.Create(),
+            .. BedroomRules.Create(),
+            .. LivingRules.Create(),
+            .. CorridorRules.Create()
+        ]);
+
+    private static QuestRule WorldDefaultRule() =>
+        new(
+            RuleIds.WorldDefault,
+            RuleMatch.WorldDefault(),
+            Effects: [new ShowMessage(Texts.WorldDefault)],
+            Approach: InteractionApproach.Immediate);
 }

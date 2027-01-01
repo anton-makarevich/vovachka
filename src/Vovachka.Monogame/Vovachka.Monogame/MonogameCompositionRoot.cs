@@ -43,6 +43,8 @@ internal static class MonogameCompositionRoot
         services.AddSingleton<GameAssetProvider>(_ =>
             new GameAssetProvider(graphicsDevice, contentRoot, fallbackContentLoader));
         services.AddSingleton<HostAudioService>();
+        services.AddSingleton(_ => VovachkaWorld.CreateAssetIndex());
+        services.AddSingleton<HostAssetScopeController>();
         services.AddSingleton<HostCueHandler>();
         services.AddSingleton<IGumNavigationHost>(gumNavigationHost);
         services.AddSingleton<GumNavigationService>(provider =>

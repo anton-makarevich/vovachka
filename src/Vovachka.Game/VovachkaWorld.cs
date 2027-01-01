@@ -42,4 +42,8 @@ public static class VovachkaWorld
 
         return definition;
     }
+
+    /// <summary>Builds the chapter-scoped asset index for the Vovachka world.</summary>
+    public static ChapterAssetIndex CreateAssetIndex() =>
+        ChapterAssetIndexBuilder.Build(Create());
 }

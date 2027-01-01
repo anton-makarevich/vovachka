@@ -15,6 +15,7 @@ public sealed class GameViewModel : BaseViewModel
     private bool _hasInventory;
     private QuestSession? _projectedSession;
     private QuestSession? _startupEventsSession;
+    private ChapterId? _reportedChapter;
     internal double StepElapsedSeconds;
     internal string? ActiveAmbienceCue;
     private string _menuTitle;
@@ -84,6 +85,7 @@ public sealed class GameViewModel : BaseViewModel
             if (_hostCueRequested is null)
             {
                 ActiveAmbienceCue = null;
+                _reportedChapter = null;
             }
         }
     }
@@ -378,6 +380,7 @@ public sealed class GameViewModel : BaseViewModel
         Dialogue.SyncFromSession();
         RefreshFromSession();
         GameEventRouter.UpdateSceneAmbience(this);
+        NotifyChapterScope();
     }
 
     /// <inheritdoc />
@@ -486,6 +489,7 @@ public sealed class GameViewModel : BaseViewModel
         Dialogue.SyncFromSession();
         RefreshFromSession();
         GameEventRouter.UpdateSceneAmbience(this);
+        NotifyChapterScope(force: true);
     }
 
     /// <summary>Opens the menu overlay and pauses the session.</summary>
@@ -507,6 +511,24 @@ public sealed class GameViewModel : BaseViewModel
     public void Update(TimeSpan delta) => GameEventRouter.Update(this, delta);
 
     internal void RaiseHostCue(HostCue cue) => _hostCueRequested?.Invoke(this, cue);
+
+    internal void NotifyChapterScope(bool force = false)
+    {
+        if (!HasHostCueSubscribers)
+        {
+            _reportedChapter = null;
+            return;
+        }
+
+        var chapter = Quest.Session.State.Chapter;
+        if (!force && _reportedChapter == chapter)
+        {
+            return;
+        }
+
+        _reportedChapter = chapter;
+        RaiseHostCue(new ChapterChangedHostCue(chapter));
+    }
 
     private void RouteStartupEvents()
     {

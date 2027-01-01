@@ -8,15 +8,18 @@ internal sealed class HostCueHandler
     private const float ShakeMagnitude = 8f;
     private const double DefaultTransitionFadeSeconds = 0.25;
     private readonly HostAudioService _audio;
+    private readonly HostAssetScopeController _assetScope;
     private double _shakeRemaining;
     private double _shakeDuration;
     private double _fadeRemaining;
     private double _fadeDuration;
 
-    public HostCueHandler(HostAudioService audio)
+    public HostCueHandler(HostAudioService audio, HostAssetScopeController assetScope)
     {
         ArgumentNullException.ThrowIfNull(audio);
+        ArgumentNullException.ThrowIfNull(assetScope);
         _audio = audio;
+        _assetScope = assetScope;
     }
 
     public AnimationCueId? LastAnimationCue { get; private set; }
@@ -54,14 +57,20 @@ internal sealed class HostCueHandler
             case ShakeScreenHostCue shake:
                 StartShake(shake.DurationSeconds);
                 break;
+            case ChapterChangedHostCue chapter:
+                _assetScope.QueueChapterRelease(chapter.Chapter);
+                break;
         }
     }
+
+    public void QueueReleaseAllChapterScopedAssets() => _assetScope.QueueReleaseAll();
 
     public void Update(TimeSpan delta)
     {
         var seconds = delta.TotalSeconds;
         _shakeRemaining = Math.Max(0, _shakeRemaining - seconds);
         _fadeRemaining = Math.Max(0, _fadeRemaining - seconds);
+        _assetScope.Apply();
     }
 
     public (float X, float Y) GetShakeOffset()

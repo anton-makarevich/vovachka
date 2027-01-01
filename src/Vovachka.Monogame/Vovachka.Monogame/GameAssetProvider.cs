@@ -59,6 +59,19 @@ internal sealed class GameAssetProvider : IContentLoader, IDisposable
         }
     }
 
+    public void Release(IReadOnlyCollection<string> assetIds)
+    {
+        ArgumentNullException.ThrowIfNull(assetIds);
+        ThrowIfDisposed();
+        foreach (var assetId in assetIds)
+        {
+            if (_textures.Remove(assetId, out var texture))
+            {
+                texture.Dispose();
+            }
+        }
+    }
+
     public void Dispose()
     {
         if (_disposed)
