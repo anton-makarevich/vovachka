@@ -591,13 +591,13 @@
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="bus-stop.fence.use" xml:space="preserve"><value>Не тут я не пералезу</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
-  <data name="bus-stop.fence-section.use" xml:space="preserve"><value>Нават калi я i пералезу, мне гэта не дапаможа? Цi я павинен разабрать плот?</value></data>
+  <data name="bus-stop.fence-section.use" xml:space="preserve"><value>Нават калi я i пералезу, мне гэта не дапаможа. Цi я павінен разабрать плот?</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="bus-stop.fence-inscription.look" xml:space="preserve"><value>Напісаў мой сябар Вася (а можа накакаў)</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->
   <data name="bus-stop.fence-inscription.use" xml:space="preserve"><value>Не тут я не пералезу</value></data>
   <!-- Source: new -->
-  <data name="bus-stop.fence.drawn" xml:space="preserve"><value>Я напісаў на плоце: «САШКА ПАВІННА ЗДОХНУТЬ!»</value></data>
+  <data name="bus-stop.fence.drawn" xml:space="preserve"><value>Я напісаў на плоце: «СУКА ПАВІННА ЗДОХНУТЬ!»</value></data>
   <!-- Source: new -->
   <data name="bus-stop.fence.draw-already" xml:space="preserve"><value>Тут я ўжо ўсё напісаў</value></data>
   <!-- Source: references/Old/Vovachka Act II / new English translation -->

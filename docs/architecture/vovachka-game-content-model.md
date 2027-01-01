@@ -58,7 +58,8 @@ The rebuild restores the legacy player score as gameplay state. Selected progres
 | `pharmacy-interior.pills.use` | Take the sleeping pills | 5 |
 | `inventory.sausage.sleeping-pills` | Craft sausage with sleeping pills | 10 |
 | `policeman.moonshine` | Disarm the policeman with moonshine | 10 |
-| `bus-stop.fence-panel.pencil` | Draw Sashka's slogan on the clean bus-stop fence | 10 |
+| `bus-stop.fence-panel.pencil` / `bus-stop.fence-panel.pencil-second` | Draw Sashka's slogan on the right bus-stop fence panel (first side / second side) | 5 / 10 |
+| `bus-stop.fence-section.pencil` / `bus-stop.fence-section.pencil-second` | Draw Sashka's slogan on the left bus-stop fence section (first side / second side) | 5 / 10 |
 | `village.stick.take` | Pick up the stick with nails | 5 |
 | `dog.stick.kill` | Kill Bekish's dog with the stick while it sleeps | 20 |
 | `grandfather.bread` | Bring bread to the grandfather's winning ending | 5 |
@@ -78,7 +79,7 @@ The old `zdar` hammer counter, `scau` toilet flag and `osumk` bag flag become na
 | `Form2.mal` | `flag.bedroom.book.drawn` |
 | `Form2.Image2.Visible` | `flag.bedroom.lamp.on` |
 | `Form2.Image4` (old build) | `hotspot.bedroom.pencil` / `item.pencil` |
-| Fence drawing (new optional side quest) | `flag.bus-stop.fence.drawn` |
+| Fence drawing (new optional side quest) | `flag.bus-stop.fence.left.drawn` / `flag.bus-stop.fence.right.drawn` |
 | `Form3.Picture1.Visible` | `flag.living.door.open` |
 | `Form10.Kuded` | `flag.bus.correct-destination` or two flags `bus.destination.varoni` / `bus.destination.wrong` |
 | `Form12.zdoh` | `flag.dog.dead` |
@@ -191,7 +192,7 @@ Navigation notes:
 - `scene.street`: entering without `flag.toilet.done` triggers the accident ending (in the legacy game via a 500 ms timer). Model this as an explicit street-entry rule/sequence, not a hidden timer.
 - `scene.shop.exterior` / `scene.pharmacy.exterior`: breakable windows set the alarm state and spawn the policeman.
 - `scene.shop.interior` / `scene.pharmacy.interior`: shop stock and cashier dialogues.
-- `scene.bus-stop`: bus ticket choice and departure sequence. Using the optional pencil on the clean fence panel (`hotspot.bus-stop.fence-panel`) draws `scene.bus-stop.fence-drawing` (`GRAF/NADPIS.GIF`) once, sets `flag.bus-stop.fence.drawn` and awards optional points; this is the recovered fence location because the street's narrow fence is already inscribed in the background.
+- `scene.bus-stop`: bus ticket choice and departure sequence. Using the optional pencil on either side of the clean bus-stop fence (`hotspot.bus-stop.fence-panel` on the right, `hotspot.bus-stop.fence-section` on the left) draws `scene.bus-stop.fence-drawing` (`GRAF/NADPIS.GIF`) on that side, sets its side flag and awards optional points: 5 for the first side drawn and 10 for the second regardless of order; this is the recovered fence location because the street's narrow fence is already inscribed in the background.
 - `scene.village` / `scene.bekish.yard`: dog hazard; `scene.grandfather.yard` ends the game when the dog is dead.
 
 ### Scene geometry and legacy coordinate mapping
@@ -279,7 +280,7 @@ The recovered overlay and in-room pickup asset keys from the asset recovery pass
 | `scene.home.living` | `item.wallet.icon` | `(400, 592, 64, 64)` | linked to `hotspot.living.wallet` visibility |
 | `scene.home.living` | `item.key.icon` | `(970, 444, 64, 64)` | linked to `hotspot.living.key` visibility |
 | `scene.home.corridor` | `scene.home.corridor.toilet-open` | `(115, 141, 254, 468)` | `flag.corridor.toilet.open` |
-| `scene.bus-stop` | `scene.bus-stop.fence-drawing` | `(794, 252, 174, 266)` | `flag.bus-stop.fence.drawn` |
+| `scene.bus-stop` | `scene.bus-stop.fence-drawing` | `(123, 278, 140, 214)` / `(811, 278, 140, 214)` | `flag.bus-stop.fence.left.drawn` / `flag.bus-stop.fence.right.drawn` |
 
 Presentation projects only currently visible sprites, semantic hero animation state (`actor.hero.idle`, `actor.hero.walk.{left,right,up,down}`, or `actor.hero.idle.up` while an active sequence holds the hero idle facing up, rendered with the recovered back-to-viewer up frame `actor.hero.walk.up.3`) together with the ordered recovered frame keys (`actor.hero.idle` / `actor.hero.walk.<direction>.1..5`), Act/chapter ambience (`AudioCues.MusicHall` for Act I, `AudioCues.MusicStreet` for Act II), optional scene-level ambience overrides, the `AudioCues.MusicFailure` failure-ending cue, and the `AudioCues.Step` (`sfx.krok`) walking footstep cue. Chapter definitions own the Act soundtrack (`ChapterDefinition.AmbienceCue`); Act I home rooms inherit `music.hall` so walking between hall, bedroom, living room and corridor keeps the same track playing, and entering the street switches to Act II's `music.street`. `Vovachka.UI` remains renderer-neutral: it renders generic sprite rectangles at logical scene-space coordinates mapped 1:1 into the `1100x800` scene viewport on the base shell, cycles provided hero frames, lays out the logical `86x170` hero through `HeroSpriteLayout`, shows recovered icons on inventory items and toolbar verbs, and renders no debug hotspot labels. `ShellLayoutProjection` computes the letterboxed `1280x800` shell, `1100x800` scene viewport, `180x800` side rail, scene fit scale (1 on the base shell), and pointer mapping for non-base windows. Its transparent hotspot regions remain non-interactive/input-blocked so all scene clicks route through the background hit region to `SceneBinder.ClickViewport` and `SceneViewModel.ClickScenePoint` hit-testing, which resolves the visible hero actor before polygon-aware `FindHotspotAt` selection for target verbs/tools, while pure-walk selections fall through to hotspots and scene points (preserving the wardrobe U-shaped cutout and overlapping hotspot priority; hovering the hero with a target verb/tool suppresses the underlying hotspot cursor and refreshes when the hero moves or becomes hidden). The MonoGame host owns texture/audio file loading, renders the active cursor texture from the toolbar cursor key (overridden by a hovered hotspot's `CursorKey`, such as `cursor.pipe` on the open toilet seat) with a logical `64x64` footprint scaled by scene/shell scale and letterbox mapping, shows the standard system arrow when a blocking overlay/menu is open or the pointer is outside the scene viewport, loops music, and treats audio-device failures gracefully. Missing recovered textures are surfaced instead of falling back to generated placeholder art.
 
@@ -671,7 +672,7 @@ These are gameplay/quality decisions, not accidental deviations:
 - Decide the aspirin price once: 48, matching the visible price and charge.
 - Decide the moonshine price once: 30, matching the shopkeeper's personal-bottle offer and label.
 - Act II hazard sequences (alarm delay and pursuit) are non-blocking sequences (`LocksInput = false`) so the hero can keep moving and use moonshine while they run; all other sequences remain input-blocking. Pursuit uses straight-line movement clipped to walkable geometry (no pathfinding), so a pursuer blocked by geometry waits in place while the sequence stays active until capture, cancellation, or alarm disarm.
-- Restore the `Form2.Label7` `klm = 14` book-drawing branch with the recovered old-build pencil item (`item.pencil`); it is optional side content and does not gate Act I progression, and the fence drawing uses the clean bus-stop fence panel with `GRAF/NADPIS.GIF`.
+- Restore the `Form2.Label7` `klm = 14` book-drawing branch with the recovered old-build pencil item (`item.pencil`); it is optional side content and does not gate Act I progression, and the fence drawing uses both sides of the bus-stop fence with `GRAF/NADPIS.GIF`.
 - Keep the 2015 prototype's localization intent, not its architecture.
 
 ## 12. Tests

@@ -8,7 +8,8 @@ internal static class ScoreValues
 {
     internal const int BedroomPencilTake = 5;
     internal const int BedroomBookDraw = 5;
-    internal const int BusStopFencePanelPencil = 10;
+    internal const int BusStopFenceFirstPencil = 5;
+    internal const int BusStopFenceSecondPencil = 10;
     internal const int VillageStickTake = 5;
     internal const int DogStickKill = 20;
     internal const int GrandfatherBread = 5;
@@ -32,7 +33,10 @@ internal static class ScoreValues
         [RuleIds.PharmacyInteriorPillsUse] = 5,
         [RuleIds.InventorySausageSleepingPills] = 10,
         [RuleIds.PolicemanMoonshine] = 10,
-        [RuleIds.BusStopFencePanelPencil] = BusStopFencePanelPencil,
+        [RuleIds.BusStopFencePanelPencil] = BusStopFenceFirstPencil,
+        [RuleIds.BusStopFencePanelPencilSecond] = BusStopFenceSecondPencil,
+        [RuleIds.BusStopFenceSectionPencil] = BusStopFenceFirstPencil,
+        [RuleIds.BusStopFenceSectionPencilSecond] = BusStopFenceSecondPencil,
         [RuleIds.VillageStickTake] = VillageStickTake
     };
 

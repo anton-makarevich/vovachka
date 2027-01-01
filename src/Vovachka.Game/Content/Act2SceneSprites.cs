@@ -10,7 +10,11 @@ internal static class Act2SceneSprites
 {
     internal const double BusWidth = 990;
     internal const double BusHeight = 462;
+    internal const double FenceDrawingWidth = 140;
+    internal const double FenceDrawingHeight = 214;
     internal static readonly ScenePoint BusStopPosition = new(66, 352);
+    internal static readonly ScenePoint FenceDrawingLeftPosition = new(123, 278);
+    internal static readonly ScenePoint FenceDrawingRightPosition = new(811, 278);
 
     internal static IReadOnlyList<SceneSpriteDefinition> CreateStreet() =>
     [
@@ -98,10 +102,16 @@ internal static class Act2SceneSprites
     [
         new(
             Assets.BusStopFenceDrawingOverlay,
-            new ScenePoint(794, 252),
-            174,
-            266,
-            VisibleWhen: [new FlagSet(Flags.BusStopFenceDrawn)]),
+            FenceDrawingLeftPosition,
+            FenceDrawingWidth,
+            FenceDrawingHeight,
+            VisibleWhen: [new FlagSet(Flags.BusStopFenceLeftDrawn)]),
+        new(
+            Assets.BusStopFenceDrawingOverlay,
+            FenceDrawingRightPosition,
+            FenceDrawingWidth,
+            FenceDrawingHeight,
+            VisibleWhen: [new FlagSet(Flags.BusStopFenceRightDrawn)]),
         new(
             Assets.BusStopBus,
             BusStopPosition,

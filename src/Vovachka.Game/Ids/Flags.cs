@@ -83,8 +83,11 @@ public static class Flags
     /// <summary>Whether the animated bus overlay is currently visible.</summary>
     public static readonly FlagId BusVisible = new("flag.bus.visible");
 
-    /// <summary>Whether the hero has drawn Sashka's slogan on the clean bus-stop fence.</summary>
-    public static readonly FlagId BusStopFenceDrawn = new("flag.bus-stop.fence.drawn");
+    /// <summary>Whether the hero has drawn Sashka's slogan on the left side of the bus-stop fence.</summary>
+    public static readonly FlagId BusStopFenceLeftDrawn = new("flag.bus-stop.fence.left.drawn");
+
+    /// <summary>Whether the hero has drawn Sashka's slogan on the right side of the bus-stop fence.</summary>
+    public static readonly FlagId BusStopFenceRightDrawn = new("flag.bus-stop.fence.right.drawn");
 
     /// <summary>Whether Bekish's dog is dead.</summary>
     public static readonly FlagId DogDead = new("flag.dog.dead");
