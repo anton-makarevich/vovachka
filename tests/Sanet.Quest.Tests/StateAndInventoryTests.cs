@@ -837,6 +837,54 @@ public class StateAndInventoryTests
     }
 
     [Fact]
+    public void RestartChapter_WhenCheckpointSceneIsMissingFromDefinition_FallsBackToHeroPositionEntry()
+    {
+        var session = ToyWorld.CreateSessionWithEffects([new RestartChapter()]);
+        var missingScene = new SceneId("scene.toy.missing");
+        var checkpoint = session.State.ChapterStart!;
+        session.State.ChapterStart = new ChapterCheckpoint
+        {
+            Chapter = checkpoint.Chapter,
+            Scene = missingScene,
+            Spawn = ToyWorld.HallDoor,
+            Hero = checkpoint.Hero,
+            Flags = checkpoint.Flags,
+            Variables = checkpoint.Variables,
+            Inventory = checkpoint.Inventory,
+            InventoryVariables = checkpoint.InventoryVariables,
+            Actors = checkpoint.Actors,
+            Scenes = checkpoint.Scenes,
+            VisitedScenes = checkpoint.VisitedScenes,
+            VisitedHotspots = checkpoint.VisitedHotspots,
+            Score = checkpoint.Score,
+            Journal = checkpoint.Journal
+        };
+        session.EnterScene(ToyWorld.Yard, ToyWorld.YardGate);
+        var previousPosition = session.State.HeroState.Position;
+        session.State.Inventory.Add(ToyWorld.Letter);
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        outcome.Accepted.ShouldBeTrue();
+        var expectedEntry = new SceneEntry(SceneEdge.Left, new ScenePoint(100, 100));
+        var sceneChanged = outcome.Events.OfType<SceneChangedEvent>().ShouldHaveSingleItem();
+        sceneChanged.From.ShouldBe(ToyWorld.Yard);
+        sceneChanged.To.ShouldBe(missingScene);
+        sceneChanged.Spawn.ShouldBe(ToyWorld.HallDoor);
+        sceneChanged.Cause.ShouldBe(SceneNavigationCause.Restart);
+        sceneChanged.Entry.ShouldBe(expectedEntry);
+        session.State.HeroState.Entry.ShouldBe(expectedEntry);
+        session.State.HeroState.LastSceneTransition.ShouldBe(new SceneTransition(
+            ToyWorld.Yard,
+            previousPosition,
+            missingScene,
+            expectedEntry));
+    }
+
+    [Fact]
     public void StartChapter_WhenGameEndedOrChapterMissing_DoesNotChangeChapter()
     {
         var endedSession = ToyWorld.CreateSessionWithEffects(
