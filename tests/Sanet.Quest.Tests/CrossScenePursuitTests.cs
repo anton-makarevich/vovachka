@@ -4,6 +4,7 @@ using Sanet.Quest.Rules;
 using Sanet.Quest.Rules.Conditions;
 using Sanet.Quest.Rules.Effects;
 using Sanet.Quest.Runtime;
+using Sanet.Quest.State;
 using Sanet.Quest.Tests.Fixtures;
 
 namespace Sanet.Quest.Tests;
@@ -657,6 +658,66 @@ public class CrossScenePursuitTests
         session.Update(TimeSpan.FromSeconds(0.01));
         guide.Scene.ShouldBe(ToyWorld.Yard);
         guide.Position.ShouldBe(new ScenePoint(100, 100));
+    }
+
+    [Fact]
+    public void Sequence_PursueActor_StaleHandoffFromAnotherSequence_IsReplacedWithFreshHandoff()
+    {
+        var sequenceId = new SequenceId("sequence.test.crossscene.stale-owner");
+        var session = CreatePursuitSession(sequenceId, SequenceScope.Global, guideSpeed: 30);
+        StartPursuit(session);
+        session.Update(TimeSpan.Zero);
+        var guide = session.State.Actors[ToyWorld.Guide];
+        var handoff = guide.PursuitState!;
+        guide.PursuitState = new PursuitState
+        {
+            OwnerSequence = new SequenceId("sequence.test.crossscene.stale-owner.other"),
+            OwnerStepIndex = handoff.OwnerStepIndex,
+            Target = handoff.Target,
+            TargetScene = handoff.TargetScene,
+            TargetEntry = handoff.TargetEntry,
+            FromScene = handoff.FromScene,
+            ExitPoint = handoff.ExitPoint,
+            RemainingDistance = handoff.RemainingDistance
+        };
+
+        var events = session.Update(TimeSpan.FromSeconds(2));
+
+        guide.PursuitState.ShouldNotBeNull();
+        guide.PursuitState!.OwnerSequence.ShouldBe(sequenceId);
+        guide.PursuitState.OwnerStepIndex.ShouldBe(1);
+        guide.Position.X.ShouldBe(160, 0.001);
+        events.OfType<PlaceActorEvent>().ShouldBeEmpty();
+
+        session.Update(TimeSpan.FromSeconds(3));
+
+        guide.Scene.ShouldBe(ToyWorld.Yard);
+        guide.Position.ShouldBe(new ScenePoint(100, 100));
+        guide.PursuitState.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Sequence_PursueActor_AfterHandoff_UsesLeftoverTimeToCaptureInDestinationScene()
+    {
+        var sequenceId = new SequenceId("sequence.test.crossscene.leftover");
+        var session = CreatePursuitSession(
+            sequenceId,
+            SequenceScope.Global,
+            guideSpeed: 30,
+            captureDistance: 20,
+            captureEffects: [new SetFlag(ToyWorld.Secret)]);
+        StartPursuit(session);
+        session.State.HeroState.Position = new ScenePoint(130, 100);
+
+        var events = session.Update(TimeSpan.FromSeconds(10));
+
+        events.OfType<PlaceActorEvent>().ShouldContain(item =>
+            item.Actor == ToyWorld.Guide && item.Scene == ToyWorld.Yard);
+        events.OfType<ActorArrivedEvent>().ShouldContain(item => item.Actor == ToyWorld.Guide);
+        session.State.Flags.ShouldContain(ToyWorld.Secret);
+        session.State.ActiveSequences.ShouldBeEmpty();
+        session.State.Actors[ToyWorld.Guide].MovementTarget.ShouldBeNull();
+        session.State.Actors[ToyWorld.Guide].PursuitState.ShouldBeNull();
     }
 
     private static QuestDefinition WorldWithSpeeds(
