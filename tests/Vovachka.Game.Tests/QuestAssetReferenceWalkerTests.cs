@@ -274,6 +274,25 @@ public class QuestAssetReferenceWalkerTests
         index.IsGlobalAudioCue(endingMusicCue).ShouldBeFalse();
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void VisitChapter_BlankAudioCueInRuleEffect_DoesNotIndexBlankCue(string blankCueValue)
+    {
+        var validCue = new AudioCueId("sfx.test.valid");
+        var rule = new QuestRule(
+            new RuleId("rule.test.blank-cue"),
+            RuleMatch.WorldDefault(),
+            Effects: [new PlaySound(new AudioCueId(blankCueValue)), new PlaySound(validCue)]);
+        var definition = CreateDefinition();
+
+        var index = WalkChapter(definition, FirstChapter, rules: [rule]);
+
+        index.GetAudioChapters(new AudioCueId(blankCueValue)).ShouldBeEmpty();
+        index.ChapterScopedAudioCues.ShouldBe([validCue]);
+        index.GetAudioChapters(validCue).ShouldBe([FirstChapter]);
+    }
+
     private static QuestDefinition CreateDefinition(
         IReadOnlyList<SceneDefinition>? scenes = null,
         IReadOnlyList<QuestRule>? rules = null,
