@@ -39,12 +39,25 @@ public sealed class SequenceRunner
 
     internal void CancelAll()
     {
+        foreach (var active in _session.State.ActiveSequences.Values)
+        {
+            _pursuitRunner.ClearPursuitMovementForSequence(active.Id, active.StepIndex);
+        }
+
         _session.State.ActiveSequences.Clear();
         ClearAllPursuitStates();
     }
 
-    internal void ClearPursuitForSequence(SequenceId sequenceId) =>
+    internal void ClearPursuitForSequence(SequenceId sequenceId, bool clearMovement = false)
+    {
+        if (clearMovement &&
+            _session.State.ActiveSequences.TryGetValue(sequenceId, out var active))
+        {
+            _pursuitRunner.ClearPursuitMovementForSequence(sequenceId, active.StepIndex);
+        }
+
         _pursuitRunner.ClearPursuitForSequence(sequenceId);
+    }
 
     internal void ClearAllPursuitStates() => _pursuitRunner.ClearAllPursuitStates();
 
@@ -64,8 +77,8 @@ public sealed class SequenceRunner
 
         foreach (var id in toRemove)
         {
+            ClearPursuitForSequence(id, clearMovement: true);
             _session.State.ActiveSequences.Remove(id);
-            ClearPursuitForSequence(id);
         }
     }
 

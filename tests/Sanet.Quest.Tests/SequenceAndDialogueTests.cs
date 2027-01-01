@@ -749,6 +749,7 @@ public class SequenceAndDialogueTests
         var captureEvents = session.Update(TimeSpan.FromSeconds(1));
         session.State.Flags.ShouldContain(ToyWorld.Secret);
         captureEvents.OfType<ShowMessageEvent>().Select(item => item.Text).ShouldContain(ToyWorld.TextSeqHello);
+        session.State.Actors[ToyWorld.Guide].MovementTarget.ShouldBeNull();
         session.State.ActiveSequences.ShouldBeEmpty();
     }
 

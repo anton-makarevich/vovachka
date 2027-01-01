@@ -49,6 +49,14 @@ internal sealed class QuestActorOperations
 
     internal void ClearPending() => _session.State.PendingInteraction = null;
 
+    internal void ClearAllMovementTargets()
+    {
+        foreach (var actor in _session.State.Actors.Values)
+        {
+            actor.MovementTarget = null;
+        }
+    }
+
     private IReadOnlyList<IQuestEffect>? ResolvePendingEffects(PendingInteractionState pending)
     {
         if (pending.ConnectionId is not null)
@@ -90,8 +98,8 @@ internal sealed class QuestActorOperations
         if (scene != previousScene)
         {
             var entry = ResolveEntry(scene, point, entryEdge);
-            actorState.LastSceneTransition = new SceneTransition(previousScene, previousPosition, scene, entry);
-            actorState.Entry = entry;
+            actorState.RecordSceneTransition(
+                new SceneTransition(previousScene, previousPosition, scene, entry));
         }
 
         actorState.Scene = scene;

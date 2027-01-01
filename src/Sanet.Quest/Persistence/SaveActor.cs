@@ -14,4 +14,5 @@ public sealed record SaveActor(
     bool IsActing = false,
     SceneTransition? LastSceneTransition = null,
     SceneEntry? Entry = null,
-    PursuitState? PursuitState = null);
+    PursuitState? PursuitState = null,
+    IReadOnlyList<SceneTransition>? SceneTransitions = null);

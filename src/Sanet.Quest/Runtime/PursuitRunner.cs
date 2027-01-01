@@ -23,8 +23,26 @@ internal sealed class PursuitRunner
             if (actor.PursuitState?.OwnerSequence == sequenceId)
             {
                 actor.PursuitState = null;
+                actor.MovementTarget = null;
             }
         }
+    }
+
+    internal void ClearPursuitMovementForSequence(SequenceId sequenceId, int stepIndex)
+    {
+        var sequence = _session.Definition.FindSequence(sequenceId);
+        if (sequence is null || stepIndex < 0 || stepIndex >= sequence.Steps.Count)
+        {
+            return;
+        }
+
+        if (sequence.Steps[stepIndex] is not PursueActorStep pursue ||
+            !_session.State.Actors.TryGetValue(pursue.Actor, out var pursuer))
+        {
+            return;
+        }
+
+        pursuer.MovementTarget = null;
     }
 
     internal void ClearAllPursuitStates()
@@ -188,9 +206,7 @@ internal sealed class PursuitRunner
     {
         var fromScene = _session.Definition.FindScene(pursuer.Scene);
         if (fromScene is null ||
-            target.LastSceneTransition is not { } transition ||
-            transition.FromScene != pursuer.Scene ||
-            transition.ToScene != target.Scene)
+            !TryGetTargetTransition(target, pursuer.Scene, out var transition))
         {
             return false;
         }
@@ -201,13 +217,37 @@ internal sealed class PursuitRunner
             OwnerSequence = active.Id,
             OwnerStepIndex = active.StepIndex,
             Target = step.Target,
-            TargetScene = target.Scene,
+            TargetScene = transition.ToScene,
             TargetEntry = transition.Entry,
             FromScene = pursuer.Scene,
             ExitPoint = exitPoint,
             RemainingDistance = pursuer.Position.DistanceTo(exitPoint)
         };
         return true;
+    }
+
+    private static bool TryGetTargetTransition(
+        ActorState target,
+        SceneId fromScene,
+        out SceneTransition transition)
+    {
+        transition = default;
+        if (target.SceneTransitions.Count == 0 ||
+            target.SceneTransitions[^1].ToScene != target.Scene)
+        {
+            return false;
+        }
+
+        for (var index = target.SceneTransitions.Count - 1; index >= 0; index--)
+        {
+            if (target.SceneTransitions[index].FromScene == fromScene)
+            {
+                transition = target.SceneTransitions[index];
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private bool AdvanceHandoff(
@@ -292,10 +332,43 @@ internal sealed class PursuitRunner
                 return false;
             }
 
-            remaining = _session.Movement.AdvanceActor(_session.State, step.Actor, remaining, events);
+            remaining = AdvanceSameSceneMovement(step, pursuer, target, remaining, events);
         }
 
         return false;
+    }
+
+    private TimeSpan AdvanceSameSceneMovement(
+        PursueActorStep step,
+        ActorState pursuer,
+        ActorState target,
+        TimeSpan delta,
+        List<QuestEvent> events)
+    {
+        var scene = _session.Definition.FindScene(pursuer.Scene);
+        if (scene is not null)
+        {
+            var clippedTarget = MovementService.ClipToWalkable(scene, pursuer.Position, target.Position);
+            var hasClearPath = clippedTarget.DistanceTo(target.Position) <= Tolerance;
+            var distance = pursuer.Position.DistanceTo(target.Position);
+            if (hasClearPath && distance > step.CaptureDistance)
+            {
+                var speed = MovementService.ResolveSpeed(_session.Definition, step.Actor);
+                var travelToCapture = distance - step.CaptureDistance + Tolerance;
+                var needed = TimeSpan.FromSeconds(travelToCapture / speed);
+                if (needed < delta)
+                {
+                    var leftover = _session.Movement.AdvanceActor(
+                        _session.State,
+                        step.Actor,
+                        needed,
+                        events);
+                    return delta - needed + leftover;
+                }
+            }
+        }
+
+        return _session.Movement.AdvanceActor(_session.State, step.Actor, delta, events);
     }
 
     private PursuitStepOutcome EvaluateSameScenePursuit(
@@ -316,6 +389,7 @@ internal sealed class PursuitRunner
         var hasClearPath = clippedTarget.DistanceTo(target.Position) <= Tolerance;
         if (hasClearPath && pursuer.Position.DistanceTo(target.Position) <= step.CaptureDistance)
         {
+            pursuer.MovementTarget = null;
             _session.Flow.ApplyEffects(step.CaptureEffects, events);
             active.StepIndex++;
             active.StepElapsed = TimeSpan.Zero;

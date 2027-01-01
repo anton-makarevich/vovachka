@@ -29,8 +29,19 @@ public sealed class ActorState
     /// <summary>Most recent cross-scene transition of the actor, if any.</summary>
     public SceneTransition? LastSceneTransition { get; set; }
 
+    /// <summary>Recorded cross-scene transitions in chronological order.</summary>
+    public List<SceneTransition> SceneTransitions { get; init; } = [];
+
     /// <summary>Active cross-scene pursuit handoff, if any.</summary>
     public PursuitState? PursuitState { get; set; }
+
+    /// <summary>Records a cross-scene transition and updates the latest transition metadata.</summary>
+    public void RecordSceneTransition(SceneTransition transition)
+    {
+        LastSceneTransition = transition;
+        Entry = transition.Entry;
+        SceneTransitions.Add(transition);
+    }
 
     /// <summary>Creates an independent copy of this state.</summary>
     public ActorState Clone() => new()
@@ -43,6 +54,7 @@ public sealed class ActorState
         IsActing = IsActing,
         Entry = Entry,
         LastSceneTransition = LastSceneTransition,
+        SceneTransitions = [.. SceneTransitions],
         PursuitState = PursuitState?.Clone()
     };
 }

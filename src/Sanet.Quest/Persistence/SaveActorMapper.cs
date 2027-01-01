@@ -17,7 +17,8 @@ internal static class SaveActorMapper
             state.IsActing,
             state.LastSceneTransition,
             state.Entry,
-            state.PursuitState?.Clone());
+            state.PursuitState?.Clone(),
+            [.. state.SceneTransitions]);
 
     internal static ActorState ToState(SaveActor save) => new()
     {
@@ -28,7 +29,8 @@ internal static class SaveActorMapper
         MovementTarget = save.MovementTarget,
         IsActing = save.IsActing,
         LastSceneTransition = save.LastSceneTransition,
-        Entry = save.Entry ?? save.LastSceneTransition?.Entry,
+        Entry = save.Entry,
+        SceneTransitions = save.SceneTransitions is null ? [] : [.. save.SceneTransitions],
         PursuitState = save.PursuitState?.Clone()
     };
 }

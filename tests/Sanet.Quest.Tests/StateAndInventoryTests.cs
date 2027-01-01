@@ -941,6 +941,17 @@ public class StateAndInventoryTests
         session.State.HeroState.Entry.ShouldBe(expectedEntry);
         session.State.HeroState.LastSceneTransition.ShouldNotBeNull();
         session.State.HeroState.LastSceneTransition!.Value.Entry.ShouldBe(expectedEntry);
+        session.State.HeroState.SceneTransitions.ShouldBe(
+            [session.State.HeroState.LastSceneTransition!.Value]);
+        var save = session.CreateSave();
+        var restored = new QuestSession(
+            world,
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+
+        var restoredResult = restored.TryRestore(save, out var error);
+
+        restoredResult.ShouldBeTrue();
+        error.ShouldBeNull();
     }
 
     [Fact]

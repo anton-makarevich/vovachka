@@ -115,7 +115,7 @@ internal sealed class QuestFlowController
             return;
         }
 
-        _session.Sequences.ClearPursuitForSequence(sequenceId);
+        _session.Sequences.ClearPursuitForSequence(sequenceId, clearMovement: true);
         _session.State.ActiveSequences[sequenceId] = new ActiveSequenceState
         {
             Id = sequenceId,

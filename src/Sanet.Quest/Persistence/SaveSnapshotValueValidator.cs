@@ -308,30 +308,78 @@ internal static class SaveSnapshotValueValidator
             return entryError;
         }
 
-        return ValidateTransition(actor, actorId, definition, owner)
-            ?? ValidatePursuit(actor.PursuitState, actorId, definition, owner);
+        var transitionError = ValidateTransitions(actor, actorId, definition, owner);
+        if (transitionError is not null)
+        {
+            return transitionError;
+        }
+
+        return ValidatePursuit(
+            actor.PursuitState,
+            actorId,
+            actor.Scene,
+            definition,
+            owner);
     }
 
-    private static SaveGameValidationError? ValidateTransition(
+    private static SaveGameValidationError? ValidateTransitions(
         SaveActor actor,
         ActorId actorId,
         QuestDefinition definition,
         string owner)
     {
-        if (actor.LastSceneTransition is not { } transition)
+        if (actor.SceneTransitions is null)
         {
-            return null;
+            return Invalid($"{owner} actor '{actorId}' has a missing transition collection.");
         }
 
+        SceneTransition? previous = null;
+        foreach (var transition in actor.SceneTransitions)
+        {
+            var error = ValidateTransition(transition, actorId, definition, owner);
+            if (error is not null)
+            {
+                return error;
+            }
+
+            if (previous is { } prior && prior.ToScene != transition.FromScene)
+            {
+                return Invalid($"{owner} actor '{actorId}' has a discontinuous transition history.");
+            }
+
+            previous = transition;
+        }
+
+        if (previous is not { } latest)
+        {
+            return actor.LastSceneTransition is null && actor.Entry is null
+                ? null
+                : Invalid($"{owner} actor '{actorId}' has transition or entry state without a transition record.");
+        }
+
+        if (actor.LastSceneTransition is not { } last ||
+            last != latest ||
+            actor.Entry is not { } entry ||
+            entry != latest.Entry)
+        {
+            return Invalid($"{owner} actor '{actorId}' transition metadata does not match its transition history.");
+        }
+
+        return latest.ToScene != actor.Scene
+            ? Invalid($"{owner} actor '{actorId}' transition history does not end in its current scene.")
+            : null;
+    }
+
+    private static SaveGameValidationError? ValidateTransition(
+        SceneTransition transition,
+        ActorId actorId,
+        QuestDefinition definition,
+        string owner)
+    {
         if (definition.FindScene(transition.FromScene) is null ||
             definition.FindScene(transition.ToScene) is null)
         {
             return Invalid($"{owner} actor '{actorId}' has a transition with an unknown scene.");
-        }
-
-        if (transition.ToScene != actor.Scene)
-        {
-            return Invalid($"{owner} actor '{actorId}' has a transition destination that does not match its scene.");
         }
 
         if (!IsFinite(transition.ExitPoint))
@@ -345,6 +393,7 @@ internal static class SaveSnapshotValueValidator
     private static SaveGameValidationError? ValidatePursuit(
         PursuitState? pursuit,
         ActorId actorId,
+        SceneId actorScene,
         QuestDefinition definition,
         string owner)
     {
@@ -366,7 +415,7 @@ internal static class SaveSnapshotValueValidator
 
         return step!.Target != pursuit.Target
             ? Invalid($"{owner} actor '{actorId}' pursuit target does not match its owner step target.")
-            : ValidatePursuitGeometry(pursuit, actorId, definition, owner);
+            : ValidatePursuitGeometry(pursuit, actorId, actorScene, definition, owner);
     }
 
     private static SaveGameValidationError? ValidatePursuitOwner(
@@ -406,6 +455,7 @@ internal static class SaveSnapshotValueValidator
     private static SaveGameValidationError? ValidatePursuitGeometry(
         PursuitState pursuit,
         ActorId actorId,
+        SceneId actorScene,
         QuestDefinition definition,
         string owner)
     {
@@ -413,6 +463,16 @@ internal static class SaveSnapshotValueValidator
             definition.FindScene(pursuit.FromScene) is null)
         {
             return Invalid($"{owner} actor '{actorId}' pursuit references an unknown scene.");
+        }
+
+        if (pursuit.FromScene != actorScene)
+        {
+            return Invalid($"{owner} actor '{actorId}' pursuit originates in scene '{pursuit.FromScene}' but actor is in '{actorScene}'.");
+        }
+
+        if (pursuit.TargetScene == pursuit.FromScene)
+        {
+            return Invalid($"{owner} actor '{actorId}' pursuit target scene must differ from its origin scene.");
         }
 
         var entryError = ValidateEntry(

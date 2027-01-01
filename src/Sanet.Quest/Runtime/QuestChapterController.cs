@@ -90,10 +90,7 @@ internal sealed class QuestChapterController
         _session.State.ActiveDialogue = null;
         _session.State.ActiveSequences.Clear();
         _session.Sequences.ClearAllPursuitStates();
-        if (_session.State.Actors.TryGetValue(_session.State.Hero, out var hero))
-        {
-            hero.MovementTarget = null;
-        }
+        _session.Actors.ClearAllMovementTargets();
     }
 
     internal void RestartChapter(List<QuestEvent> events) => _restartRunner.Restart(events);

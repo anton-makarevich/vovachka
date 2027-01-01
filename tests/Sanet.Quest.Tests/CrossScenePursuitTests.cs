@@ -528,6 +528,7 @@ public class CrossScenePursuitTests
 
         save.Hero.ShouldNotBeNull();
         save.Hero!.LastSceneTransition.ShouldBe(expectedHeroTransition);
+        save.Hero.SceneTransitions.ShouldBe([expectedHeroTransition]);
         save.Hero.Entry.ShouldBe(expectedEntry);
         save.Actors.ShouldContainKey(ToyWorld.Guide);
         var savedGuide = save.Actors[ToyWorld.Guide];
@@ -549,6 +550,7 @@ public class CrossScenePursuitTests
         restored.Restore(save);
 
         restored.State.HeroState.LastSceneTransition.ShouldBe(expectedHeroTransition);
+        restored.State.HeroState.SceneTransitions.ShouldBe([expectedHeroTransition]);
         restored.State.HeroState.Entry.ShouldBe(expectedEntry);
         var restoredGuide = restored.State.Actors[ToyWorld.Guide];
         restoredGuide.Position.X.ShouldBe(160, 0.001);
@@ -717,11 +719,14 @@ public class CrossScenePursuitTests
 
         events.OfType<PlaceActorEvent>().ShouldContain(item =>
             item.Actor == ToyWorld.Guide && item.Scene == ToyWorld.Yard);
-        events.OfType<ActorArrivedEvent>().ShouldContain(item => item.Actor == ToyWorld.Guide);
+        events.OfType<ActorArrivedEvent>().ShouldBeEmpty();
         session.State.Flags.ShouldContain(ToyWorld.Secret);
+        var guide = session.State.Actors[ToyWorld.Guide];
+        guide.Position.X.ShouldBe(110, 0.001);
+        guide.Position.Y.ShouldBe(100, 0.001);
+        guide.MovementTarget.ShouldBeNull();
+        guide.PursuitState.ShouldBeNull();
         session.State.ActiveSequences.ShouldBeEmpty();
-        session.State.Actors[ToyWorld.Guide].MovementTarget.ShouldBeNull();
-        session.State.Actors[ToyWorld.Guide].PursuitState.ShouldBeNull();
     }
 
     [Fact]
@@ -837,13 +842,120 @@ public class CrossScenePursuitTests
 
         var events = session.Update(TimeSpan.FromSeconds(3));
 
-        events.OfType<PlaceActorEvent>().ShouldContain(item =>
-            item.Actor == ToyWorld.Guide && item.Scene == ToyWorld.Yard);
-        events.OfType<PlaceActorEvent>().ShouldNotContain(item =>
-            item.Actor == ToyWorld.Guide && item.Scene == ToyWorld.Cellar);
-        guide.Scene.ShouldBe(ToyWorld.Yard);
+        events.OfType<PlaceActorEvent>()
+            .Where(item => item.Actor == ToyWorld.Guide)
+            .Select(item => item.Scene)
+            .ShouldBe([ToyWorld.Yard, ToyWorld.Hall, ToyWorld.Cellar]);
+        guide.Scene.ShouldBe(ToyWorld.Cellar);
         guide.Position.ShouldBe(new ScenePoint(100, 100));
         guide.PursuitState.ShouldBeNull();
+        guide.MovementTarget.ShouldBeNull();
+        session.State.ActiveSequences.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Sequence_PursueActor_CrossScene_CapturePreservesLeftoverTimeForNextStep()
+    {
+        var sequenceId = new SequenceId("sequence.test.crossscene.capture-leftover");
+        var transitionId = new SequenceId("sequence.test.crossscene.capture-leftover.transition");
+        var sequence = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Global,
+            [
+                new ApplyEffectsStep(
+                [
+                    new PlaceActor(ToyWorld.Guide, ToyWorld.Hall, new ScenePoint(100, 100), Facing.Right),
+                    new PlaceActor(ToyWorld.Hero, ToyWorld.Hall, new ScenePoint(250, 100), Facing.Left)
+                ]),
+                new PursueActorStep(ToyWorld.Guide, ToyWorld.Hero, 20),
+                new WaitStep(TimeSpan.FromSeconds(2)),
+                new ApplyEffectsStep([new SetFlag(ToyWorld.Secret)])
+            ]);
+        var transition = new SequenceDefinition(
+            transitionId,
+            SequenceScope.Global,
+            [new ChangeSceneStep(ToyWorld.Yard, ToyWorld.YardGate)]);
+        var session = CreateSession(
+            WorldWithSpeeds(30),
+            [sequence, transition],
+            [new StartSequence(sequenceId), new StartSequence(transitionId)]);
+        StartPursuit(session);
+        session.Update(TimeSpan.Zero);
+        session.State.HeroState.Position = new ScenePoint(200, 100);
+
+        session.Update(TimeSpan.FromSeconds(10));
+
+        var guide = session.State.Actors[ToyWorld.Guide];
+        guide.Position.X.ShouldBe(180, 0.001);
+        guide.Position.Y.ShouldBe(100, 0.001);
+        session.State.Flags.ShouldContain(ToyWorld.Secret);
+        session.State.ActiveSequences.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Sequence_PursueActor_OverwriteSequenceWithSameId_ClearsSameSceneMovementTarget()
+    {
+        var sequenceId = new SequenceId("sequence.test.crossscene.same-scene-overwrite");
+        var overwriteId = new SequenceId("sequence.test.crossscene.same-scene-overwrite.trigger");
+        var chase = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Global,
+            [
+                new ApplyEffectsStep(
+                [
+                    new PlaceActor(ToyWorld.Guide, ToyWorld.Hall, new ScenePoint(100, 100), Facing.Right),
+                    new PlaceActor(ToyWorld.Cat, ToyWorld.Hall, new ScenePoint(600, 100), Facing.Left)
+                ]),
+                new PursueActorStep(ToyWorld.Guide, ToyWorld.Cat, 20)
+            ]);
+        var overwrite = new SequenceDefinition(
+            overwriteId,
+            SequenceScope.Global,
+            [
+                new WaitStep(TimeSpan.FromSeconds(1)),
+                new ApplyEffectsStep([new StartSequence(sequenceId)])
+            ]);
+        var session = CreateSession(
+            WorldWithSpeeds(30),
+            [chase, overwrite],
+            [new StartSequence(sequenceId), new StartSequence(overwriteId)]);
+        StartPursuit(session);
+        var guide = session.State.Actors[ToyWorld.Guide];
+        guide.MovementTarget.ShouldBe(new ScenePoint(600, 100));
+
+        session.Update(TimeSpan.FromSeconds(1));
+
+        guide.MovementTarget.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Sequence_PursueActor_SceneScopedSameScene_CancelsOnSceneChangeAndClearsMovementTarget()
+    {
+        var sequenceId = new SequenceId("sequence.test.crossscene.scene-scope-movement");
+        var chase = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Scene,
+            [
+                new ApplyEffectsStep(
+                [
+                    new PlaceActor(ToyWorld.Guide, ToyWorld.Hall, new ScenePoint(100, 100), Facing.Right),
+                    new PlaceActor(ToyWorld.Cat, ToyWorld.Hall, new ScenePoint(600, 100), Facing.Left)
+                ]),
+                new PursueActorStep(ToyWorld.Guide, ToyWorld.Cat, 20)
+            ],
+            LocksInput: false);
+        var session = CreateSession(
+            WorldWithSpeeds(30),
+            [chase],
+            [new StartSequence(sequenceId)]);
+        StartPursuit(session);
+        var guide = session.State.Actors[ToyWorld.Guide];
+        guide.MovementTarget.ShouldBe(new ScenePoint(600, 100));
+
+        session.EnterScene(ToyWorld.Yard, ToyWorld.YardGate);
+
+        guide.MovementTarget.ShouldBeNull();
+        session.State.ActiveSequences.ShouldBeEmpty();
     }
 
     private static QuestDefinition WorldWithSpeeds(

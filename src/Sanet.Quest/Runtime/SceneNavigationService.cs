@@ -158,12 +158,13 @@ public sealed class SceneNavigationService : ISceneNavigationService
         if (previousScene != state.CurrentScene)
         {
             var hero = state.HeroState;
-            hero.LastSceneTransition = new SceneTransition(
-                previousScene,
-                previousPosition,
-                state.CurrentScene,
-                entry);
-            hero.Entry = entry;
+            hero.SceneTransitions.Clear();
+            hero.RecordSceneTransition(
+                new SceneTransition(
+                    previousScene,
+                    previousPosition,
+                    state.CurrentScene,
+                    entry));
         }
 
         return new SceneChangedEvent(
@@ -314,8 +315,8 @@ public sealed class SceneNavigationService : ISceneNavigationService
         heroState.PursuitState = null;
         if (toSceneId != fromSceneId)
         {
-            heroState.LastSceneTransition = new SceneTransition(fromSceneId, exitPoint, toSceneId, entry);
-            heroState.Entry = entry;
+            heroState.RecordSceneTransition(
+                new SceneTransition(fromSceneId, exitPoint, toSceneId, entry));
         }
 
         events.Add(new SceneChangedEvent(fromSceneId, toSceneId, toSpawnId, style, cause, entry));
