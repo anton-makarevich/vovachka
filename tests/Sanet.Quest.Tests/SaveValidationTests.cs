@@ -9,6 +9,8 @@ namespace Sanet.Quest.Tests;
 
 public class SaveValidationTests
 {
+    private static readonly SequenceId PursuitSequence = new("sequence.test.save-validation.pursuit");
+
     [Fact]
     public void TryRestore_NullRequiredCollections_ReturnInvalidSnapshot()
     {
@@ -358,7 +360,8 @@ public class SaveValidationTests
     [Fact]
     public void TryRestore_InvalidActorTransitionAndPursuitState_ReturnsInvalidSnapshot()
     {
-        var save = NewSave();
+        var definition = WorldWithPursuit();
+        var save = NewSave(definition);
         var hero = save.Hero!;
         var missingScene = new SceneId("scene.toy.missing");
         var missingActor = new ActorId("actor.toy.missing");
@@ -402,9 +405,9 @@ public class SaveValidationTests
                 Hero = hero with
                 {
                     LastSceneTransition = new SceneTransition(
-                        ToyWorld.Hall,
-                        new ScenePoint(double.NaN, 0),
                         ToyWorld.Yard,
+                        new ScenePoint(50, 50),
+                        ToyWorld.Cellar,
                         validEntry)
                 }
             },
@@ -413,14 +416,37 @@ public class SaveValidationTests
                 Hero = hero with
                 {
                     LastSceneTransition = new SceneTransition(
-                        ToyWorld.Hall,
-                        new ScenePoint(50, 50),
                         ToyWorld.Yard,
+                        new ScenePoint(double.NaN, 0),
+                        ToyWorld.Hall,
+                        validEntry)
+                }
+            },
+            save with
+            {
+                Hero = hero with
+                {
+                    LastSceneTransition = new SceneTransition(
+                        ToyWorld.Yard,
+                        new ScenePoint(50, 50),
+                        ToyWorld.Hall,
                         new SceneEntry((SceneEdge)99, new ScenePoint(50, 50)))
                 }
             },
             save with { Hero = hero with { PursuitState = CreatePursuit(ownerSequence: missingSequence) } },
+            save with { Hero = hero with { PursuitState = CreatePursuit(ownerStepIndex: 1) } },
+            save with
+            {
+                Hero = hero with
+                {
+                    PursuitState = CreatePursuit(
+                        ownerSequence: ToyWorld.IntroSequence,
+                        ownerStepIndex: 0)
+                }
+            },
+            save with { Hero = hero with { PursuitState = CreatePursuit(target: ToyWorld.Hero) } },
             save with { Hero = hero with { PursuitState = CreatePursuit(target: missingActor) } },
+            save with { Hero = hero with { PursuitState = CreatePursuit(target: ToyWorld.Cat) } },
             save with { Hero = hero with { PursuitState = CreatePursuit(targetScene: missingScene) } },
             save with { Hero = hero with { PursuitState = CreatePursuit(fromScene: missingScene) } },
             save with { Hero = hero with { PursuitState = CreatePursuit(ownerStepIndex: -1) } },
@@ -452,7 +478,7 @@ public class SaveValidationTests
 
         foreach (var candidate in malformed)
         {
-            AssertRejected(candidate);
+            AssertRejected(candidate, definition);
         }
     }
 
@@ -474,12 +500,13 @@ public class SaveValidationTests
     [Fact]
     public void TryRestore_ValidActorTransitionAndPursuitState_IsAccepted()
     {
-        var save = NewSave();
+        var definition = WorldWithPursuit();
+        var save = NewSave(definition);
         var entry = new SceneEntry(SceneEdge.Left, new ScenePoint(50, 50));
         var transition = new SceneTransition(
-            ToyWorld.Hall,
-            new ScenePoint(100, 100),
             ToyWorld.Yard,
+            new ScenePoint(100, 100),
+            ToyWorld.Hall,
             entry);
         var pursuit = CreatePursuit();
         var candidate = save with
@@ -491,7 +518,9 @@ public class SaveValidationTests
                 PursuitState = pursuit
             }
         };
-        var restored = ToyWorld.CreateSession();
+        var restored = new QuestSession(
+            definition,
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
 
         var result = restored.TryRestore(candidate, out var error);
 
@@ -514,7 +543,7 @@ public class SaveValidationTests
         ScenePoint? exitPoint = null,
         double remainingDistance = 10) => new()
     {
-        OwnerSequence = ownerSequence ?? ToyWorld.IntroSequence,
+        OwnerSequence = ownerSequence ?? PursuitSequence,
         OwnerStepIndex = ownerStepIndex,
         Target = target ?? ToyWorld.Merchant,
         TargetScene = targetScene ?? ToyWorld.Hall,
@@ -524,12 +553,27 @@ public class SaveValidationTests
         RemainingDistance = remainingDistance
     };
 
-    private static SaveGame NewSave() =>
-        ToyWorld.CreateSession(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)).CreateSave();
-
-    private static void AssertRejected(SaveGame save)
+    private static QuestDefinition WorldWithPursuit()
     {
-        var session = ToyWorld.CreateSession();
+        var world = ToyWorld.Create();
+        var sequence = new SequenceDefinition(
+            PursuitSequence,
+            SequenceScope.Global,
+            [new PursueActorStep(ToyWorld.Hero, ToyWorld.Merchant, 20)]);
+        return world with { Sequences = [.. world.Sequences, sequence] };
+    }
+
+    private static SaveGame NewSave(QuestDefinition? definition = null) =>
+        new QuestSession(
+            definition ?? ToyWorld.Create(),
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)))
+            .CreateSave();
+
+    private static void AssertRejected(SaveGame save, QuestDefinition? definition = null)
+    {
+        var session = new QuestSession(
+            definition ?? ToyWorld.Create(),
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
         var scene = session.State.CurrentScene;
         var position = session.State.HeroState.Position;
 

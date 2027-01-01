@@ -329,6 +329,11 @@ internal static class SaveSnapshotValueValidator
             return Invalid($"{owner} actor '{actorId}' has a transition with an unknown scene.");
         }
 
+        if (transition.ToScene != actor.Scene)
+        {
+            return Invalid($"{owner} actor '{actorId}' has a transition destination that does not match its scene.");
+        }
+
         if (!IsFinite(transition.ExitPoint))
         {
             return Invalid($"{owner} actor '{actorId}' has a transition with a non-finite exit point.");
@@ -348,14 +353,10 @@ internal static class SaveSnapshotValueValidator
             return null;
         }
 
-        if (definition.FindSequence(pursuit.OwnerSequence) is null)
+        var ownerError = ValidatePursuitOwner(pursuit, actorId, definition, owner, out var step);
+        if (ownerError is not null)
         {
-            return Invalid($"{owner} actor '{actorId}' pursuit references unknown sequence '{pursuit.OwnerSequence}'.");
-        }
-
-        if (pursuit.OwnerStepIndex < 0)
-        {
-            return Invalid($"{owner} actor '{actorId}' pursuit has a negative step index.");
+            return ownerError;
         }
 
         if (definition.FindActor(pursuit.Target) is null)
@@ -363,6 +364,51 @@ internal static class SaveSnapshotValueValidator
             return Invalid($"{owner} actor '{actorId}' pursuit references unknown target actor '{pursuit.Target}'.");
         }
 
+        return step!.Target != pursuit.Target
+            ? Invalid($"{owner} actor '{actorId}' pursuit target does not match its owner step target.")
+            : ValidatePursuitGeometry(pursuit, actorId, definition, owner);
+    }
+
+    private static SaveGameValidationError? ValidatePursuitOwner(
+        PursuitState pursuit,
+        ActorId actorId,
+        QuestDefinition definition,
+        string owner,
+        out PursueActorStep? step)
+    {
+        step = null;
+        var sequence = definition.FindSequence(pursuit.OwnerSequence);
+        if (sequence is null)
+        {
+            return Invalid($"{owner} actor '{actorId}' pursuit references unknown sequence '{pursuit.OwnerSequence}'.");
+        }
+
+        if (pursuit.Target == actorId)
+        {
+            return Invalid($"{owner} actor '{actorId}' pursuit cannot target itself.");
+        }
+
+        if (pursuit.OwnerStepIndex < 0 || pursuit.OwnerStepIndex >= sequence.Steps.Count)
+        {
+            return Invalid($"{owner} actor '{actorId}' pursuit has invalid step index {pursuit.OwnerStepIndex}.");
+        }
+
+        if (sequence.Steps[pursuit.OwnerStepIndex] is not PursueActorStep ownerStep ||
+            ownerStep.Actor != actorId)
+        {
+            return Invalid($"{owner} actor '{actorId}' pursuit owner step is not a pursue step for that actor.");
+        }
+
+        step = ownerStep;
+        return null;
+    }
+
+    private static SaveGameValidationError? ValidatePursuitGeometry(
+        PursuitState pursuit,
+        ActorId actorId,
+        QuestDefinition definition,
+        string owner)
+    {
         if (definition.FindScene(pursuit.TargetScene) is null ||
             definition.FindScene(pursuit.FromScene) is null)
         {

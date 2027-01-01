@@ -837,6 +837,65 @@ public class StateAndInventoryTests
     }
 
     [Fact]
+    public void RestartChapter_FromDifferentScene_RecordsEntryFromRestoredHeroPosition()
+    {
+        var baseWorld = ToyWorld.Create();
+        var hall = baseWorld.FindScene(ToyWorld.Hall)!;
+        var spawns = hall.SpawnPoints
+            .Select(spawn => spawn.Id == ToyWorld.HallStart
+                ? spawn with { EntryEdge = SceneEdge.Bottom }
+                : spawn)
+            .ToList();
+        var world = ToyWorld.ReplaceScene(baseWorld, hall with { SpawnPoints = spawns });
+        world = world with
+        {
+            Chapters = world.Chapters
+                .Select(chapter => chapter.Id == ToyWorld.ChapterOne
+                    ? chapter with
+                    {
+                        StartEffects =
+                        [
+                            .. chapter.StartEffects ?? [],
+                            new PlaceActor(
+                                ToyWorld.Hero,
+                                ToyWorld.Hall,
+                                new ScenePoint(300, 200),
+                                Facing.Right)
+                        ]
+                    }
+                    : chapter)
+                .ToList(),
+            Rules =
+            [
+                .. world.Rules,
+                new QuestRule(
+                    new RuleId("rule.test.restart.entry"),
+                    RuleMatch.ForInventoryItem(ToyWorld.Letter, verb: ToyWorld.Talk),
+                    Effects: [new RestartChapter()],
+                    Approach: InteractionApproach.Immediate)
+            ]
+        };
+        var session = new QuestSession(
+            world,
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+        session.State.HeroState.Position.ShouldBe(new ScenePoint(300, 200));
+        session.State.Inventory.Add(ToyWorld.Letter);
+        session.EnterScene(ToyWorld.Yard, ToyWorld.YardGate);
+
+        var outcome = session.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        var expectedEntry = new SceneEntry(SceneEdge.Bottom, new ScenePoint(300, 200));
+        var sceneChanged = outcome.Events.OfType<SceneChangedEvent>().ShouldHaveSingleItem();
+        sceneChanged.Entry.ShouldBe(expectedEntry);
+        session.State.HeroState.Entry.ShouldBe(expectedEntry);
+        session.State.HeroState.LastSceneTransition.ShouldNotBeNull();
+        session.State.HeroState.LastSceneTransition!.Value.Entry.ShouldBe(expectedEntry);
+    }
+
+    [Fact]
     public void StartChapter_WhenGameEndedOrChapterMissing_DoesNotChangeChapter()
     {
         var endedSession = ToyWorld.CreateSessionWithEffects(

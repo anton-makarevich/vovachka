@@ -27,7 +27,7 @@ internal sealed class ChapterRestartRunner
         ChapterCheckpointStore.Restore(_session.State, checkpoint);
         QuestStateInitializer.AddMissingActors(_session.Definition, _session.State);
         _session.Actors.ClearPending();
-        _session.State.ActiveSequences.Clear();
+        _session.Sequences.CancelAll();
         _session.State.ActiveDialogue = null;
         _session.State.Ending = null;
         _session.SetStatus(QuestStatus.Running);

@@ -67,9 +67,14 @@ internal sealed class PursuitRunner
             return false;
         }
 
-        if (pursuer.PursuitState is { } stale &&
-            (stale.OwnerSequence != active.Id || stale.OwnerStepIndex != active.StepIndex))
+        if (pursuer.PursuitState is { } existing &&
+            (existing.OwnerSequence != active.Id || existing.OwnerStepIndex != active.StepIndex))
         {
+            if (IsActivePursuitOwner(existing, step.Actor))
+            {
+                return false;
+            }
+
             pursuer.PursuitState = null;
         }
 
@@ -158,6 +163,23 @@ internal sealed class PursuitRunner
         return true;
     }
 
+    private bool IsActivePursuitOwner(PursuitState pursuit, ActorId actor)
+    {
+        if (!_session.State.ActiveSequences.TryGetValue(pursuit.OwnerSequence, out var owner) ||
+            owner.StepIndex != pursuit.OwnerStepIndex)
+        {
+            return false;
+        }
+
+        var sequence = _session.Definition.FindSequence(pursuit.OwnerSequence);
+        return sequence is not null &&
+            pursuit.OwnerStepIndex >= 0 &&
+            pursuit.OwnerStepIndex < sequence.Steps.Count &&
+            sequence.Steps[pursuit.OwnerStepIndex] is PursueActorStep ownerStep &&
+            ownerStep.Actor == actor &&
+            ownerStep.Target == pursuit.Target;
+    }
+
     private bool TryBeginHandoff(
         ActiveSequenceState active,
         PursueActorStep step,
@@ -167,6 +189,7 @@ internal sealed class PursuitRunner
         var fromScene = _session.Definition.FindScene(pursuer.Scene);
         if (fromScene is null ||
             target.LastSceneTransition is not { } transition ||
+            transition.FromScene != pursuer.Scene ||
             transition.ToScene != target.Scene)
         {
             return false;
@@ -269,14 +292,7 @@ internal sealed class PursuitRunner
                 return false;
             }
 
-            var leftover = _session.Movement.AdvanceActor(_session.State, step.Actor, remaining, events);
-            if (pursuer.MovementTarget is not null)
-            {
-                remaining = TimeSpan.Zero;
-                return false;
-            }
-
-            remaining = leftover;
+            remaining = _session.Movement.AdvanceActor(_session.State, step.Actor, remaining, events);
         }
 
         return false;
