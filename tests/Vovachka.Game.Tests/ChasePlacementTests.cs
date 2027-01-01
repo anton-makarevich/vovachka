@@ -1,0 +1,154 @@
+using Sanet.Quest.Core;
+using Sanet.Quest.Runtime;
+using Sanet.Quest.State;
+using Sanet.Vovachka.Game.Ids;
+using Sanet.Vovachka.Game.Tests.Fixtures;
+
+namespace Sanet.Vovachka.Game.Tests;
+
+public class ChasePlacementTests
+{
+    private readonly QuestSession _sut;
+
+    public ChasePlacementTests()
+    {
+        // ChasePlacement is internal; exercise it through QuestSession running Sequences.PolicemanChase.
+        _sut = Act1TestDriver.NewSession();
+    }
+
+    [Fact]
+    public void PlaceAtHeroEntry_WhenHeroActorMissing_DoesNotPlacePoliceman()
+    {
+        // Arrange
+        var policeman = _sut.State.Actors[Actors.Policeman];
+        var originalScene = policeman.Scene;
+        var originalPosition = policeman.Position;
+        _sut.State.Actors.Remove(_sut.State.Hero);
+
+        // Act
+        var events = RunPolicemanChasePlacement();
+
+        // Assert
+        events.OfType<PlaceActorEvent>().ShouldNotContain(item => item.Actor == Actors.Policeman);
+        policeman.Scene.ShouldBe(originalScene);
+        policeman.Position.ShouldBe(originalPosition);
+    }
+
+    [Fact]
+    public void PlaceAtHeroEntry_WhenPolicemanActorMissing_DoesNotEmitPlacement()
+    {
+        // Arrange
+        _sut.State.Actors.Remove(Actors.Policeman);
+
+        // Act
+        var events = RunPolicemanChasePlacement();
+
+        // Assert
+        events.OfType<PlaceActorEvent>().ShouldNotContain(item => item.Actor == Actors.Policeman);
+        _sut.State.Actors.ShouldNotContainKey(Actors.Policeman);
+    }
+
+    [Fact]
+    public void PlaceAtHeroEntry_WhenCurrentSceneNotInDefinition_DoesNotPlacePoliceman()
+    {
+        // Arrange
+        var policeman = _sut.State.Actors[Actors.Policeman];
+        var originalScene = policeman.Scene;
+        var originalPosition = policeman.Position;
+        _sut.State.CurrentScene = new SceneId("scene.nonexistent");
+
+        // Act
+        var events = RunPolicemanChasePlacement();
+
+        // Assert
+        events.OfType<PlaceActorEvent>().ShouldNotContain(item => item.Actor == Actors.Policeman);
+        policeman.Scene.ShouldBe(originalScene);
+        policeman.Position.ShouldBe(originalPosition);
+    }
+
+    [Fact]
+    public void PlaceAtHeroEntry_WhenSpawnUnknownAndHeroEntryRecorded_UsesHeroEntryEdge()
+    {
+        // Arrange
+        _sut.State.CurrentScene = Scenes.ShopExterior;
+        _sut.State.CurrentSpawn = Spawns.StreetFromHall;
+        _sut.State.HeroState.Position = new ScenePoint(5, 600);
+        _sut.State.HeroState.Entry = new SceneEntry(SceneEdge.Right, new ScenePoint(1060, 640));
+
+        // Act
+        var events = RunPolicemanChasePlacement();
+
+        // Assert
+        var placed = events.OfType<PlaceActorEvent>().Single(item => item.Actor == Actors.Policeman);
+        placed.Scene.ShouldBe(Scenes.ShopExterior);
+        placed.Point.ShouldBe(VovachkaChaseValues.PolicemanRightAnchor);
+        placed.Facing.ShouldBe(Facing.Left);
+        var policeman = _sut.State.Actors[Actors.Policeman];
+        policeman.Scene.ShouldBe(Scenes.ShopExterior);
+        policeman.Position.ShouldBe(VovachkaChaseValues.PolicemanRightAnchor);
+        policeman.Facing.ShouldBe(Facing.Left);
+    }
+
+    [Fact]
+    public void PlaceAtHeroEntry_WhenSpawnUnknownAndHeroEntryMissing_ResolvesEdgeFromHeroPosition()
+    {
+        // Arrange
+        _sut.State.CurrentScene = Scenes.Street;
+        _sut.State.CurrentSpawn = Spawns.ShopExteriorFromStreet;
+        _sut.State.HeroState.Entry = null;
+        _sut.State.HeroState.Position = new ScenePoint(5, 400);
+
+        // Act
+        var events = RunPolicemanChasePlacement();
+
+        // Assert
+        var placed = events.OfType<PlaceActorEvent>().Single(item => item.Actor == Actors.Policeman);
+        placed.Scene.ShouldBe(Scenes.Street);
+        placed.Point.ShouldBe(VovachkaChaseValues.PolicemanLeftAnchor);
+        placed.Facing.ShouldBe(Facing.Right);
+        var policeman = _sut.State.Actors[Actors.Policeman];
+        policeman.Scene.ShouldBe(Scenes.Street);
+        policeman.Position.ShouldBe(VovachkaChaseValues.PolicemanLeftAnchor);
+        policeman.Facing.ShouldBe(Facing.Right);
+    }
+
+    [Fact]
+    public void PlaceAtHeroEntry_WhenSpawnEntryEdgeIsBottom_PlacesPolicemanAtEntryPointFacingUp()
+    {
+        // Arrange
+        _sut.State.CurrentScene = Scenes.Village;
+        _sut.State.CurrentSpawn = Spawns.VillageFromBus;
+        _sut.State.HeroState.Position = new ScenePoint(900, 600);
+        _sut.State.HeroState.Entry = new SceneEntry(SceneEdge.Right, new ScenePoint(1067, 667));
+        var busSpawnPoint = new ScenePoint(603, 725);
+
+        // Act
+        var events = RunPolicemanChasePlacement();
+
+        // Assert
+        var placed = events.OfType<PlaceActorEvent>().Single(item => item.Actor == Actors.Policeman);
+        placed.Scene.ShouldBe(Scenes.Village);
+        placed.Point.ShouldBe(busSpawnPoint);
+        placed.Facing.ShouldBe(Facing.Up);
+        var policeman = _sut.State.Actors[Actors.Policeman];
+        policeman.Scene.ShouldBe(Scenes.Village);
+        policeman.Position.ShouldBe(busSpawnPoint);
+        policeman.Facing.ShouldBe(Facing.Up);
+    }
+
+    private List<QuestEvent> RunPolicemanChasePlacement()
+    {
+        // Keep the follow-up pursuit step inert so only step 0 placement effects apply.
+        if (_sut.State.Actors.TryGetValue(_sut.State.Hero, out var hero))
+        {
+            hero.Visible = false;
+        }
+        _sut.State.ActiveSequences.Clear();
+        _sut.State.ActiveSequences[Sequences.PolicemanChase] = new ActiveSequenceState
+        {
+            Id = Sequences.PolicemanChase,
+            Scope = SequenceScope.Chapter
+        };
+        return _sut.Update(TimeSpan.Zero).ToList();
+    }
+}
