@@ -13,8 +13,8 @@ internal static class PharmacyExteriorScene
         Texts.ScenePharmacyExteriorName,
         SceneGeometry.DefaultExtent,
         [
-            new SpawnPointDefinition(Spawns.PharmacyExteriorFromShop, new ScenePoint(59, 677), Facing.Right),
-            new SpawnPointDefinition(Spawns.PharmacyExteriorFromInterior, new ScenePoint(200, 533), Facing.Down)
+            new SpawnPointDefinition(Spawns.PharmacyExteriorFromShop, new ScenePoint(59, 677), Facing.Right, EntryEdge: SceneEdge.Left),
+            new SpawnPointDefinition(Spawns.PharmacyExteriorFromInterior, new ScenePoint(200, 533), Facing.Down, EntryEdge: SceneEdge.Top)
         ],
         PharmacyExteriorHotspots.Create(),
         [

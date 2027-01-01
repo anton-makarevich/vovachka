@@ -31,6 +31,8 @@ internal static class BusStopConnections
                 [
                     new ClearFlag(Flags.AlarmActive),
                     new ClearFlag(Flags.BusCorrectDestination),
+                    new StopSound(AudioCues.Alarm),
+                    new StopSound(AudioCues.PolicemanStep),
                     new StartChapter(Chapters.Act3)
                 ])
         ];

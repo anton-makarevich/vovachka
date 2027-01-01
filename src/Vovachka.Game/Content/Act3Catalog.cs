@@ -26,9 +26,9 @@ internal static class Act3Catalog
             Texts.ActorDogName,
             ActorScope.Chapter,
             DefaultScene: Scenes.BekishYard,
-            DefaultPosition: Act3DogChaseSequences.BekishStart,
+            DefaultPosition: VovachkaChaseValues.DogBekishStart,
             DefaultFacing: Facing.Left,
-            SpeedUnitsPerSecond: 300,
+            SpeedUnitsPerSecond: VovachkaChaseValues.DogSpeed,
             InteractionRange: 60,
             VisibleWhen: [new FlagSet(Flags.DogChasing)])
     ];

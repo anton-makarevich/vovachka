@@ -13,9 +13,9 @@ internal static class StreetScene
         Texts.SceneStreetName,
         SceneGeometry.DefaultExtent,
         [
-            new SpawnPointDefinition(Spawns.StreetFromHall, new ScenePoint(796, 534), Facing.Right),
-            new SpawnPointDefinition(Spawns.StreetFromShop, new ScenePoint(1067, 667), Facing.Left),
-            new SpawnPointDefinition(Spawns.StreetFromBusStop, new ScenePoint(31, 667), Facing.Right)
+            new SpawnPointDefinition(Spawns.StreetFromHall, new ScenePoint(796, 534), Facing.Right, EntryEdge: SceneEdge.Top),
+            new SpawnPointDefinition(Spawns.StreetFromShop, new ScenePoint(1067, 667), Facing.Left, EntryEdge: SceneEdge.Right),
+            new SpawnPointDefinition(Spawns.StreetFromBusStop, new ScenePoint(31, 667), Facing.Right, EntryEdge: SceneEdge.Left)
         ],
         StreetHotspots.Create(),
         [

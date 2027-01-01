@@ -83,7 +83,7 @@ public class Act3WalkthroughTests
         session.State.CurrentSpawn.ShouldBe(Spawns.BekishYardFromVillage);
         session.State.ActiveSequences.ShouldContainKey(Sequences.DogChaseBekishYard);
         session.State.Actors[Actors.Dog].Visible.ShouldBeTrue();
-        session.State.Actors[Actors.Dog].Position.ShouldBe(new ScenePoint(961, 600));
+        session.State.Actors[Actors.Dog].Position.ShouldBe(VovachkaChaseValues.DogBekishStart);
         session.State.Flags.ShouldNotContain(Flags.DogChasing);
     }
 
@@ -94,7 +94,7 @@ public class Act3WalkthroughTests
         session.State.Inventory.Add(Items.SausageSleeping);
         session.EnterScene(Scenes.BekishYard, Spawns.BekishYardFromVillage);
 
-        session.Update(TimeSpan.FromSeconds(9));
+        session.Update(VovachkaChaseValues.DogBekishDelay - TimeSpan.FromSeconds(1));
         session.State.Flags.ShouldNotContain(Flags.DogChasing);
         session.Update(TimeSpan.FromSeconds(1));
         session.State.Flags.ShouldContain(Flags.DogChasing);
@@ -102,7 +102,7 @@ public class Act3WalkthroughTests
         session.Update(TimeSpan.Zero);
         session.Update(TimeSpan.FromSeconds(1));
         var dogPositionAfterChase = session.State.Actors[Actors.Dog].Position;
-        dogPositionAfterChase.X.ShouldBeLessThan(961);
+        dogPositionAfterChase.X.ShouldBeLessThan(VovachkaChaseValues.DogBekishStart.X);
 
         var sleep = session.Interact(new InteractionRequest(
             null,
@@ -118,8 +118,9 @@ public class Act3WalkthroughTests
         session.State.Inventory.Contains(Items.SausageSleeping).ShouldBeFalse();
         session.State.ActiveSequences.ShouldContainKey(Sequences.DogSleepBekishYard);
         session.State.ActiveSequences.ShouldNotContainKey(Sequences.DogPursuit);
+        session.State.Actors[Actors.Dog].PursuitState.ShouldBeNull();
 
-        session.Update(TimeSpan.FromSeconds(19));
+        session.Update(VovachkaChaseValues.DogBekishSleepDuration - TimeSpan.FromSeconds(1));
         session.State.Flags.ShouldContain(Flags.DogAsleep);
         var wakeEvents = session.Update(TimeSpan.FromSeconds(1));
 
@@ -135,7 +136,7 @@ public class Act3WalkthroughTests
         var session = PrepareAct3();
         session.State.Inventory.Add(Items.Sausage);
         session.EnterScene(Scenes.BekishYard, Spawns.BekishYardFromVillage);
-        session.Update(TimeSpan.FromSeconds(10));
+        session.Update(VovachkaChaseValues.DogBekishDelay);
 
         var outcome = session.Interact(new InteractionRequest(
             null,
@@ -158,7 +159,7 @@ public class Act3WalkthroughTests
         session.State.Inventory.Add(Items.SausageSleeping);
         session.State.Inventory.Add(Items.StickNails);
         session.EnterScene(Scenes.BekishYard, Spawns.BekishYardFromVillage);
-        session.Update(TimeSpan.FromSeconds(10));
+        session.Update(VovachkaChaseValues.DogBekishDelay);
 
         session.Interact(new InteractionRequest(
             null,
@@ -180,10 +181,15 @@ public class Act3WalkthroughTests
         session.State.Flags.ShouldNotContain(Flags.DogAsleep);
         session.State.Flags.ShouldNotContain(Flags.DogChasing);
         session.State.Actors[Actors.Dog].Visible.ShouldBeFalse();
+        session.State.Actors[Actors.Dog].PursuitState.ShouldBeNull();
         session.State.ActiveSequences.ShouldBeEmpty();
         events.OfType<PlaySoundEvent>().ShouldContain(sound => sound.Cue == AudioCues.DogHit);
         events.OfType<ShowMessageEvent>().ShouldContain(message => message.Text == Texts.DogDead);
         session.State.Inventory.Contains(Items.StickNails).ShouldBeTrue();
+        session.EnterScene(Scenes.Village, Spawns.VillageFromBekishYard);
+        session.Update(VovachkaChaseValues.DogBekishDelay);
+        session.State.ActiveSequences.ShouldNotContainKey(Sequences.DogPursuit);
+        session.State.Actors[Actors.Dog].Visible.ShouldBeFalse();
     }
 
     [Fact]
@@ -192,7 +198,7 @@ public class Act3WalkthroughTests
         var session = PrepareAct3();
         session.State.Inventory.Add(Items.StickNails);
         session.EnterScene(Scenes.BekishYard, Spawns.BekishYardFromVillage);
-        session.Update(TimeSpan.FromSeconds(10));
+        session.Update(VovachkaChaseValues.DogBekishDelay);
 
         var outcome = session.Interact(new InteractionRequest(
             null,
@@ -211,7 +217,7 @@ public class Act3WalkthroughTests
     {
         var session = PrepareAct3();
         session.EnterScene(Scenes.BekishYard, Spawns.BekishYardFromVillage);
-        session.Update(TimeSpan.FromSeconds(10));
+        session.Update(VovachkaChaseValues.DogBekishDelay);
 
         var outcome = session.Interact(new InteractionRequest(
             null,
@@ -227,7 +233,12 @@ public class Act3WalkthroughTests
         session.Update(TimeSpan.Zero);
         session.State.Flags.ShouldNotContain(Flags.DogChasing);
         session.State.Actors[Actors.Dog].Visible.ShouldBeFalse();
+        session.State.Actors[Actors.Dog].PursuitState.ShouldBeNull();
         session.State.ActiveSequences.ShouldBeEmpty();
+        session.EnterScene(Scenes.Village, Spawns.VillageFromBekishYard);
+        session.Update(VovachkaChaseValues.DogBekishDelay);
+        session.State.ActiveSequences.ShouldNotContainKey(Sequences.DogPursuit);
+        session.State.Actors[Actors.Dog].Visible.ShouldBeFalse();
     }
 
     [Fact]
@@ -237,13 +248,25 @@ public class Act3WalkthroughTests
         session.State.Inventory.Add(Items.SausageSleeping);
 
         session.EnterScene(Scenes.BekishYard, Spawns.BekishYardFromVillage);
-        session.Update(TimeSpan.FromSeconds(10));
+        session.Update(VovachkaChaseValues.DogBekishDelay);
         session.EnterScene(Scenes.Village, Spawns.VillageFromBekishYard);
 
         session.State.CurrentScene.ShouldBe(Scenes.Village);
         session.State.Flags.ShouldContain(Flags.DogChasing);
         session.State.ActiveSequences.ShouldContainKey(Sequences.DogPursuit);
         session.State.Actors[Actors.Dog].Visible.ShouldBeTrue();
+        session.State.HeroState.Position = new ScenePoint(300, 700);
+        session.Update(TimeSpan.Zero);
+        var dog = session.State.Actors[Actors.Dog];
+        dog.Scene.ShouldBe(Scenes.BekishYard);
+        dog.PursuitState.ShouldNotBeNull();
+        dog.PursuitState!.TargetEntry.ShouldBe(
+            new SceneEntry(SceneEdge.Right, new ScenePoint(1067, 667)));
+        dog.PursuitState.ExitPoint.ShouldBe(new ScenePoint(43, 693));
+        var remaining = VovachkaChaseValues.DogBekishStart
+            .DistanceTo(new ScenePoint(43, 693));
+        session.Update(TimeSpan.FromSeconds((remaining / VovachkaChaseValues.DogSpeed) + 0.05));
+        dog.Scene.ShouldBe(Scenes.Village);
 
         var sleep = session.Interact(new InteractionRequest(
             null,
@@ -255,9 +278,10 @@ public class Act3WalkthroughTests
         sleep.Events.OfType<ShowMessageEvent>()
             .ShouldContain(message => message.Text == Texts.DogSleepingSausage);
         session.State.Flags.ShouldContain(Flags.DogAsleep);
+        session.State.Actors[Actors.Dog].PursuitState.ShouldBeNull();
         session.State.ActiveSequences.ShouldContainKey(Sequences.DogSleepVillage);
 
-        session.Update(TimeSpan.FromSeconds(9));
+        session.Update(VovachkaChaseValues.DogVillageSleepDuration - TimeSpan.FromSeconds(1));
         session.State.Flags.ShouldContain(Flags.DogAsleep);
 
         var wakeEvents = session.Update(TimeSpan.FromSeconds(1));
@@ -266,7 +290,7 @@ public class Act3WalkthroughTests
         session.State.Flags.ShouldNotContain(Flags.DogAsleep);
         session.State.Flags.ShouldContain(Flags.DogChasing);
         session.State.Actors[Actors.Dog].Visible.ShouldBeTrue();
-        session.State.Actors[Actors.Dog].Position.ShouldBe(new ScenePoint(550, 690));
+        session.State.Actors[Actors.Dog].Position.ShouldBe(VovachkaChaseValues.DogVillageStart);
         session.State.ActiveSequences.ShouldContainKey(Sequences.DogPursuit);
     }
 
@@ -277,8 +301,14 @@ public class Act3WalkthroughTests
         session.State.Inventory.Add(Items.SausageSleeping);
 
         session.EnterScene(Scenes.BekishYard, Spawns.BekishYardFromVillage);
-        session.Update(TimeSpan.FromSeconds(10));
+        session.Update(VovachkaChaseValues.DogBekishDelay);
         session.EnterScene(Scenes.Village, Spawns.VillageFromBekishYard);
+        session.State.HeroState.Position = new ScenePoint(300, 700);
+        session.Update(TimeSpan.Zero);
+        var remaining = VovachkaChaseValues.DogBekishStart
+            .DistanceTo(new ScenePoint(43, 693));
+        session.Update(TimeSpan.FromSeconds((remaining / VovachkaChaseValues.DogSpeed) + 0.05));
+        session.State.Actors[Actors.Dog].Scene.ShouldBe(Scenes.Village);
 
         session.Interact(new InteractionRequest(
             null,
@@ -287,11 +317,12 @@ public class Act3WalkthroughTests
             Approach: InteractionApproach.Immediate));
 
         session.State.ActiveSequences.ShouldContainKey(Sequences.DogSleepVillage);
+        session.State.Flags.ShouldContain(Flags.DogAsleep);
 
         session.EnterScene(Scenes.GrandfatherYard, Spawns.GrandfatherYardFromVillage);
         session.State.CurrentScene.ShouldBe(Scenes.GrandfatherYard);
 
-        var wakeEvents = session.Update(TimeSpan.FromSeconds(10));
+        var wakeEvents = session.Update(VovachkaChaseValues.DogVillageSleepDuration);
 
         wakeEvents.OfType<ShowMessageEvent>().ShouldContain(message => message.Text == Texts.DogWakes);
         session.State.Flags.ShouldNotContain(Flags.DogAsleep);
@@ -303,7 +334,7 @@ public class Act3WalkthroughTests
         session.EnterScene(Scenes.Village, Spawns.VillageFromGrandfatherYard);
         session.State.CurrentScene.ShouldBe(Scenes.Village);
         session.State.Actors[Actors.Dog].Visible.ShouldBeTrue();
-        session.State.Actors[Actors.Dog].Position.ShouldBe(new ScenePoint(550, 690));
+        session.State.Actors[Actors.Dog].Position.ShouldBe(VovachkaChaseValues.DogVillageStart);
         session.State.ActiveSequences.ShouldContainKey(Sequences.DogPursuit);
     }
 
@@ -312,12 +343,18 @@ public class Act3WalkthroughTests
     {
         var session = PrepareAct3();
         session.EnterScene(Scenes.BekishYard, Spawns.BekishYardFromVillage);
-        session.Update(TimeSpan.FromSeconds(10));
+        session.Update(VovachkaChaseValues.DogBekishDelay);
+        var startEvents = session.Update(TimeSpan.Zero);
+        startEvents.OfType<PlaySoundEvent>().ShouldContain(sound => sound.Cue == AudioCues.Dog);
 
-        Act(
-            session,
-            Verbs.Walk,
-            new InteractionTarget.Hotspot(Hotspots.BekishYardExitVillage));
+        var dog = session.State.Actors[Actors.Dog];
+        dog.Position.ShouldBe(VovachkaChaseValues.DogBekishStart);
+        session.State.HeroState.Position = new ScenePoint(43, 693);
+        session.EnterScene(Scenes.Village, Spawns.VillageFromBekishYard);
+        var transitionEvents = new List<QuestEvent>();
+
+        var handoffEvents = session.Update(TimeSpan.Zero);
+        transitionEvents.AddRange(handoffEvents);
 
         session.State.CurrentScene.ShouldBe(Scenes.Village);
         session.State.CurrentSpawn.ShouldBe(Spawns.VillageFromBekishYard);
@@ -325,16 +362,121 @@ public class Act3WalkthroughTests
         session.State.Flags.ShouldContain(Flags.DogChasing);
         session.State.ActiveSequences.ShouldContainKey(Sequences.DogPursuit);
         session.State.ActiveSequences.ShouldNotContainKey(Sequences.Act3Arrival);
-        session.State.Actors[Actors.Dog].Visible.ShouldBeTrue();
-        session.State.Actors[Actors.Dog].Position.ShouldBe(new ScenePoint(550, 690));
+        handoffEvents.OfType<PlaceActorEvent>().ShouldBeEmpty();
+        handoffEvents.OfType<PlaySoundEvent>().ShouldBeEmpty();
+        dog.Scene.ShouldBe(Scenes.BekishYard);
+        dog.Visible.ShouldBeTrue();
+        dog.Position.ShouldBe(VovachkaChaseValues.DogBekishStart);
+        dog.PursuitState.ShouldNotBeNull();
+        var expectedRemaining = VovachkaChaseValues.DogBekishStart
+            .DistanceTo(new ScenePoint(43, 693));
+        dog.PursuitState!.RemainingDistance.ShouldBe(expectedRemaining, 0.01);
+        dog.PursuitState.ExitPoint.ShouldBe(new ScenePoint(43, 693));
+        dog.PursuitState.TargetEntry.ShouldBe(
+            new SceneEntry(SceneEdge.Right, new ScenePoint(1067, 667)));
 
-        session.Update(TimeSpan.Zero);
-        session.Update(TimeSpan.FromSeconds(1));
+        session.State.HeroState.Position = new ScenePoint(300, 700);
+        var delay = expectedRemaining / VovachkaChaseValues.DogSpeed;
+        var midEvents = session.Update(TimeSpan.FromSeconds(delay - 0.1));
 
+        midEvents.OfType<PlaceActorEvent>().ShouldBeEmpty();
+        transitionEvents.AddRange(midEvents);
+        dog.Scene.ShouldBe(Scenes.BekishYard);
+        dog.PursuitState!.RemainingDistance.ShouldBe(30, 0.01);
+
+        var arrivalEvents = session.Update(TimeSpan.FromSeconds(0.1));
+        transitionEvents.AddRange(arrivalEvents);
+
+        var placed = arrivalEvents.OfType<PlaceActorEvent>()
+            .Single(item => item.Actor == Actors.Dog);
+        placed.Scene.ShouldBe(Scenes.Village);
+        placed.Point.ShouldBe(new ScenePoint(1067, 667));
+        dog.Scene.ShouldBe(Scenes.Village);
+        dog.Position.ShouldBe(new ScenePoint(1067, 667));
+        dog.Entry.ShouldBe(new SceneEntry(SceneEdge.Right, new ScenePoint(1067, 667)));
+        dog.PursuitState.ShouldBeNull();
         session.State.CurrentScene.ShouldBe(Scenes.Village);
         session.State.ActiveSequences.ShouldContainKey(Sequences.DogPursuit);
         session.State.ActiveSequences.ShouldNotContainKey(Sequences.Act3Arrival);
-        session.State.Actors[Actors.Dog].Position.X.ShouldBeGreaterThan(550);
+        transitionEvents.OfType<PlaySoundEvent>().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Dog_CrossingToBekishDuringChase_WaitsRemainingDistanceThenEntersFromLeft()
+    {
+        var session = PrepareAct3();
+        session.State.Flags.Add(Flags.DogChasing);
+        session.EnterScene(Scenes.Village, Spawns.VillageFromGrandfatherYard);
+        session.Update(TimeSpan.Zero);
+        var dog = session.State.Actors[Actors.Dog];
+        dog.Scene.ShouldBe(Scenes.Village);
+        dog.Position.ShouldBe(VovachkaChaseValues.DogVillageStart);
+        session.State.HeroState.Position = new ScenePoint(900, 700);
+
+        session.EnterScene(Scenes.BekishYard, Spawns.BekishYardFromVillage);
+        session.Update(TimeSpan.Zero);
+        session.State.HeroState.Position = new ScenePoint(900, 600);
+
+        var expectedRemaining = VovachkaChaseValues.DogVillageStart
+            .DistanceTo(new ScenePoint(900, 700));
+        dog.Scene.ShouldBe(Scenes.Village);
+        dog.PursuitState.ShouldNotBeNull();
+        dog.PursuitState!.RemainingDistance.ShouldBe(expectedRemaining, 0.01);
+        dog.PursuitState.TargetEntry.ShouldBe(
+            new SceneEntry(SceneEdge.Left, new ScenePoint(43, 693)));
+
+        var delay = expectedRemaining / VovachkaChaseValues.DogSpeed;
+        var midEvents = session.Update(TimeSpan.FromSeconds(delay - 0.1));
+
+        midEvents.OfType<PlaceActorEvent>().ShouldBeEmpty();
+        dog.Scene.ShouldBe(Scenes.Village);
+
+        var arrivalEvents = session.Update(TimeSpan.FromSeconds(0.1));
+
+        arrivalEvents.OfType<PlaceActorEvent>()
+            .ShouldContain(item =>
+                item.Actor == Actors.Dog &&
+                item.Scene == Scenes.BekishYard &&
+                item.Point == new ScenePoint(43, 693));
+        dog.Scene.ShouldBe(Scenes.BekishYard);
+        dog.Position.ShouldBe(new ScenePoint(43, 693));
+        dog.Entry.ShouldBe(new SceneEntry(SceneEdge.Left, new ScenePoint(43, 693)));
+        dog.PursuitState.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Dog_MidHandoffSaveRestore_PreservesPursuitAndRemainingDelay()
+    {
+        var session = PrepareAct3();
+        session.State.Flags.Add(Flags.DogChasing);
+        session.EnterScene(Scenes.Village, Spawns.VillageFromGrandfatherYard);
+        session.Update(TimeSpan.Zero);
+        session.State.HeroState.Position = new ScenePoint(900, 700);
+        session.EnterScene(Scenes.BekishYard, Spawns.BekishYardFromVillage);
+        session.Update(TimeSpan.Zero);
+        session.State.HeroState.Position = new ScenePoint(900, 600);
+        var expectedRemaining = VovachkaChaseValues.DogVillageStart
+            .DistanceTo(new ScenePoint(900, 700));
+        var delay = expectedRemaining / VovachkaChaseValues.DogSpeed;
+        session.Update(TimeSpan.FromSeconds(delay - 0.1));
+        var save = session.CreateSave();
+
+        var restored = Act1TestDriver.NewSession();
+        restored.Restore(save);
+
+        restored.State.ActiveSequences.ShouldContainKey(Sequences.DogPursuit);
+        var dog = restored.State.Actors[Actors.Dog];
+        dog.Scene.ShouldBe(Scenes.Village);
+        dog.PursuitState.ShouldNotBeNull();
+        dog.PursuitState!.RemainingDistance.ShouldBe(30, 0.01);
+        dog.PursuitState.TargetEntry.ShouldBe(
+            new SceneEntry(SceneEdge.Left, new ScenePoint(43, 693)));
+
+        restored.Update(TimeSpan.FromSeconds(0.1));
+
+        dog.Scene.ShouldBe(Scenes.BekishYard);
+        dog.Position.ShouldBe(new ScenePoint(43, 693));
+        dog.PursuitState.ShouldBeNull();
     }
 
     [Fact]
@@ -344,7 +486,7 @@ public class Act3WalkthroughTests
         session.State.Inventory.Add(Items.SausageSleeping);
         session.State.Inventory.Add(Items.StickNails);
         session.EnterScene(Scenes.BekishYard, Spawns.BekishYardFromVillage);
-        session.Update(TimeSpan.FromSeconds(10));
+        session.Update(VovachkaChaseValues.DogBekishDelay);
 
         session.Interact(new InteractionRequest(
             null,
@@ -377,7 +519,7 @@ public class Act3WalkthroughTests
         var session = PrepareAct3();
         session.State.Inventory.Add(Items.StickNails);
         session.EnterScene(Scenes.BekishYard, Spawns.BekishYardFromVillage);
-        session.Update(TimeSpan.FromSeconds(10));
+        session.Update(VovachkaChaseValues.DogBekishDelay);
         var events = new List<QuestEvent>();
         for (var index = 0; index < 10 && session.Status == QuestStatus.Running; index++)
         {
@@ -422,10 +564,10 @@ public class Act3WalkthroughTests
         var dog = restored.State.Actors[Actors.Dog];
         dog.Visible.ShouldBeTrue();
         dog.Scene.ShouldBe(Scenes.BekishYard);
-        dog.Position.ShouldBe(new ScenePoint(961, 600));
+        dog.Position.ShouldBe(VovachkaChaseValues.DogBekishStart);
         restored.State.ActiveSequences.ShouldContainKey(Sequences.DogChaseBekishYard);
 
-        restored.Update(TimeSpan.FromSeconds(10));
+        restored.Update(VovachkaChaseValues.DogBekishDelay);
         restored.Update(TimeSpan.Zero);
 
         restored.State.Flags.ShouldContain(Flags.DogChasing);

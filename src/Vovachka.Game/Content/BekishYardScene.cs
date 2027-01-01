@@ -11,7 +11,7 @@ internal static class BekishYardScene
         Scenes.BekishYard,
         Texts.SceneBekishYardName,
         SceneGeometry.DefaultExtent,
-        [new SpawnPointDefinition(Spawns.BekishYardFromVillage, new ScenePoint(43, 693), Facing.Right)],
+        [new SpawnPointDefinition(Spawns.BekishYardFromVillage, new ScenePoint(43, 693), Facing.Right, EntryEdge: SceneEdge.Left)],
         BekishYardHotspots.Create(),
         [
             SceneGeometry.WalkArea(
@@ -26,7 +26,7 @@ internal static class BekishYardScene
         [
             new ActorPlacementDefinition(
                 Actors.Dog,
-                Position: Act3DogChaseSequences.BekishStart,
+                Position: VovachkaChaseValues.DogBekishStart,
                 Facing: Facing.Left)
         ],
         BackgroundKey: Assets.BekishYardBackground,

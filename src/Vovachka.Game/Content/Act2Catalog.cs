@@ -102,9 +102,9 @@ internal static class Act2Catalog
             Texts.ActorPolicemanName,
             ActorScope.Chapter,
             DefaultScene: Scenes.Street,
-            DefaultPosition: new ScenePoint(100, 698),
+            DefaultPosition: VovachkaChaseValues.PolicemanLeftAnchor,
             DefaultFacing: Facing.Right,
-            SpeedUnitsPerSecond: 200,
+            SpeedUnitsPerSecond: VovachkaChaseValues.PolicemanSpeed,
             VisibleWhen: [new Sanet.Quest.Rules.Conditions.FlagSet(Flags.AlarmActive)])
     ];
 

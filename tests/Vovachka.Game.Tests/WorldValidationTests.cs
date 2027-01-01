@@ -387,6 +387,80 @@ public class WorldValidationTests
         }
     }
 
+    [Fact]
+    public void World_ChaseSpawns_DeclareExplicitEntryEdges()
+    {
+        var world = VovachkaWorld.Create();
+
+        AssertSpawnEntryEdge(world, Scenes.Street, Spawns.StreetFromHall, SceneEdge.Top);
+        AssertSpawnEntryEdge(world, Scenes.Street, Spawns.StreetFromShop, SceneEdge.Right);
+        AssertSpawnEntryEdge(world, Scenes.Street, Spawns.StreetFromBusStop, SceneEdge.Left);
+        AssertSpawnEntryEdge(world, Scenes.ShopExterior, Spawns.ShopExteriorFromStreet, SceneEdge.Left);
+        AssertSpawnEntryEdge(world, Scenes.ShopExterior, Spawns.ShopExteriorFromPharmacy, SceneEdge.Right);
+        AssertSpawnEntryEdge(world, Scenes.ShopExterior, Spawns.ShopExteriorFromInterior, SceneEdge.Top);
+        AssertSpawnEntryEdge(world, Scenes.PharmacyExterior, Spawns.PharmacyExteriorFromShop, SceneEdge.Left);
+        AssertSpawnEntryEdge(world, Scenes.PharmacyExterior, Spawns.PharmacyExteriorFromInterior, SceneEdge.Top);
+        AssertSpawnEntryEdge(world, Scenes.ShopInterior, Spawns.ShopInteriorFromStreet, SceneEdge.Left);
+        AssertSpawnEntryEdge(world, Scenes.PharmacyInterior, Spawns.PharmacyInteriorFromStreet, SceneEdge.Right);
+        AssertSpawnEntryEdge(world, Scenes.BusStop, Spawns.BusStopFromStreet, SceneEdge.Right);
+        AssertSpawnEntryEdge(world, Scenes.Village, Spawns.VillageFromBus, SceneEdge.Bottom);
+        AssertSpawnEntryEdge(world, Scenes.Village, Spawns.VillageFromBekishYard, SceneEdge.Right);
+        AssertSpawnEntryEdge(world, Scenes.Village, Spawns.VillageFromGrandfatherYard, SceneEdge.Left);
+        AssertSpawnEntryEdge(world, Scenes.BekishYard, Spawns.BekishYardFromVillage, SceneEdge.Left);
+        AssertSpawnEntryEdge(world, Scenes.GrandfatherYard, Spawns.GrandfatherYardFromVillage, SceneEdge.Right);
+    }
+
+    [Fact]
+    public void World_ChaseSequences_UseSharedChapterScopedPursuitDefinitions()
+    {
+        var world = VovachkaWorld.Create();
+
+        var policemanChases = world.Sequences
+            .Where(sequence => sequence.Id.Value.Contains(".policeman.chase", StringComparison.Ordinal))
+            .ToList();
+        policemanChases.ShouldHaveSingleItem().Id.ShouldBe(Sequences.PolicemanChase);
+        var policemanChase = world.FindSequence(Sequences.PolicemanChase).ShouldNotBeNull();
+        policemanChase.Scope.ShouldBe(SequenceScope.Chapter);
+        var policemanPursuit = policemanChase.Steps.OfType<PursueActorStep>().ShouldHaveSingleItem();
+        policemanPursuit.Actor.ShouldBe(Actors.Policeman);
+        policemanPursuit.Target.ShouldBe(Actors.Hero);
+        policemanPursuit.CaptureDistance.ShouldBe(VovachkaChaseValues.PolicemanCaptureDistance);
+        policemanPursuit.CaptureEffects.ShouldNotBeNull();
+        policemanPursuit.CaptureEffects!.OfType<StopSound>()
+            .ShouldContain(effect => effect.Cue == AudioCues.Alarm);
+        policemanPursuit.CaptureEffects.OfType<StopSound>()
+            .ShouldContain(effect => effect.Cue == AudioCues.PolicemanStep);
+        policemanPursuit.CaptureEffects.OfType<EndGame>()
+            .ShouldContain(effect => effect.Ending == Endings.Arrested);
+
+        var dogChase = world.FindSequence(Sequences.DogPursuit).ShouldNotBeNull();
+        dogChase.Scope.ShouldBe(SequenceScope.Chapter);
+        var dogPursuit = dogChase.Steps.OfType<PursueActorStep>().ShouldHaveSingleItem();
+        dogPursuit.Actor.ShouldBe(Actors.Dog);
+        dogPursuit.Target.ShouldBe(Actors.Hero);
+        dogPursuit.CaptureDistance.ShouldBe(VovachkaChaseValues.DogCaptureDistance);
+        dogPursuit.CaptureEffects.ShouldNotBeNull();
+        dogPursuit.CaptureEffects!.OfType<EndGame>()
+            .ShouldContain(effect => effect.Ending == Endings.DogCatch);
+
+        world.FindSequence(new SequenceId("sequence.policeman.chase.street")).ShouldBeNull();
+        world.FindSequence(new SequenceId("sequence.policeman.chase.shop-exterior")).ShouldBeNull();
+        world.FindSequence(new SequenceId("sequence.policeman.chase.pharmacy-exterior")).ShouldBeNull();
+        world.FindSequence(new SequenceId("sequence.policeman.chase.shop-interior")).ShouldBeNull();
+        world.FindSequence(new SequenceId("sequence.policeman.chase.pharmacy-interior")).ShouldBeNull();
+        world.FindSequence(new SequenceId("sequence.policeman.chase.bus-stop")).ShouldBeNull();
+    }
+
+    private static void AssertSpawnEntryEdge(
+        QuestDefinition world,
+        SceneId sceneId,
+        SpawnId spawnId,
+        SceneEdge expected)
+    {
+        var spawn = world.FindSpawn(sceneId, spawnId).ShouldNotBeNull();
+        spawn.EntryEdge.ShouldBe(expected);
+    }
+
     private static SceneId ChaptersStartScene(QuestDefinition world) => world.Chapters[0].StartScene;
 
     private static void AssertOneTimeScore(QuestRule rule, int expectedAmount)

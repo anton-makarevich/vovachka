@@ -35,23 +35,8 @@ public static class Sequences
     /// <summary>Ten-second pharmacy glass alarm delay before the policeman starts hunting.</summary>
     public static readonly SequenceId PharmacyAlarmDelay = new("sequence.pharmacy-alarm.delay");
 
-    /// <summary>Policeman pursuit in the street.</summary>
-    public static readonly SequenceId PolicemanChaseStreet = new("sequence.policeman.chase.street");
-
-    /// <summary>Policeman pursuit outside the shop.</summary>
-    public static readonly SequenceId PolicemanChaseShopExterior = new("sequence.policeman.chase.shop-exterior");
-
-    /// <summary>Policeman pursuit outside the pharmacy.</summary>
-    public static readonly SequenceId PolicemanChasePharmacyExterior = new("sequence.policeman.chase.pharmacy-exterior");
-
-    /// <summary>Policeman pursuit inside the shop.</summary>
-    public static readonly SequenceId PolicemanChaseShopInterior = new("sequence.policeman.chase.shop-interior");
-
-    /// <summary>Policeman pursuit inside the pharmacy.</summary>
-    public static readonly SequenceId PolicemanChasePharmacyInterior = new("sequence.policeman.chase.pharmacy-interior");
-
-    /// <summary>Policeman pursuit at the bus stop.</summary>
-    public static readonly SequenceId PolicemanChaseBusStop = new("sequence.policeman.chase.bus-stop");
+    /// <summary>Policeman pursuit shared across the Act II chase scenes.</summary>
+    public static readonly SequenceId PolicemanChase = new("sequence.policeman.chase");
 
     /// <summary>Walk-then-take sequence for the pharmacy sleeping pills.</summary>
     public static readonly SequenceId PharmacyPillsTake = new("sequence.pharmacy.pills.take");
