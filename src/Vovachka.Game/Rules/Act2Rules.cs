@@ -9,13 +9,23 @@ internal static class Act2Rules
 {
     internal static IReadOnlyList<QuestRule> Create() =>
     [
+        .. CreateAct2(),
+        .. CreateGlobal()
+    ];
+
+    internal static IReadOnlyList<QuestRule> CreateAct2() =>
+    [
         .. StreetRules.Create(),
         .. ShopExteriorRules.Create(),
         .. PharmacyExteriorRules.Create(),
         .. ShopInteriorRules.Create(),
         .. PharmacyInteriorRules.Create(),
         .. BusStopRules.Create(),
-        .. PolicemanRules.Create(),
+        .. PolicemanRules.Create()
+    ];
+
+    internal static IReadOnlyList<QuestRule> CreateGlobal() =>
+    [
         .. Act2InventoryRules.Create(),
         .. Act2SelfRules.Create()
     ];

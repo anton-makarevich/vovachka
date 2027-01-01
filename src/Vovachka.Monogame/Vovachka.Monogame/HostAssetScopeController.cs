@@ -53,17 +53,17 @@ internal sealed class HostAssetScopeController
             _pendingReleaseAll = false;
         }
 
+        if (releaseAll)
+        {
+            Release(_index.GetChapterScopedTextures(), _index.GetChapterScopedAudioCues());
+            return;
+        }
+
         if (chapter is { } activeChapter)
         {
             Release(
                 _index.GetReleasableTextures(activeChapter),
                 _index.GetReleasableAudioCues(activeChapter));
-            return;
-        }
-
-        if (releaseAll)
-        {
-            Release(_index.GetChapterScopedTextures(), _index.GetChapterScopedAudioCues());
         }
     }
 

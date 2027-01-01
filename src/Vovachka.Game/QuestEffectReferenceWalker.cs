@@ -54,6 +54,9 @@ internal sealed class QuestEffectReferenceWalker
                 case RunDialogueStep dialogue:
                     _walker.VisitDialogueById(dialogue.Dialogue, chapter);
                     break;
+                case NavigateSceneStep navigate:
+                    _walker.VisitConnectionById(navigate.Connection, chapter);
+                    break;
                 case EndGameStep ending:
                     _walker.VisitEndingById(ending.Ending, chapter);
                     break;

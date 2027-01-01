@@ -85,6 +85,13 @@ public class ActorAssetFramesTests
     }
 
     [Fact]
+    public void FrameProperties_ExposeReadOnlyCollections()
+    {
+        (ActorAssetFrames.HeroIdle is string[]).ShouldBeFalse();
+        (ActorAssetFrames.Hero is string[]).ShouldBeFalse();
+    }
+
+    [Fact]
     public void GetFramesFor_KnownActors_ReturnsActorFrames()
     {
         ActorAssetFrames.GetFramesFor(Actors.Hero).ShouldBe(ActorAssetFrames.Hero);

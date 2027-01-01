@@ -132,6 +132,7 @@ internal sealed class HostAudioService : IDisposable
             }
 
             StopLoopingSound(cueKey);
+            _missingCues.Remove(cueKey);
             if (_effects.Remove(cueKey, out var effect))
             {
                 effect.Dispose();

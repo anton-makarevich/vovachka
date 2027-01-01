@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Sanet.Quest.Core;
 
 namespace Sanet.Vovachka.Game.Ids;
@@ -5,87 +6,69 @@ namespace Sanet.Vovachka.Game.Ids;
 /// <summary>Groups actor animation frame asset keys shared by presentation and asset indexing.</summary>
 public static class ActorAssetFrames
 {
-    private static readonly string[] HeroIdleFrames = [Assets.HeroIdleFrame];
-    private static readonly string[] HeroIdleFacingUpFrames = [Assets.HeroWalkUpFrame3];
+    private static readonly IReadOnlyList<string> HeroIdleFrames = Frames(Assets.HeroIdleFrame);
+    private static readonly IReadOnlyList<string> HeroIdleFacingUpFrames = Frames(Assets.HeroWalkUpFrame3);
 
-    private static readonly string[] HeroWalkLeftFrames =
-    [
+    private static readonly IReadOnlyList<string> HeroWalkLeftFrames = Frames(
         Assets.HeroWalkLeftFrame1,
         Assets.HeroWalkLeftFrame2,
         Assets.HeroWalkLeftFrame3,
         Assets.HeroWalkLeftFrame4,
-        Assets.HeroWalkLeftFrame5
-    ];
+        Assets.HeroWalkLeftFrame5);
 
-    private static readonly string[] HeroWalkRightFrames =
-    [
+    private static readonly IReadOnlyList<string> HeroWalkRightFrames = Frames(
         Assets.HeroWalkRightFrame1,
         Assets.HeroWalkRightFrame2,
         Assets.HeroWalkRightFrame3,
         Assets.HeroWalkRightFrame4,
-        Assets.HeroWalkRightFrame5
-    ];
+        Assets.HeroWalkRightFrame5);
 
-    private static readonly string[] HeroWalkUpFrames =
-    [
+    private static readonly IReadOnlyList<string> HeroWalkUpFrames = Frames(
         Assets.HeroWalkUpFrame1,
         Assets.HeroWalkUpFrame2,
         Assets.HeroWalkUpFrame3,
         Assets.HeroWalkUpFrame4,
-        Assets.HeroWalkUpFrame5
-    ];
+        Assets.HeroWalkUpFrame5);
 
-    private static readonly string[] HeroWalkDownFrames =
-    [
+    private static readonly IReadOnlyList<string> HeroWalkDownFrames = Frames(
         Assets.HeroWalkDownFrame1,
         Assets.HeroWalkDownFrame2,
         Assets.HeroWalkDownFrame3,
         Assets.HeroWalkDownFrame4,
-        Assets.HeroWalkDownFrame5
-    ];
+        Assets.HeroWalkDownFrame5);
 
-    private static readonly string[] PolicemanWalkFrames =
-    [
+    private static readonly IReadOnlyList<string> PolicemanWalkFrames = Frames(
         Assets.PolicemanFrame1,
         Assets.PolicemanFrame2,
         Assets.PolicemanFrame3,
         Assets.PolicemanFrame4,
-        Assets.PolicemanFrame5
-    ];
+        Assets.PolicemanFrame5);
 
-    private static readonly string[] DogIdleFrames = [Assets.DogIdleFrame];
-    private static readonly string[] DogBarkFrames = [Assets.DogBarkFrame];
+    private static readonly IReadOnlyList<string> DogIdleFrames = Frames(Assets.DogIdleFrame);
+    private static readonly IReadOnlyList<string> DogBarkFrames = Frames(Assets.DogBarkFrame);
 
-    private static readonly string[] DogApproachFrames =
-    [
+    private static readonly IReadOnlyList<string> DogApproachFrames = Frames(
         Assets.DogApproachFrame1,
         Assets.DogApproachFrame2,
-        Assets.DogApproachFrame3
-    ];
+        Assets.DogApproachFrame3);
 
-    private static readonly string[] DogRunFrames =
-    [
+    private static readonly IReadOnlyList<string> DogRunFrames = Frames(
         Assets.DogRunFrame1,
         Assets.DogRunFrame2,
-        Assets.DogRunFrame3
-    ];
+        Assets.DogRunFrame3);
 
-    private static readonly string[] AllHeroFrames =
-    [
-        .. HeroIdleFrames,
-        .. HeroWalkLeftFrames,
-        .. HeroWalkRightFrames,
-        .. HeroWalkUpFrames,
-        .. HeroWalkDownFrames
-    ];
+    private static readonly IReadOnlyList<string> AllHeroFrames = Combine(
+        HeroIdleFrames,
+        HeroWalkLeftFrames,
+        HeroWalkRightFrames,
+        HeroWalkUpFrames,
+        HeroWalkDownFrames);
 
-    private static readonly string[] AllDogFrames =
-    [
-        .. DogIdleFrames,
-        .. DogBarkFrames,
-        .. DogApproachFrames,
-        .. DogRunFrames
-    ];
+    private static readonly IReadOnlyList<string> AllDogFrames = Combine(
+        DogIdleFrames,
+        DogBarkFrames,
+        DogApproachFrames,
+        DogRunFrames);
 
     /// <summary>Idle hero animation frames.</summary>
     public static IReadOnlyList<string> HeroIdle => HeroIdleFrames;
@@ -149,4 +132,9 @@ public static class ActorAssetFrames
 
         return [];
     }
+
+    private static ReadOnlyCollection<string> Frames(params string[] keys) => Array.AsReadOnly(keys);
+
+    private static ReadOnlyCollection<string> Combine(params IReadOnlyList<string>[] groups) =>
+        Array.AsReadOnly([.. groups.SelectMany(group => group)]);
 }
