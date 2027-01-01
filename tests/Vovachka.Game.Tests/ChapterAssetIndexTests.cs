@@ -150,4 +150,32 @@ public class ChapterAssetIndexTests
         cues.ShouldNotContain(AudioCues.MusicFailure);
         cues.ShouldNotContain(AudioCues.BusEngine);
     }
+
+    [Fact]
+    public void Chapters_ReturnsStoryOrder()
+    {
+        var index = VovachkaWorld.CreateAssetIndex();
+
+        index.Chapters.ShouldBe([Chapters.Act1, Chapters.Act2, Chapters.Act3]);
+    }
+
+    [Fact]
+    public void GetReleasableTextures_UnknownChapter_ReturnsEmpty()
+    {
+        var index = VovachkaWorld.CreateAssetIndex();
+
+        var textures = index.GetReleasableTextures(new ChapterId("unknown.chapter"));
+
+        textures.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void GetReleasableAudioCues_UnknownChapter_ReturnsEmpty()
+    {
+        var index = VovachkaWorld.CreateAssetIndex();
+
+        var cues = index.GetReleasableAudioCues(new ChapterId("unknown.chapter"));
+
+        cues.ShouldBeEmpty();
+    }
 }
