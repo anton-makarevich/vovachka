@@ -527,5 +527,6 @@ public sealed class VovachkaMonogameGame : Microsoft.Xna.Framework.Game
 
         _cueViewModel.HostCueRequested -= OnHostCueRequested;
         _cueViewModel = null;
+        _cueHandler?.QueueReleaseAllChapterScopedAssets();
     }
 }

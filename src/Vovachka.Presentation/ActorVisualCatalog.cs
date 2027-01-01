@@ -13,38 +13,13 @@ internal static class ActorVisualCatalog
     internal const double DogRunFrameWidth = 218;
     internal const double DogRunFrameHeight = 92;
 
-    private static readonly string[] PolicemanFrames =
-    [
-        Assets.PolicemanFrame1,
-        Assets.PolicemanFrame2,
-        Assets.PolicemanFrame3,
-        Assets.PolicemanFrame4,
-        Assets.PolicemanFrame5
-    ];
-
-    private static readonly string[] DogIdleFrames = [Assets.DogIdleFrame];
-
-    private static readonly string[] DogApproachFrames =
-    [
-        Assets.DogApproachFrame1,
-        Assets.DogApproachFrame2,
-        Assets.DogApproachFrame3
-    ];
-
-    private static readonly string[] DogRunFrames =
-    [
-        Assets.DogRunFrame1,
-        Assets.DogRunFrame2,
-        Assets.DogRunFrame3
-    ];
-
     internal static ActorVisualAppearance? Resolve(ActorId actorId, Facing facing, bool moving)
     {
         if (actorId == Actors.Policeman)
         {
             return new ActorVisualAppearance(
                 "actor.policeman.walk",
-                PolicemanFrames,
+                ActorAssetFrames.Policeman,
                 PolicemanFrameWidth,
                 PolicemanFrameHeight,
                 HeroFrameGeometry.FootAnchorRatio);
@@ -56,7 +31,7 @@ internal static class ActorVisualCatalog
             {
                 return new ActorVisualAppearance(
                     "actor.dog.idle",
-                    DogIdleFrames,
+                    ActorAssetFrames.DogIdle,
                     DogFrameWidth,
                     DogFrameHeight,
                     HeroFrameGeometry.FootAnchorRatio);
@@ -66,7 +41,7 @@ internal static class ActorVisualCatalog
             {
                 return new ActorVisualAppearance(
                     "actor.dog.run",
-                    DogRunFrames,
+                    ActorAssetFrames.DogRun,
                     DogRunFrameWidth,
                     DogRunFrameHeight,
                     HeroFrameGeometry.FootAnchorRatio);
@@ -74,7 +49,7 @@ internal static class ActorVisualCatalog
 
             return new ActorVisualAppearance(
                 "actor.dog.approach",
-                DogApproachFrames,
+                ActorAssetFrames.DogApproach,
                 DogFrameWidth,
                 DogFrameHeight,
                 HeroFrameGeometry.FootAnchorRatio);

@@ -18,6 +18,7 @@ internal static class GameEventRouter
         ReopenInventoryAfterDialogue(game);
         game.RefreshFromSession();
         UpdateSceneAmbience(game);
+        game.NotifyChapterScope();
     }
 
     internal static void Update(GameViewModel game, TimeSpan delta)
@@ -45,6 +46,7 @@ internal static class GameEventRouter
         }
 
         UpdateSceneAmbience(game);
+        game.NotifyChapterScope();
         UpdateWalkingStep(game, delta);
     }
 

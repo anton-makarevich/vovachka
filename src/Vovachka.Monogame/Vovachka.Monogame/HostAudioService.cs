@@ -115,6 +115,31 @@ internal sealed class HostAudioService : IDisposable
         _musicCue = null;
     }
 
+    public void Release(IReadOnlyCollection<AudioCueId> cueIds)
+    {
+        ArgumentNullException.ThrowIfNull(cueIds);
+        if (_disposed)
+        {
+            return;
+        }
+
+        foreach (var cue in cueIds)
+        {
+            var cueKey = cue.Value;
+            if (string.Equals(_musicCue, cueKey, StringComparison.Ordinal))
+            {
+                StopMusic();
+            }
+
+            StopLoopingSound(cueKey);
+            _missingCues.Remove(cueKey);
+            if (_effects.Remove(cueKey, out var effect))
+            {
+                effect.Dispose();
+            }
+        }
+    }
+
     public void Dispose()
     {
         if (_disposed)
