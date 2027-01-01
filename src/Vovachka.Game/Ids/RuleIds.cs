@@ -512,11 +512,32 @@ public static class RuleIds
     /// <summary>Moonshine-used-on-policeman rule.</summary>
     public static readonly RuleId PolicemanMoonshine = new("policeman.moonshine");
 
-    /// <summary>Pencil drawing on the clean bus-stop fence panel rule.</summary>
+    /// <summary>First pencil drawing on the right bus-stop fence panel rule.</summary>
     public static readonly RuleId BusStopFencePanelPencil = new("bus-stop.fence-panel.pencil");
 
-    /// <summary>Repeated pencil drawing on the clean bus-stop fence panel fallback.</summary>
+    /// <summary>Second pencil drawing on the right bus-stop fence panel rule.</summary>
+    public static readonly RuleId BusStopFencePanelPencilSecond = new("bus-stop.fence-panel.pencil-second");
+
+    /// <summary>Repeated pencil drawing on the right bus-stop fence panel fallback.</summary>
     public static readonly RuleId BusStopFencePanelPencilAlready = new("bus-stop.fence-panel.pencil-already");
+
+    /// <summary>First pencil drawing on the left bus-stop fence rule.</summary>
+    public static readonly RuleId BusStopFenceLeftPencil = new("bus-stop.fence-left.pencil");
+
+    /// <summary>Second pencil drawing on the left bus-stop fence rule.</summary>
+    public static readonly RuleId BusStopFenceLeftPencilSecond = new("bus-stop.fence-left.pencil-second");
+
+    /// <summary>Repeated pencil drawing on the left bus-stop fence fallback.</summary>
+    public static readonly RuleId BusStopFenceLeftPencilAlready = new("bus-stop.fence-left.pencil-already");
+
+    /// <summary>First pencil drawing on the left bus-stop fence section rule.</summary>
+    public static readonly RuleId BusStopFenceSectionPencil = new("bus-stop.fence-section.pencil");
+
+    /// <summary>Second pencil drawing on the left bus-stop fence section rule.</summary>
+    public static readonly RuleId BusStopFenceSectionPencilSecond = new("bus-stop.fence-section.pencil-second");
+
+    /// <summary>Repeated pencil drawing on the left bus-stop fence section fallback.</summary>
+    public static readonly RuleId BusStopFenceSectionPencilAlready = new("bus-stop.fence-section.pencil-already");
 
     /// <summary>Village stick-with-nails pickup rule.</summary>
     public static readonly RuleId VillageStickTake = new("village.stick.take");

@@ -39,23 +39,64 @@ internal static class BusStopRules
         Act2Rules.Message("bus-stop.fence-left.use", Hotspots.BusStopFenceLeft, Verbs.Use, Texts.BusStopFenceUse),
         Act2Rules.Message("bus-stop.fence-panel.look", Hotspots.BusStopFencePanel, Verbs.Look, Texts.BusStopFenceLook),
         Act2Rules.Message("bus-stop.fence-panel.use", Hotspots.BusStopFencePanel, Verbs.Use, Texts.BusStopFenceUse),
-        new(
+        .. FencePencilRules(
             RuleIds.BusStopFencePanelPencil,
-            RuleMatch.ForHotspot(Hotspots.BusStopFencePanel, tool: Items.Pencil),
-            Conditions: [new FlagClear(Flags.BusStopFenceDrawn)],
+            RuleIds.BusStopFencePanelPencilSecond,
+            RuleIds.BusStopFencePanelPencilAlready,
+            Hotspots.BusStopFencePanel,
+            Flags.BusStopFenceRightDrawn,
+            Flags.BusStopFenceLeftDrawn),
+        Act2Rules.Message("bus-stop.fence-section.look", Hotspots.BusStopFenceSection, Verbs.Look, Texts.BusStopFenceLook),
+        Act2Rules.Message("bus-stop.fence-section.use", Hotspots.BusStopFenceSection, Verbs.Use, Texts.BusStopFenceSectionUse),
+        .. FencePencilRules(
+            RuleIds.BusStopFenceLeftPencil,
+            RuleIds.BusStopFenceLeftPencilSecond,
+            RuleIds.BusStopFenceLeftPencilAlready,
+            Hotspots.BusStopFenceLeft,
+            Flags.BusStopFenceLeftDrawn,
+            Flags.BusStopFenceRightDrawn),
+        .. FencePencilRules(
+            RuleIds.BusStopFenceSectionPencil,
+            RuleIds.BusStopFenceSectionPencilSecond,
+            RuleIds.BusStopFenceSectionPencilAlready,
+            Hotspots.BusStopFenceSection,
+            Flags.BusStopFenceLeftDrawn,
+            Flags.BusStopFenceRightDrawn)
+    ];
+
+    private static IEnumerable<QuestRule> FencePencilRules(
+        RuleId firstRule,
+        RuleId secondRule,
+        RuleId alreadyRule,
+        HotspotId hotspot,
+        FlagId sideFlag,
+        FlagId otherFlag)
+    {
+        yield return new(
+            firstRule,
+            RuleMatch.ForHotspot(hotspot, tool: Items.Pencil),
+            Conditions: [new FlagClear(sideFlag), new FlagClear(otherFlag)],
             Effects:
             [
-                new SetFlag(Flags.BusStopFenceDrawn),
+                new SetFlag(sideFlag),
                 new ShowMessage(Texts.BusStopFenceDrawn)
             ],
-            Approach: InteractionApproach.WalkThenApply),
-        new(
-            RuleIds.BusStopFencePanelPencilAlready,
-            RuleMatch.ForHotspot(Hotspots.BusStopFencePanel, tool: Items.Pencil),
-            Conditions: [new FlagSet(Flags.BusStopFenceDrawn)],
+            Approach: InteractionApproach.WalkThenApply);
+        yield return new(
+            secondRule,
+            RuleMatch.ForHotspot(hotspot, tool: Items.Pencil),
+            Conditions: [new FlagClear(sideFlag), new FlagSet(otherFlag)],
+            Effects:
+            [
+                new SetFlag(sideFlag),
+                new ShowMessage(Texts.BusStopFenceDrawn)
+            ],
+            Approach: InteractionApproach.WalkThenApply);
+        yield return new(
+            alreadyRule,
+            RuleMatch.ForHotspot(hotspot, tool: Items.Pencil),
+            Conditions: [new FlagSet(sideFlag)],
             Effects: [new ShowMessage(Texts.BusStopFenceDrawAlready)],
-            Approach: InteractionApproach.Immediate),
-        Act2Rules.Message("bus-stop.fence-section.look", Hotspots.BusStopFenceSection, Verbs.Look, Texts.BusStopFenceLook),
-        Act2Rules.Message("bus-stop.fence-section.use", Hotspots.BusStopFenceSection, Verbs.Use, Texts.BusStopFenceSectionUse)
-    ];
+            Approach: InteractionApproach.Immediate);
+    }
 }

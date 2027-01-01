@@ -180,6 +180,11 @@ public class WorldValidationTests
                      RuleIds.BedroomHammerTake,
                      RuleIds.BedroomPencilTake,
                      RuleIds.BusStopFencePanelPencil,
+                     RuleIds.BusStopFencePanelPencilSecond,
+                     RuleIds.BusStopFenceLeftPencil,
+                     RuleIds.BusStopFenceLeftPencilSecond,
+                     RuleIds.BusStopFenceSectionPencil,
+                     RuleIds.BusStopFenceSectionPencilSecond,
                      RuleIds.BedroomLampSwitchUse,
                      RuleIds.LivingDoorOpen,
                      RuleIds.LivingDoorClose,
@@ -202,6 +207,8 @@ public class WorldValidationTests
                      RuleIds.BedroomBookDraw,
                      RuleIds.BedroomBookDrawAlready,
                      RuleIds.BusStopFencePanelPencilAlready,
+                     RuleIds.BusStopFenceLeftPencilAlready,
+                     RuleIds.BusStopFenceSectionPencilAlready,
                      RuleIds.LivingDoorAlreadyOpen,
                      RuleIds.SelfHammerHit1,
                      RuleIds.SelfHammerHit2,
@@ -249,8 +256,15 @@ public class WorldValidationTests
         AssertNoScore(world.FindRule(RuleIds.InventorySausageDoctorsSleepingPills)!);
         AssertNoScore(world.FindRule(new RuleId("inventory.sausage-sleeping.sleeping-pills"))!);
         AssertOneTimeScore(world.FindRule(new RuleId("policeman.moonshine"))!, 10);
-        AssertOneTimeScore(world.FindRule(RuleIds.BusStopFencePanelPencil)!, 10);
+        AssertOneTimeScore(world.FindRule(RuleIds.BusStopFencePanelPencil)!, 5);
+        AssertOneTimeScore(world.FindRule(RuleIds.BusStopFencePanelPencilSecond)!, 10);
         AssertNoScore(world.FindRule(RuleIds.BusStopFencePanelPencilAlready)!);
+        AssertOneTimeScore(world.FindRule(RuleIds.BusStopFenceLeftPencil)!, 5);
+        AssertOneTimeScore(world.FindRule(RuleIds.BusStopFenceLeftPencilSecond)!, 10);
+        AssertNoScore(world.FindRule(RuleIds.BusStopFenceLeftPencilAlready)!);
+        AssertOneTimeScore(world.FindRule(RuleIds.BusStopFenceSectionPencil)!, 5);
+        AssertOneTimeScore(world.FindRule(RuleIds.BusStopFenceSectionPencilSecond)!, 10);
+        AssertNoScore(world.FindRule(RuleIds.BusStopFenceSectionPencilAlready)!);
         AssertNoScore(world.FindRule(new RuleId("street.exit.shop"))!);
         AssertNoScore(world.FindRule(new RuleId("shop-interior.bread.look"))!);
     }

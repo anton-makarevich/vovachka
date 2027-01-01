@@ -302,10 +302,8 @@ public class SceneGeometryTests
 
         var busStop = world.FindScene(Scenes.BusStop).ShouldNotBeNull();
         AssertSprite(busStop, Assets.BusStopBus, 66, 352, 990, 462);
-        var fenceDrawing = AssertSprite(busStop, Assets.BusStopFenceDrawingOverlay, 794, 252, 174, 266);
-        fenceDrawing.VisibleWhen.ShouldNotBeNull()
-            .OfType<Sanet.Quest.Rules.Conditions.FlagSet>()
-            .ShouldContain(condition => condition.Flag == Flags.BusStopFenceDrawn);
+        AssertFenceDrawing(busStop, Flags.BusStopFenceLeftDrawn, 123, 278, 140, 214);
+        AssertFenceDrawing(busStop, Flags.BusStopFenceRightDrawn, 811, 278, 140, 214);
 
         var pharmacyInterior = world.FindScene(Scenes.PharmacyInterior).ShouldNotBeNull();
         var cabinet = pharmacyInterior.Sprites!.Single(sprite => sprite.AssetKey == Assets.PharmacyInteriorCabinetBrokenOverlay);
@@ -421,6 +419,27 @@ public class SceneGeometryTests
         double height)
     {
         var sprite = scene.Sprites.ShouldNotBeNull().Single(candidate => candidate.AssetKey == assetKey);
+        sprite.Position.ShouldBe(new ScenePoint(x, y));
+        sprite.Width.ShouldBe(width);
+        sprite.Height.ShouldBe(height);
+        return sprite;
+    }
+
+    private static SceneSpriteDefinition AssertFenceDrawing(
+        SceneDefinition scene,
+        FlagId flag,
+        double x,
+        double y,
+        double width,
+        double height)
+    {
+        var sprites = scene.Sprites.ShouldNotBeNull()
+            .Where(candidate => candidate.AssetKey == Assets.BusStopFenceDrawingOverlay)
+            .Where(candidate =>
+                candidate.VisibleWhen is not null &&
+                candidate.VisibleWhen.OfType<FlagSet>().Any(condition => condition.Flag == flag))
+            .ToList();
+        var sprite = sprites.ShouldHaveSingleItem();
         sprite.Position.ShouldBe(new ScenePoint(x, y));
         sprite.Width.ShouldBe(width);
         sprite.Height.ShouldBe(height);

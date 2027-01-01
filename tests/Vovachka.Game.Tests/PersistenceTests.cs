@@ -207,7 +207,8 @@ public class PersistenceTests
             Verbs.Use,
             new InteractionTarget.Hotspot(Hotspots.BusStopFencePanel),
             tool: Items.Pencil);
-        quest.Session.State.Flags.ShouldContain(Flags.BusStopFenceDrawn);
+        quest.Session.State.Flags.ShouldContain(Flags.BusStopFenceRightDrawn);
+        quest.Session.State.Flags.ShouldNotContain(Flags.BusStopFenceLeftDrawn);
         var score = quest.Session.State.Score;
         score.ShouldBeGreaterThan(0);
 
@@ -215,15 +216,31 @@ public class PersistenceTests
         quest.NewGame();
         (await quest.LoadAsync("slot-1")).ShouldBeTrue();
 
-        quest.Session.State.Flags.ShouldContain(Flags.BusStopFenceDrawn);
+        quest.Session.State.Flags.ShouldContain(Flags.BusStopFenceRightDrawn);
+        quest.Session.State.Flags.ShouldNotContain(Flags.BusStopFenceLeftDrawn);
         quest.Session.State.Score.ShouldBe(score);
         quest.Session.State.Inventory.Contains(Items.Pencil).ShouldBeTrue();
+
+        Act1TestDriver.Act(
+            quest.Session,
+            Verbs.Use,
+            new InteractionTarget.Hotspot(Hotspots.BusStopFenceSection),
+            tool: Items.Pencil);
+        quest.Session.State.Flags.ShouldContain(Flags.BusStopFenceLeftDrawn);
+        var scoreAfterSecondSide = quest.Session.State.Score;
+        scoreAfterSecondSide.ShouldBe(score + 10);
+
         Act1TestDriver.Act(
             quest.Session,
             Verbs.Use,
             new InteractionTarget.Hotspot(Hotspots.BusStopFencePanel),
             tool: Items.Pencil);
-        quest.Session.State.Score.ShouldBe(score);
+        Act1TestDriver.Act(
+            quest.Session,
+            Verbs.Use,
+            new InteractionTarget.Hotspot(Hotspots.BusStopFenceSection),
+            tool: Items.Pencil);
+        quest.Session.State.Score.ShouldBe(scoreAfterSecondSide);
     }
 
     [Fact]

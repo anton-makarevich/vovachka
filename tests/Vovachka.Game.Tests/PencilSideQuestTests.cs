@@ -87,7 +87,7 @@ public class PencilSideQuestTests
     }
 
     [Fact]
-    public void PencilOnBusStopFence_IsOptionalAndAwardsScoreOnlyOnce()
+    public void PencilOnBusStopFence_RightThenLeft_AwardsFiveThenTenAndIsOptional()
     {
         var session = Act1TestDriver.NewSession();
         Act1TestDriver.AcquirePencil(session);
@@ -98,31 +98,99 @@ public class PencilSideQuestTests
         session.State.CurrentScene.ShouldBe(Scenes.BusStop);
         var scoreBefore = session.State.Score;
 
-        var draw = new List<QuestEvent>();
-        var drawOutcome = Act1TestDriver.Act(
+        var drawRight = new List<QuestEvent>();
+        var drawRightOutcome = Act1TestDriver.Act(
             session,
             Verbs.Use,
             new InteractionTarget.Hotspot(Hotspots.BusStopFencePanel),
             tool: Items.Pencil,
-            events: draw);
+            events: drawRight);
 
-        drawOutcome.Accepted.ShouldBeTrue();
-        draw.OfType<ShowMessageEvent>().ShouldContain(message => message.Text == Texts.BusStopFenceDrawn);
-        session.State.Flags.ShouldContain(Flags.BusStopFenceDrawn);
-        session.State.Score.ShouldBe(scoreBefore + 10);
+        drawRightOutcome.Accepted.ShouldBeTrue();
+        drawRight.OfType<ShowMessageEvent>().ShouldContain(message => message.Text == Texts.BusStopFenceDrawn);
+        session.State.Flags.ShouldContain(Flags.BusStopFenceRightDrawn);
+        session.State.Flags.ShouldNotContain(Flags.BusStopFenceLeftDrawn);
+        session.State.Score.ShouldBe(scoreBefore + 5);
         session.State.Inventory.Contains(Items.Pencil).ShouldBeTrue();
 
-        var repeat = new List<QuestEvent>();
-        var repeatOutcome = Act1TestDriver.Act(
+        var repeatRight = new List<QuestEvent>();
+        var repeatRightOutcome = Act1TestDriver.Act(
             session,
             Verbs.Use,
             new InteractionTarget.Hotspot(Hotspots.BusStopFencePanel),
             tool: Items.Pencil,
-            events: repeat);
+            events: repeatRight);
 
-        repeatOutcome.Accepted.ShouldBeTrue();
-        repeat.OfType<ShowMessageEvent>().ShouldContain(message => message.Text == Texts.BusStopFenceDrawAlready);
-        session.State.Flags.ShouldContain(Flags.BusStopFenceDrawn);
-        session.State.Score.ShouldBe(scoreBefore + 10);
+        repeatRightOutcome.Accepted.ShouldBeTrue();
+        repeatRight.OfType<ShowMessageEvent>().ShouldContain(message => message.Text == Texts.BusStopFenceDrawAlready);
+        session.State.Score.ShouldBe(scoreBefore + 5);
+
+        var drawLeft = new List<QuestEvent>();
+        var drawLeftOutcome = Act1TestDriver.Act(
+            session,
+            Verbs.Use,
+            new InteractionTarget.Hotspot(Hotspots.BusStopFenceSection),
+            tool: Items.Pencil,
+            events: drawLeft);
+
+        drawLeftOutcome.Accepted.ShouldBeTrue();
+        drawLeft.OfType<ShowMessageEvent>().ShouldContain(message => message.Text == Texts.BusStopFenceDrawn);
+        session.State.Flags.ShouldContain(Flags.BusStopFenceLeftDrawn);
+        session.State.Score.ShouldBe(scoreBefore + 15);
+
+        var repeatLeft = new List<QuestEvent>();
+        var repeatLeftOutcome = Act1TestDriver.Act(
+            session,
+            Verbs.Use,
+            new InteractionTarget.Hotspot(Hotspots.BusStopFenceSection),
+            tool: Items.Pencil,
+            events: repeatLeft);
+
+        repeatLeftOutcome.Accepted.ShouldBeTrue();
+        repeatLeft.OfType<ShowMessageEvent>().ShouldContain(message => message.Text == Texts.BusStopFenceDrawAlready);
+        session.State.Score.ShouldBe(scoreBefore + 15);
+    }
+
+    [Fact]
+    public void PencilOnBusStopFence_LeftThenRight_AwardsFiveThenTenRegardlessOfSides()
+    {
+        var session = Act1TestDriver.NewSession();
+        Act1TestDriver.AcquirePencil(session);
+        Act1TestDriver.CompleteAct1ToStreet(session);
+        Act1TestDriver.Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.StreetExitBusStop));
+        session.State.CurrentScene.ShouldBe(Scenes.BusStop);
+        var scoreBefore = session.State.Score;
+
+        var drawLeft = Act1TestDriver.Act(
+            session,
+            Verbs.Use,
+            new InteractionTarget.Hotspot(Hotspots.BusStopFenceLeft),
+            tool: Items.Pencil);
+
+        drawLeft.Accepted.ShouldBeTrue();
+        session.State.Flags.ShouldContain(Flags.BusStopFenceLeftDrawn);
+        session.State.Flags.ShouldNotContain(Flags.BusStopFenceRightDrawn);
+        session.State.Score.ShouldBe(scoreBefore + 5);
+
+        var repeatSameSide = Act1TestDriver.Act(
+            session,
+            Verbs.Use,
+            new InteractionTarget.Hotspot(Hotspots.BusStopFenceSection),
+            tool: Items.Pencil);
+
+        repeatSameSide.Accepted.ShouldBeTrue();
+        repeatSameSide.Events.OfType<ShowMessageEvent>()
+            .ShouldContain(message => message.Text == Texts.BusStopFenceDrawAlready);
+        session.State.Score.ShouldBe(scoreBefore + 5);
+
+        var drawRight = Act1TestDriver.Act(
+            session,
+            Verbs.Use,
+            new InteractionTarget.Hotspot(Hotspots.BusStopFencePanel),
+            tool: Items.Pencil);
+
+        drawRight.Accepted.ShouldBeTrue();
+        session.State.Flags.ShouldContain(Flags.BusStopFenceRightDrawn);
+        session.State.Score.ShouldBe(scoreBefore + 15);
     }
 }
