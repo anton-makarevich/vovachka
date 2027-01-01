@@ -521,15 +521,6 @@ public static class RuleIds
     /// <summary>Repeated pencil drawing on the right bus-stop fence panel fallback.</summary>
     public static readonly RuleId BusStopFencePanelPencilAlready = new("bus-stop.fence-panel.pencil-already");
 
-    /// <summary>First pencil drawing on the left bus-stop fence rule.</summary>
-    public static readonly RuleId BusStopFenceLeftPencil = new("bus-stop.fence-left.pencil");
-
-    /// <summary>Second pencil drawing on the left bus-stop fence rule.</summary>
-    public static readonly RuleId BusStopFenceLeftPencilSecond = new("bus-stop.fence-left.pencil-second");
-
-    /// <summary>Repeated pencil drawing on the left bus-stop fence fallback.</summary>
-    public static readonly RuleId BusStopFenceLeftPencilAlready = new("bus-stop.fence-left.pencil-already");
-
     /// <summary>First pencil drawing on the left bus-stop fence section rule.</summary>
     public static readonly RuleId BusStopFenceSectionPencil = new("bus-stop.fence-section.pencil");
 

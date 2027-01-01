@@ -49,13 +49,6 @@ internal static class BusStopRules
         Act2Rules.Message("bus-stop.fence-section.look", Hotspots.BusStopFenceSection, Verbs.Look, Texts.BusStopFenceLook),
         Act2Rules.Message("bus-stop.fence-section.use", Hotspots.BusStopFenceSection, Verbs.Use, Texts.BusStopFenceSectionUse),
         .. FencePencilRules(
-            RuleIds.BusStopFenceLeftPencil,
-            RuleIds.BusStopFenceLeftPencilSecond,
-            RuleIds.BusStopFenceLeftPencilAlready,
-            Hotspots.BusStopFenceLeft,
-            Flags.BusStopFenceLeftDrawn,
-            Flags.BusStopFenceRightDrawn),
-        .. FencePencilRules(
             RuleIds.BusStopFenceSectionPencil,
             RuleIds.BusStopFenceSectionPencilSecond,
             RuleIds.BusStopFenceSectionPencilAlready,

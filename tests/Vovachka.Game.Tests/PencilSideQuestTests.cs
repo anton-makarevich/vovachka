@@ -164,7 +164,7 @@ public class PencilSideQuestTests
         var drawLeft = Act1TestDriver.Act(
             session,
             Verbs.Use,
-            new InteractionTarget.Hotspot(Hotspots.BusStopFenceLeft),
+            new InteractionTarget.Hotspot(Hotspots.BusStopFenceSection),
             tool: Items.Pencil);
 
         drawLeft.Accepted.ShouldBeTrue();

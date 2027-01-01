@@ -35,8 +35,6 @@ internal static class ScoreValues
         [RuleIds.PolicemanMoonshine] = 10,
         [RuleIds.BusStopFencePanelPencil] = BusStopFenceFirstPencil,
         [RuleIds.BusStopFencePanelPencilSecond] = BusStopFenceSecondPencil,
-        [RuleIds.BusStopFenceLeftPencil] = BusStopFenceFirstPencil,
-        [RuleIds.BusStopFenceLeftPencilSecond] = BusStopFenceSecondPencil,
         [RuleIds.BusStopFenceSectionPencil] = BusStopFenceFirstPencil,
         [RuleIds.BusStopFenceSectionPencilSecond] = BusStopFenceSecondPencil,
         [RuleIds.VillageStickTake] = VillageStickTake

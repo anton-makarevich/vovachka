@@ -59,7 +59,6 @@ The rebuild restores the legacy player score as gameplay state. Selected progres
 | `inventory.sausage.sleeping-pills` | Craft sausage with sleeping pills | 10 |
 | `policeman.moonshine` | Disarm the policeman with moonshine | 10 |
 | `bus-stop.fence-panel.pencil` / `bus-stop.fence-panel.pencil-second` | Draw Sashka's slogan on the right bus-stop fence panel (first side / second side) | 5 / 10 |
-| `bus-stop.fence-left.pencil` / `bus-stop.fence-left.pencil-second` | Draw Sashka's slogan on the left bus-stop fence (first side / second side) | 5 / 10 |
 | `bus-stop.fence-section.pencil` / `bus-stop.fence-section.pencil-second` | Draw Sashka's slogan on the left bus-stop fence section (first side / second side) | 5 / 10 |
 | `village.stick.take` | Pick up the stick with nails | 5 |
 | `dog.stick.kill` | Kill Bekish's dog with the stick while it sleeps | 20 |
@@ -193,7 +192,7 @@ Navigation notes:
 - `scene.street`: entering without `flag.toilet.done` triggers the accident ending (in the legacy game via a 500 ms timer). Model this as an explicit street-entry rule/sequence, not a hidden timer.
 - `scene.shop.exterior` / `scene.pharmacy.exterior`: breakable windows set the alarm state and spawn the policeman.
 - `scene.shop.interior` / `scene.pharmacy.interior`: shop stock and cashier dialogues.
-- `scene.bus-stop`: bus ticket choice and departure sequence. Using the optional pencil on either side of the clean bus-stop fence (`hotspot.bus-stop.fence-panel` on the right, `hotspot.bus-stop.fence-left` or `hotspot.bus-stop.fence-section` on the left) draws `scene.bus-stop.fence-drawing` (`GRAF/NADPIS.GIF`) on that side, sets its side flag and awards optional points: 5 for the first side drawn and 10 for the second regardless of order; this is the recovered fence location because the street's narrow fence is already inscribed in the background.
+- `scene.bus-stop`: bus ticket choice and departure sequence. Using the optional pencil on either side of the clean bus-stop fence (`hotspot.bus-stop.fence-panel` on the right, `hotspot.bus-stop.fence-section` on the left) draws `scene.bus-stop.fence-drawing` (`GRAF/NADPIS.GIF`) on that side, sets its side flag and awards optional points: 5 for the first side drawn and 10 for the second regardless of order; this is the recovered fence location because the street's narrow fence is already inscribed in the background.
 - `scene.village` / `scene.bekish.yard`: dog hazard; `scene.grandfather.yard` ends the game when the dog is dead.
 
 ### Scene geometry and legacy coordinate mapping
