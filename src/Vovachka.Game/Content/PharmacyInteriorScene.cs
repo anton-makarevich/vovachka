@@ -12,7 +12,7 @@ internal static class PharmacyInteriorScene
         Scenes.PharmacyInterior,
         Texts.ScenePharmacyInteriorName,
         SceneGeometry.DefaultExtent,
-        [new SpawnPointDefinition(Spawns.PharmacyInteriorFromStreet, new ScenePoint(1051, 709), Facing.Left)],
+        [new SpawnPointDefinition(Spawns.PharmacyInteriorFromStreet, new ScenePoint(1051, 709), Facing.Left, EntryEdge: SceneEdge.Right)],
         PharmacyInteriorHotspots.Create(),
         [
             SceneGeometry.WalkArea(

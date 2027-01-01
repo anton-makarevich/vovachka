@@ -109,7 +109,7 @@ public class Act2WalkthroughTests
         session.State.Flags.ShouldContain(Flags.PharmacyPillsTaken);
         session.State.Score.ShouldBe(scoreAtAct2Start + 26);
 
-        session.Update(TimeSpan.FromSeconds(10));
+        session.Update(VovachkaChaseValues.PharmacyAlarmDelay);
         session.State.Flags.ShouldContain(Flags.AlarmActive);
         session.Update(TimeSpan.Zero);
         session.State.Actors[Actors.Policeman].Scene.ShouldBe(Scenes.PharmacyInterior);
@@ -170,7 +170,7 @@ public class Act2WalkthroughTests
         session.State.Flags.Add(Flags.AlarmActive);
         session.EnterScene(Scenes.BusStop, Spawns.BusStopFromStreet);
         session.Update(TimeSpan.Zero);
-        session.State.ActiveSequences.ShouldContainKey(Sequences.PolicemanChaseBusStop);
+        session.State.ActiveSequences.ShouldContainKey(Sequences.PolicemanChase);
         var ticketWindow = session.Interact(new InteractionRequest(
             Verbs.Use,
             null,
@@ -179,14 +179,24 @@ public class Act2WalkthroughTests
         ticketWindow.Accepted.ShouldBeTrue();
         session.ContinueDialogue();
 
-        session.ChooseDialogueOption("bus.varoni");
+        var ticketEvents = new List<QuestEvent>();
+        var ticket = session.ChooseDialogueOption("bus.varoni");
+        ticketEvents.AddRange(ticket.Events);
 
         session.State.ActiveSequences.ShouldContainKey(Sequences.BusRide);
-        session.State.ActiveSequences.ShouldNotContainKey(Sequences.PolicemanChaseBusStop);
-        Drive(session, TimeSpan.FromSeconds(5), 10);
+        session.State.ActiveSequences.ShouldNotContainKey(Sequences.PolicemanChase);
+        ticketEvents.OfType<StopSoundEvent>().ShouldContain(stop => stop.Cue == null);
+        ticketEvents.AddRange(Drive(session, TimeSpan.FromSeconds(5), 10));
+        ticketEvents.OfType<StopSoundEvent>().ShouldContain(stop => stop.Cue == AudioCues.Alarm);
+        ticketEvents.OfType<StopSoundEvent>().ShouldContain(stop => stop.Cue == AudioCues.PolicemanStep);
         session.Status.ShouldBe(QuestStatus.Running);
         session.State.Chapter.ShouldBe(Chapters.Act3);
         session.State.CurrentScene.ShouldBe(Scenes.Village);
+        session.State.Flags.ShouldNotContain(Flags.AlarmActive);
+        session.State.ActiveSequences.ShouldNotContainKey(Sequences.PolicemanChase);
+        session.State.Actors[Actors.Policeman].PursuitState.ShouldBeNull();
+        ticketEvents.OfType<PlaySoundEvent>().ShouldNotContain(sound =>
+            sound.Cue == AudioCues.PolicemanStep && sound.Loop);
     }
 
     [Fact]
@@ -289,14 +299,21 @@ public class Act2WalkthroughTests
         session.State.Inventory.Contains(Items.Hammer).ShouldBeFalse();
         session.InputLocked.ShouldBeFalse();
         breakEvents.OfType<PlaySoundEvent>().ShouldContain(item => item.Cue == AudioCues.Glass);
+        session.State.HeroState.Position = new ScenePoint(300, 700);
 
-        session.Update(TimeSpan.FromSeconds(5));
+        session.Update(VovachkaChaseValues.AlarmDelay);
         session.State.Flags.ShouldContain(Flags.AlarmActive);
         var chaseEvents = session.Update(TimeSpan.Zero);
         chaseEvents.OfType<PlaySoundEvent>()
             .ShouldContain(item => item.Cue == AudioCues.PolicemanStep && item.Loop);
+        chaseEvents.OfType<PlaceActorEvent>().ShouldContain(item =>
+            item.Actor == Actors.Policeman &&
+            item.Scene == Scenes.ShopExterior &&
+            item.Point == new ScenePoint(933, 533) &&
+            item.Facing == Facing.Down);
         session.State.Actors[Actors.Policeman].Scene.ShouldBe(Scenes.ShopExterior);
         session.State.Actors[Actors.Policeman].Visible.ShouldBeTrue();
+        session.State.Actors[Actors.Policeman].Position.ShouldBe(new ScenePoint(933, 533));
 
         var endEvents = new List<QuestEvent>();
         for (var index = 0; index < 20 && session.Status == QuestStatus.Running; index++)
@@ -320,16 +337,25 @@ public class Act2WalkthroughTests
             Verbs.Use,
             new InteractionTarget.Hotspot(Hotspots.ShopExteriorWindow),
             tool: Items.Hammer);
-        session.Update(TimeSpan.FromSeconds(5));
+        session.State.HeroState.Position = new ScenePoint(600, 698);
+        session.Update(VovachkaChaseValues.AlarmDelay);
         session.State.Flags.ShouldContain(Flags.AlarmActive);
         session.Update(TimeSpan.Zero);
-        session.State.Actors[Actors.Policeman].Scene.ShouldBe(Scenes.ShopExterior);
+        var policeman = session.State.Actors[Actors.Policeman];
+        policeman.Scene.ShouldBe(Scenes.ShopExterior);
+        policeman.Position.ShouldBe(new ScenePoint(933, 533));
 
-        Act(session, Verbs.Walk, new InteractionTarget.Hotspot(Hotspots.ShopExteriorExitPharmacy));
+        session.EnterScene(Scenes.PharmacyExterior, Spawns.PharmacyExteriorFromShop);
         session.State.CurrentScene.ShouldBe(Scenes.PharmacyExterior);
         session.Update(TimeSpan.Zero);
-        session.State.Actors[Actors.Policeman].Scene.ShouldBe(Scenes.PharmacyExterior);
-        session.State.Actors[Actors.Policeman].Visible.ShouldBeTrue();
+        policeman.Scene.ShouldBe(Scenes.ShopExterior);
+        policeman.PursuitState.ShouldNotBeNull();
+        policeman.PursuitState!.ExitPoint.ShouldBe(new ScenePoint(600, 698));
+        policeman.PursuitState.RemainingDistance.ShouldBe(
+            new ScenePoint(933, 533).DistanceTo(new ScenePoint(600, 698)),
+            0.01);
+        session.Update(TimeSpan.FromSeconds(1));
+        policeman.Scene.ShouldBe(Scenes.ShopExterior);
         session.State.Flags.ShouldContain(Flags.RightNeighborWindowBroken);
     }
 
@@ -519,28 +545,199 @@ public class Act2WalkthroughTests
     {
         var session = PrepareAct2();
         session.State.Flags.Add(Flags.AlarmActive);
+        session.EnterScene(Scenes.ShopExterior, Spawns.ShopExteriorFromStreet);
+        session.Update(TimeSpan.Zero);
 
+        var policeman = session.State.Actors[Actors.Policeman];
+        policeman.Scene.ShouldBe(Scenes.ShopExterior);
+        policeman.Position.ShouldBe(VovachkaChaseValues.PolicemanLeftAnchor);
+        session.State.HeroState.Position = new ScenePoint(600, 698);
+
+        session.EnterScene(Scenes.PharmacyExterior, Spawns.PharmacyExteriorFromShop);
+        var handoffEvents = session.Update(TimeSpan.Zero);
+
+        handoffEvents.OfType<PlaceActorEvent>().ShouldBeEmpty();
+        policeman.Scene.ShouldBe(Scenes.ShopExterior);
+        policeman.PursuitState.ShouldNotBeNull();
+        policeman.PursuitState!.RemainingDistance.ShouldBe(500, 0.01);
+        policeman.PursuitState.TargetScene.ShouldBe(Scenes.PharmacyExterior);
+        policeman.PursuitState.TargetEntry.ShouldBe(
+            new SceneEntry(SceneEdge.Left, new ScenePoint(59, 677)));
+        session.Status.ShouldBe(QuestStatus.Running);
+
+        session.State.HeroState.Position = new ScenePoint(1000, 700);
+        var delay = 500 / VovachkaChaseValues.PolicemanSpeed;
+        var midEvents = session.Update(TimeSpan.FromSeconds(delay - 0.1));
+
+        midEvents.OfType<PlaceActorEvent>().ShouldBeEmpty();
+        policeman.Scene.ShouldBe(Scenes.ShopExterior);
+        policeman.PursuitState!.RemainingDistance.ShouldBe(20, 0.01);
+
+        var arrivalEvents = session.Update(TimeSpan.FromSeconds(0.1));
+
+        var placed = arrivalEvents.OfType<PlaceActorEvent>()
+            .Single(item => item.Actor == Actors.Policeman);
+        placed.Scene.ShouldBe(Scenes.PharmacyExterior);
+        placed.Point.ShouldBe(new ScenePoint(59, 677));
+        policeman.Scene.ShouldBe(Scenes.PharmacyExterior);
+        policeman.Position.ShouldBe(new ScenePoint(59, 677));
+        policeman.Entry.ShouldBe(new SceneEntry(SceneEdge.Left, new ScenePoint(59, 677)));
+        policeman.PursuitState.ShouldBeNull();
+        session.Status.ShouldBe(QuestStatus.Running);
+    }
+
+    [Fact]
+    public void PolicemanChase_WhenRespondingToAlarmOnRightEntry_StartsAtRightAnchorAndEntersFromRight()
+    {
+        var session = PrepareAct2();
+        session.State.Flags.Add(Flags.AlarmActive);
         session.EnterScene(Scenes.ShopExterior, Spawns.ShopExteriorFromPharmacy);
         session.Update(TimeSpan.Zero);
 
         var policeman = session.State.Actors[Actors.Policeman];
         policeman.Scene.ShouldBe(Scenes.ShopExterior);
-        policeman.Position.ShouldBe(new ScenePoint(1000, 698));
-        session.Status.ShouldBe(QuestStatus.Running);
+        policeman.Position.ShouldBe(VovachkaChaseValues.PolicemanRightAnchor);
+        session.State.HeroState.Position = new ScenePoint(300, 698);
 
+        session.EnterScene(Scenes.Street, Spawns.StreetFromShop);
+        session.Update(TimeSpan.Zero);
+        session.State.HeroState.Position = new ScenePoint(100, 700);
+        var midEvents = session.Update(TimeSpan.FromSeconds(3.4));
+
+        midEvents.OfType<PlaceActorEvent>().ShouldBeEmpty();
+        policeman.Scene.ShouldBe(Scenes.ShopExterior);
+
+        var arrivalEvents = session.Update(TimeSpan.FromSeconds(0.1));
+
+        arrivalEvents.OfType<PlaceActorEvent>()
+            .ShouldContain(item =>
+                item.Actor == Actors.Policeman &&
+                item.Scene == Scenes.Street &&
+                item.Point == new ScenePoint(1067, 667));
+        policeman.Scene.ShouldBe(Scenes.Street);
+        policeman.Position.ShouldBe(new ScenePoint(1067, 667));
+        policeman.Entry.ShouldBe(new SceneEntry(SceneEdge.Right, new ScenePoint(1067, 667)));
+    }
+
+    [Fact]
+    public void PolicemanChase_CrossScene_CapturesOnlyAfterHandoffCompletes()
+    {
+        var session = PrepareAct2();
+        session.State.Flags.Add(Flags.AlarmActive);
+        session.EnterScene(Scenes.ShopExterior, Spawns.ShopExteriorFromStreet);
+        var startEvents = session.Update(TimeSpan.Zero);
+        startEvents.OfType<PlaySoundEvent>().Count(sound => sound.Cue == AudioCues.Policeman)
+            .ShouldBe(1);
+        startEvents.OfType<PlaySoundEvent>()
+            .Count(sound => sound.Cue == AudioCues.PolicemanStep && sound.Loop)
+            .ShouldBe(1);
+
+        var policeman = session.State.Actors[Actors.Policeman];
+        session.State.HeroState.Position = new ScenePoint(600, 698);
+        session.EnterScene(Scenes.PharmacyExterior, Spawns.PharmacyExteriorFromShop);
+        var handoffEvents = session.Update(TimeSpan.Zero);
+        handoffEvents.OfType<PlaySoundEvent>().ShouldBeEmpty();
+        session.State.HeroState.Position = new ScenePoint(59, 677);
+
+        var midEvents = session.Update(TimeSpan.FromSeconds(2.4));
+
+        midEvents.OfType<EndGameEvent>().ShouldBeEmpty();
+        midEvents.OfType<PlaceActorEvent>().ShouldBeEmpty();
+        session.Status.ShouldBe(QuestStatus.Running);
+        session.State.Ending.ShouldBeNull();
+        policeman.Scene.ShouldBe(Scenes.ShopExterior);
+
+        var arrivalEvents = session.Update(TimeSpan.FromSeconds(0.1));
+
+        arrivalEvents.OfType<EndGameEvent>().ShouldContain(item =>
+            item.Ending == Endings.Arrested && item.Kind == EndingKind.Failure);
+        arrivalEvents.OfType<PlayMusicEvent>().ShouldContain(item => item.Cue == AudioCues.MusicFailure);
+        arrivalEvents.OfType<StopSoundEvent>().ShouldContain(item => item.Cue == AudioCues.Alarm);
+        arrivalEvents.OfType<StopSoundEvent>().ShouldContain(item => item.Cue == AudioCues.PolicemanStep);
+        arrivalEvents.OfType<PlaySoundEvent>().ShouldBeEmpty();
+        session.Status.ShouldBe(QuestStatus.Ended);
+        session.State.Ending.ShouldBe(Endings.Arrested);
+    }
+
+    [Fact]
+    public void PolicemanChase_WhenEnteringSupportedSceneWhileAlarmActive_StartsSharedChaseOnce()
+    {
+        var session = PrepareAct2();
+        session.EnterScene(Scenes.ShopExterior, Spawns.ShopExteriorFromStreet);
+        session.State.Flags.Add(Flags.AlarmActive);
+        session.EnterScene(Scenes.PharmacyExterior, Spawns.PharmacyExteriorFromShop);
+        var startEvents = new List<QuestEvent>(session.Update(TimeSpan.Zero));
+
+        session.State.ActiveSequences.ShouldContainKey(Sequences.PolicemanChase);
+        session.State.ActiveSequences[Sequences.PolicemanChase].Scope.ShouldBe(SequenceScope.Chapter);
+        var startOrder = session.State.ActiveSequences[Sequences.PolicemanChase].StartOrder;
+        startEvents.OfType<PlaySoundEvent>()
+            .ShouldContain(item => item.Cue == AudioCues.PolicemanStep && item.Loop);
+        var policeman = session.State.Actors[Actors.Policeman];
+        policeman.Scene.ShouldBe(Scenes.PharmacyExterior);
+        policeman.Position.ShouldBe(VovachkaChaseValues.PolicemanLeftAnchor);
+
+        session.State.HeroState.Position = new ScenePoint(600, 698);
+        session.EnterScene(Scenes.ShopExterior, Spawns.ShopExteriorFromStreet);
+        var reentryEvents = new List<QuestEvent>(session.Update(TimeSpan.Zero));
+
+        session.State.ActiveSequences[Sequences.PolicemanChase].StartOrder.ShouldBe(startOrder);
+        session.State.ActiveSequences[Sequences.PolicemanChase].StepIndex.ShouldBe(1);
+        reentryEvents.OfType<PlaySoundEvent>().ShouldBeEmpty();
+        reentryEvents.OfType<PlaceActorEvent>().ShouldBeEmpty();
+        policeman.Scene.ShouldBe(Scenes.PharmacyExterior);
+        policeman.PursuitState.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public void PolicemanChase_AtPharmacyInteriorDoor_PlacesPolicemanAtDoorEvenWhenHeroMoved()
+    {
+        var session = PrepareAct2();
+        session.State.Flags.Add(Flags.AlarmActive);
+        session.EnterScene(Scenes.PharmacyExterior, Spawns.PharmacyExteriorFromInterior);
+        session.State.HeroState.Position = new ScenePoint(900, 700);
+        var startEvents = session.Update(TimeSpan.Zero);
+
+        startEvents.OfType<PlaceActorEvent>().ShouldContain(item =>
+            item.Actor == Actors.Policeman &&
+            item.Scene == Scenes.PharmacyExterior &&
+            item.Point == new ScenePoint(200, 533) &&
+            item.Facing == Facing.Down);
+        var policeman = session.State.Actors[Actors.Policeman];
+        policeman.Scene.ShouldBe(Scenes.PharmacyExterior);
+        policeman.Position.ShouldBe(new ScenePoint(200, 533));
+    }
+
+    [Fact]
+    public void PolicemanChase_MidHandoffSaveRestore_PreservesPursuitAndRemainingDelay()
+    {
+        var session = PrepareAct2();
+        session.State.Flags.Add(Flags.AlarmActive);
         session.EnterScene(Scenes.ShopExterior, Spawns.ShopExteriorFromStreet);
         session.Update(TimeSpan.Zero);
-
-        policeman.Scene.ShouldBe(Scenes.ShopExterior);
-        policeman.Position.ShouldBe(new ScenePoint(100, 698));
-        session.Status.ShouldBe(QuestStatus.Running);
-
+        session.State.HeroState.Position = new ScenePoint(600, 698);
         session.EnterScene(Scenes.PharmacyExterior, Spawns.PharmacyExteriorFromShop);
         session.Update(TimeSpan.Zero);
+        session.State.HeroState.Position = new ScenePoint(1000, 700);
+        session.Update(TimeSpan.FromSeconds(2.4));
+        var save = session.CreateSave();
+
+        var restored = Act1TestDriver.NewSession();
+        restored.Restore(save);
+
+        restored.State.ActiveSequences.ShouldContainKey(Sequences.PolicemanChase);
+        var policeman = restored.State.Actors[Actors.Policeman];
+        policeman.Scene.ShouldBe(Scenes.ShopExterior);
+        policeman.PursuitState.ShouldNotBeNull();
+        policeman.PursuitState!.RemainingDistance.ShouldBe(20, 0.01);
+        policeman.PursuitState.TargetEntry.ShouldBe(
+            new SceneEntry(SceneEdge.Left, new ScenePoint(59, 677)));
+
+        restored.Update(TimeSpan.FromSeconds(0.1));
 
         policeman.Scene.ShouldBe(Scenes.PharmacyExterior);
-        policeman.Position.ShouldBe(new ScenePoint(100, 698));
-        session.Status.ShouldBe(QuestStatus.Running);
+        policeman.Position.ShouldBe(new ScenePoint(59, 677));
+        policeman.PursuitState.ShouldBeNull();
     }
 
     [Fact]
@@ -557,12 +754,12 @@ public class Act2WalkthroughTests
         session.EnterScene(Scenes.ShopInterior, Spawns.ShopInteriorFromStreet);
         session.State.HeroState.Position = new ScenePoint(900, 700);
 
-        session.Update(TimeSpan.FromSeconds(5));
+        session.Update(VovachkaChaseValues.AlarmDelay);
         session.Update(TimeSpan.Zero);
 
         var policeman = session.State.Actors[Actors.Policeman];
         policeman.Scene.ShouldBe(Scenes.ShopInterior);
-        policeman.Position.ShouldBe(new ScenePoint(100, 698));
+        policeman.Position.ShouldBe(VovachkaChaseValues.PolicemanLeftAnchor);
     }
 
     [Fact]
@@ -578,12 +775,12 @@ public class Act2WalkthroughTests
         cabinet.Accepted.ShouldBeTrue();
         session.State.HeroState.Position = new ScenePoint(100, 700);
 
-        session.Update(TimeSpan.FromSeconds(10));
+        session.Update(VovachkaChaseValues.PharmacyAlarmDelay);
         session.Update(TimeSpan.Zero);
 
         var policeman = session.State.Actors[Actors.Policeman];
         policeman.Scene.ShouldBe(Scenes.PharmacyInterior);
-        policeman.Position.ShouldBe(new ScenePoint(1000, 698));
+        policeman.Position.ShouldBe(VovachkaChaseValues.PolicemanRightAnchor);
     }
 
     [Fact]
@@ -599,12 +796,12 @@ public class Act2WalkthroughTests
         windowBreak.Accepted.ShouldBeTrue();
         session.State.HeroState.Position = new ScenePoint(900, 700);
 
-        session.Update(TimeSpan.FromSeconds(5));
+        session.Update(VovachkaChaseValues.AlarmDelay);
         session.Update(TimeSpan.Zero);
 
         var policeman = session.State.Actors[Actors.Policeman];
         policeman.Scene.ShouldBe(Scenes.ShopExterior);
-        policeman.Position.ShouldBe(new ScenePoint(100, 698));
+        policeman.Position.ShouldBe(VovachkaChaseValues.PolicemanLeftAnchor);
     }
 
     private static QuestSession PrepareAct2(List<QuestEvent>? streetEvents = null)

@@ -13,9 +13,9 @@ internal static class ShopExteriorScene
         Texts.SceneShopExteriorName,
         SceneGeometry.DefaultExtent,
         [
-            new SpawnPointDefinition(Spawns.ShopExteriorFromStreet, new ScenePoint(59, 693), Facing.Right),
-            new SpawnPointDefinition(Spawns.ShopExteriorFromPharmacy, new ScenePoint(1067, 667), Facing.Left),
-            new SpawnPointDefinition(Spawns.ShopExteriorFromInterior, new ScenePoint(933, 533), Facing.Down)
+            new SpawnPointDefinition(Spawns.ShopExteriorFromStreet, new ScenePoint(59, 693), Facing.Right, EntryEdge: SceneEdge.Left),
+            new SpawnPointDefinition(Spawns.ShopExteriorFromPharmacy, new ScenePoint(1067, 667), Facing.Left, EntryEdge: SceneEdge.Right),
+            new SpawnPointDefinition(Spawns.ShopExteriorFromInterior, new ScenePoint(933, 533), Facing.Down, EntryEdge: SceneEdge.Top)
         ],
         ShopExteriorHotspots.Create(),
         [

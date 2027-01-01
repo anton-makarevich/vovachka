@@ -1,48 +1,28 @@
-using Sanet.Quest.Core;
 using Sanet.Quest.Definitions;
 using Sanet.Quest.Rules.Effects;
 using Sanet.Vovachka.Game.Ids;
+using Sanet.Vovachka.Game.Rules;
 using PolicemanEffects = Sanet.Vovachka.Game.Rules.Effects;
 
 namespace Sanet.Vovachka.Game.Content;
 
-/// <summary>Builds Act II policeman pursuit sequences.</summary>
+/// <summary>Builds the shared Act II policeman pursuit sequence.</summary>
 internal static class Act2PolicemanChaseSequences
 {
-    private const double PolicemanCaptureDistance = 30;
-
     internal static IReadOnlyList<SequenceDefinition> Create() =>
     [
-        PolicemanChase(Sequences.PolicemanChaseStreet),
-        PolicemanChase(Sequences.PolicemanChaseShopExterior),
-        PolicemanChase(Sequences.PolicemanChasePharmacyExterior),
-        PolicemanChase(Sequences.PolicemanChaseShopInterior),
-        PolicemanChase(Sequences.PolicemanChasePharmacyInterior),
-        PolicemanChase(Sequences.PolicemanChaseBusStop)
-    ];
-
-    private static SequenceDefinition PolicemanChase(SequenceId id) =>
-        new(
-            id,
-            SequenceScope.Scene,
+        ChaseSequenceFactory.CreateChaseSequence(
+            Sequences.PolicemanChase,
+            Actors.Policeman,
+            Actors.Hero,
+            VovachkaChaseValues.PolicemanCaptureDistance,
             [
-                new ApplyEffectsStep(
-                [
-                    new PlaySound(AudioCues.Policeman),
-                    new PlaySound(AudioCues.PolicemanStep, Loop: true),
-                    new PolicemanEffects.PlacePolicemanAtHeroSide(),
-                    new SetActorVisible(Actors.Policeman, true)
-                ]),
-                new PursueActorStep(
-                    Actors.Policeman,
-                    Actors.Hero,
-                    PolicemanCaptureDistance,
-                    [
-                        new StopSound(AudioCues.Alarm),
-                        new StopSound(AudioCues.PolicemanStep),
-                        new PlayMusic(AudioCues.MusicFailure),
-                        new EndGame(Endings.Arrested)
-                    ])
+                new PlaySound(AudioCues.Policeman),
+                new PlaySound(AudioCues.PolicemanStep, Loop: true),
+                new PolicemanEffects.PlacePolicemanAtHeroEntry(),
+                new SetActorVisible(Actors.Policeman, true)
             ],
-            LocksInput: false);
+            Endings.Arrested,
+            [AudioCues.Alarm, AudioCues.PolicemanStep])
+    ];
 }

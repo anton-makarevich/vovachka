@@ -12,9 +12,9 @@ internal static class VillageScene
         Texts.SceneVillageName,
         SceneGeometry.DefaultExtent,
         [
-            new SpawnPointDefinition(Spawns.VillageFromBus, new ScenePoint(603, 725), Facing.Down),
-            new SpawnPointDefinition(Spawns.VillageFromBekishYard, new ScenePoint(1067, 667), Facing.Left),
-            new SpawnPointDefinition(Spawns.VillageFromGrandfatherYard, new ScenePoint(31, 667), Facing.Right)
+            new SpawnPointDefinition(Spawns.VillageFromBus, new ScenePoint(603, 725), Facing.Down, EntryEdge: SceneEdge.Bottom),
+            new SpawnPointDefinition(Spawns.VillageFromBekishYard, new ScenePoint(1067, 667), Facing.Left, EntryEdge: SceneEdge.Right),
+            new SpawnPointDefinition(Spawns.VillageFromGrandfatherYard, new ScenePoint(31, 667), Facing.Right, EntryEdge: SceneEdge.Left)
         ],
         VillageHotspots.Create(),
         [

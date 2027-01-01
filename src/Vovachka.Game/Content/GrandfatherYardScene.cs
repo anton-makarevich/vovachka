@@ -11,7 +11,7 @@ internal static class GrandfatherYardScene
         Scenes.GrandfatherYard,
         Texts.SceneGrandfatherYardName,
         SceneGeometry.DefaultExtent,
-        [new SpawnPointDefinition(Spawns.GrandfatherYardFromVillage, new ScenePoint(1067, 677), Facing.Left)],
+        [new SpawnPointDefinition(Spawns.GrandfatherYardFromVillage, new ScenePoint(1067, 677), Facing.Left, EntryEdge: SceneEdge.Right)],
         GrandfatherYardHotspots.Create(),
         [
             SceneGeometry.WalkArea(

@@ -12,7 +12,7 @@ internal static class ShopInteriorScene
         Scenes.ShopInterior,
         Texts.SceneShopInteriorName,
         SceneGeometry.DefaultExtent,
-        [new SpawnPointDefinition(Spawns.ShopInteriorFromStreet, new ScenePoint(43, 693), Facing.Right)],
+        [new SpawnPointDefinition(Spawns.ShopInteriorFromStreet, new ScenePoint(43, 693), Facing.Right, EntryEdge: SceneEdge.Left)],
         ShopInteriorHotspots.Create(),
         [
             SceneGeometry.WalkArea(
