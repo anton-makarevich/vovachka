@@ -177,16 +177,15 @@ public sealed class SceneNavigationService : ISceneNavigationService
 
     private SceneEntry ResolveCurrentEntry(SceneId sceneId, SpawnId spawnId)
     {
+        var position = _session.State.HeroState.Position;
         var scene = _session.Definition.FindScene(sceneId);
         if (scene is null)
         {
-            return new SceneEntry(SceneEdge.Left, _session.State.HeroState.Position);
+            return new SceneEntry(SceneEdge.Left, position);
         }
 
         var spawn = _session.Definition.FindSpawn(sceneId, spawnId);
-        return spawn is null
-            ? SceneEntryResolver.Resolve(scene, _session.State.HeroState.Position)
-            : SceneEntryResolver.Resolve(scene, spawn);
+        return SceneEntryResolver.Resolve(scene, position, spawn?.EntryEdge);
     }
 
     private string? ValidateCommand()
