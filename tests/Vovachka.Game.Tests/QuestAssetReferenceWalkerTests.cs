@@ -274,6 +274,32 @@ public class QuestAssetReferenceWalkerTests
         index.IsGlobalAudioCue(endingMusicCue).ShouldBeFalse();
     }
 
+    [Fact]
+    public void VisitChapter_NavigateSceneStepInSequence_IndexesConnectionEffectsAudioInChapter()
+    {
+        var cue = new AudioCueId("sfx.test.navigate-step-connection");
+        var connectionId = new SceneConnectionId("connection.test.navigate-step");
+        var connection = new SceneConnectionDefinition(
+            connectionId,
+            new SceneId("scene.test.one"),
+            new SceneId("scene.test.two"),
+            new SpawnId("spawn.test.two"),
+            SceneConnectionTrigger.Portal,
+            Effects: [new PlaySound(cue)]);
+        var sequence = new SequenceDefinition(
+            new SequenceId("sequence.test.navigate-step"),
+            SequenceScope.Scene,
+            [new NavigateSceneStep(connectionId)]);
+        var scene = CreateScene(connections: [connection]);
+        var definition = CreateDefinition(scenes: [scene]);
+
+        var index = WalkChapter(definition, FirstChapter, sequences: [sequence]);
+
+        index.GetAudioChapters(cue).ShouldBe([FirstChapter]);
+        index.IsGlobalAudioCue(cue).ShouldBeFalse();
+        index.GetReleasableAudioCues(SecondChapter).ShouldContain(cue);
+    }
+
     private static QuestDefinition CreateDefinition(
         IReadOnlyList<SceneDefinition>? scenes = null,
         IReadOnlyList<QuestRule>? rules = null,

@@ -9,12 +9,20 @@ internal static class Act3Rules
 {
     internal static IReadOnlyList<QuestRule> Create() =>
     [
+        .. CreateAct3(),
+        .. CreateGlobal()
+    ];
+
+    internal static IReadOnlyList<QuestRule> CreateAct3() =>
+    [
         .. VillageRules.Create(),
         .. BekishYardRules.Create(),
         .. GrandfatherYardRules.Create(),
-        .. DogRules.Create(),
-        .. Act3InventoryRules.Create()
+        .. DogRules.Create()
     ];
+
+    internal static IReadOnlyList<QuestRule> CreateGlobal() =>
+        Act3InventoryRules.Create();
 
     internal static RuleId Id(string value) => new(value);
 

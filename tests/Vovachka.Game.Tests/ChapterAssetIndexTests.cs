@@ -40,7 +40,7 @@ public class ChapterAssetIndexTests
     }
 
     [Fact]
-    public void GetReleasableAssets_Act1ToAct2_ReleasesAct1OnlySceneTexturesAndHallMusic()
+    public void GetReleasableAssets_ActiveAct2_ReleasesChapterScopedAssetsNotReferencedByAct2()
     {
         var index = VovachkaWorld.CreateAssetIndex();
 
@@ -52,6 +52,7 @@ public class ChapterAssetIndexTests
         textures.ShouldContain(Assets.LivingBackground);
         textures.ShouldContain(Assets.CorridorBackground);
         textures.ShouldContain(Assets.HallWardrobeOpenOverlay);
+        textures.ShouldContain(Assets.VillageBackground);
         textures.ShouldNotContain(Assets.StreetBackground);
         textures.ShouldNotContain(Assets.BusStopBus);
         textures.ShouldNotContain(Assets.HeroIdleFrame);
@@ -60,12 +61,33 @@ public class ChapterAssetIndexTests
         textures.ShouldNotContain(Assets.MenuIcon);
         cues.ShouldContain(AudioCues.MusicHall);
         cues.ShouldContain(AudioCues.Toilet);
+        cues.ShouldContain(AudioCues.MusicVillage);
         cues.ShouldNotContain(AudioCues.MusicStreet);
-        cues.ShouldNotContain(AudioCues.MusicVillage);
         cues.ShouldNotContain(AudioCues.Door);
         cues.ShouldNotContain(AudioCues.Item);
+        cues.ShouldNotContain(AudioCues.Glass);
         cues.ShouldNotContain(AudioCues.MusicFailure);
         cues.ShouldNotContain(AudioCues.Step);
+    }
+
+    [Fact]
+    public void GetReleasableAssets_ActiveAct1_ReleasesLaterChapterAssets()
+    {
+        var index = VovachkaWorld.CreateAssetIndex();
+
+        var textures = index.GetReleasableTextures(Chapters.Act1);
+        var cues = index.GetReleasableAudioCues(Chapters.Act1);
+
+        textures.ShouldContain(Assets.StreetBackground);
+        textures.ShouldContain(Assets.VillageBackground);
+        textures.ShouldContain(Assets.BusStopBus);
+        textures.ShouldNotContain(Assets.HallwayBackground);
+        textures.ShouldNotContain(Assets.HeroIdleFrame);
+        cues.ShouldContain(AudioCues.MusicStreet);
+        cues.ShouldContain(AudioCues.MusicVillage);
+        cues.ShouldNotContain(AudioCues.MusicHall);
+        cues.ShouldNotContain(AudioCues.Glass);
+        cues.ShouldNotContain(AudioCues.BusEngine);
     }
 
     [Fact]
@@ -94,7 +116,8 @@ public class ChapterAssetIndexTests
         cues.ShouldContain(AudioCues.Alarm);
         cues.ShouldContain(AudioCues.Policeman);
         cues.ShouldContain(AudioCues.PolicemanStep);
-        cues.ShouldContain(AudioCues.Glass);
+        cues.ShouldNotContain(AudioCues.Glass);
+        index.IsGlobalAudioCue(AudioCues.Glass).ShouldBeTrue();
         cues.ShouldNotContain(AudioCues.MusicVillage);
         cues.ShouldNotContain(AudioCues.Dog);
         cues.ShouldNotContain(AudioCues.DogHit);

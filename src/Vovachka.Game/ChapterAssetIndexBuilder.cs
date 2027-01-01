@@ -13,6 +13,8 @@ internal static class ChapterAssetIndexBuilder
         var collector = new ChapterAssetIndexCollector(definition);
         var walker = new QuestAssetReferenceWalker(definition, collector);
         walker.VisitGlobal(Act1Rules.CreateGlobal());
+        walker.VisitGlobal(Act2Rules.CreateGlobal());
+        walker.VisitGlobal(Act3Rules.CreateGlobal());
         walker.VisitChapter(
             Chapters.Act1,
             Act1Scenes.Create(),
@@ -24,7 +26,7 @@ internal static class ChapterAssetIndexBuilder
         walker.VisitChapter(
             Chapters.Act2,
             Act2Scenes.Create(),
-            Act2Rules.Create(),
+            Act2Rules.CreateAct2(),
             Act2Sequences.Create(),
             Act2Dialogues.Create(),
             Act2Catalog.CreateActors(),
@@ -32,7 +34,7 @@ internal static class ChapterAssetIndexBuilder
         walker.VisitChapter(
             Chapters.Act3,
             Act3Scenes.Create(),
-            Act3Rules.Create(),
+            Act3Rules.CreateAct3(),
             Act3Sequences.Create(),
             [],
             Act3Catalog.CreateActors(),

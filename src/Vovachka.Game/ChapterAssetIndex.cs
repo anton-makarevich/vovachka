@@ -121,12 +121,11 @@ public sealed class ChapterAssetIndex
         _globalAudioCues.Contains(cue) || !_audioChapters.ContainsKey(cue);
 
     /// <summary>
-    /// Returns chapter-scoped texture keys whose last referencing chapter is before
-    /// <paramref name="activeChapter"/>.
+    /// Returns chapter-scoped texture keys not referenced by <paramref name="activeChapter"/>.
     /// </summary>
     public IReadOnlyCollection<string> GetReleasableTextures(ChapterId activeChapter)
     {
-        if (!_chapterOrder.TryGetValue(activeChapter, out var activeIndex))
+        if (!_chapterOrder.ContainsKey(activeChapter))
         {
             return [];
         }
@@ -135,19 +134,18 @@ public sealed class ChapterAssetIndex
         [
             .. _textureChapters
                 .Where(pair => !IsGlobalTexture(pair.Key) &&
-                               LastChapterIndex(pair.Value) < activeIndex)
+                               !pair.Value.Contains(activeChapter))
                 .Select(pair => pair.Key)
                 .Order(StringComparer.Ordinal)
         ];
     }
 
     /// <summary>
-    /// Returns chapter-scoped audio cues whose last referencing chapter is before
-    /// <paramref name="activeChapter"/>.
+    /// Returns chapter-scoped audio cues not referenced by <paramref name="activeChapter"/>.
     /// </summary>
     public IReadOnlyCollection<AudioCueId> GetReleasableAudioCues(ChapterId activeChapter)
     {
-        if (!_chapterOrder.TryGetValue(activeChapter, out var activeIndex))
+        if (!_chapterOrder.ContainsKey(activeChapter))
         {
             return [];
         }
@@ -156,7 +154,7 @@ public sealed class ChapterAssetIndex
         [
             .. _audioChapters
                 .Where(pair => !IsGlobalAudioCue(pair.Key) &&
-                               LastChapterIndex(pair.Value) < activeIndex)
+                               !pair.Value.Contains(activeChapter))
                 .Select(pair => pair.Key)
                 .OrderBy(cue => cue.Value, StringComparer.Ordinal)
         ];
@@ -184,18 +182,4 @@ public sealed class ChapterAssetIndex
     private IReadOnlyList<ChapterId> OrderChapters(HashSet<ChapterId> chapters) =>
         [.. chapters
             .OrderBy(chapter => _chapterOrder.TryGetValue(chapter, out var index) ? index : int.MaxValue)];
-
-    private int LastChapterIndex(IReadOnlyList<ChapterId> chapters)
-    {
-        var maximum = -1;
-        foreach (var chapter in chapters)
-        {
-            if (_chapterOrder.TryGetValue(chapter, out var index) && index > maximum)
-            {
-                maximum = index;
-            }
-        }
-
-        return maximum;
-    }
 }
