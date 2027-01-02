@@ -227,6 +227,29 @@ public class PolicemanChasePlacementTests
         policeman.Facing.ShouldBe(Facing.Right);
     }
 
+    [Fact]
+    public void PlaceAtHeroEntry_WhenEntryEdgeIsUnrecognized_UsesPolicemanDefaultPositionFacingRight()
+    {
+        // Arrange
+        _sut.State.CurrentScene = Scenes.Village;
+        _sut.State.CurrentSpawn = Spawns.VillageFromBus;
+        _sut.State.HeroState.LastSceneTransition = null;
+        _sut.State.HeroState.Entry = new SceneEntry((SceneEdge)99, new ScenePoint(603, 725));
+
+        // Act
+        var events = RunPolicemanChasePlacement();
+
+        // Assert
+        var placed = events.OfType<PlaceActorEvent>().Single(item => item.Actor == Actors.Policeman);
+        placed.Scene.ShouldBe(Scenes.Village);
+        placed.Point.ShouldBe(VovachkaChaseValues.PolicemanLeftAnchor);
+        placed.Facing.ShouldBe(Facing.Right);
+        var policeman = _sut.State.Actors[Actors.Policeman];
+        policeman.Scene.ShouldBe(Scenes.Village);
+        policeman.Position.ShouldBe(VovachkaChaseValues.PolicemanLeftAnchor);
+        policeman.Facing.ShouldBe(Facing.Right);
+    }
+
     private List<QuestEvent> RunPolicemanChasePlacement()
     {
         // Keep the follow-up pursuit step inert so only step 0 placement effects apply.
