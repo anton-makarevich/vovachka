@@ -26,7 +26,7 @@ internal static class PolicemanChasePlacement
         }
 
         var entry = ResolveHeroEntry(context, scene, hero);
-        var (point, facing) = ResolvePlacement(entry);
+        var (point, facing) = ResolvePlacement(context, entry);
         context.Apply(new PlaceActor(Actors.Policeman, scene.Id, point, facing, EntryEdge: entry.Edge));
     }
 
@@ -54,19 +54,15 @@ internal static class PolicemanChasePlacement
         return SceneEntryResolver.Resolve(scene, hero.Position);
     }
 
-    private static (ScenePoint Point, Facing Facing) ResolvePlacement(SceneEntry entry)
+    private static (ScenePoint Point, Facing Facing) ResolvePlacement(
+        QuestEffectContext context,
+        SceneEntry entry)
     {
         return entry.Edge switch
         {
             SceneEdge.Left => (VovachkaChaseValues.PolicemanLeftAnchor, Facing.Right),
             SceneEdge.Right => (VovachkaChaseValues.PolicemanRightAnchor, Facing.Left),
-            SceneEdge.Top => (
-                new ScenePoint(entry.Point.X, entry.Point.Y + VovachkaChaseValues.PolicemanDoorOffset),
-                Facing.Down),
-            SceneEdge.Bottom => (
-                new ScenePoint(entry.Point.X, entry.Point.Y - VovachkaChaseValues.PolicemanDoorOffset),
-                Facing.Up),
-            _ => (VovachkaChaseValues.PolicemanLeftAnchor, Facing.Right)
+            _ => (context.Definition.FindActor(Actors.Policeman)?.DefaultPosition ?? entry.Point, Facing.Right)
         };
     }
 }
