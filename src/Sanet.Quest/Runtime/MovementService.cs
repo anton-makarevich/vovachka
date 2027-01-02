@@ -13,6 +13,7 @@ public sealed class MovementService
     public const double DefaultSpeedUnitsPerSecond = 100;
 
     private readonly QuestDefinition _definition;
+    private readonly Dictionary<ActorId, TimeSpan> _remainingUpdateTimeByActor = [];
 
     /// <summary>Creates a movement service for a quest definition.</summary>
     public MovementService(QuestDefinition definition)
@@ -61,14 +62,24 @@ public sealed class MovementService
     {
         ArgumentNullException.ThrowIfNull(state);
         var events = new List<QuestEvent>();
+        _remainingUpdateTimeByActor.Clear();
         var actorIds = state.Actors.Keys.OrderBy(id => id.Value, StringComparer.Ordinal).ToList();
         foreach (var actorId in actorIds)
         {
-            AdvanceActor(state, actorId, delta, events);
+            var wasMoving = state.Actors.TryGetValue(actorId, out var actorState) &&
+                actorState.MovementTarget is not null;
+            var remaining = AdvanceActor(state, actorId, delta, events);
+            if (wasMoving)
+            {
+                _remainingUpdateTimeByActor[actorId] = remaining;
+            }
         }
 
         return events;
     }
+
+    internal bool TryGetRemainingUpdateTime(ActorId actorId, out TimeSpan remaining) =>
+        _remainingUpdateTimeByActor.TryGetValue(actorId, out remaining);
 
     internal TimeSpan AdvanceActor(
         QuestState state,

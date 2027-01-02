@@ -80,7 +80,7 @@ internal sealed class PursuitRunner
         ref TimeSpan remaining,
         List<QuestEvent> events)
     {
-        if (!TryGetPursuitActors(step, out var pursuer, out _))
+        if (!TryGetPursuitActors(step, out var pursuer, out var target))
         {
             return false;
         }
@@ -96,10 +96,17 @@ internal sealed class PursuitRunner
             pursuer.PursuitState = null;
         }
 
-        var applyDelta = false;
-        for (var index = 0; index < MaxTransitionsPerUpdate; index++)
+        if (_session.Movement.TryGetRemainingUpdateTime(step.Actor, out var movementRemaining) &&
+            movementRemaining < remaining)
         {
-            if (!TryGetPursuitActors(step, out pursuer, out var target))
+            remaining = movementRemaining;
+        }
+
+        var applyDelta = false;
+        var maxIterations = Math.Max(MaxTransitionsPerUpdate, (target.SceneTransitions.Count * 2) + 1);
+        for (var index = 0; index < maxIterations; index++)
+        {
+            if (!TryGetPursuitActors(step, out pursuer, out target))
             {
                 return false;
             }
@@ -240,11 +247,19 @@ internal sealed class PursuitRunner
 
         for (var index = target.SceneTransitions.Count - 1; index >= 0; index--)
         {
-            if (target.SceneTransitions[index].FromScene == fromScene)
+            var candidate = target.SceneTransitions[index];
+            if (candidate.FromScene != fromScene)
             {
-                transition = target.SceneTransitions[index];
-                return true;
+                continue;
             }
+
+            if (candidate.ToScene == target.Scene && index != target.SceneTransitions.Count - 1)
+            {
+                return false;
+            }
+
+            transition = candidate;
+            return true;
         }
 
         return false;

@@ -7,6 +7,8 @@ namespace Sanet.Quest.Persistence;
 /// <summary>Validates snapshot collections and referenced identifiers.</summary>
 internal static class SaveSnapshotValueValidator
 {
+    private const double DistanceTolerance = 0.001;
+
     internal static SaveGameValidationError? ValidateFlags(IReadOnlyList<FlagId>? flags, string owner)
     {
         if (flags is null)
@@ -318,6 +320,7 @@ internal static class SaveSnapshotValueValidator
             actor.PursuitState,
             actorId,
             actor.Scene,
+            actor.Position,
             definition,
             owner);
     }
@@ -394,6 +397,7 @@ internal static class SaveSnapshotValueValidator
         PursuitState? pursuit,
         ActorId actorId,
         SceneId actorScene,
+        ScenePoint actorPosition,
         QuestDefinition definition,
         string owner)
     {
@@ -415,7 +419,7 @@ internal static class SaveSnapshotValueValidator
 
         return step!.Target != pursuit.Target
             ? Invalid($"{owner} actor '{actorId}' pursuit target does not match its owner step target.")
-            : ValidatePursuitGeometry(pursuit, actorId, actorScene, definition, owner);
+            : ValidatePursuitGeometry(pursuit, actorId, actorScene, actorPosition, definition, owner);
     }
 
     private static SaveGameValidationError? ValidatePursuitOwner(
@@ -456,6 +460,7 @@ internal static class SaveSnapshotValueValidator
         PursuitState pursuit,
         ActorId actorId,
         SceneId actorScene,
+        ScenePoint actorPosition,
         QuestDefinition definition,
         string owner)
     {
@@ -488,8 +493,13 @@ internal static class SaveSnapshotValueValidator
             return Invalid($"{owner} actor '{actorId}' pursuit has a non-finite exit point.");
         }
 
-        return !double.IsFinite(pursuit.RemainingDistance) || pursuit.RemainingDistance < 0
-            ? Invalid($"{owner} actor '{actorId}' pursuit has an invalid remaining distance.")
+        if (!double.IsFinite(pursuit.RemainingDistance) || pursuit.RemainingDistance < 0)
+        {
+            return Invalid($"{owner} actor '{actorId}' pursuit has an invalid remaining distance.");
+        }
+
+        return Math.Abs(pursuit.RemainingDistance - actorPosition.DistanceTo(pursuit.ExitPoint)) > DistanceTolerance
+            ? Invalid($"{owner} actor '{actorId}' pursuit remaining distance does not match its position and exit point.")
             : null;
     }
 

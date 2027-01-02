@@ -303,6 +303,7 @@ public sealed class SceneNavigationService : ISceneNavigationService
         runtime.VisitCount++;
         var heroState = state.HeroState;
         var exitPoint = heroState.Position;
+        var actorOriginScene = heroState.Scene;
         var toScene = _session.Definition.FindScene(toSceneId);
         var entry = toScene is null
             ? new SceneEntry(spawn.EntryEdge ?? SceneEdge.Left, spawn.Position)
@@ -313,10 +314,10 @@ public sealed class SceneNavigationService : ISceneNavigationService
         heroState.Visible = true;
         heroState.MovementTarget = null;
         heroState.PursuitState = null;
-        if (toSceneId != fromSceneId)
+        if (actorOriginScene != toSceneId)
         {
             heroState.RecordSceneTransition(
-                new SceneTransition(fromSceneId, exitPoint, toSceneId, entry));
+                new SceneTransition(actorOriginScene, exitPoint, toSceneId, entry));
         }
 
         events.Add(new SceneChangedEvent(fromSceneId, toSceneId, toSpawnId, style, cause, entry));
