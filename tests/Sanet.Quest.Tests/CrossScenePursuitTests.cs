@@ -1014,6 +1014,39 @@ public class CrossScenePursuitTests
         session.State.ActiveSequences.ShouldBeEmpty();
         guide.PursuitState.ShouldBeNull();
     }
+
+    [Fact]
+    public void Sequence_RestartChapter_WhenPursuitSequenceStepIndexIsOutOfRange_ClearsStateWithoutThrowing()
+    {
+        var sequenceId = new SequenceId("sequence.test.crossscene.restart-out-of-range");
+        var restartId = new SequenceId("sequence.test.crossscene.restart-out-of-range.trigger");
+        var restart = new SequenceDefinition(
+            restartId,
+            SequenceScope.Global,
+            [
+                new WaitStep(TimeSpan.FromSeconds(1)),
+                new RestartChapterStep()
+            ]);
+        var session = CreatePursuitSession(
+            sequenceId,
+            SequenceScope.Global,
+            guideSpeed: 30,
+            extraSequences: [restart],
+            extraStartEffects: [new StartSequence(restartId)]);
+        StartPursuit(session);
+        session.Update(TimeSpan.Zero);
+        var guide = session.State.Actors[ToyWorld.Guide];
+        guide.PursuitState.ShouldNotBeNull();
+        session.State.ChapterStart!.Actors[ToyWorld.Guide] = guide.Clone();
+        session.State.ActiveSequences[sequenceId].StepIndex = 99;
+
+        session.Update(TimeSpan.FromSeconds(1));
+
+        guide = session.State.Actors[ToyWorld.Guide];
+        guide.PursuitState.ShouldBeNull();
+        guide.MovementTarget.ShouldBeNull();
+        session.State.ActiveSequences.ShouldBeEmpty();
+    }
   
     [Fact]  
     public void Sequence_PursueActor_CrossSceneAfterMovement_DoesNotApplyMovementTwice()
