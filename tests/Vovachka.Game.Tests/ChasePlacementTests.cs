@@ -113,13 +113,81 @@ public class ChasePlacementTests
     }
 
     [Fact]
-    public void PlaceAtHeroEntry_WhenSpawnEntryEdgeIsBottom_PlacesPolicemanAtEntryPointFacingUp()
+    public void PlaceAtHeroEntry_WhenRecordedTransitionMatchesCurrentScene_UsesRecordedEntryOverSpawn()
     {
         // Arrange
         _sut.State.CurrentScene = Scenes.Village;
         _sut.State.CurrentSpawn = Spawns.VillageFromBus;
         _sut.State.HeroState.Position = new ScenePoint(900, 600);
-        _sut.State.HeroState.Entry = new SceneEntry(SceneEdge.Right, new ScenePoint(1067, 667));
+        _sut.State.HeroState.RecordSceneTransition(new SceneTransition(
+            Scenes.BekishYard,
+            new ScenePoint(900, 600),
+            Scenes.Village,
+            new SceneEntry(SceneEdge.Right, new ScenePoint(1067, 667))));
+
+        // Act
+        var events = RunPolicemanChasePlacement();
+
+        // Assert
+        var placed = events.OfType<PlaceActorEvent>().Single(item => item.Actor == Actors.Policeman);
+        placed.Scene.ShouldBe(Scenes.Village);
+        placed.Point.ShouldBe(VovachkaChaseValues.PolicemanRightAnchor);
+        placed.Facing.ShouldBe(Facing.Left);
+        var policeman = _sut.State.Actors[Actors.Policeman];
+        policeman.Position.ShouldBe(VovachkaChaseValues.PolicemanRightAnchor);
+        policeman.Facing.ShouldBe(Facing.Left);
+    }
+
+    [Fact]
+    public void PlaceAtHeroEntry_WhenHeroEntryExistsWithoutTransition_UsesHeroEntryOverSpawn()
+    {
+        // Arrange
+        _sut.State.CurrentScene = Scenes.ShopExterior;
+        _sut.State.CurrentSpawn = Spawns.ShopExteriorFromStreet;
+        _sut.State.HeroState.LastSceneTransition = null;
+        _sut.State.HeroState.Entry = new SceneEntry(SceneEdge.Right, new ScenePoint(1060, 640));
+
+        // Act
+        var events = RunPolicemanChasePlacement();
+
+        // Assert
+        var placed = events.OfType<PlaceActorEvent>().Single(item => item.Actor == Actors.Policeman);
+        placed.Scene.ShouldBe(Scenes.ShopExterior);
+        placed.Point.ShouldBe(VovachkaChaseValues.PolicemanRightAnchor);
+        placed.Facing.ShouldBe(Facing.Left);
+    }
+
+    [Fact]
+    public void PlaceAtHeroEntry_WhenRecordedTransitionIsForOtherScene_FallsBackToCurrentSpawnEntry()
+    {
+        // Arrange
+        _sut.State.CurrentScene = Scenes.Village;
+        _sut.State.CurrentSpawn = Spawns.VillageFromBus;
+        _sut.State.HeroState.RecordSceneTransition(new SceneTransition(
+            Scenes.Village,
+            new ScenePoint(900, 600),
+            Scenes.BekishYard,
+            new SceneEntry(SceneEdge.Right, new ScenePoint(1067, 667))));
+
+        // Act
+        var events = RunPolicemanChasePlacement();
+
+        // Assert
+        var placed = events.OfType<PlaceActorEvent>().Single(item => item.Actor == Actors.Policeman);
+        placed.Scene.ShouldBe(Scenes.Village);
+        placed.Point.ShouldBe(new ScenePoint(603, 725));
+        placed.Facing.ShouldBe(Facing.Up);
+    }
+
+    [Fact]
+    public void PlaceAtHeroEntry_WhenHeroEntryMissing_UsesCurrentSpawnEntry()
+    {
+        // Arrange
+        _sut.State.CurrentScene = Scenes.Village;
+        _sut.State.CurrentSpawn = Spawns.VillageFromBus;
+        _sut.State.HeroState.Position = new ScenePoint(900, 600);
+        _sut.State.HeroState.Entry = null;
+        _sut.State.HeroState.LastSceneTransition = null;
         var busSpawnPoint = new ScenePoint(603, 725);
 
         // Act

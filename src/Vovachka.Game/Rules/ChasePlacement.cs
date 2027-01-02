@@ -35,13 +35,23 @@ internal static class ChasePlacement
         SceneDefinition scene,
         ActorState hero)
     {
+        if (hero.LastSceneTransition is { } transition && transition.ToScene == scene.Id)
+        {
+            return hero.Entry ?? transition.Entry;
+        }
+
+        if (hero.LastSceneTransition is null && hero.Entry is { } entry)
+        {
+            return entry;
+        }
+
         var spawn = context.Definition.FindSpawn(scene.Id, context.State.CurrentSpawn);
         if (spawn is not null)
         {
             return SceneEntryResolver.Resolve(scene, spawn);
         }
 
-        return hero.Entry ?? SceneEntryResolver.Resolve(scene, hero.Position);
+        return SceneEntryResolver.Resolve(scene, hero.Position);
     }
 
     private static (ScenePoint Point, Facing Facing) ResolvePlacement(
