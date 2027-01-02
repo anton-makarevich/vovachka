@@ -1141,6 +1141,42 @@ public class CrossScenePursuitTests
         session.State.ActiveSequences.ShouldContainKey(chaseId);
     }
 
+    [Fact]
+    public void Sequence_PursueActor_PursuerInSceneWithoutRecordedTransition_DoesNotBeginHandoff()
+    {
+        var chaseId = new SequenceId("sequence.test.crossscene.no-route");
+        var chase = new SequenceDefinition(
+            chaseId,
+            SequenceScope.Global,
+            [
+                new ApplyEffectsStep(
+                [
+                    new PlaceActor(ToyWorld.Guide, ToyWorld.Cellar, new ScenePoint(100, 100), Facing.Right),
+                    new PlaceActor(ToyWorld.Hero, ToyWorld.Hall, new ScenePoint(250, 100), Facing.Left),
+                    new PlaceActor(ToyWorld.Hero, ToyWorld.Yard, new ScenePoint(500, 100), Facing.Left)
+                ]),
+                new PursueActorStep(ToyWorld.Guide, ToyWorld.Hero, 20, [new SetFlag(ToyWorld.Secret)])
+            ]);
+        var session = CreateSession(WorldWithSpeeds(30), [chase], [new StartSequence(chaseId)]);
+
+        StartPursuit(session);
+        var guide = session.State.Actors[ToyWorld.Guide];
+        guide.Scene.ShouldBe(ToyWorld.Cellar);
+        session.State.HeroState.Scene.ShouldBe(ToyWorld.Yard);
+        session.State.HeroState.LastSceneTransition!.Value.FromScene.ShouldBe(ToyWorld.Hall);
+
+        var events = session.Update(TimeSpan.FromSeconds(5));
+
+        events.OfType<PlaceActorEvent>().ShouldBeEmpty();
+        events.OfType<MoveActorEvent>().ShouldBeEmpty();
+        guide.Scene.ShouldBe(ToyWorld.Cellar);
+        guide.Position.ShouldBe(new ScenePoint(100, 100));
+        guide.PursuitState.ShouldBeNull();
+        guide.MovementTarget.ShouldBeNull();
+        session.State.ActiveSequences.ShouldContainKey(chaseId);
+        session.State.Flags.ShouldNotContain(ToyWorld.Secret);
+    }
+
     private static QuestDefinition WorldWithSpeeds(
         double guideSpeed,
         double? heroSpeed = null,
