@@ -959,6 +959,63 @@ public class CrossScenePursuitTests
     }
 
     [Fact]
+    public void Sequence_PursueActor_CrossScene_WhenTargetTransitionHasNoMatchingFromScene_WaitsWithoutHandoff()
+    {
+        var sequenceId = new SequenceId("sequence.test.crossscene.no-matching-transition");
+        var session = CreatePursuitSession(sequenceId, SequenceScope.Global, guideSpeed: 30);
+        StartPursuit(session);
+        var guide = session.State.Actors[ToyWorld.Guide];
+        var hero = session.State.Actors[ToyWorld.Hero];
+        guide.PursuitState = null;
+        hero.Scene = ToyWorld.Yard;
+        hero.Position = new ScenePoint(100, 100);
+        hero.SceneTransitions.Clear();
+        hero.SceneTransitions.Add(new SceneTransition(
+            ToyWorld.Cellar,
+            new ScenePoint(0, 0),
+            ToyWorld.Yard,
+            new SceneEntry(SceneEdge.Left, new ScenePoint(100, 100))));
+
+        var events = session.Update(TimeSpan.FromSeconds(1));
+
+        events.OfType<PlaceActorEvent>().ShouldBeEmpty();
+        guide.Scene.ShouldBe(ToyWorld.Hall);
+        guide.Position.ShouldBe(new ScenePoint(100, 100));
+        guide.PursuitState.ShouldBeNull();
+        guide.MovementTarget.ShouldBeNull();
+        session.State.ActiveSequences.ShouldContainKey(sequenceId);
+    }
+
+    [Fact]
+    public void StopAllSequences_WhenPursuitSequenceStepIndexIsOutOfRange_ClearsStateWithoutThrowing()
+    {
+        var sequenceId = new SequenceId("sequence.test.crossscene.stop-out-of-range");
+        var stopId = new SequenceId("sequence.test.crossscene.stop-out-of-range.trigger");
+        var stopSequence = new SequenceDefinition(
+            stopId,
+            SequenceScope.Global,
+            [
+                new WaitStep(TimeSpan.FromSeconds(1)),
+                new ApplyEffectsStep([new StopAllSequences()])
+            ]);
+        var session = CreatePursuitSession(
+            sequenceId,
+            SequenceScope.Global,
+            guideSpeed: 30,
+            extraSequences: [stopSequence],
+            extraStartEffects: [new StartSequence(stopId)]);
+        StartPursuit(session);
+        session.Update(TimeSpan.Zero);
+        var guide = session.State.Actors[ToyWorld.Guide];
+        session.State.ActiveSequences[sequenceId].StepIndex = 99;
+
+        session.Update(TimeSpan.FromSeconds(1));
+
+        session.State.ActiveSequences.ShouldBeEmpty();
+        guide.PursuitState.ShouldBeNull();
+    }
+  
+    [Fact]  
     public void Sequence_PursueActor_CrossSceneAfterMovement_DoesNotApplyMovementTwice()
     {
         var pursuitId = new SequenceId("sequence.test.crossscene.double-move");
