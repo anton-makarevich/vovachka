@@ -665,6 +665,70 @@ public class NavigationAndSceneEventsTests
     }
 
     [Fact]
+    public void Navigate_WhenHeroSceneDiffersFromWorld_RecordsActorOriginTransition()
+    {
+        var session = ToyWorld.CreateSessionWithEffects(
+        [
+            new PlaceActor(ToyWorld.Hero, ToyWorld.Yard, new ScenePoint(200, 100), Facing.Left)
+        ]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+        session.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+        session.State.Flags.Add(ToyWorld.CellarUnlocked);
+        var hero = session.State.HeroState;
+        hero.Scene.ShouldBe(ToyWorld.Yard);
+        session.State.CurrentScene.ShouldBe(ToyWorld.Hall);
+
+        var outcome = session.Navigation.Navigate(ToyWorld.HallToCellar);
+
+        outcome.Accepted.ShouldBeTrue();
+        var expectedEntry = new SceneEntry(SceneEdge.Left, new ScenePoint(100, 100));
+        hero.LastSceneTransition.ShouldBe(new SceneTransition(
+            ToyWorld.Yard,
+            new ScenePoint(200, 100),
+            ToyWorld.Cellar,
+            expectedEntry));
+        outcome.Events.OfType<SceneChangedEvent>().ShouldHaveSingleItem().From.ShouldBe(ToyWorld.Hall);
+        var restored = new QuestSession(
+            session.Definition,
+            new QuestClock(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)));
+        var restoredResult = restored.TryRestore(session.CreateSave(), out var error);
+        restoredResult.ShouldBeTrue();
+        error.ShouldBeNull();
+    }
+
+    [Fact]
+    public void EnterScene_WhenWorldSceneUnchangedButHeroSceneDiffers_RecordsActorTransition()
+    {
+        var session = ToyWorld.CreateSessionWithEffects(
+        [
+            new PlaceActor(ToyWorld.Hero, ToyWorld.Yard, new ScenePoint(200, 100), Facing.Left)
+        ]);
+        session.State.Inventory.Add(ToyWorld.Letter);
+        session.Interact(new InteractionRequest(
+            ToyWorld.Talk,
+            null,
+            new InteractionTarget.InventoryItem(ToyWorld.Letter)));
+
+        var outcome = session.EnterScene(ToyWorld.Hall, ToyWorld.HallStart);
+
+        outcome.Accepted.ShouldBeTrue();
+        var hero = session.State.HeroState;
+        var expectedEntry = new SceneEntry(SceneEdge.Left, new ScenePoint(100, 100));
+        hero.LastSceneTransition.ShouldBe(new SceneTransition(
+            ToyWorld.Yard,
+            new ScenePoint(200, 100),
+            ToyWorld.Hall,
+            expectedEntry));
+        var sceneChanged = outcome.Events.OfType<SceneChangedEvent>().ShouldHaveSingleItem();
+        sceneChanged.From.ShouldBe(ToyWorld.Hall);
+        sceneChanged.To.ShouldBe(ToyWorld.Hall);
+        sceneChanged.Entry.ShouldBe(expectedEntry);
+    }
+
+    [Fact]
     public void Navigate_SpawnWithExplicitEntryEdge_UsesExplicitEdge()
     {
         var world = ToyWorld.Create();

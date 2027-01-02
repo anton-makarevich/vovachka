@@ -522,7 +522,8 @@ public class SaveValidationTests
                     PursuitState = CreatePursuit(remainingDistance: double.PositiveInfinity)
                 }
             },
-            save with { Hero = hero with { PursuitState = CreatePursuit(remainingDistance: -1) } }
+            save with { Hero = hero with { PursuitState = CreatePursuit(remainingDistance: -1) } },
+            save with { Hero = hero with { PursuitState = CreatePursuit(remainingDistance: 0) } }
         ];
 
         foreach (var candidate in malformed)
@@ -600,7 +601,7 @@ public class SaveValidationTests
         TargetScene = targetScene ?? ToyWorld.Yard,
         TargetEntry = targetEntry ?? new SceneEntry(SceneEdge.Left, new ScenePoint(50, 50)),
         FromScene = fromScene ?? ToyWorld.Hall,
-        ExitPoint = exitPoint ?? new ScenePoint(50, 50),
+        ExitPoint = exitPoint ?? new ScenePoint(110, 100),
         RemainingDistance = remainingDistance
     };
 
