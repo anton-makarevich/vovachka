@@ -309,11 +309,11 @@ public class Act2WalkthroughTests
         chaseEvents.OfType<PlaceActorEvent>().ShouldContain(item =>
             item.Actor == Actors.Policeman &&
             item.Scene == Scenes.ShopExterior &&
-            item.Point == new ScenePoint(933, 533) &&
+            item.Point == new ScenePoint(933, 633) &&
             item.Facing == Facing.Down);
         session.State.Actors[Actors.Policeman].Scene.ShouldBe(Scenes.ShopExterior);
         session.State.Actors[Actors.Policeman].Visible.ShouldBeTrue();
-        session.State.Actors[Actors.Policeman].Position.ShouldBe(new ScenePoint(933, 533));
+        session.State.Actors[Actors.Policeman].Position.ShouldBe(new ScenePoint(933, 633));
 
         var endEvents = new List<QuestEvent>();
         for (var index = 0; index < 20 && session.Status == QuestStatus.Running; index++)
@@ -343,7 +343,7 @@ public class Act2WalkthroughTests
         session.Update(TimeSpan.Zero);
         var policeman = session.State.Actors[Actors.Policeman];
         policeman.Scene.ShouldBe(Scenes.ShopExterior);
-        policeman.Position.ShouldBe(new ScenePoint(933, 533));
+        policeman.Position.ShouldBe(new ScenePoint(933, 633));
 
         session.EnterScene(Scenes.PharmacyExterior, Spawns.PharmacyExteriorFromShop);
         session.State.CurrentScene.ShouldBe(Scenes.PharmacyExterior);
@@ -352,7 +352,7 @@ public class Act2WalkthroughTests
         policeman.PursuitState.ShouldNotBeNull();
         policeman.PursuitState!.ExitPoint.ShouldBe(new ScenePoint(600, 698));
         policeman.PursuitState.RemainingDistance.ShouldBe(
-            new ScenePoint(933, 533).DistanceTo(new ScenePoint(600, 698)),
+            new ScenePoint(933, 633).DistanceTo(new ScenePoint(600, 698)),
             0.01);
         session.Update(TimeSpan.FromSeconds(1));
         policeman.Scene.ShouldBe(Scenes.ShopExterior);
@@ -690,7 +690,7 @@ public class Act2WalkthroughTests
     }
 
     [Fact]
-    public void PolicemanChase_AtPharmacyInteriorDoor_PlacesPolicemanAtDoorEvenWhenHeroMoved()
+    public void PolicemanChase_AtPharmacyInteriorDoor_PlacesPolicemanOffsetFromEntryEvenWhenHeroMoved()
     {
         var session = PrepareAct2();
         session.State.Flags.Add(Flags.AlarmActive);
@@ -701,11 +701,29 @@ public class Act2WalkthroughTests
         startEvents.OfType<PlaceActorEvent>().ShouldContain(item =>
             item.Actor == Actors.Policeman &&
             item.Scene == Scenes.PharmacyExterior &&
-            item.Point == new ScenePoint(200, 533) &&
+            item.Point == new ScenePoint(200, 633) &&
             item.Facing == Facing.Down);
         var policeman = session.State.Actors[Actors.Policeman];
         policeman.Scene.ShouldBe(Scenes.PharmacyExterior);
-        policeman.Position.ShouldBe(new ScenePoint(200, 533));
+        policeman.Position.ShouldBe(new ScenePoint(200, 633));
+    }
+
+    [Fact]
+    public void PolicemanChase_WhenHeroStaysAtDoorEntry_DoesNotCaptureImmediately()
+    {
+        var session = PrepareAct2();
+        session.State.Flags.Add(Flags.AlarmActive);
+        session.EnterScene(Scenes.PharmacyExterior, Spawns.PharmacyExteriorFromInterior);
+
+        var startEvents = session.Update(TimeSpan.Zero);
+
+        session.State.HeroState.Position.ShouldBe(new ScenePoint(200, 533));
+        session.Status.ShouldBe(QuestStatus.Running);
+        session.State.Ending.ShouldBeNull();
+        startEvents.OfType<EndGameEvent>().ShouldBeEmpty();
+        var policeman = session.State.Actors[Actors.Policeman];
+        policeman.Scene.ShouldBe(Scenes.PharmacyExterior);
+        policeman.Position.ShouldBe(new ScenePoint(200, 633));
     }
 
     [Fact]

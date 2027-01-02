@@ -6,13 +6,13 @@ using Sanet.Vovachka.Game.Tests.Fixtures;
 
 namespace Sanet.Vovachka.Game.Tests;
 
-public class ChasePlacementTests
+public class PolicemanChasePlacementTests
 {
     private readonly QuestSession _sut;
 
-    public ChasePlacementTests()
+    public PolicemanChasePlacementTests()
     {
-        // ChasePlacement is internal; exercise it through QuestSession running Sequences.PolicemanChase.
+        // PolicemanChasePlacement is internal; exercise it through QuestSession running Sequences.PolicemanChase.
         _sut = Act1TestDriver.NewSession();
     }
 
@@ -175,7 +175,7 @@ public class ChasePlacementTests
         // Assert
         var placed = events.OfType<PlaceActorEvent>().Single(item => item.Actor == Actors.Policeman);
         placed.Scene.ShouldBe(Scenes.Village);
-        placed.Point.ShouldBe(new ScenePoint(603, 725));
+        placed.Point.ShouldBe(new ScenePoint(603, 625));
         placed.Facing.ShouldBe(Facing.Up);
     }
 
@@ -188,7 +188,7 @@ public class ChasePlacementTests
         _sut.State.HeroState.Position = new ScenePoint(900, 600);
         _sut.State.HeroState.Entry = null;
         _sut.State.HeroState.LastSceneTransition = null;
-        var busSpawnPoint = new ScenePoint(603, 725);
+        var expectedPlacementPoint = new ScenePoint(603, 625);
 
         // Act
         var events = RunPolicemanChasePlacement();
@@ -196,11 +196,11 @@ public class ChasePlacementTests
         // Assert
         var placed = events.OfType<PlaceActorEvent>().Single(item => item.Actor == Actors.Policeman);
         placed.Scene.ShouldBe(Scenes.Village);
-        placed.Point.ShouldBe(busSpawnPoint);
+        placed.Point.ShouldBe(expectedPlacementPoint);
         placed.Facing.ShouldBe(Facing.Up);
         var policeman = _sut.State.Actors[Actors.Policeman];
         policeman.Scene.ShouldBe(Scenes.Village);
-        policeman.Position.ShouldBe(busSpawnPoint);
+        policeman.Position.ShouldBe(expectedPlacementPoint);
         policeman.Facing.ShouldBe(Facing.Up);
     }
 

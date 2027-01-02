@@ -7,14 +7,14 @@ using Sanet.Vovachka.Game.Ids;
 
 namespace Sanet.Vovachka.Game.Rules;
 
-/// <summary>Places pursuing actors using shared engine scene entry data.</summary>
-internal static class ChasePlacement
+/// <summary>Places the pursuing policeman using shared engine scene entry data.</summary>
+internal static class PolicemanChasePlacement
 {
-    internal static void PlaceAtHeroEntry(QuestEffectContext context, ActorId actor)
+    internal static void PlaceAtHeroEntry(QuestEffectContext context)
     {
         var state = context.State;
         if (!state.Actors.TryGetValue(state.Hero, out var hero) ||
-            !state.Actors.ContainsKey(actor))
+            !state.Actors.ContainsKey(Actors.Policeman))
         {
             return;
         }
@@ -26,8 +26,8 @@ internal static class ChasePlacement
         }
 
         var entry = ResolveHeroEntry(context, scene, hero);
-        var (point, facing) = ResolvePlacement(context, entry);
-        context.Apply(new PlaceActor(actor, scene.Id, point, facing, EntryEdge: entry.Edge));
+        var (point, facing) = ResolvePlacement(entry);
+        context.Apply(new PlaceActor(Actors.Policeman, scene.Id, point, facing, EntryEdge: entry.Edge));
     }
 
     private static SceneEntry ResolveHeroEntry(
@@ -54,17 +54,19 @@ internal static class ChasePlacement
         return SceneEntryResolver.Resolve(scene, hero.Position);
     }
 
-    private static (ScenePoint Point, Facing Facing) ResolvePlacement(
-        QuestEffectContext context,
-        SceneEntry entry)
+    private static (ScenePoint Point, Facing Facing) ResolvePlacement(SceneEntry entry)
     {
         return entry.Edge switch
         {
             SceneEdge.Left => (VovachkaChaseValues.PolicemanLeftAnchor, Facing.Right),
             SceneEdge.Right => (VovachkaChaseValues.PolicemanRightAnchor, Facing.Left),
-            SceneEdge.Top => (entry.Point, Facing.Down),
-            SceneEdge.Bottom => (entry.Point, Facing.Up),
-            _ => (context.Definition.FindActor(Actors.Policeman)?.DefaultPosition ?? entry.Point, Facing.Right)
+            SceneEdge.Top => (
+                new ScenePoint(entry.Point.X, entry.Point.Y + VovachkaChaseValues.PolicemanDoorOffset),
+                Facing.Down),
+            SceneEdge.Bottom => (
+                new ScenePoint(entry.Point.X, entry.Point.Y - VovachkaChaseValues.PolicemanDoorOffset),
+                Facing.Up),
+            _ => (VovachkaChaseValues.PolicemanLeftAnchor, Facing.Right)
         };
     }
 }

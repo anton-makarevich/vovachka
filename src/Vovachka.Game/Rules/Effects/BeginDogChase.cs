@@ -11,11 +11,12 @@ internal sealed record BeginDogChase : IQuestEffect
     public void Apply(QuestEffectContext context)
     {
         var state = context.State;
-        context.Apply(new SetFlag(Flags.DogChasing));
         if (state.Flags.Contains(Flags.DogDead) || state.Flags.Contains(Flags.DogAsleep))
         {
             return;
         }
+
+        context.Apply(new SetFlag(Flags.DogChasing));
 
         ChaseScenes.TryStartChaseAtSceneStart(
             context,

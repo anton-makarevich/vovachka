@@ -1,5 +1,4 @@
 using Sanet.Quest.Rules.Effects;
-using Sanet.Vovachka.Game.Ids;
 
 namespace Sanet.Vovachka.Game.Rules.Effects;
 
@@ -8,5 +7,5 @@ internal sealed record PlacePolicemanAtHeroEntry : IQuestEffect
 {
     /// <inheritdoc />
     public void Apply(QuestEffectContext context) =>
-        ChasePlacement.PlaceAtHeroEntry(context, Actors.Policeman);
+        PolicemanChasePlacement.PlaceAtHeroEntry(context);
 }
