@@ -12,7 +12,7 @@ internal static class BusStopScene
         Scenes.BusStop,
         Texts.SceneBusStopName,
         SceneGeometry.DefaultExtent,
-        [new SpawnPointDefinition(Spawns.BusStopFromStreet, new ScenePoint(1051, 661), Facing.Left)],
+        [new SpawnPointDefinition(Spawns.BusStopFromStreet, new ScenePoint(1051, 661), Facing.Left, EntryEdge: SceneEdge.Right)],
         BusStopHotspots.Create(),
         [
             SceneGeometry.WalkArea(

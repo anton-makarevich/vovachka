@@ -1,8 +1,8 @@
 using Sanet.Quest.Core;
 using Sanet.Quest.Definitions;
-using Sanet.Quest.Rules.Conditions;
 using Sanet.Quest.Rules.Effects;
 using Sanet.Vovachka.Game.Ids;
+using PolicemanEffects = Sanet.Vovachka.Game.Rules.Effects;
 
 namespace Sanet.Vovachka.Game.Content;
 
@@ -15,12 +15,12 @@ internal static class Act2AlarmSequences
             Sequences.AlarmDelay,
             SequenceScope.Chapter,
             [
-                new WaitStep(TimeSpan.FromSeconds(5)),
+                new WaitStep(VovachkaChaseValues.AlarmDelay),
                 new ApplyEffectsStep(
                 [
                     new SetFlag(Flags.AlarmActive),
                     new PlaySound(AudioCues.Alarm, Loop: true),
-                    StartChaseInCurrentScene()
+                    new PolicemanEffects.EnsurePolicemanChase()
                 ])
             ],
             LocksInput: false),
@@ -28,43 +28,13 @@ internal static class Act2AlarmSequences
             Sequences.PharmacyAlarmDelay,
             SequenceScope.Chapter,
             [
-                new WaitStep(TimeSpan.FromSeconds(10)),
+                new WaitStep(VovachkaChaseValues.PharmacyAlarmDelay),
                 new ApplyEffectsStep(
                 [
                     new SetFlag(Flags.AlarmActive),
-                    StartChaseInCurrentScene()
+                    new PolicemanEffects.EnsurePolicemanChase()
                 ])
             ],
             LocksInput: false)
     ];
-
-    private static Conditional StartChaseInCurrentScene() =>
-        new(
-            new SceneIs(Scenes.Street),
-            [new StartSequence(Sequences.PolicemanChaseStreet)],
-            [
-                new Conditional(
-                    new SceneIs(Scenes.ShopExterior),
-                    [new StartSequence(Sequences.PolicemanChaseShopExterior)],
-                    [
-                        new Conditional(
-                            new SceneIs(Scenes.PharmacyExterior),
-                            [new StartSequence(Sequences.PolicemanChasePharmacyExterior)],
-                            [
-                                new Conditional(
-                                    new SceneIs(Scenes.ShopInterior),
-                                    [new StartSequence(Sequences.PolicemanChaseShopInterior)],
-                                    [
-                                        new Conditional(
-                                            new SceneIs(Scenes.PharmacyInterior),
-                                            [new StartSequence(Sequences.PolicemanChasePharmacyInterior)],
-                                            [
-                                                new Conditional(
-                                                    new SceneIs(Scenes.BusStop),
-                                                    [new StartSequence(Sequences.PolicemanChaseBusStop)])
-                                            ])
-                                    ])
-                            ])
-                    ])
-            ]);
 }

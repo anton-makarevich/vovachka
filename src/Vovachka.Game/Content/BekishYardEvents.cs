@@ -1,8 +1,8 @@
 using Sanet.Quest.Core;
 using Sanet.Quest.Definitions;
 using Sanet.Quest.Rules.Conditions;
-using Sanet.Quest.Rules.Effects;
 using Sanet.Vovachka.Game.Ids;
+using Sanet.Vovachka.Game.Rules.Effects;
 
 namespace Sanet.Vovachka.Game.Content;
 
@@ -11,16 +11,7 @@ internal static class BekishYardEvents
 {
     internal static IReadOnlyList<SceneEventDefinition> Create() =>
     [
-        new SceneEventDefinition(
-            SceneEvents.BekishYardDogChase,
-            SceneEventKind.Enter,
-            Conditions: [new FlagSet(Flags.DogChasing), new FlagClear(Flags.DogDead)],
-            Effects:
-            [
-                new PlaceActor(Actors.Dog, Scenes.BekishYard, Act3DogChaseSequences.BekishStart, Facing.Left),
-                new SetActorVisible(Actors.Dog, true),
-                new StartSequence(Sequences.DogPursuit)
-            ]),
+        ChaseSceneEvents.DogChaseEnter(Scenes.BekishYard),
         new SceneEventDefinition(
             SceneEvents.BekishYardDogEnter,
             SceneEventKind.Enter,
@@ -30,11 +21,6 @@ internal static class BekishYardEvents
                 new FlagClear(Flags.DogAsleep),
                 new FlagClear(Flags.DogChasing)
             ],
-            Effects:
-            [
-                new PlaceActor(Actors.Dog, Scenes.BekishYard, Act3DogChaseSequences.BekishStart, Facing.Left),
-                new SetActorVisible(Actors.Dog, true),
-                new StartSequence(Sequences.DogChaseBekishYard)
-            ])
+            Effects: [new BeginBekishDogEncounter()])
     ];
 }

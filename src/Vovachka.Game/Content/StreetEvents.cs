@@ -11,15 +11,11 @@ internal static class StreetEvents
 {
     internal static IReadOnlyList<SceneEventDefinition> Create() =>
     [
-            new SceneEventDefinition(
-                SceneEvents.StreetEnter,
-                SceneEventKind.Enter,
-                Conditions: [new FlagClear(Flags.StreetEntered)],
-                Effects: [new StartSequence(Sequences.StreetTransition)]),
-            new SceneEventDefinition(
-                SceneEvents.StreetAlarm,
-                SceneEventKind.Enter,
-                Conditions: [new FlagSet(Flags.AlarmActive)],
-                Effects: [new StartSequence(Sequences.PolicemanChaseStreet)])
-        ];
+        new SceneEventDefinition(
+            SceneEvents.StreetEnter,
+            SceneEventKind.Enter,
+            Conditions: [new FlagClear(Flags.StreetEntered)],
+            Effects: [new StartSequence(Sequences.StreetTransition)]),
+        ChaseSceneEvents.PolicemanAlarmEnter(Scenes.Street)
+    ];
 }
