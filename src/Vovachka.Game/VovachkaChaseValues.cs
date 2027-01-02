@@ -17,9 +17,6 @@ public static class VovachkaChaseValues
     /// <summary>Initial policeman anchor when the hero entered from the right edge.</summary>
     public static readonly ScenePoint PolicemanRightAnchor = new(1000, 698);
 
-    /// <summary>Distance into the scene from a top or bottom door entry where the policeman starts.</summary>
-    public const double PolicemanDoorOffset = 100;
-
     /// <summary>Delay before the street, shop or exterior window alarm starts the policeman chase.</summary>
     public static readonly TimeSpan AlarmDelay = TimeSpan.FromSeconds(5);
 
