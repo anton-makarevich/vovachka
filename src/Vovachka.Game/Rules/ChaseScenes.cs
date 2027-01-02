@@ -17,12 +17,6 @@ internal static class ChaseScenes
         Scenes.BusStop
     };
 
-    internal static readonly IReadOnlySet<SceneId> DogScenes = new HashSet<SceneId>
-    {
-        Scenes.Village,
-        Scenes.BekishYard
-    };
-
     internal static readonly IReadOnlyDictionary<SceneId, ScenePoint> DogStarts =
         new Dictionary<SceneId, ScenePoint>
         {
