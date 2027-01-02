@@ -1368,6 +1368,48 @@ public class CrossScenePursuitTests
         session.State.ActiveSequences[sequenceId].StepIndex.ShouldBe(0);
     }
 
+    [Fact]
+    public void Sequence_PursueActor_WhenLeftoverCaptureStepDoesNotConsumeTime_StopsAtIterationCapWithoutCapturing()
+    {
+        var sequenceId = new SequenceId("sequence.test.crossscene.subtick-cap");
+        var chase = new SequenceDefinition(
+            sequenceId,
+            SequenceScope.Global,
+            [
+                new ApplyEffectsStep(
+                [
+                    new PlaceActor(ToyWorld.Guide, ToyWorld.Hall, new ScenePoint(100, 100), Facing.Right),
+                    new PlaceActor(ToyWorld.Hero, ToyWorld.Hall, new ScenePoint(250, 100), Facing.Left)
+                ]),
+                new PursueActorStep(ToyWorld.Guide, ToyWorld.Hero, 20, [new SetFlag(ToyWorld.Secret)]),
+                new ApplyEffectsStep([new SetFlag(ToyWorld.GuideMoved)])
+            ]);
+        var transitionId = new SequenceId("sequence.test.crossscene.subtick-cap.transition");
+        var transition = new SequenceDefinition(
+            transitionId,
+            SequenceScope.Global,
+            [new ChangeSceneStep(ToyWorld.Yard, ToyWorld.YardGate)]);
+        var session = CreateSession(
+            WorldWithSpeeds(100_000),
+            [chase, transition],
+            [new StartSequence(sequenceId), new StartSequence(transitionId)]);
+        StartPursuit(session);
+        session.State.HeroState.Position = new ScenePoint(120.002, 100);
+
+        var events = session.Update(TimeSpan.FromSeconds(10));
+
+        var guide = session.State.Actors[ToyWorld.Guide];
+        guide.Scene.ShouldBe(ToyWorld.Yard);
+        guide.PursuitState.ShouldBeNull();
+        guide.Position.ShouldBe(new ScenePoint(100, 100));
+        guide.MovementTarget.ShouldBe(new ScenePoint(120.002, 100));
+        events.OfType<MoveActorEvent>().Count(item => item.Actor == ToyWorld.Guide).ShouldBe(1);
+        session.State.Flags.ShouldNotContain(ToyWorld.Secret);
+        session.State.Flags.ShouldNotContain(ToyWorld.GuideMoved);
+        session.State.ActiveSequences.ShouldContainKey(sequenceId);
+        session.State.ActiveSequences[sequenceId].StepIndex.ShouldBe(1);
+    }
+
     private static QuestDefinition WorldWithSpeeds(
         double guideSpeed,
         double? heroSpeed = null,
