@@ -17,7 +17,7 @@ internal static class SceneDefinitionValidator
             ValidationHelpers.RequireIdentifier(owner, "scene", errors, owner);
             ValidationHelpers.RequireDuplicateCheck(sceneIds, scene.Id, "scene", errors, owner);
             ValidateHeader(scene, errors, owner);
-            ValidateSpawns(scene, definition, errors, owner);
+            SpawnPointValidator.Validate(scene, definition, errors, owner);
             ValidateHotspots(scene, definition, errors, hotspotIds, owner);
             SceneVisualValidator.ValidateSprites(scene, definition, errors, owner);
             SceneVisualValidator.ValidateLabels(scene, errors, owner);
@@ -49,29 +49,6 @@ internal static class SceneDefinitionValidator
         if (scene.AmbienceCue is not null)
         {
             ValidationHelpers.RequireIdentifier(scene.AmbienceCue.Value.Value, "audio cue", errors, owner);
-        }
-    }
-
-    private static void ValidateSpawns(
-        SceneDefinition scene,
-        QuestDefinition definition,
-        List<QuestValidationError> errors,
-        string owner)
-    {
-        var spawnIds = new HashSet<SpawnId>();
-        foreach (var spawn in scene.SpawnPoints)
-        {
-            var spawnOwner = spawn.Id.Value;
-            ValidationHelpers.RequireIdentifier(spawnOwner, "spawn", errors, owner);
-            ValidationHelpers.RequireDuplicateCheck(spawnIds, spawn.Id, "spawn", errors, owner);
-            WalkabilityValidationHelpers.RequireWalkable(scene, spawn.Position, $"spawn '{spawnOwner}'", errors, owner);
-
-            if (!Enum.IsDefined(spawn.Facing))
-            {
-                ValidationHelpers.Add(errors, QuestValidationErrorCode.InvalidDefinition, $"Spawn '{spawnOwner}' has an unknown facing.", owner);
-            }
-
-            QuestConditionValidator.ValidateList(spawn.Conditions, definition, errors, $"{owner}/{spawnOwner}");
         }
     }
 

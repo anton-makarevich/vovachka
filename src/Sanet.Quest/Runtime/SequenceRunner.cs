@@ -8,16 +8,17 @@ namespace Sanet.Quest.Runtime;
 public sealed class SequenceRunner
 {
     private const int MaxStepsPerUpdate = 10000;
-    private const double MovementTargetTolerance = 0.0001;
     private readonly QuestSession _session;
     private readonly SequenceStepExecutor _stepExecutor;
     private readonly SceneSpriteAnimationRunner _spriteAnimator;
+    private readonly PursuitRunner _pursuitRunner;
 
     internal SequenceRunner(QuestSession session)
     {
         _session = session;
         _stepExecutor = new SequenceStepExecutor(session);
         _spriteAnimator = new SceneSpriteAnimationRunner(session);
+        _pursuitRunner = new PursuitRunner(session);
     }
 
     internal void UpdateInternal(TimeSpan delta, List<QuestEvent> events)
@@ -36,7 +37,32 @@ public sealed class SequenceRunner
 
     internal void CancelChapterScoped() => CancelWhere(scope => scope == SequenceScope.Chapter);
 
-    internal void CancelAll() => _session.State.ActiveSequences.Clear();
+    internal void CancelAll()
+    {
+        foreach (var active in _session.State.ActiveSequences.Values)
+        {
+            _pursuitRunner.ClearPursuitMovementForSequence(active.Id, active.StepIndex);
+        }
+
+        _session.State.ActiveSequences.Clear();
+        ClearAllPursuitStates();
+    }
+
+    internal void ClearPursuitForSequence(SequenceId sequenceId, bool clearMovement = false)
+    {
+        if (clearMovement &&
+            _session.State.ActiveSequences.TryGetValue(sequenceId, out var active))
+        {
+            _pursuitRunner.ClearPursuitMovementForSequence(sequenceId, active.StepIndex);
+        }
+
+        _pursuitRunner.ClearPursuitForSequence(sequenceId);
+    }
+
+    internal void ClearAllPursuitStates() => _pursuitRunner.ClearAllPursuitStates();
+
+    internal void ClearPursuitMovementTowardTarget(ActorId target) =>
+        _pursuitRunner.ClearPursuitMovementTowardTarget(target);
 
     private void CancelWhere(Func<SequenceScope, bool> predicate)
     {
@@ -51,6 +77,7 @@ public sealed class SequenceRunner
 
         foreach (var id in toRemove)
         {
+            ClearPursuitForSequence(id, clearMovement: true);
             _session.State.ActiveSequences.Remove(id);
         }
     }
@@ -65,6 +92,7 @@ public sealed class SequenceRunner
             if (sequence is null || active.StepIndex >= sequence.Steps.Count)
             {
                 _session.State.ActiveSequences.Remove(active.Id);
+                ClearPursuitForSequence(active.Id);
                 return;
             }
 
@@ -72,6 +100,8 @@ public sealed class SequenceRunner
             {
                 return;
             }
+
+            ClearPursuitForSequence(active.Id);
         }
     }
 
@@ -103,7 +133,7 @@ public sealed class SequenceRunner
 
         if (step is PursueActorStep pursue)
         {
-            return AdvancePursueStep(active, pursue, events);
+            return AdvancePursueStep(active, pursue, ref remaining, events);
         }
 
         _stepExecutor.Execute(step, events);
@@ -173,49 +203,9 @@ public sealed class SequenceRunner
     private bool AdvancePursueStep(
         ActiveSequenceState active,
         PursueActorStep step,
-        List<QuestEvent> events)
-    {
-        var state = _session.State;
-        if (!state.Actors.TryGetValue(step.Actor, out var pursuer) ||
-            !state.Actors.TryGetValue(step.Target, out var target) ||
-            !pursuer.Visible ||
-            !target.Visible ||
-            pursuer.Scene != target.Scene)
-        {
-            return false;
-        }
-
-        var scene = _session.Definition.FindScene(pursuer.Scene);
-        if (scene is null)
-        {
-            return false;
-        }
-
-        var clippedTarget = MovementService.ClipToWalkable(scene, pursuer.Position, target.Position);
-        var hasClearPath = clippedTarget.DistanceTo(target.Position) <= MovementTargetTolerance;
-        var distance = pursuer.Position.DistanceTo(target.Position);
-        if (hasClearPath && distance <= step.CaptureDistance)
-        {
-            _session.Flow.ApplyEffects(step.CaptureEffects, events);
-            active.StepIndex++;
-            active.StepElapsed = TimeSpan.Zero;
-            return true;
-        }
-
-        if (clippedTarget.DistanceTo(pursuer.Position) <= MovementTargetTolerance)
-        {
-            pursuer.MovementTarget = null;
-            return false;
-        }
-
-        if (pursuer.MovementTarget is not { } currentTarget ||
-            currentTarget.DistanceTo(clippedTarget) > MovementTargetTolerance)
-        {
-            events.AddRange(_session.Movement.MoveActor(state, step.Actor, target.Position));
-        }
-
-        return false;
-    }
+        ref TimeSpan remaining,
+        List<QuestEvent> events) =>
+        _pursuitRunner.Advance(active, step, ref remaining, events);
 
     private bool IsMoving(ActorId actorId) =>
         _session.State.Actors.TryGetValue(actorId, out var actorState) && MovementService.IsMoving(actorState);

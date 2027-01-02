@@ -49,6 +49,14 @@ internal sealed class QuestActorOperations
 
     internal void ClearPending() => _session.State.PendingInteraction = null;
 
+    internal void ClearAllMovementTargets()
+    {
+        foreach (var actor in _session.State.Actors.Values)
+        {
+            actor.MovementTarget = null;
+        }
+    }
+
     private IReadOnlyList<IQuestEffect>? ResolvePendingEffects(PendingInteractionState pending)
     {
         if (pending.ConnectionId is not null)
@@ -77,6 +85,7 @@ internal sealed class QuestActorOperations
         ScenePoint point,
         Facing? facing,
         bool? visible,
+        SceneEdge? entryEdge,
         List<QuestEvent> events)
     {
         if (!_session.State.Actors.TryGetValue(actor, out var actorState))
@@ -84,9 +93,19 @@ internal sealed class QuestActorOperations
             return;
         }
 
+        var previousScene = actorState.Scene;
+        var previousPosition = actorState.Position;
+        if (scene != previousScene)
+        {
+            var entry = ResolveEntry(scene, point, entryEdge);
+            actorState.RecordSceneTransition(
+                new SceneTransition(previousScene, previousPosition, scene, entry));
+        }
+
         actorState.Scene = scene;
         actorState.Position = point;
         actorState.MovementTarget = null;
+        actorState.PursuitState = null;
         if (facing is not null)
         {
             actorState.Facing = facing.Value;
@@ -98,6 +117,19 @@ internal sealed class QuestActorOperations
             actorState.Visible = visible.Value;
             events.Add(new SetActorVisibleEvent(actor, visible.Value));
         }
+
+        if (scene != previousScene)
+        {
+            _session.Sequences.ClearPursuitMovementTowardTarget(actor);
+        }
+    }
+
+    private SceneEntry ResolveEntry(SceneId sceneId, ScenePoint point, SceneEdge? entryEdge)
+    {
+        var scene = _session.Definition.FindScene(sceneId);
+        return scene is null
+            ? new SceneEntry(entryEdge ?? SceneEdge.Left, point)
+            : SceneEntryResolver.Resolve(scene, point, entryEdge);
     }
 
     internal void SetActorVisible(ActorId actor, bool visible, List<QuestEvent> events)

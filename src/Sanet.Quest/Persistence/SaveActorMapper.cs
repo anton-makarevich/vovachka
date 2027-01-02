@@ -7,7 +7,18 @@ namespace Sanet.Quest.Persistence;
 internal static class SaveActorMapper
 {
     internal static SaveActor ToSave(ActorId id, ActorState state) =>
-        new(id, state.Scene, state.Position, state.Facing, state.Visible, state.MovementTarget, state.IsActing);
+        new(
+            id,
+            state.Scene,
+            state.Position,
+            state.Facing,
+            state.Visible,
+            state.MovementTarget,
+            state.IsActing,
+            state.LastSceneTransition,
+            state.Entry,
+            state.PursuitState?.Clone(),
+            [.. state.SceneTransitions]);
 
     internal static ActorState ToState(SaveActor save) => new()
     {
@@ -16,6 +27,10 @@ internal static class SaveActorMapper
         Facing = save.Facing,
         Visible = save.Visible,
         MovementTarget = save.MovementTarget,
-        IsActing = save.IsActing
+        IsActing = save.IsActing,
+        LastSceneTransition = save.LastSceneTransition,
+        Entry = save.Entry,
+        SceneTransitions = save.SceneTransitions is null ? [] : [.. save.SceneTransitions],
+        PursuitState = save.PursuitState?.Clone()
     };
 }

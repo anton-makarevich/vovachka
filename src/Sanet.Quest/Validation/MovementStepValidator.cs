@@ -70,6 +70,15 @@ internal static class MovementStepValidator
     {
         EffectValidationHelpers.RequireActor(pursue.Actor, definition, errors, owner);
         EffectValidationHelpers.RequireActor(pursue.Target, definition, errors, owner);
+        if (pursue.Actor == pursue.Target)
+        {
+            ValidationHelpers.Add(
+                errors,
+                QuestValidationErrorCode.InvalidDefinition,
+                $"Sequence '{owner}' cannot pursue itself.",
+                owner);
+        }
+
         if (!double.IsFinite(pursue.CaptureDistance) || pursue.CaptureDistance < 0)
         {
             ValidationHelpers.Add(
@@ -89,6 +98,11 @@ internal static class MovementStepValidator
         string owner)
     {
         EffectValidationHelpers.RequireActor(place.Actor, definition, errors, owner);
+        if (place.EntryEdge is not null && !Enum.IsDefined(place.EntryEdge.Value))
+        {
+            ValidationHelpers.Add(errors, QuestValidationErrorCode.InvalidDefinition, $"Sequence '{owner}' has an unknown entry edge.", owner);
+        }
+
         var scene = definition.FindScene(place.Scene);
         if (scene is null)
         {

@@ -1,11 +1,14 @@
 using Sanet.Quest.Core;
 using Sanet.Quest.Definitions;
+using Sanet.Quest.State;
 
 namespace Sanet.Quest.Persistence;
 
 /// <summary>Validates snapshot collections and referenced identifiers.</summary>
 internal static class SaveSnapshotValueValidator
 {
+    private const double DistanceTolerance = 0.001;
+
     internal static SaveGameValidationError? ValidateFlags(IReadOnlyList<FlagId>? flags, string owner)
     {
         if (flags is null)
@@ -256,7 +259,7 @@ internal static class SaveSnapshotValueValidator
         return null;
     }
 
-    private static SaveGameValidationError? ValidateActor(
+    internal static SaveGameValidationError? ValidateActor(
         ActorId actorId,
         SaveActor? actor,
         QuestDefinition definition,
@@ -277,10 +280,248 @@ internal static class SaveSnapshotValueValidator
             return Invalid($"{owner} actor state id '{actor.Actor}' does not match key '{actorId}'.");
         }
 
-        return definition.FindScene(actor.Scene) is null
-            ? Invalid($"{owner} actor '{actorId}' references unknown scene '{actor.Scene}'.")
+        if (definition.FindScene(actor.Scene) is null)
+        {
+            return Invalid($"{owner} actor '{actorId}' references unknown scene '{actor.Scene}'.");
+        }
+
+        return ValidateActorState(actor, actorId, definition, owner);
+    }
+
+    internal static SaveGameValidationError? ValidateActorState(
+        SaveActor actor,
+        ActorId actorId,
+        QuestDefinition definition,
+        string owner)
+    {
+        if (!IsFinite(actor.Position))
+        {
+            return Invalid($"{owner} actor '{actorId}' has a non-finite position.");
+        }
+
+        if (actor.MovementTarget is not null && !IsFinite(actor.MovementTarget.Value))
+        {
+            return Invalid($"{owner} actor '{actorId}' has a non-finite movement target.");
+        }
+
+        var entryError = ValidateEntry(actor.Entry, $"{owner} actor '{actorId}' entry");
+        if (entryError is not null)
+        {
+            return entryError;
+        }
+
+        var transitionError = ValidateTransitions(actor, actorId, definition, owner);
+        if (transitionError is not null)
+        {
+            return transitionError;
+        }
+
+        return ValidatePursuit(
+            actor.PursuitState,
+            actorId,
+            actor.Scene,
+            actor.Position,
+            definition,
+            owner);
+    }
+
+    private static SaveGameValidationError? ValidateTransitions(
+        SaveActor actor,
+        ActorId actorId,
+        QuestDefinition definition,
+        string owner)
+    {
+        if (actor.SceneTransitions is null)
+        {
+            return Invalid($"{owner} actor '{actorId}' has a missing transition collection.");
+        }
+
+        SceneTransition? previous = null;
+        foreach (var transition in actor.SceneTransitions)
+        {
+            var error = ValidateTransition(transition, actorId, definition, owner);
+            if (error is not null)
+            {
+                return error;
+            }
+
+            if (previous is { } prior && prior.ToScene != transition.FromScene)
+            {
+                return Invalid($"{owner} actor '{actorId}' has a discontinuous transition history.");
+            }
+
+            previous = transition;
+        }
+
+        if (previous is not { } latest)
+        {
+            return actor.LastSceneTransition is null && actor.Entry is null
+                ? null
+                : Invalid($"{owner} actor '{actorId}' has transition or entry state without a transition record.");
+        }
+
+        if (actor.LastSceneTransition is not { } last ||
+            last != latest ||
+            actor.Entry is not { } entry ||
+            entry != latest.Entry)
+        {
+            return Invalid($"{owner} actor '{actorId}' transition metadata does not match its transition history.");
+        }
+
+        return latest.ToScene != actor.Scene
+            ? Invalid($"{owner} actor '{actorId}' transition history does not end in its current scene.")
             : null;
     }
+
+    private static SaveGameValidationError? ValidateTransition(
+        SceneTransition transition,
+        ActorId actorId,
+        QuestDefinition definition,
+        string owner)
+    {
+        if (definition.FindScene(transition.FromScene) is null ||
+            definition.FindScene(transition.ToScene) is null)
+        {
+            return Invalid($"{owner} actor '{actorId}' has a transition with an unknown scene.");
+        }
+
+        if (!IsFinite(transition.ExitPoint))
+        {
+            return Invalid($"{owner} actor '{actorId}' has a transition with a non-finite exit point.");
+        }
+
+        return ValidateEntry(transition.Entry, $"{owner} actor '{actorId}' transition entry");
+    }
+
+    private static SaveGameValidationError? ValidatePursuit(
+        PursuitState? pursuit,
+        ActorId actorId,
+        SceneId actorScene,
+        ScenePoint actorPosition,
+        QuestDefinition definition,
+        string owner)
+    {
+        if (pursuit is null)
+        {
+            return null;
+        }
+
+        var ownerError = ValidatePursuitOwner(pursuit, actorId, definition, owner, out var step);
+        if (ownerError is not null)
+        {
+            return ownerError;
+        }
+
+        if (definition.FindActor(pursuit.Target) is null)
+        {
+            return Invalid($"{owner} actor '{actorId}' pursuit references unknown target actor '{pursuit.Target}'.");
+        }
+
+        return step!.Target != pursuit.Target
+            ? Invalid($"{owner} actor '{actorId}' pursuit target does not match its owner step target.")
+            : ValidatePursuitGeometry(pursuit, actorId, actorScene, actorPosition, definition, owner);
+    }
+
+    private static SaveGameValidationError? ValidatePursuitOwner(
+        PursuitState pursuit,
+        ActorId actorId,
+        QuestDefinition definition,
+        string owner,
+        out PursueActorStep? step)
+    {
+        step = null;
+        var sequence = definition.FindSequence(pursuit.OwnerSequence);
+        if (sequence is null)
+        {
+            return Invalid($"{owner} actor '{actorId}' pursuit references unknown sequence '{pursuit.OwnerSequence}'.");
+        }
+
+        if (pursuit.Target == actorId)
+        {
+            return Invalid($"{owner} actor '{actorId}' pursuit cannot target itself.");
+        }
+
+        if (pursuit.OwnerStepIndex < 0 || pursuit.OwnerStepIndex >= sequence.Steps.Count)
+        {
+            return Invalid($"{owner} actor '{actorId}' pursuit has invalid step index {pursuit.OwnerStepIndex}.");
+        }
+
+        if (sequence.Steps[pursuit.OwnerStepIndex] is not PursueActorStep ownerStep ||
+            ownerStep.Actor != actorId)
+        {
+            return Invalid($"{owner} actor '{actorId}' pursuit owner step is not a pursue step for that actor.");
+        }
+
+        step = ownerStep;
+        return null;
+    }
+
+    private static SaveGameValidationError? ValidatePursuitGeometry(
+        PursuitState pursuit,
+        ActorId actorId,
+        SceneId actorScene,
+        ScenePoint actorPosition,
+        QuestDefinition definition,
+        string owner)
+    {
+        if (definition.FindScene(pursuit.TargetScene) is null ||
+            definition.FindScene(pursuit.FromScene) is null)
+        {
+            return Invalid($"{owner} actor '{actorId}' pursuit references an unknown scene.");
+        }
+
+        if (pursuit.FromScene != actorScene)
+        {
+            return Invalid($"{owner} actor '{actorId}' pursuit originates in scene '{pursuit.FromScene}' but actor is in '{actorScene}'.");
+        }
+
+        if (pursuit.TargetScene == pursuit.FromScene)
+        {
+            return Invalid($"{owner} actor '{actorId}' pursuit target scene must differ from its origin scene.");
+        }
+
+        var entryError = ValidateEntry(
+            pursuit.TargetEntry,
+            $"{owner} actor '{actorId}' pursuit target entry");
+        if (entryError is not null)
+        {
+            return entryError;
+        }
+
+        if (!IsFinite(pursuit.ExitPoint))
+        {
+            return Invalid($"{owner} actor '{actorId}' pursuit has a non-finite exit point.");
+        }
+
+        if (!double.IsFinite(pursuit.RemainingDistance) || pursuit.RemainingDistance < 0)
+        {
+            return Invalid($"{owner} actor '{actorId}' pursuit has an invalid remaining distance.");
+        }
+
+        return Math.Abs(pursuit.RemainingDistance - actorPosition.DistanceTo(pursuit.ExitPoint)) > DistanceTolerance
+            ? Invalid($"{owner} actor '{actorId}' pursuit remaining distance does not match its position and exit point.")
+            : null;
+    }
+
+    private static SaveGameValidationError? ValidateEntry(SceneEntry? entry, string owner)
+    {
+        if (entry is not { } value)
+        {
+            return null;
+        }
+
+        if (!Enum.IsDefined(value.Edge))
+        {
+            return Invalid($"{owner} has an unknown scene edge.");
+        }
+
+        return !IsFinite(value.Point)
+            ? Invalid($"{owner} has a non-finite point.")
+            : null;
+    }
+
+    private static bool IsFinite(ScenePoint point) =>
+        double.IsFinite(point.X) && double.IsFinite(point.Y);
 
     private static SaveGameValidationError? ValidateSceneRuntime(
         SceneId sceneId,

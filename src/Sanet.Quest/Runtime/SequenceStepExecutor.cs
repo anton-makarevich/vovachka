@@ -33,7 +33,14 @@ internal sealed class SequenceStepExecutor
                 _session.Actors.MoveActor(move.Actor, move.Target, events);
                 return true;
             case PlaceActorStep place:
-                _session.Actors.PlaceActor(place.Actor, place.Scene, place.Point, place.Facing, place.Visible, events);
+                _session.Actors.PlaceActor(
+                    place.Actor,
+                    place.Scene,
+                    place.Point,
+                    place.Facing,
+                    place.Visible,
+                    place.EntryEdge,
+                    events);
                 return true;
             case SetActorVisibleStep visible:
                 _session.Actors.SetActorVisible(visible.Actor, visible.Visible, events);

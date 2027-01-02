@@ -50,6 +50,11 @@ internal static class WorldEffectValidator
         string owner)
     {
         EffectValidationHelpers.RequireActor(place.Actor, definition, errors, owner);
+        if (place.EntryEdge is not null && !Enum.IsDefined(place.EntryEdge.Value))
+        {
+            EffectValidationHelpers.Add(errors, QuestValidationErrorCode.InvalidDefinition, $"{owner}: unknown entry edge.", owner);
+        }
+
         var scene = definition.FindScene(place.Scene);
         if (scene is null)
         {
