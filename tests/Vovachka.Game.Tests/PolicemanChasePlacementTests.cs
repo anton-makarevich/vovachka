@@ -162,7 +162,7 @@ public class PolicemanChasePlacementTests
     {
         // Arrange
         _sut.State.CurrentScene = Scenes.Village;
-        _sut.State.CurrentSpawn = Spawns.VillageFromBekishYard;
+        _sut.State.CurrentSpawn = Spawns.VillageFromGrandfatherYard;
         _sut.State.HeroState.RecordSceneTransition(new SceneTransition(
             Scenes.Village,
             new ScenePoint(900, 600),
@@ -175,8 +175,8 @@ public class PolicemanChasePlacementTests
         // Assert
         var placed = events.OfType<PlaceActorEvent>().Single(item => item.Actor == Actors.Policeman);
         placed.Scene.ShouldBe(Scenes.Village);
-        placed.Point.ShouldBe(VovachkaChaseValues.PolicemanRightAnchor);
-        placed.Facing.ShouldBe(Facing.Left);
+        placed.Point.ShouldBe(VovachkaChaseValues.PolicemanLeftAnchor);
+        placed.Facing.ShouldBe(Facing.Right);
     }
 
     [Fact]
@@ -184,11 +184,11 @@ public class PolicemanChasePlacementTests
     {
         // Arrange
         _sut.State.CurrentScene = Scenes.Village;
-        _sut.State.CurrentSpawn = Spawns.VillageFromBekishYard;
+        _sut.State.CurrentSpawn = Spawns.VillageFromGrandfatherYard;
         _sut.State.HeroState.Position = new ScenePoint(900, 600);
         _sut.State.HeroState.Entry = null;
         _sut.State.HeroState.LastSceneTransition = null;
-        var expectedPlacementPoint = VovachkaChaseValues.PolicemanRightAnchor;
+        var expectedPlacementPoint = VovachkaChaseValues.PolicemanLeftAnchor;
 
         // Act
         var events = RunPolicemanChasePlacement();
@@ -197,11 +197,11 @@ public class PolicemanChasePlacementTests
         var placed = events.OfType<PlaceActorEvent>().Single(item => item.Actor == Actors.Policeman);
         placed.Scene.ShouldBe(Scenes.Village);
         placed.Point.ShouldBe(expectedPlacementPoint);
-        placed.Facing.ShouldBe(Facing.Left);
+        placed.Facing.ShouldBe(Facing.Right);
         var policeman = _sut.State.Actors[Actors.Policeman];
         policeman.Scene.ShouldBe(Scenes.Village);
         policeman.Position.ShouldBe(expectedPlacementPoint);
-        policeman.Facing.ShouldBe(Facing.Left);
+        policeman.Facing.ShouldBe(Facing.Right);
     }
 
     [Fact]
